@@ -63,6 +63,6 @@ const FinanceBudgets = (function () {
     });
     return rows.slice(-count).reverse();
   }
-  return { report: report, today: () => day(new Date()) };
+  return { day, report: report, today: () => day(new Date()) };
 })();
 if (typeof module !== 'undefined') module.exports = FinanceBudgets;

@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.utils import timezone
 
-from .models import Account, Budget, Card, Category, LedgerEntry, MoneyTransaction, Wallet
+from .models import Account, Budget, Card, Category, Debt, LedgerEntry, MoneyTransaction, Wallet
 
 DB = "finance"
 KINDS = {"opening", "income", "expense", "transfer"}
@@ -26,14 +26,14 @@ def account_balance(user_id, account_id):
 
 
 def post_transaction(user_id, kind, amount_toman, account_id, request_id, *, destination_id=None,
-                     category_id=None, note="", source_id="", occurred_at=None):
+                     category_id=None, note="", source_id="", occurred_at=None, settlement=False):
     """Post exactly once. Retry with the same request returns the existing row.
 
     Adjustments use a positive amount and a caller-selected direction through
     kind=opening/income/expense; a signed adjustment API will be added with its
     UI. Debt obligations and saving allocations cannot post through this path.
     """
-    if kind not in KINDS:
+    if kind not in ({"debt_payment", "debt_receipt"} if settlement else KINDS):
         raise LedgerError("unsupported_kind")
     if type(amount_toman) is not int or not 0 < amount_toman <= MAX_TOMAN:
         raise LedgerError("invalid_amount")
@@ -61,7 +61,7 @@ def post_transaction(user_id, kind, amount_toman, account_id, request_id, *, des
         ).order_by("id"))
         if len(accounts) != len(account_ids):
             raise LedgerError("account_not_found")
-        deltas = {account_id: -amount_toman if kind in {"expense", "transfer"} else amount_toman}
+        deltas = {account_id: -amount_toman if kind in {"expense", "transfer", "debt_payment"} else amount_toman}
         if destination_id is not None:
             deltas[destination_id] = amount_toman
         balances = dict(LedgerEntry.objects.using(DB).filter(user_id=user_id, account_id__in=account_ids)
@@ -84,10 +84,9 @@ def post_transaction(user_id, kind, amount_toman, account_id, request_id, *, des
                     kind=kind, amount_toman=amount_toman, occurred_at=occurred_at,
                     category_id=category_id, note=note, source_id=source_id,
                 )
-                sign = -1 if kind in {"expense", "transfer"} else 1
                 LedgerEntry.objects.using(DB).create(
                     user_id=user_id, transaction=row, account_id=account_id,
-                    amount_toman=sign * amount_toman,
+                    amount_toman=deltas[account_id],
                 )
                 if kind == "transfer":
                     LedgerEntry.objects.using(DB).create(
@@ -105,7 +104,14 @@ def post_transaction(user_id, kind, amount_toman, account_id, request_id, *, des
 
 
 def purge_user(user_id):
+    from .models import SavingsGoal, SavingsMovement, Recurrence, RecurrenceOccurrence
+
     with transaction.atomic(using=DB):
+        RecurrenceOccurrence.objects.using(DB).filter(user_id=user_id).delete()
+        Recurrence.objects.using(DB).filter(user_id=user_id).delete()
+        SavingsMovement.objects.using(DB).filter(user_id=user_id).delete()
+        SavingsGoal.objects.using(DB).filter(user_id=user_id).delete()
+        Debt.objects.using(DB).filter(user_id=user_id).delete()
         LedgerEntry.objects.using(DB).filter(user_id=user_id).delete()
         MoneyTransaction.objects.using(DB).filter(user_id=user_id).delete()
         Budget.objects.using(DB).filter(user_id=user_id).delete()

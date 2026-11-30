@@ -12,6 +12,9 @@ const GUEST_ACTIONS = new Set([
   'open-auth','close-auth','auth-tab','auth-submit','auth-google','auth-resend','start-tour',
 ]);
 
+document.addEventListener('change', e => {
+  if(e.target.id === 'university-activity-type') document.getElementById('university-activity-item').innerHTML = UniversityDesk.picker(e.target.value);
+});
 function requireAccount(){
   openAuth('signup', 'authGateSub');
 }
@@ -112,6 +115,17 @@ document.getElementById('device').addEventListener('click', (e) => {
     FinanceDesk.unlock(document.getElementById('finance-passphrase')?.value || ''); return;
   }
   if(action === 'finance-lock'){ FinanceDesk.lock(); return; }
+  if(action.startsWith('finance-recurrence-')){ FinanceDesk.recurrenceAction(action.slice('finance-recurrence-'.length), el); return; }
+  if(action === 'finance-savings-add'){
+    FinanceDesk.createSavingsGoal(document.getElementById('finance-savings-name')?.value,
+      document.getElementById('finance-savings-target')?.value); return;
+  }
+  if(action === 'finance-savings-move'){
+    FinanceDesk.moveSavings(document.getElementById('finance-savings-account')?.value,
+      document.getElementById('finance-savings-from')?.value, document.getElementById('finance-savings-to')?.value,
+      document.getElementById('finance-savings-amount')?.value); return;
+  }
+  if(action === 'finance-savings-discard'){ FinanceDesk.discardSavingsMovement(); return; }
   if(action === 'finance-add-account'){
     FinanceDesk.createAccount(document.getElementById('finance-account-name')?.value,
       document.getElementById('finance-account-kind')?.value,
@@ -130,6 +144,19 @@ document.getElementById('device').addEventListener('click', (e) => {
       document.getElementById('finance-budget-start')?.value,
       document.getElementById('finance-budget-end')?.value,
       !!document.getElementById('finance-budget-rollover')?.checked); return;
+  }
+  if(action === 'finance-add-debt'){
+    FinanceDesk.createDebt(document.getElementById('finance-debt-kind')?.value,
+      document.getElementById('finance-debt-person')?.value, document.getElementById('finance-debt-subject')?.value,
+      document.getElementById('finance-debt-principal')?.value, document.getElementById('finance-debt-due')?.value,
+      document.getElementById('finance-debt-remind')?.checked, document.getElementById('finance-debt-friend')?.value);
+    return;
+  }
+  if(action === 'finance-settle-debt'){
+    const debt = el.closest('[data-debt-id]');
+    FinanceDesk.settleDebt(debt?.dataset.debtId, debt?.querySelector('.finance-debt-settlement-account')?.value,
+      debt?.querySelector('.finance-debt-settlement-amount')?.value);
+    return;
   }
   if(action === 'finance-sms-enable'){ FinanceDesk.smsSetEnabled(true); return; }
   if(action === 'finance-sms-disable'){ FinanceDesk.smsSetEnabled(false); return; }
@@ -151,6 +178,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   }
   if(action === 'university-add-resource'){ UniversityDesk.createResource(); return; }
   if(action === 'university-add-transfer'){ UniversityDesk.createTransfer(); return; }
+  if(action === 'university-create-activity'){ UniversityDesk.newActivity(el); return; }
   if(action === 'university-add-activity'){ UniversityDesk.createActivity(); return; }
   if(action === 'university-save-rules'){ UniversityDesk.setRules(); return; }
   if(action === 'university-select-dossier'){ UniversityDesk.selectDossier(el.dataset.id); return; }

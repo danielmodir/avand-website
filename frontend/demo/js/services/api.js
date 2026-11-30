@@ -91,7 +91,9 @@
           body: JSON.stringify({ refresh_token: s.refresh_token }),
         }).catch(function () { return null; });
         if (!res || !res.ok) return false;
-        storeSession(await res.json());
+        var tokens = await res.json();
+        if (loadSession()?.refresh_token !== s.refresh_token) return false;
+        storeSession(tokens);
         return true;
       })().finally(function () { setTimeout(function () { refreshing = null; }, 0); });
     }
@@ -108,7 +110,10 @@
     else if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
     var res = await fetch(BASE + path, { method: method, headers: headers, body: payload });
     if (res.status === 401 && opts.auth !== false && !opts.retried && s) {
-      if (await refresh()) return request(method, path, body, Object.assign({}, opts, { retried: true }));
+      if (loadSession()?.user_id !== s.user_id) throw ApiError(401, {error:"session_changed"});
+      var refreshed = await refresh();
+      if (loadSession()?.user_id !== s.user_id) throw ApiError(401, {error:"session_changed"});
+      if (refreshed) return request(method, path, body, Object.assign({}, opts, { retried: true }));
       clearSession();
       if (api.onSessionExpired) api.onSessionExpired();
     }
@@ -773,6 +778,16 @@
     financeCreateCategory: function (body) { return request('POST', '/finance/categories', body); },
     financeBudgets: function () { return request('GET', '/finance/budgets'); },
     financeCreateBudget: function (body) { return request('POST', '/finance/budgets', body); },
+    financeRecurrences: function () { return request('GET', '/finance/recurrences'); },
+    financeCreateRecurrence: function (body) { return request('POST', '/finance/recurrences', body); },
+    financePauseRecurrence: function (body) { return request('POST', '/finance/recurrences/pause', body); },
+    financeConfirmRecurrence: function (body) { return request('POST', '/finance/recurrences/confirm', body); },
+    financeDebts: function () { return request('GET', '/finance/debts'); },
+    financeCreateDebt: function (body) { return request('POST', '/finance/debts', body); },
+    financeSettleDebt: function (body) { return request('POST', '/finance/debts/settlements', body); },
+    financeSavings: function () { return request('GET', '/finance/savings'); },
+    financeCreateSavingsGoal: function (body) { return request('POST', '/finance/savings', body); },
+    financeMoveSavings: function (body) { return request('POST', '/finance/savings/movements', body); },
     universityState: function () { return request('GET', '/university/state'); },
     universitySave: function (kind, body) {
       if (!['dossiers','terms','courses','transfers','activities','resources'].includes(kind)) return Promise.reject(new Error('invalid_university_kind'));

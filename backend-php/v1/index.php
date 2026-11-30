@@ -25,6 +25,9 @@ require __DIR__ . '/../lib/groups.php';
 require __DIR__ . '/../lib/mcp.php';
 require __DIR__ . '/../lib/stats.php';
 require __DIR__ . '/../lib/finance.php';
+require __DIR__ . '/../lib/finance-savings.php';
+require __DIR__ . '/../lib/finance-recurrences.php';
+require __DIR__ . '/../lib/finance-debts.php';
 require __DIR__ . '/../lib/university.php';
 
 set_exception_handler(function (Throwable $e) {
@@ -97,6 +100,16 @@ $routes = [
     'POST /finance/categories'  => 'tj_finance_category_create',
     'GET /finance/budgets'      => 'tj_finance_budget_list',
     'POST /finance/budgets'     => 'tj_finance_budget_create',
+    'GET /finance/savings'      => 'tj_savings_list',
+    'POST /finance/savings'     => 'tj_savings_goal_create',
+    'POST /finance/savings/movements' => 'tj_savings_movement_create',
+    'GET /finance/recurrences'   => 'tj_recurrence_list',
+    'POST /finance/recurrences'  => 'tj_recurrence_create',
+    'POST /finance/recurrences/pause' => 'tj_recurrence_pause',
+    'POST /finance/recurrences/confirm' => 'tj_recurrence_confirm',
+    'GET /finance/debts'        => 'tj_finance_debts_list',
+    'POST /finance/debts'       => 'tj_finance_debt_create',
+    'POST /finance/debts/settlements' => 'tj_finance_debt_settle',
     'POST /finance/transactions'=> 'tj_finance_transaction_create',
     // Admin panel (lib/admin.php): 404 unless the X-TJ-Panel header
     // carries the panel's secret address.

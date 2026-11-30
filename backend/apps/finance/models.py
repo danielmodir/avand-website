@@ -97,3 +97,101 @@ class LedgerEntry(models.Model):
     class Meta:
         constraints = [models.CheckConstraint(condition=~Q(amount_toman=0), name="finance_nonzero_entry")]
         indexes = [models.Index(fields=["user_id", "account"])]
+
+
+class Debt(models.Model):
+    user_id = models.UUIDField()
+    client_id = models.CharField(max_length=80)
+    kind = models.CharField(max_length=10, choices=[(x, x) for x in ("debt", "receivable")])
+    person = models.CharField(max_length=100)
+    subject = models.CharField(max_length=160)
+    principal_toman = models.BigIntegerField()
+    due_date = models.DateField(null=True, blank=True)
+    remind = models.BooleanField(default=False)
+    friend_id = models.UUIDField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user_id", "client_id"], name="finance_debt_request_once"),
+            models.CheckConstraint(condition=Q(principal_toman__gt=0), name="finance_debt_positive_principal"),
+        ]
+
+
+class DebtSettlement(models.Model):
+    debt = models.ForeignKey(Debt, on_delete=models.CASCADE, related_name="settlements")
+    transaction = models.OneToOneField(MoneyTransaction, on_delete=models.PROTECT)
+
+class SavingsGoal(models.Model):
+    user_id = models.UUIDField()
+    client_id = models.CharField(max_length=80)
+    name = models.CharField(max_length=100)
+    target_toman = models.BigIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user_id", "client_id"], name="finance_savings_goal_once"),
+            models.CheckConstraint(condition=Q(target_toman__gt=0), name="finance_savings_target_positive"),
+        ]
+
+
+class SavingsMovement(models.Model):
+    user_id = models.UUIDField()
+    request_id = models.CharField(max_length=80)
+    account = models.ForeignKey(Account, on_delete=models.PROTECT)
+    source_goal = models.ForeignKey(SavingsGoal, null=True, on_delete=models.PROTECT, related_name="+")
+    destination_goal = models.ForeignKey(SavingsGoal, null=True, on_delete=models.PROTECT, related_name="+")
+    amount_toman = models.BigIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user_id", "account"], name="finance_savings_owner_account")]
+        constraints = [
+            models.UniqueConstraint(fields=["user_id", "request_id"], name="finance_savings_movement_once"),
+            models.CheckConstraint(condition=Q(amount_toman__gt=0), name="finance_savings_amount_positive"),
+        ]
+
+class Recurrence(models.Model):
+    user_id = models.UUIDField()
+    client_id = models.CharField(max_length=80)
+    name = models.CharField(max_length=100)
+    kind = models.CharField(max_length=7)
+    amount_toman = models.BigIntegerField()
+    account = models.ForeignKey(Account, on_delete=models.PROTECT)
+    frequency = models.CharField(max_length=7)
+    start_date = models.DateField()
+    end_date = models.DateField(null=True, blank=True)
+    reminder_time = models.CharField(max_length=5, blank=True)
+    paused = models.BooleanField(default=False)
+    revision = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user_id", "client_id"], name="finance_recurring_client_once"),
+            models.CheckConstraint(condition=Q(amount_toman__gt=0), name="finance_recurring_positive"),
+        ]
+
+
+class RecurrenceOccurrence(models.Model):
+    user_id = models.UUIDField(db_index=True)
+    schedule = models.ForeignKey(Recurrence, on_delete=models.PROTECT)
+    due_date = models.DateField()
+    transaction = models.OneToOneField(MoneyTransaction, on_delete=models.PROTECT)
+    linked = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["schedule", "due_date"], name="finance_recurring_due_once"),
+        ]
+
+class TransactionCorrection(models.Model):
+    user_id = models.UUIDField()
+    client_id = models.CharField(max_length=80)
+    transaction = models.ForeignKey(MoneyTransaction, on_delete=models.CASCADE)
+    previous = models.JSONField()
+    replacement = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user_id", "client_id"], name="finance_correction_client_once"),
+        ]

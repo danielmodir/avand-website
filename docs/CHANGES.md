@@ -71,16 +71,43 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-11-26.1
+- Demo asset version: 2026-11-27.1 locally (not yet published; Pages remains
+  on 2026-11-26.1)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
-- PHP schema: v32
+- PHP schema: v35
 - Django latest migrations: core 0012, planning 0012, social 0005,
-  notifications 0003, calendar_data 0002, period 0001, finance 0006,
+  notifications 0003, calendar_data 0002, period 0001, finance 0010 (ledger report integration pending),
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-11-30 — phase-two continuation checkpoint. Added debt/receivable
+  creation, partial settlement history, private friend selection, savings
+  reservations and transfers, and recurring receipt/payment confirmation.
+  Recurrences are connected to both API clients, the encrypted offline vault
+  and reminder routing. Remote refresh waits for pending local writes and
+  checks the active owner. University adds direct planning item selection,
+  creation from a course, weekly activity display and transcript summaries.
+  Added finance-savings.js and finance-recurrences.js, PHP debt/savings/
+  recurrence modules and finance migrations 0007–0010.
+  No new tests were run at the owner's explicit request.
+  Remaining: full ledger reports, historical corrections and card UI/API
+  parity, file import, academic per-session exception editing, private PDF,
+  end-to-end verification, real Android SMS checks and release APK.
+  Pages publishing is enabled for this review branch only when the commit
+  message includes [pages-preview]. Deployment status must be checked after push.
+
+
+- 2026-11-30 — published audit/demo smoke and favicon follow-up — Pages run
+  45953752194 successfully published `d7df561` (product source `6939d1e`);
+  browser opened `/demo/` but exposed a root-host favicon 404. Local fix adds
+  the project-relative icon and bumps the demo asset version to 2026-11-27.1;
+  it is not yet pushed/deployed. Node remains 69/69. The shared worktree also
+  contains new uncommitted debt/savings/recurrence and university edits from
+  ongoing work; they were not staged or included in this release. Production
+  PHP/API/database and `master` were not changed.
 
 - 2026-11-27 — comprehensive Toojibee audit and demo status — added
   docs/MISSION_AUDIT_2026-11-26.md based on review HEAD 6939d1e. Re-ran Node

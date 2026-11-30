@@ -8,7 +8,7 @@ const UniversityDesk = (function () {
   function key(id) { return 'toojibee-university-v1:' + id; }
   function owner() {
     const current = state.profile && state.profile.userId || '';
-    if (current !== uid) {
+    if (!data || current !== uid) {
       uid = current;
       try { data = JSON.parse(localStorage.getItem(key(uid)) || 'null') || empty(); }
       catch (e) { data = empty(); }
@@ -139,12 +139,28 @@ const UniversityDesk = (function () {
     save('transfers', { id: uuid(), sourceCourseId: source.id, targetCourseId: target.id,
       acceptedCredits: acceptedCredits, grade: grade, status: 'approved', notes: '' });
   }
+  function candidates(type) { return (type === 'assignment' ? state.tasks : state.events).filter(item => !item.groupId); }
+  function picker(type) {
+    return candidates(type).map(item => `<option value="${escapeAttr(item.id)}">${escapeHtml(item.title)}</option>`).join('');
+  }
+  function newActivity(el) {
+    const courseId = document.getElementById('university-activity-course').value;
+    if (!find('courses', courseId)) return;
+    const type = document.getElementById('university-activity-type').value;
+    const showInPlanning = document.getElementById('university-activity-planning').checked;
+    openPopup(type === 'assignment' ? 'task' : 'event', el);
+    formDraft.academicLink = {courseId, type, showInPlanning, owner: uid};
+  }
+  function attach(link, itemId) {
+    if (link.owner !== uid || !find('courses', link.courseId)) return;
+    save('activities', {id: uuid(), itemId, type: link.type, courseId: link.courseId, showInPlanning: link.showInPlanning});
+  }
   function createActivity() {
     owner();
     const courseId = document.getElementById('university-activity-course')?.value;
     const type = document.getElementById('university-activity-type')?.value;
     const itemId = document.getElementById('university-activity-item')?.value.trim();
-    if (!find('courses', courseId) || !['class','exam','assignment'].includes(type) || !itemId) {
+    if (!find('courses', courseId) || !['class','exam','assignment'].includes(type) || !candidates(type).some(i => i.id === itemId) || data.activities.some(a => a.itemId === itemId && (a.type === 'assignment') === (type === 'assignment'))) {
       error = 'validation_error'; render(); return;
     }
     save('activities', { id: uuid(), courseId: courseId, type: type, itemId: itemId,
@@ -166,6 +182,17 @@ const UniversityDesk = (function () {
     const term = find('terms', selectedTerm) || terms[0];
     if (term) selectedTerm = term.id;
     const courses = term ? data.courses.filter(x => x.termId === term.id) : [];
+    const week = state.homeDate || new Date();
+    const first = addDays(week, -((week.getDay() + 1) % 7));
+    const schedule = Array.from({length:7}, (_, offset) => {
+      const day = addDays(first, offset);
+      const items = data.activities.filter(a => courses.some(c => c.id === a.courseId)).map(a =>
+        ({link:a, item:candidates(a.type).find(i => i.id === a.itemId)}))
+        .filter(({item}) => item && occursOnDate(item, day))
+        .sort((a,b) => (a.item.startTime || '').localeCompare(b.item.startTime || ''));
+      return items.length ? `<p><b>${escapeHtml(day.toLocaleDateString(lang() === 'fa' ? 'fa-IR' : 'en-US',{weekday:'long',day:'numeric',month:'short'}))}</b>
+        ${items.map(({item,link}) => `<button type="button" class="btn btn-outline" data-action="edit-item" data-type="${link.type === 'assignment' ? 'task':'event'}" data-id="${escapeAttr(item.id)}">${escapeHtml(item.title)} ${escapeHtml(item.startTime || '')}</button>`).join('')}</p>` : '';
+    }).join('');
     const allCourses = data.courses;
     const sourceCourses = allCourses.filter(x => data.terms.find(term => term.id === x.termId)?.dossierId !== dossier?.id);
     const equivalentCourses = allCourses.filter(x => x.status === 'equivalent'
@@ -188,6 +215,10 @@ const UniversityDesk = (function () {
         <label>${t('universityPassMark')}<input id="university-rule-passMark" type="number" min="0" max="20" step="0.01" value="${dossier.gpaRules?.passMark ?? ''}"></label>
         <button type="button" class="btn btn-outline" data-action="university-save-rules">${t('universitySaveRules')}</button>
         <p class="university-hint">${t('universityGpa')}: ${transcript?.gpa == null ? t('universityGpaPending') : dig(transcript.gpa)}</p></div>
+        <details class="university-form"><summary>${t('universityTranscript')}</summary>
+        ${(transcript?.terms || []).map(r => `<p><b>${escapeHtml(find('terms',r.termId)?.title || '')}</b> · ${t('universityGpa')} ${r.gpa == null ? '—' : dig(r.gpa)} · ${t('universityEarned')} ${dig(r.passedCredits)} · ${t('universityEquivalent')} ${dig(r.equivalentCredits)}</p>`).join('')}
+        <p>${t('universityEarned')} ${dig(transcript?.passedCredits || 0)} · ${t('universityEquivalent')} ${dig(transcript?.equivalentCredits || 0)}</p>
+        ${data.transfers.filter(x => allCourses.some(c => c.id === x.targetCourseId && terms.some(tr => tr.id === c.termId))).map(x => `<p>${escapeHtml(find('courses',x.sourceCourseId)?.title || '')} → ${escapeHtml(find('courses',x.targetCourseId)?.title || '')} · ${dig(x.acceptedCredits || 0)} ${t('universityCredits')}</p>`).join('')}</details>
         <div class="section-title">${t('universityTerms')}</div>
         <div class="university-list">${terms.map(row => `<button type="button" class="btn ${row.id === term?.id ? 'btn-primary' : 'btn-outline'}" data-action="university-select-term" data-id="${escapeAttr(row.id)}">${escapeHtml(row.title)}</button>`).join('')}</div>
         <div class="university-form"><strong>${t('universityNewTerm')}</strong>
@@ -210,19 +241,19 @@ const UniversityDesk = (function () {
           <label>${t('universityCourseStatus')}<select id="university-course-status">${['ongoing','passed','failed','withdrawn','equivalent'].map(k => `<option value="${k}">${t('universityStatus'+k)}</option>`).join('')}</select></label>
           <button type="button" class="btn btn-primary" data-action="university-add-course">${t('universityAdd')}</button></div>
         <div class="university-form"><strong>${t('universityResources')}</strong>
-          ${data.resources.filter(r => courses.some(c => c.id === r.courseId)).map(r => `<div>${escapeHtml(r.title)} · ${t('universityResource'+r.type)}</div>`).join('')}
+          ${data.resources.filter(r => courses.some(c => c.id === r.courseId)).map(r => `<div>${/^https?:\/\//i.test(r.url || '') ? `<a href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}</a>` : escapeHtml(r.title)} · ${t('universityResource'+r.type)}</div>`).join('')}
           <label>${t('universityCourseTitle')}<select id="university-resource-course">${courses.map(c => `<option value="${escapeAttr(c.id)}">${escapeHtml(c.title)}</option>`).join('')}</select></label>
           <label>${t('universityResourceTitle')}<input id="university-resource-title" maxlength="160"></label>
           <label>${t('universityResourceType')}<select id="university-resource-type">${['link','book','note'].map(k => `<option value="${k}">${t('universityResource'+k)}</option>`).join('')}</select></label>
           <label>${t('universityResourceUrl')}<input id="university-resource-url" type="url" maxlength="2048"></label>
           <button type="button" class="btn btn-outline" data-action="university-add-resource">${t('universityAdd')}</button></div>
-        <div class="university-form"><strong>${t('universityActivities')}</strong>
-          <p class="university-hint">${t('universityActivityHint')}</p>
+        <div class="university-form"><strong>${t('universityWeek')}</strong>${schedule || t('universityEmptyWeek')}</div><div class="university-form"><strong>${t('universityActivities')}</strong>
+          
           <label>${t('universityCourseTitle')}<select id="university-activity-course">${courses.map(c => `<option value="${escapeAttr(c.id)}">${escapeHtml(c.title)}</option>`).join('')}</select></label>
           <label>${t('universityActivityType')}<select id="university-activity-type">${['class','exam','assignment'].map(k => `<option value="${k}">${t('universityActivity'+k)}</option>`).join('')}</select></label>
-          <label>${t('universityItemId')}<input id="university-activity-item" maxlength="80"></label>
+          <label>${t('universityPickItem')}<select id="university-activity-item">${picker('class')}</select></label>
           <label><input id="university-activity-planning" type="checkbox" checked>${t('universityShowPlanning')}</label>
-          <button type="button" class="btn btn-outline" data-action="university-add-activity">${t('universityAdd')}</button></div>` : ''}
+          <button type="button" class="btn btn-outline" data-action="university-add-activity">${t('universityLink')}</button><button type="button" class="btn btn-primary" data-action="university-create-activity">${t('universityNewItem')}</button></div>` : ''}
       ${dossier && sourceCourses.length && equivalentCourses.length ? `<div class="university-form"><strong>${t('universityTransfers')}</strong>
         <label>${t('universitySourceCourse')}<select id="university-transfer-source">${sourceCourses.map(c => `<option value="${escapeAttr(c.id)}">${escapeHtml(c.title)}</option>`).join('')}</select></label>
         <label>${t('universityTargetCourse')}<select id="university-transfer-target">${equivalentCourses.map(c => `<option value="${escapeAttr(c.id)}">${escapeHtml(c.title)}</option>`).join('')}</select></label>
@@ -232,7 +263,7 @@ const UniversityDesk = (function () {
     </section>`;
   }
   window.addEventListener('online', () => { if (data) sync(); });
-  return { renderDesk: renderDesk, sync: sync, createDossier: createDossier, createTerm: createTerm,
+  return { picker, newActivity, attach, renderDesk: renderDesk, sync: sync, createDossier: createDossier, createTerm: createTerm,
     createCourse: createCourse, setRules: setRules, selectDossier: selectDossier, selectTerm: selectTerm,
     updateCourseGrade: updateCourseGrade, createTransfer: createTransfer, createActivity: createActivity,
     createResource: createResource, visibleInPlanning: visibleInPlanning };

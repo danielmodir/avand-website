@@ -136,19 +136,27 @@ function tj_finance_transaction_create(): void {
     $note = tj_finance_text($b['note'] ?? '', 2000);
     $sourceId = tj_finance_text($b['source_id'] ?? '', 120);
     $rawDate = $b['occurred_at'] ?? null;
+    $db = tj_db(); tj_tx_begin($db); tj_finance_lock_user($db,$uid);
+    [$id, $created] = tj_finance_post($db, $uid, $requestId, $kind, $amount, $accountId,
+        $destinationId, $categoryId, $note, $sourceId, $rawDate);
+    tj_tx_commit($db);
+    tj_json(['id'=>$id,'request_id'=>$requestId], $created ? 201 : 200);
+}
+
+/* An authenticated caller owns the transaction and wallet lock. */
+function tj_finance_post(PDO $db, int $uid, string $requestId, string $kind, int $amount, int $accountId,
+    ?int $destinationId, ?int $categoryId, string $note, string $sourceId, $rawDate): array {
     if ($rawDate !== null && (!is_string($rawDate) ||
         !preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/D', $rawDate))) tj_fail(400,'validation_error');
     try {
         $date = $rawDate === null ? tj_now() : (new DateTimeImmutable($rawDate))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     } catch (Exception $e) { tj_fail(400,'validation_error'); }
     $hash = hash('sha256', json_encode([$kind,$amount,$accountId,$destinationId,$categoryId,$note,$sourceId,$rawDate], JSON_UNESCAPED_UNICODE));
-    $db = tj_db(); tj_tx_begin($db); tj_finance_lock_user($db,$uid);
     $q = $db->prepare('SELECT id,payload_hash FROM tj_finance_transactions WHERE user_id=? AND request_id=?');
     $q->execute([$uid,$requestId]); $old = $q->fetch();
     if ($old) {
-        tj_tx_commit($db);
-        if (!hash_equals($old['payload_hash'],$hash)) tj_fail(409,'request_conflict');
-        tj_json(['id'=>(int)$old['id'],'request_id'=>$requestId]);
+        if (!hash_equals($old['payload_hash'],$hash)) { tj_tx_rollback($db); tj_fail(409,'request_conflict'); }
+        return [(int)$old['id'], false];
     }
     $q = $db->prepare('SELECT id FROM tj_finance_accounts WHERE user_id=? AND id=? AND archived_at IS NULL');
     foreach ([$accountId,$destinationId] as $id) {
@@ -157,7 +165,7 @@ function tj_finance_transaction_create(): void {
         if (!$q->fetch()) { tj_tx_rollback($db); tj_fail(404,'account_not_found'); }
     }
     $max = TJ_FINANCE_MAX_TOMAN;
-    $delta = in_array($kind,['expense','transfer'],true) ? -$amount : $amount;
+    $delta = in_array($kind,['expense','transfer','debt_payment'],true) ? -$amount : $amount;
     if (abs(tj_finance_balance($db,$uid,$accountId) + $delta) > $max ||
         ($destinationId !== null && abs(tj_finance_balance($db,$uid,$destinationId) + $amount) > $max)) {
         tj_tx_rollback($db); tj_fail(400,'balance_limit');
@@ -178,9 +186,9 @@ function tj_finance_transaction_create(): void {
        ->execute([$uid,$requestId,$hash,$kind,$amount,$date,$categoryId,$note,$sourceId,tj_now()]);
     $txId = (int)$db->lastInsertId();
     $entry = $db->prepare('INSERT INTO tj_finance_entries (user_id,transaction_id,account_id,amount_toman) VALUES (?,?,?,?)');
-    $entry->execute([$uid,$txId,$accountId,in_array($kind,['expense','transfer'],true) ? -$amount : $amount]);
+    $entry->execute([$uid,$txId,$accountId,$delta]);
     if ($destinationId !== null) $entry->execute([$uid,$txId,$destinationId,$amount]);
-    tj_tx_commit($db); tj_json(['id'=>$txId,'request_id'=>$requestId],201);
+    return [$txId, true];
 }
 
 function tj_finance_budget_date($raw): DateTimeImmutable {

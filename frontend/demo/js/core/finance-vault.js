@@ -24,13 +24,21 @@ const FinanceVault = (function () {
     const bridge = window.ToojibeeAndroid;
     return bridge && typeof bridge.financeSeal === 'function' && typeof bridge.financeOpen === 'function' ? bridge : null;
   }
-  function empty() { return { v: 1, currency: 'TOMAN', accounts: [], categories: [], budgets: [], transactions: [], pending: [] }; }
+  function empty() { return { v: 1, currency: 'TOMAN', accounts: [], categories: [], budgets: [], debts: [], transactions: [], pending: [] }; }
   function checkData(data) {
+    for (const field of ['recurrences', 'recurrenceHistory', 'cards', 'corrections']) {
+      if (data && data.v === 1 && data[field] === undefined) data[field] = [];
+      if (!data || !Array.isArray(data[field])) throw new Error('invalid_finance_data');
+    }
     if (data && data.v === 1 && data.categories === undefined) data.categories = [];
     if (data && data.v === 1 && data.budgets === undefined) data.budgets = [];
+    if (data && data.v === 1 && data.savingsGoals === undefined) data.savingsGoals = [];
+    if (data && data.v === 1 && data.savingsMovements === undefined) data.savingsMovements = [];
+    if (data && data.v === 1 && data.debts === undefined) data.debts = [];
     if (!data || data.v !== 1 || data.currency !== 'TOMAN' || !Array.isArray(data.accounts)
-      || !Array.isArray(data.categories) || !Array.isArray(data.budgets)
+      || !Array.isArray(data.categories) || !Array.isArray(data.budgets) || !Array.isArray(data.debts)
       || !Array.isArray(data.transactions) || !Array.isArray(data.pending)) throw new Error('invalid_finance_data');
+    if (!Array.isArray(data.savingsGoals) || !Array.isArray(data.savingsMovements)) throw new Error('invalid_finance_data');
     return data;
   }
   async function derive(passphrase, salt) {
@@ -41,7 +49,8 @@ const FinanceVault = (function () {
       base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   }
   function aad(uid) { return encoder.encode('toojibee-finance-v1:' + uid); }
-  function lock() { activeUid = null; activeKey = null; activeMode = null; activeSalt = null; }
+  let generation = 0, revision = 0;
+  function lock() { generation++; activeUid = null; activeKey = null; activeMode = null; activeSalt = null; }
   function hasStored(uid) { return !!localStorage.getItem(keyName(uid)); }
   function needsPassphrase(uid) {
     if (!androidBridge()) return true;
@@ -51,6 +60,7 @@ const FinanceVault = (function () {
   async function open(uid, passphrase) {
     if (typeof uid !== 'string' || !uid || uid.length > 100) throw new Error('invalid_owner');
     lock();
+    const opened = generation;
     const raw = localStorage.getItem(keyName(uid));
     let sealed = null;
     if (raw) {
@@ -78,6 +88,7 @@ const FinanceVault = (function () {
           data = checkData(JSON.parse(decoder.decode(plain)));
         } catch (e) { throw new Error('wrong_passphrase'); }
       } else data = empty();
+      if (opened !== generation) throw new Error('finance_locked');
       activeKey = key; activeSalt = salt;
     }
     activeUid = uid; activeMode = mode;
@@ -89,6 +100,7 @@ const FinanceVault = (function () {
   }
   async function save(data) {
     if (!activeUid || !activeMode) throw new Error('finance_locked');
+    const generationAtSave = generation, ownerAtSave = activeUid, currentRevision = ++revision;
     checkData(data);
     const plain = JSON.stringify(data);
     let sealed;
@@ -103,7 +115,8 @@ const FinanceVault = (function () {
       sealed = { v: 1, m: 'web', s: bytesToB64(activeSalt), iv: bytesToB64(iv),
         c: bytesToB64(new Uint8Array(cipher)) };
     }
-    localStorage.setItem(keyName(activeUid), JSON.stringify(sealed));
+    if (generation !== generationAtSave) throw new Error('finance_locked');
+    if (revision === currentRevision) localStorage.setItem(keyName(ownerAtSave), JSON.stringify(sealed));
   }
   return { open: open, save: save, lock: lock, hasStored: hasStored, needsPassphrase: needsPassphrase,
     isUnlocked: function () { return !!activeUid; }, empty: empty };

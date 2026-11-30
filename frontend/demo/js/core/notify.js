@@ -197,6 +197,7 @@ function reminderSlots(day){
     x.completedDates.includes(previousKey) || (x.skippedDates || []).includes(previousKey)));
   state.events.filter(x => occursOnDate(x, previous)).forEach(x => tail('event', x, false));
   if(typeof occasionReminderSlots === 'function') out.push(...occasionReminderSlots(day));
+  if(typeof FinanceDesk !== 'undefined') out.push(...FinanceDesk.debtReminderSlots(day), ...FinanceDesk.recurrenceReminderSlots(day));
   // Adhan at dawn, noon and maghrib for the chosen city (js/core/prayer.js).
   if(featureOn('prayer') && pref('prayerNotify')){
     const times = prayerTimesFor(day, prayerCityId()), city = prayerCity(prayerCityId());
@@ -247,6 +248,7 @@ function overdueSlots(day){
 }
 
 function reminderBody(r){
+  if(r.kind === 'finance-debt' || r.kind === 'finance') return r.body;
   if(!r.kind) return r.body;
   const kindLabel = t(r.kind === 'occasion' ? 'occasionsDesktop' : r.kind === 'event' ? 'searchEvent' : r.kind === 'habit' ? 'habit' : 'task');
   return `${kindLabel} · ${r.body}`;
@@ -297,6 +299,11 @@ async function reminderTick(){
    had to be opened): that day, and the item's details. */
 function openReminderTarget(d){
   if(!d) return;
+  if(d.kind === 'finance-debt' || d.kind === 'finance'){
+    const index = deskKeys().indexOf('financeDesktop');
+    if(index >= 0){ state.activeDesktopIndex = index; state.menuPanelOpen = false; render(); }
+    return;
+  }
   if(d.kind === 'notice'){ state.menuPanelOpen = true; state.menuSubView = 'notices'; noticeList = null; render(); return; } // a message from the team
   if(d.date && /^\d{4}-\d{2}-\d{2}$/.test(d.date)){
     const day = parseDateKey(d.date);

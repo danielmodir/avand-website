@@ -602,6 +602,65 @@ function tj_migrate(PDO $db): void {
         )$tail");
         $db->exec('INSERT INTO tj_schema (version) VALUES (32)');
     }
+    if ($v < 33) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_debts (
+            id $id, user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL,
+            kind VARCHAR(10) NOT NULL, person VARCHAR(100) NOT NULL, subject VARCHAR(160) NOT NULL,
+            principal_toman BIGINT NOT NULL, due_date DATE NULL, remind SMALLINT NOT NULL,
+            friend_id CHAR(32) NULL, UNIQUE(user_id,client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            CHECK (principal_toman > 0)
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_debt_settlements (
+            id $id, debt_id $fk NOT NULL, transaction_id $fk NOT NULL UNIQUE,
+            FOREIGN KEY (debt_id) REFERENCES tj_finance_debts(id) ON DELETE CASCADE,
+            FOREIGN KEY (transaction_id) REFERENCES tj_finance_transactions(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (33)');
+    }
+    if ($v < 34) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_savings_goals (
+            id $id, user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL,
+            name VARCHAR(100) NOT NULL, target_toman BIGINT NOT NULL,
+            UNIQUE (user_id, client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            CHECK (target_toman > 0)
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_savings_movements (
+            id $id, user_id $fk NOT NULL, request_id VARCHAR(80) NOT NULL, account_id $fk NOT NULL,
+            source_goal_id $fk NULL, destination_goal_id $fk NULL, amount_toman BIGINT NOT NULL,
+            created_at DATETIME NOT NULL,
+            UNIQUE (user_id, request_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (account_id) REFERENCES tj_finance_accounts(id) ON DELETE CASCADE,
+            FOREIGN KEY (source_goal_id) REFERENCES tj_finance_savings_goals(id) ON DELETE CASCADE,
+            FOREIGN KEY (destination_goal_id) REFERENCES tj_finance_savings_goals(id) ON DELETE CASCADE,
+            CHECK (amount_toman > 0)
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (34)');
+    }
+    if ($v < 35) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_recurrences (
+            id $id, user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL,
+            name VARCHAR(100) NOT NULL, kind VARCHAR(7) NOT NULL, amount_toman BIGINT NOT NULL,
+            account_id $fk NOT NULL, frequency VARCHAR(7) NOT NULL, start_date DATE NOT NULL,
+            end_date DATE NULL, reminder_time VARCHAR(5) NOT NULL, paused TINYINT NOT NULL DEFAULT 0,
+            revision INT NOT NULL DEFAULT 0,
+            UNIQUE (user_id, client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (account_id) REFERENCES tj_finance_accounts(id) ON DELETE CASCADE,
+            CHECK (amount_toman > 0)
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_recurrence_occurrences (
+            id $id, user_id $fk NOT NULL, schedule_id $fk NOT NULL, due_date DATE NOT NULL,
+            transaction_id $fk NOT NULL UNIQUE, linked TINYINT NOT NULL DEFAULT 0,
+            UNIQUE (schedule_id, due_date),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (schedule_id) REFERENCES tj_finance_recurrences(id) ON DELETE CASCADE,
+            FOREIGN KEY (transaction_id) REFERENCES tj_finance_transactions(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (35)');
+    }
 }
 
 /* data/articles/*.md: a front matter block (lang, slug, title, summary,

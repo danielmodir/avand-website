@@ -999,6 +999,7 @@ function upsert(arrKey, obj){
   if(left) groupCloud(() => Cloud.deleteGroupItem(left.groupId, left.id).then(() => gid ? Cloud.saveGroupItem(gid, kind, groupItemData(obj), obj.doneMode) : null));
   else if(gid) groupSaveItem(kind, obj);
   if(!gid) cloudSync(() => CLOUD_SAVE_BY_ARRKEY[arrKey](obj));
+  if(!gid && !prev && formDraft.academicLink) UniversityDesk.attach(formDraft.academicLink, obj.id);
   syncAndroidSchedule(false);
   syncPushSchedule(false);
 }

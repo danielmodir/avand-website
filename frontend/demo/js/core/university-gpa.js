@@ -15,7 +15,7 @@ const UniversityGpa = (function () {
         grade = transfer.grade;
       }
       total += credits;
-      const key = course.courseKey ? course.courseKey.toLowerCase() : course.id;
+      const key = course.courseKey ? 'key:' + course.courseKey.toLowerCase() : 'id:' + course.id;
       if (status === 'ongoing' && grade != null && rules.passMark != null)
         status = grade >= rules.passMark ? 'passed' : 'failed';
       if (status === 'passed' || status === 'equivalent') {
@@ -60,7 +60,7 @@ const UniversityGpa = (function () {
         const courses = data.courses.filter(c => c.termId === term.id);
         return { termId: term.id, ...metrics(courses, dossier.gpaRules, approved) };
       });
-      const courses = data.courses.filter(c => terms.some(t => t.id === c.termId));
+      const courses = terms.reduce((rows, t) => rows.concat(data.courses.filter(c => c.termId === t.id)), []);
       return { dossierId: dossier.id, ...metrics(courses, dossier.gpaRules, approved),
         terms: termRows, courses: courses };
     });
