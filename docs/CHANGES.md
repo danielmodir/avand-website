@@ -83,6 +83,8 @@ Update these with every change.
 
 ## Log (newest first)
 
+- 2026-11-30 — Marketing guide SEO (fa/en): updated titles, descriptions, WebPage metadata and guide sections on planning tasks and tracking recurring habits. Added links to the existing public today and calendar tools. Local Chrome checks passed for both languages at 360/1280 in light/dark. Production serves older logo/CSS markup, so the two-file deployment archive applies the copy changes to the live HTML. Production upload and Search Console measurement pending.
+
 - 2026-11-30 — phase-two continuation checkpoint. Added debt/receivable
   creation, partial settlement history, private friend selection, savings
   reservations and transfers, and recurring receipt/payment confirmation.
