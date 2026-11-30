@@ -71,8 +71,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-11-27.1 locally (not yet published; Pages remains
-  on 2026-11-26.1)
+- Demo asset version: 2026-11-30.1 at local HEAD `398d02d` (not published;
+  Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
 - Django latest migrations: core 0012, planning 0012, social 0005,
@@ -92,7 +92,13 @@ Update these with every change.
   creation from a course, weekly activity display and transcript summaries.
   Added finance-savings.js and finance-recurrences.js, PHP debt/savings/
   recurrence modules and finance migrations 0007–0010.
-  No new tests were run at the owner's explicit request.
+  Follow-up verification: Node 69/69 and Django 115/115 pass; Django
+  `makemigrations --check` reports pending finance migration drift for
+  `Card.client_id` / `finance_card_client_once`. Local browser smoke on
+  asset 2026-11-30.1 has no horizontal overflow at 360/1280 and no external
+  requests. Changes are committed as `398d02d` locally but not published.
+  Push was rejected by automatic review because it would export the full
+  commit, including backend finance/university code; see audit report.
   Remaining: full ledger reports, historical corrections and card UI/API
   parity, file import, academic per-session exception editing, private PDF,
   end-to-end verification, real Android SMS checks and release APK.
@@ -102,11 +108,10 @@ Update these with every change.
 
 - 2026-11-30 — published audit/demo smoke and favicon follow-up — Pages run
   45953752194 successfully published `d7df561` (product source `6939d1e`);
-  browser opened `/demo/` but exposed a root-host favicon 404. Local fix adds
-  the project-relative icon and bumps the demo asset version to 2026-11-27.1;
-  it is not yet pushed/deployed. Node remains 69/69. The shared worktree also
-  contains new uncommitted debt/savings/recurrence and university edits from
-  ongoing work; they were not staged or included in this release. Production
+  browser opened `/demo/` but exposed a root-host favicon 404. The project-
+  relative icon fix and asset bump were later included in local HEAD `398d02d`
+  at `2026-11-30.1`; this commit is not pushed/deployed. Node remains 69/69.
+  The current public release therefore still has the old favicon path. Production
   PHP/API/database and `master` were not changed.
 
 - 2026-11-27 — comprehensive Toojibee audit and demo status — added
