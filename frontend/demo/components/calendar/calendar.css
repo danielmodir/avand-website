@@ -325,33 +325,40 @@
 .cf-cell.weekend:not(.today) .day-cell-num, .week-row.weekend .wd,
 .weekday-header .weekend-label{ color:var(--danger); }
 
-@media (max-width:767px){
-  #page-home[data-density="compact"] .home-cal-widget:not(.home-cal-full){
-    position:sticky; top:var(--space-1); z-index:3;
-    margin:var(--space-2) var(--space-3);
-    padding:var(--space-1) var(--space-4) 0;
-    border:1px solid var(--edge-strong, var(--border)); border-radius:var(--radius-full);
-    background:var(--surface-solid, var(--card)); box-shadow:var(--shadow-soft-lg);
+/* Floating home calendar. The compact title straddles the outline. */
+@media (max-width:959px){
+  #page-home > .home-cal-widget:not(.home-cal-full){
+    position:relative; z-index:3; flex:0 0 auto;
+    margin:var(--space-4) var(--space-3);
+    padding:var(--space-3) var(--space-4);
+    border:1px solid var(--border); border-radius:var(--radius-xl);
+    background:transparent; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+    transition:padding .3s ease, border-radius .3s ease;
+  }
+  #page-home[data-density="compact"] > .home-cal-widget:not(.home-cal-full){
+    padding:0 var(--space-2); border-radius:var(--radius-full);
   }
   #page-home[data-density="compact"] .home-cal-topbar{
-    justify-content:flex-start; direction:rtl; gap:var(--space-1); height:20px; margin:0 var(--space-2);
+    position:absolute; top:-10px; right:var(--space-5);
+    height:20px; margin:0; padding:0; gap:0;
+    background:var(--bg); z-index:2;
   }
   #page-home[data-density="compact"] .home-cal-topbar .cal-label{
-    min-width:0; font-size:13px; line-height:20px; padding:0 var(--space-1);
-    animation:home-cal-title-in .28s ease-out;
+    min-width:0; font-size:12px; line-height:20px; padding:0 var(--space-1);
+    color:var(--text-muted);
   }
-  #page-home[data-density="compact"] .home-cal-topbar .cal-full-btn{
-    inset:auto auto 0 0; height:20px;
-  }
+  #page-home[data-density="compact"] .home-cal-topbar .cal-full-btn,
   #page-home[data-density="compact"] .weekday-header{ display:none; }
-  #page-home[data-density="compact"] #home-cal-grid .day-cell{ height:var(--space-6); aspect-ratio:auto; padding-block:0; --day-circle:28px; --day-circle-r:14px; }
-  #page-home[data-density="compact"] #home-cal-grid .day-cell.rng::before{ height:var(--day-circle); }
-  #page-home[data-density="compact"] .home-cal-handle{ padding:0; height:6px; }
-}
-@keyframes home-cal-title-in{
-  from{ transform:translate(-1.5rem, .25rem) scale(1.3); }
-  to{ transform:none; }
-}
-@media (prefers-reduced-motion:reduce){
-  #page-home[data-density="compact"] .home-cal-topbar .cal-label{ animation:none; }
+  #page-home[data-density="compact"] #home-cal-grid{ gap:4px; }
+  #page-home[data-density="compact"] #home-cal-grid .day-cell{
+    height:40px; aspect-ratio:auto; padding:0;
+    --day-circle:40px; --day-circle-r:20px;
+  }
+  #page-home[data-density="compact"] #home-cal-grid .day-cell.rng::before{ height:40px; }
+  #page-home[data-density="compact"] .day-cell.selected .day-cell-bg{ box-shadow:none; }
+  #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-handle{
+    position:absolute; inset-inline:var(--space-5); bottom:0;
+    height:var(--space-2); padding:0; z-index:1;
+  }
 }

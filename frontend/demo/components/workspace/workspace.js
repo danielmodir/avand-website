@@ -211,7 +211,6 @@ function renderDesktops(d, data){
         || UniversityDesk.visibleInPlanning('task', task.id));
       return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
-      ${pref('planningDaySummary') ? renderDayStatsCard(shownTasks, [], shownEvents, d) : ''}
       ${renderItemSections(shownTasks, [], shownEvents, d)}
     ` };
     }
@@ -383,82 +382,6 @@ function attachDesktopPager(){
       setTimeout(() => { navigating = false; }, 350);
     }, 60);
   }, { passive:false });
-}
-
-/* Small dashboard-style stat card: a progress ring for the day's overall
-   completion + a 3-line breakdown. Numbers animate in on every render via
-   animateDayStats() (called from render()), not just on first paint. */
-const STAT_RING_CIRC = 2 * Math.PI * 42;
-
-/* The planning card counts tasks only; habits have their own desk. */
-function dayStats(d){
-  const key = dateKey(d);
-  const { tasks } = itemsForDate(d);
-  const doneTasks = tasks.filter(x => taskStatusOn(x, key) === 'done').length;
-  return {
-    tasks, doneTasks,
-    pct: tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0,
-    taskFrac: tasks.length ? doneTasks / tasks.length : 0,
-  };
-}
-
-function renderDayStatsCard(tasks, habits, events, d){
-  const s = dayStats(d);
-  return `
-    <div class="stat-card" id="day-stat-card" data-pct="${s.pct}" data-task-frac="${s.taskFrac}">
-      <div class="stat-ring-wrap">
-        <svg viewBox="0 0 100 100" class="stat-ring">
-          <circle cx="50" cy="50" r="42" class="stat-ring-track"></circle>
-          <circle cx="50" cy="50" r="42" class="stat-ring-progress stat-ring-tasks" id="stat-ring-progress" stroke-dasharray="0 ${STAT_RING_CIRC}"></circle>
-        </svg>
-        <div class="stat-ring-label"><span id="stat-ring-pct">0%</span></div>
-      </div>
-      <div class="stat-mini-list">
-        <div class="stat-mini"><span class="stat-dot" style="background:var(--task-color)"></span>${t('tasks')} <b>${dig(s.doneTasks)}/${dig(tasks.length)}</b></div>
-        <div class="stat-mini"><span class="stat-dot" style="background:var(--event-color)"></span>${t('events')} <b>${dig(events.length)}</b></div>
-      </div>
-    </div>
-  `;
-}
-
-function animateDayStats(){
-  const card = document.getElementById('day-stat-card');
-  const ring = document.getElementById('stat-ring-progress');
-  const label = document.getElementById('stat-ring-pct');
-  if(!card || !ring || !label) return;
-  const pct = Number(card.dataset.pct) || 0;
-  const taskLen = STAT_RING_CIRC * (Number(card.dataset.taskFrac) || 0);
-  requestAnimationFrame(() => {
-    ring.style.strokeDasharray = `${taskLen} ${STAT_RING_CIRC}`;
-  });
-
-  const start = Number(label.dataset.animFrom || 0);
-  const duration = 500;
-  const t0 = performance.now();
-  function step(now){
-    const p = Math.min(1, (now - t0) / duration);
-    const val = Math.round(start + (pct - start) * p);
-    label.textContent = dig(val) + '%';
-    if(p < 1) requestAnimationFrame(step); else label.dataset.animFrom = pct;
-  }
-  requestAnimationFrame(step);
-}
-
-/* Recomputes and animates the stat card's ring/percentage and the
-   task mini-count in place, without touching any other DOM —
-   used after toggling a task/habit so the whole page never re-renders
-   just because a checkbox was tapped (see the toggle-task/habit/pin
-   action handlers). The card node persists, so animateDayStats() eases
-   from its current value instead of restarting from 0. */
-function updateDayStatsInPlace(){
-  const card = document.getElementById('day-stat-card');
-  if(!card) return;
-  const s = dayStats(state.homeDate);
-  card.dataset.pct = s.pct;
-  card.dataset.taskFrac = s.taskFrac;
-  animateDayStats();
-  const counts = card.querySelectorAll('.stat-mini b');
-  if(counts[0]) counts[0].textContent = `${dig(s.doneTasks)}/${dig(s.tasks.length)}`;
 }
 
 /* Expand/collapse the merged calendar widget — reversed from the old

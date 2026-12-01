@@ -705,7 +705,6 @@ function prefRow(key, label, sub){
 function renderPlanningSettings(){
   return `
     ${subHeader(t('planningSettings'))}
-    ${prefRow('planningDaySummary', 'prefDaySummary', 'prefDaySummarySub')}
     <div class="section-title">${t('itemColors')}</div>
     <div class="sub" style="margin:-6px 2px 10px 2px;">${t('itemColorsSub')}</div>
     ${[['task','tasks'], ['habit','habits']].map(([kind, label]) => { // events: a colour per event, in its form

@@ -364,7 +364,7 @@ function homeCalMetrics(){
   const clip = document.getElementById('home-cal-grid-clip');
   const grid = document.getElementById('home-cal-grid');
   if(!clip || !grid || !grid.children.length) return null;
-  const rowGap = 4;
+  const rowGap = parseFloat(getComputedStyle(grid).rowGap) || 0;
   const rowH = grid.children[0].getBoundingClientRect().height;
   const total = Math.ceil(grid.children.length / 7);
   const key = dateKey(state.homeDate);
@@ -537,7 +537,7 @@ function positionHomeCalGrid(){
   const clip = document.getElementById('home-cal-grid-clip');
   const grid = document.getElementById('home-cal-grid');
   if(!clip || !grid || !grid.children.length) return;
-  const rowGap = 4;
+  const rowGap = parseFloat(getComputedStyle(grid).rowGap) || 0;
   const rowH = grid.children[0].getBoundingClientRect().height;
   if(!rowH) return;
   const totalRows = Math.ceil(grid.children.length / 7);

@@ -71,7 +71,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-12-01.4 for toolbar CSS (not published;
+- Demo asset version: 2026-12-01.10 for calendar and planning UI (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -82,6 +82,14 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-01 — Fixed conflicting mobile calendar CSS and cache versions. Compact selection now fills the row height and month/year sit on the upper outline. Removed planning day-summary card, its renderer, update hooks and settings control.
+
+- 2026-12-01 — Home calendar: floating capsule in every density, compact title overlaid on the pill, selected date circle aligned to capsule edge. Mobile toolbar height increased by another 10%.
+
+- 2026-12-01 — Home calendar: keep compact, two-row and four-row views pill-shaped, with selected-day circle flush to the pill edge.
+
+- 2026-12-01 — Home calendar capsules: transparent compact card, muted month labels, hide expand control, and rounded expanded mobile card.
 
 - 2026-12-01 — Increase mobile toolbar height by 10% to 35.2px.
 

@@ -52,7 +52,6 @@ function selectDay(d){
   attachSwipeToDelete(home);
   positionHomeCalGrid();
   updateNav();
-  animateDayStats();
   if(periodViews().length){ startPeriodTipsRotator(); attachPeriodWheel(); }
   scheduleLocalSave();
   syncBackSteps();
@@ -161,7 +160,6 @@ function render(){
      measuring any earlier caught the previous month's (stale) height
      whenever a month change also changed the row count. */
   updateNav();
-  if(homeChanged) animateDayStats();
   if(menuChanged) wireMenuInteractivity();
   /* #period-tips lives in the میزکار pane (renderDesktops), not
      behind any menu navigation — it exists whenever the pane itself

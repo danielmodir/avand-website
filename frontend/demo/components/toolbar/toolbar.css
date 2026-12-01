@@ -163,9 +163,9 @@
     bottom:4px;
     bottom:calc(env(safe-area-inset-bottom, 0px) + 4px);
   }
-  .toolbar-avatar-btn{ width:29.2px; height:29.2px; margin:2px; }
-  .toolbar-admin-btn{ height:33.2px; margin-block:0; }
+  .toolbar-avatar-btn{ width:32.12px; height:32.12px; margin:2px; }
+  .toolbar-admin-btn{ height:36.52px; margin-block:0; }
   .toolbar-admin-btn svg{ width:16px; height:16px; }
-  .fab-add{ width:35.2px; height:35.2px; }
+  .fab-add{ width:38.72px; height:38.72px; }
   .fab-add svg{ width:18px; height:18px; }
 }

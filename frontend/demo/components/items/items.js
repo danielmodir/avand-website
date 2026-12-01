@@ -105,7 +105,6 @@ function itemTimeLabel(item){
    out, in place — no full render. */
 function refreshOverdueTasks(){
   state.tasks.forEach(syncTaskDom);
-  updateDayStatsInPlace();
 }
 
 function setTaskStatusOn(task, key, status){
@@ -410,7 +409,6 @@ function applyQuicksetState(cb, wantDone, markSkipped){
   } else return;
   syncAndroidSchedule(false);
   syncPushSchedule(false);
-  updateDayStatsInPlace();
 }
 
 function toggleSubtask(taskId, subId){
