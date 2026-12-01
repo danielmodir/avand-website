@@ -126,7 +126,7 @@
 }
 .search-bar-close:hover{ background:var(--primary-soft); color:var(--primary-text); }
 .search-bar-close:active{ transform:scale(.9); }
-.search-bar-close svg{ width:16px; height:16px; }
+.search-bar-close svg{ width:19px; height:19px; }
 
 .search-results{
   position:absolute; left:0; right:0; bottom:calc(100% + 10px); max-height:min(52vh, 380px); overflow-y:auto;
@@ -159,13 +159,10 @@
 }
 
 @media (max-width:959px){
-  .toolbar, .search-bar{
-    bottom:4px;
-    bottom:calc(env(safe-area-inset-bottom, 0px) + 4px);
-  }
-  .toolbar-avatar-btn{ width:32.12px; height:32.12px; margin:2px; }
-  .toolbar-admin-btn{ height:36.52px; margin-block:0; }
-  .toolbar-admin-btn svg{ width:16px; height:16px; }
-  .fab-add{ width:38.72px; height:38.72px; }
-  .fab-add svg{ width:18px; height:18px; }
+  .toolbar, .search-bar{ bottom:calc(env(safe-area-inset-bottom, 0px) + 4px); }
+  .toolbar-avatar-btn{ width:31.6px; height:31.6px; margin:4px; }
+  .toolbar-admin-btn{ height:35.2px; margin-block:2.2px; }
+  .toolbar-admin-btn svg{ width:18px; height:18px; }
+  .fab-add{ width:36.8px; height:36.8px; }
+  .fab-add svg{ width:20px; height:20px; }
 }

@@ -119,10 +119,10 @@ function deskKeys(){
   /* Planning is the main desk: always there for an account and always
      first, so signing in or opening the app lands on it (the owner's
      request, 2026-10-25). Guests only browse the calendar and occasions. */
-  if(!state.guest) keys.push('planning');
-  if(!state.guest) keys.push('habitsDesktop');
-  if(!state.guest) keys.push('financeDesktop');
-  if(!state.guest && typeof UniversityDesk !== 'undefined') keys.push('universityDesktop');
+  if(!state.guest && pref('planningDeskEnabled')) keys.push('planning');
+  if(!state.guest && pref('habitsDeskEnabled')) keys.push('habitsDesktop');
+  if(!state.guest && pref('financeDeskEnabled')) keys.push('financeDesktop');
+  if(!state.guest && pref('universityDeskEnabled') && typeof UniversityDesk !== 'undefined') keys.push('universityDesktop');
   if(pref('occasionsEnabled')) keys.push('occasionsDesktop');
   if(pref('groupsEnabled') && groupsAvailable()) keys.push('groupsDesktop'); // needs our API and an account
   if(periodViews().length) keys.push('periodDesktop'); // her own cycle and/or ones friends share with this person
@@ -234,34 +234,15 @@ function renderDesktops(d, data){
   state.activeDesktopIndex = Math.max(0, Math.min(state.activeDesktopIndex || 0, panes.length - 1));
   const activeKey = panes[state.activeDesktopIndex]?.key || 'workspace';
   syncPeriodDeskOnCalendar(activeKey);
-  const atStart = state.activeDesktopIndex <= 0;
-  const atEnd = state.activeDesktopIndex >= panes.length - 1;
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
-      <div class="desktop-box-topbar">
-        <button type="button" class="desk-full-btn" data-action="toggle-desk-full" aria-pressed="${!!state.deskFull}" aria-label="${t(state.deskFull ? 'deskExitFull' : 'deskFull')}" title="${t(state.deskFull ? 'deskExitFull' : 'deskFull')}">
-          ${state.deskFull
-            ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h2v7H4V9h3.6L3.3 4.7l1.4-1.4L9 7.6V4zm6 16h-2v-7h7v2h-3.6l4.3 4.3-1.4 1.4-4.3-4.3V20z"/></svg>'
-            : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h7v2H7.4l4.3 4.3-1.4 1.4L6 7.4V11H4V4zm16 16h-7v-2h3.6l-4.3-4.3 1.4-1.4 4.3 4.3V13h2v7z"/></svg>'}
-        </button>
-        <div class="desktop-box-title-group">
-          <button type="button" class="desktop-nav-arrow ${atStart?'disabled':''}" data-action="desktop-step" data-dir="-1" aria-label="${t('prev')}">${ICONS.chevronLeft}</button>
-          <div class="desktop-box-title" id="desktop-box-title" data-action="toggle-desktop-title-menu">${t(activeKey)}</div>
-          <button type="button" class="desktop-nav-arrow ${atEnd?'disabled':''}" data-action="desktop-step" data-dir="1" aria-label="${t('next')}">${ICONS.chevronRight}</button>
-          ${state.desktopTitleMenuOpen ? `
-            <div class="cal-dropdown" id="desktop-title-menu" style="top:calc(100% + 6px);">
-              ${panes.map((p,i) => `<div class="cal-dropdown-item ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}">${t(p.key)}</div>`).join('')}
-            </div>
-          ` : ''}
-        </div>
-      </div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
           ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}">${p.html}</div>`).join('')}
         </div>
       </div>
-      <div class="desktop-dots" id="desktop-dots">
+      <div class="desktop-dots" id="desktop-dots" hidden aria-hidden="true" style="display:none">
         ${panes.map((p,i) => `<span class="${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-label="${t(p.key)}"></span>`).join('')}
       </div>
     </div>

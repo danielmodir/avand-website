@@ -509,18 +509,22 @@ function renderAdminPanel(){
       <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-planning" aria-label="${t('planningSettings')}">${ICONS.gearIcon}</button>
       <div class="desktop-manage-title">${t('planning')}</div>
       <div class="desktop-manage-desc">${t('planningDesktopSub')}</div>
+<div class="switch ${pref('planningDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="planningDeskEnabled"><div class="knob"></div></div>
     </div>
     <div class="desktop-manage-card">
       <div class="desktop-manage-title">${t('habitsDesktop')}</div>
       <div class="desktop-manage-desc">${t('habitsDesktopSub')}</div>
+<div class="switch ${pref('habitsDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="habitsDeskEnabled"><div class="knob"></div></div>
     </div>
     <div class="desktop-manage-card">
       <div class="desktop-manage-title">${t('financeDesktop')}</div>
       <div class="desktop-manage-desc">${t('financeDesktopSub')}</div>
+<div class="switch ${pref('financeDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="financeDeskEnabled"><div class="knob"></div></div>
     </div>
     <div class="desktop-manage-card">
       <div class="desktop-manage-title">${t('universityDesktop')}</div>
       <div class="desktop-manage-desc">${t('universityDesktopSub')}</div>
+<div class="switch ${pref('universityDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="universityDeskEnabled"><div class="knob"></div></div>
     </div>
     ${Cloud.supportsGroups && !REAL_LOGIN_DISABLED ? `
       <div class="desktop-manage-card">
@@ -965,6 +969,8 @@ function updateNav(){
   fab.innerHTML = inStoreOrAdmin ? ICONS.calendarIcon
     : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"/></svg>';
 
+  const friendsBtn = document.getElementById('toolbar-friends-btn');
+  if(friendsBtn){ friendsBtn.setAttribute('aria-label', t('connections')); friendsBtn.title = t('connections'); }
   const searchBtn = document.getElementById('toolbar-search-btn');
   if(searchBtn){ searchBtn.setAttribute('aria-label', t('searchLabel')); searchBtn.title = t('searchLabel'); }
 

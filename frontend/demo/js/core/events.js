@@ -412,6 +412,14 @@ document.getElementById('device').addEventListener('click', (e) => {
     render();
     return;
   }
+  if(action === 'toggle-desk-enabled'){
+    const key = el.dataset.key;
+    if(!['planningDeskEnabled','habitsDeskEnabled','financeDeskEnabled','universityDeskEnabled'].includes(key)) return;
+    setPref(key, !pref(key));
+    state.activeDesktopIndex = 0;
+    render();
+    return;
+  }
   if(action === 'toggle-occasions-enabled'){
     setPref('occasionsEnabled', !pref('occasionsEnabled'));
     state.activeDesktopIndex = 0;

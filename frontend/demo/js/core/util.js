@@ -7,6 +7,7 @@ const DEFAULT_PREFS = {
   weekendSunday:false, weekendMonday:false, weekendTuesday:false, weekendWednesday:false,
   weekendThursday:false, weekendFriday:false, weekendSaturday:false,
   planningDaySummary: true, planningCalendarDots: true, planningShowEvents: true, planningShowHabits: true,
+  planningDeskEnabled:true, habitsDeskEnabled:true, financeDeskEnabled:true, universityDeskEnabled:true,
   habitDeskView: 'daily',
   occasionsEnabled: true, occasionsJalali: true, occasionsHijri: true, occasionsGregorian: true,
   occasionsHolidaysOnly: false, occasionsMarkHolidays: true, occasionsShowEvents: true,

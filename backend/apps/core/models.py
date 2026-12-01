@@ -345,6 +345,10 @@ class UserSettings(models.Model):
         "occasions_show_events": True,      # my events under the occasions
         "occasion_reminders": {},            # opt-in per-rule plans, no reminders by default
         "notify_overdue": True,             # a reminder when a task turns "not done"
+        "planning_desk_enabled": True,
+        "habits_desk_enabled": True,
+        "finance_desk_enabled": True,
+        "university_desk_enabled": True,
         "groups_enabled": True,             # the Group planning desktop
         "ongoing_notification": True,       # Android app: today's date and what's left, always in the notification shade
         "invite_approve": False,            # invite-link openers send a request instead of becoming friends at once
