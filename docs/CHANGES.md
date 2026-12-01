@@ -71,7 +71,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-12-01.18 for calendar CSS (not published;
+- Demo asset version: 2026-12-01.19 for calendar CSS (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -82,6 +82,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-01 — Reduce compact calendar selection diameter 10% from its current size, from 45.38592px to 40.847328px.
 
 - 2026-12-01 — Increase compact calendar selection diameter 20% from its current size, from 37.8216px to 45.38592px.
 
