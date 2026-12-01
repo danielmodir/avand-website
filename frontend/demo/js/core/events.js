@@ -223,7 +223,18 @@ document.getElementById('device').addEventListener('click', (e) => {
     if(state.menuPanelOpen && state.menuSubView === (el.dataset.sub || null)){
       state.menuPanelOpen = false; render(); return;
     }
+    const panel = document.getElementById('page-menu');
+    const iconRect = el.getBoundingClientRect();
+    const parentRect = panel.offsetParent.getBoundingClientRect();
+    panel.style.setProperty('--menu-origin-x', (iconRect.left + iconRect.width / 2 - parentRect.left - panel.offsetLeft) + 'px');
+    panel.style.setProperty('--menu-origin-y', (iconRect.top + iconRect.height / 2 - parentRect.top - panel.offsetTop) + 'px');
+    const wasOpen = state.menuPanelOpen;
     state.menuSubView = el.dataset.sub || null; state.menuPanelOpen = true; render();
+    if(wasOpen && panel.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      panel.getAnimations().forEach(animation => animation.cancel());
+      panel.animate([{ transform:'scale(.06)', opacity:0 }, { transform:'scale(1)', opacity:1 }],
+        { duration:360, easing:'cubic-bezier(.22,1,.36,1)' });
+    }
     if(state.menuSubView === 'friends') refreshConnections();
     return;
   }
