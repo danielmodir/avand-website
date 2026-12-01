@@ -173,3 +173,9 @@
 .occ-share-row{ flex-wrap:wrap; gap:8px; }
 .share-card-btn{ display:inline-flex; align-items:center; gap:6px; min-height:44px; }
 .share-card-btn svg{ width:16px; height:16px; }
+
+.workspace-caption{
+  flex:0 0 auto; text-align:right; color:var(--text-muted);
+  font-size:12px; font-weight:500; line-height:1.6;
+  padding:0 var(--space-3) var(--space-2);
+}

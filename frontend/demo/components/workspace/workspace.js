@@ -237,6 +237,7 @@ function renderDesktops(d, data){
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
+      <div class="workspace-caption" id="desktop-box-title" aria-live="polite">${t(activeKey)}</div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
           ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}">${p.html}</div>`).join('')}

@@ -71,7 +71,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-12-01.24 for demo assets and HTML partials (not published;
+- Demo asset version: 2026-12-01.25 for demo assets and HTML partials (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -82,6 +82,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-01 — Add muted active workspace caption below calendar; update on swipe. Reduce mobile toolbar height by 7% to 48.36px. Friends back closes to workspace (including browser/Android back chain). Keep calendar corner radius fixed at 32px throughout expansion, preserving the original endpoints without radius morphing. Workspace caption is right-aligned.
 
 - 2026-12-01 — Restore original mobile toolbar size: 52px pill, 40px avatar, 44px circular buttons, 46px workspace picker. Raise picker list to clear the larger button.
 

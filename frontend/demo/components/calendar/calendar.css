@@ -334,10 +334,10 @@
     border:2px solid var(--border); border-radius:var(--radius-xl);
     background:transparent; box-shadow:none;
     -webkit-backdrop-filter:none; backdrop-filter:none;
-    transition:padding .3s ease, border-radius .3s ease;
+    transition:padding .3s ease;
   }
   #page-home[data-density="compact"] > .home-cal-widget:not(.home-cal-full){
-    padding:0 var(--space-2); border-radius:var(--radius-full);
+    padding:0 var(--space-2); border-radius:var(--radius-xl);
   }
   #page-home[data-density="compact"] .home-cal-topbar{
     position:absolute; top:-10px; right:var(--space-5);

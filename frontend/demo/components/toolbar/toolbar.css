@@ -160,10 +160,10 @@
 
 @media (max-width:959px){
   .toolbar, .search-bar{ bottom:calc(env(safe-area-inset-bottom, 0px) + 4px); }
-  .toolbar-avatar-btn{ width:40px; height:40px; margin:5px; }
-  .toolbar-admin-btn{ width:44px; height:44px; flex:0 0 auto; margin:3px; padding:0; }
+  .toolbar-avatar-btn{ width:37.06px; height:37.06px; margin:4.65px; }
+  .toolbar-admin-btn{ width:40.92px; height:40.92px; flex:0 0 auto; margin:2.72px; padding:0; }
   .toolbar-admin-btn svg{ width:19px; height:19px; }
-  .fab-add{ width:46px; height:46px; }
+  .fab-add{ width:42.78px; height:42.78px; }
   .fab-add svg{ width:20px; height:20px; }
 }
 .fab-add.active svg{ transform:rotate(180deg); }
