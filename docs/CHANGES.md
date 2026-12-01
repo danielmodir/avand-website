@@ -71,7 +71,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-12-01.2 for toolbar CSS (not published;
+- Demo asset version: 2026-12-01.4 for toolbar CSS (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -82,6 +82,10 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-01 — Increase mobile toolbar height by 10% to 35.2px.
+
+- 2026-12-01 — Compact home calendar: inset sticky capsule with grouped date labels and a selection circle sized for the one-week row.
 
 - 2026-12-01 — Mobile toolbar: reduce its height to 32px and align it and its search field just above the bottom safe area.
 

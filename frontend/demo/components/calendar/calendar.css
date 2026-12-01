@@ -327,20 +327,25 @@
 
 @media (max-width:767px){
   #page-home[data-density="compact"] .home-cal-widget:not(.home-cal-full){
-    padding-block:0;
+    position:sticky; top:var(--space-1); z-index:3;
+    margin:var(--space-2) var(--space-3);
+    padding:var(--space-1) var(--space-4) 0;
+    border:1px solid var(--edge-strong, var(--border)); border-radius:var(--radius-full);
+    background:var(--surface-solid, var(--card)); box-shadow:var(--shadow-soft-lg);
   }
   #page-home[data-density="compact"] .home-cal-topbar{
-    justify-content:flex-start; direction:rtl; gap:0; height:20px; margin:0;
+    justify-content:flex-start; direction:rtl; gap:var(--space-1); height:20px; margin:0 var(--space-2);
   }
   #page-home[data-density="compact"] .home-cal-topbar .cal-label{
-    font-size:13px; line-height:20px; padding:0 4px;
+    min-width:0; font-size:13px; line-height:20px; padding:0 var(--space-1);
     animation:home-cal-title-in .28s ease-out;
   }
   #page-home[data-density="compact"] .home-cal-topbar .cal-full-btn{
     inset:auto auto 0 0; height:20px;
   }
   #page-home[data-density="compact"] .weekday-header{ display:none; }
-  #page-home[data-density="compact"] #home-cal-grid .day-cell{ height:30px; aspect-ratio:auto; padding-block:0; }
+  #page-home[data-density="compact"] #home-cal-grid .day-cell{ height:var(--space-6); aspect-ratio:auto; padding-block:0; --day-circle:28px; --day-circle-r:14px; }
+  #page-home[data-density="compact"] #home-cal-grid .day-cell.rng::before{ height:var(--day-circle); }
   #page-home[data-density="compact"] .home-cal-handle{ padding:0; height:6px; }
 }
 @keyframes home-cal-title-in{
