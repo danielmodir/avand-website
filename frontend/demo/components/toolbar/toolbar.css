@@ -157,3 +157,15 @@
 @media (prefers-reduced-motion:reduce){
   .search-bar, .search-results, .toolbar > *{ transition:opacity .15s ease !important; }
 }
+
+@media (max-width:959px){
+  .toolbar, .search-bar{
+    bottom:4px;
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 4px);
+  }
+  .toolbar-avatar-btn{ width:26px; height:26px; margin:2px; }
+  .toolbar-admin-btn{ height:30px; margin-block:0; }
+  .toolbar-admin-btn svg{ width:16px; height:16px; }
+  .fab-add{ width:32px; height:32px; }
+  .fab-add svg{ width:18px; height:18px; }
+}
