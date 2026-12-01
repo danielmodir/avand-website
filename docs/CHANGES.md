@@ -71,7 +71,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-11-30.1 at local HEAD `398d02d` (not published;
+- Demo asset version: 2026-12-01.1 for calendar CSS (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -82,6 +82,10 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-01 — Home calendar: invisible resize grip and a shorter mobile one-week strip with animated month and year at the upper right.
+
+- 2026-12-01 — Marketing sitemap: list previous and next Jalali years in both languages, compute rollover in Tehran and omit unverified daily modification dates on evergreen tools and month pages. PHP lint and isolated sitemap generation checked. Production deployment pending.
 
 - 2026-11-30 — Marketing guide SEO (fa/en): updated titles, descriptions, WebPage metadata and guide sections on planning tasks and tracking recurring habits. Added links to the existing public today and calendar tools. Local Chrome checks passed for both languages at 360/1280 in light/dark. Production serves older logo/CSS markup, so the two-file deployment archive applies the copy changes to the live HTML. Production upload and Search Console measurement pending.
 

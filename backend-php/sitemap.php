@@ -1,6 +1,6 @@
 <?php
 /* /sitemap.xml on the live host: the static sitemap.xml (the fixed pages)
- * plus the pages the server makes — "today's date" (changes daily) and
+ * plus the pages the server makes â€” "today's date" (changes daily) and
  * every published article. */
 declare(strict_types=1);
 
@@ -18,7 +18,8 @@ $pair = function (string $fa, string $en) use ($base, $e): string {
          . '    <xhtml:link rel="alternate" hreflang="fa" href="' . $e($base . $fa) . '"/>' . "\n";
 };
 
-$today = (new DateTime('now', new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+$now = new DateTimeImmutable('now', new DateTimeZone('Asia/Tehran'));
+$today = $now->format('Y-m-d');
 $extra = '';
 foreach (['fa', 'en'] as $l) {
     $extra .= "  <url>\n    <loc>$base/$l/today/</loc>\n    <lastmod>$today</lastmod>\n    <changefreq>daily</changefreq>\n"
@@ -33,14 +34,15 @@ $tools = ['/convert/' => 'monthly', '/world-clock/' => 'monthly', '/calendar/mon
 foreach (['farvardin', 'ordibehesht', 'khordad', 'tir', 'mordad', 'shahrivar', 'mehr', 'aban', 'azar', 'dey', 'bahman', 'esfand'] as $mo) $tools["/calendar/$mo/"] = 'weekly';
 foreach (['fa', 'en'] as $l) {
     foreach ($tools as $p => $freq) {
-        $extra .= "  <url>\n    <loc>$base/$l$p</loc>\n    <lastmod>$today</lastmod>\n    <changefreq>$freq</changefreq>\n" . $pair("/fa$p", "/en$p") . "  </url>\n";
+        $extra .= "  <url>\n    <loc>$base/$l$p</loc>\n    <changefreq>$freq</changefreq>\n" . $pair("/fa$p", "/en$p") . "  </url>\n";
     }
 }
 require_once __DIR__ . '/lib/dates.php';
-[$jyNow] = tj_jalali((int)date('Y'), (int)date('n'), (int)date('j'));
-foreach (['fa', 'en'] as $l) {
-    $y = $jyNow + 1;
-    $extra .= "  <url>\n    <loc>$base/$l/calendar/$y/</loc>\n" . $pair("/fa/calendar/$y/", "/en/calendar/$y/") . "  </url>\n";
+[$jyNow] = tj_jalali((int)$now->format('Y'), (int)$now->format('n'), (int)$now->format('j'));
+foreach ([$jyNow - 1, $jyNow + 1] as $y) {
+    foreach (['fa', 'en'] as $l) {
+        $extra .= "  <url>\n    <loc>$base/$l/calendar/$y/</loc>\n" . $pair("/fa/calendar/$y/", "/en/calendar/$y/") . "  </url>\n";
+    }
 }
 try {
     foreach (['fa', 'en'] as $l) {
