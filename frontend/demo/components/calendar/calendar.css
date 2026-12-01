@@ -353,9 +353,9 @@
   #page-home[data-density="compact"] #home-cal-grid{ gap:4px; }
   #page-home[data-density="compact"] #home-cal-grid .day-cell{
     height:58.53px; aspect-ratio:auto; padding:0;
-    --day-circle:52.53px; --day-circle-r:26.265px;
+    --day-circle:47.277px; --day-circle-r:23.6385px;
   }
-  #page-home[data-density="compact"] #home-cal-grid .day-cell.rng::before{ height:52.53px; }
+  #page-home[data-density="compact"] #home-cal-grid .day-cell.rng::before{ height:47.277px; }
   #page-home[data-density="compact"] .day-cell.selected .day-cell-bg{
     box-shadow:inset 0 1px 2px color-mix(in srgb, var(--on-primary) 24%, transparent), var(--shadow-soft-sm);
     border:1px solid color-mix(in srgb, var(--on-primary) 12%, transparent);
