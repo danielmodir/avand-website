@@ -364,5 +364,5 @@
 }
 @media (max-width:959px){
   #page-home{ background:var(--surface-solid); }
-  #page-home > .desktop-box{ background:var(--surface-solid); }
+  #page-home > .desktop-box{ background:var(--surface-solid); border-top:0; box-shadow:none; }
 }

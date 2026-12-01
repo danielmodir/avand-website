@@ -13,7 +13,7 @@
    header — those stay out for now. */
 .app-banner{
   position:relative; flex:0 0 auto; z-index:30; margin:14px 14px 10px 14px;
-  aspect-ratio:13.3/1; border-radius:24px; overflow:hidden;
+  aspect-ratio:16.625/1; border-radius:24px; overflow:hidden;
   background:var(--primary);
   display:flex; align-items:center; gap:8px; padding:0 14px;
   box-shadow:0 8px 20px rgba(0,0,0,0.35);
@@ -41,8 +41,8 @@
    since it's touching the device edge there) instead of floating with
    a margin like desktop — only the bottom stays separated/rounded. */
 @media (max-width:600px){
-/* 20% taller than the earlier 6.7:1 (6.7 / 1.2 ≈ 5.58), at the repo owner's request. */
-.app-banner{ aspect-ratio:5.58/1; margin:0 0 10px 0; border-radius:0 0 24px 24px; }
+/* Height reduced by 20% from the previous 5.58:1 mobile banner. */
+.app-banner{ aspect-ratio:6.975/1; margin:0 0 10px 0; border-radius:0 0 24px 24px; }
 }
 /* Sign-in button for signed-out guests, at the far end from the logo. */
 .app-banner-auth{
