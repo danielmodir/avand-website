@@ -71,7 +71,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-12-01.11 for calendar CSS (not published;
+- Demo asset version: 2026-12-01.12 for calendar CSS and selection animation (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -82,6 +82,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-01 — Match mobile calendar surroundings to workspace surface. Increase compact row 5% to 44.1px with a 42.1px selection circle (1px vertical inset). Animate selection travel between dates, respecting reduced motion.
 
 - 2026-12-01 — Increase compact calendar row and selection circle from 40px to 42px (+5%).
 
