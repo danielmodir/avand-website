@@ -947,7 +947,10 @@ function updateNav(){
   }
   document.getElementById('fab-add').classList.toggle('active', state.navExpanded);
   document.getElementById('fab-menu').classList.toggle('show', state.navExpanded);
-  document.getElementById('fab-menu').classList.toggle('labels-hidden', !state.settings.showAddMenuLabels);
+  const deskMenu = document.getElementById('fab-menu');
+  deskMenu.classList.remove('labels-hidden');
+  deskMenu.setAttribute('aria-hidden', String(!state.navExpanded));
+  deskMenu.innerHTML = deskKeys().map((key, i) => '<button type="button" class="nav-add-item" data-action="goto-desktop" data-i="' + i + '" aria-pressed="' + (i === state.activeDesktopIndex) + '"><span>' + t(key) + '</span></button>').join('');
 
   const avatarBtn = document.getElementById('toolbar-avatar-btn');
   if(state.profile.photo){
@@ -959,16 +962,11 @@ function updateNav(){
   }
   noteSignedInForLanding();
 
-  /* Mobile-only: '+' doesn't make sense while browsing Store/Management
-     (reached via the capsule next to this same button), so it swaps to a
-     "back to today" control there instead of opening the add-menu — see
-     the click handler in initFabAndMenuInteractions() for the behavior. */
   const fab = document.getElementById('fab-add');
-  const inStoreOrAdmin = state.menuPanelOpen && (state.menuSubView === 'store' || state.menuSubView === 'admin');
-  fab.setAttribute('aria-label', inStoreOrAdmin ? t('calendar') : t('add'));
-  fab.innerHTML = inStoreOrAdmin ? ICONS.calendarIcon
-    : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"/></svg>';
-
+  fab.setAttribute('aria-label', t('workspace'));
+  fab.setAttribute('aria-expanded', String(state.navExpanded));
+  fab.setAttribute('aria-controls', 'fab-menu');
+  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m5 8 7 8 7-8H5z"/></svg>';
   const friendsBtn = document.getElementById('toolbar-friends-btn');
   if(friendsBtn){ friendsBtn.setAttribute('aria-label', t('connections')); friendsBtn.title = t('connections'); }
   const searchBtn = document.getElementById('toolbar-search-btn');
@@ -1023,18 +1021,13 @@ function updateNav(){
     fabMenu.style.top = (addRect.top + addRect.height / 2) + 'px';
     fabMenu.style.left = '';
   } else {
-    fabMenu.style.left = (addRect.left + addRect.width / 2) + 'px';
+    fabMenu.style.left = '';
     fabMenu.style.top = '';
   }
 }
 
 function initFabAndMenuInteractions(){
   document.getElementById('fab-add').addEventListener('click', () => {
-    if(state.guest) return; // the delegated click handler opens sign-in instead
-    if(state.menuPanelOpen && (state.menuSubView === 'store' || state.menuSubView === 'admin')){
-      state.menuPanelOpen = false; render();
-      return;
-    }
     /* The person stays on whatever desk they're on (no jump to planning),
        and nothing else is redrawn: only the button and its menu change,
        so the open/close animation runs smoothly (toolbar.css). */

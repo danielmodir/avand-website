@@ -166,3 +166,17 @@
   .fab-add{ width:36.8px; height:36.8px; }
   .fab-add svg{ width:20px; height:20px; }
 }
+.fab-add.active svg{ transform:rotate(180deg); }
+.fab-menu{ max-height:60vh; overflow-y:auto; }
+.fab-menu .nav-add-item{ justify-content:center; font:inherit; }
+.fab-menu .nav-add-item[aria-pressed="true"]{ border-color:var(--primary); background:var(--primary-soft); }
+@media (max-width:959px){
+  .toolbar{ left:0; right:0; transform:none; justify-content:center; }
+  .toolbar .fab-add{ position:absolute; right:var(--space-4); }
+  .fab-menu, .fab-menu.show{
+    position:fixed; right:var(--space-4); left:auto;
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 52px);
+    transform:translateY(0);
+  }
+  .fab-menu:not(.show){ transform:translateY(var(--space-2)); }
+}
