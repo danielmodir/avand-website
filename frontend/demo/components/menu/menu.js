@@ -966,7 +966,7 @@ function updateNav(){
   fab.setAttribute('aria-label', t('workspace'));
   fab.setAttribute('aria-expanded', String(state.navExpanded));
   fab.setAttribute('aria-controls', 'fab-menu');
-  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m5 8 7 8 7-8H5z"/></svg>';
+  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   const friendsBtn = document.getElementById('toolbar-friends-btn');
   if(friendsBtn){ friendsBtn.setAttribute('aria-label', t('connections')); friendsBtn.title = t('connections'); }
   const searchBtn = document.getElementById('toolbar-search-btn');
