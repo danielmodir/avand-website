@@ -352,10 +352,10 @@
   #page-home[data-density="compact"] .weekday-header{ display:none; }
   #page-home[data-density="compact"] #home-cal-grid{ gap:4px; }
   #page-home[data-density="compact"] #home-cal-grid .day-cell{
-    height:40px; aspect-ratio:auto; padding:0;
-    --day-circle:40px; --day-circle-r:20px;
+    height:42px; aspect-ratio:auto; padding:0;
+    --day-circle:42px; --day-circle-r:21px;
   }
-  #page-home[data-density="compact"] #home-cal-grid .day-cell.rng::before{ height:40px; }
+  #page-home[data-density="compact"] #home-cal-grid .day-cell.rng::before{ height:42px; }
   #page-home[data-density="compact"] .day-cell.selected .day-cell-bg{ box-shadow:none; }
   #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-handle{
     position:absolute; inset-inline:var(--space-5); bottom:0;
