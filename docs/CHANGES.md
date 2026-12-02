@@ -71,6 +71,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
+- Workspace CSS: 2026-12-02.19.
+
 - Workspace and menu scripts: 2026-12-02.17.
 
 - Demo asset version: 2026-12-02.16 for demo assets and HTML partials (not published;
@@ -84,6 +86,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-02 — Align the task-add plus button to the right edge of the To-do list workspace.
 
 - 2026-12-02 — Temporarily disable the University desk in navigation, desk management and main-desk selection. Restore with UNIVERSITY_DESK_AVAILABLE in workspace.js. Existing records and preferences are preserved.
 
