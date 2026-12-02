@@ -106,11 +106,6 @@ document.getElementById('device').addEventListener('click', (e) => {
 
   if(action === 'open-popup'){ openPopup(el.dataset.type, el, null); return; }
   if(action === 'view-item'){ openItemDetails(el.dataset.type, el.dataset.id, el); return; } // tap: details first (popup.js)
-  if(action === 'habit-cal-select'){ state.habitDeskSelectedId = el.dataset.id; render(); return; }
-  if(action === 'habit-cal-mode'){
-    if(['daily','weekly','monthly'].includes(el.dataset.mode)){ setPref('habitDeskView', el.dataset.mode); render(); }
-    return;
-  }
   if(action === 'finance-unlock'){
     FinanceDesk.unlock(document.getElementById('finance-passphrase')?.value || ''); return;
   }

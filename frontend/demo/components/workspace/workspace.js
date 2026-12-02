@@ -133,71 +133,12 @@ function deskKeys(){
 }
 
 function renderHabitDesk(d, todayHabits){
-  const all = state.habits || [];
-  if(!all.length) return '';
-  const selected = all.find(h => h.id === state.habitDeskSelectedId);
-  const mode = (state.settings.prefs || {}).habitDeskView || 'daily';
+  if(!todayHabits.length) return '';
   return `<section class="habit-desk">
-    ${todayHabits.length ? `<div class="section-title">${t('habitsToday')} <span class="count">${dig(todayHabits.length)}</span></div>${todayHabits.map(h => habitRow(h, d)).join('')}` : ''}
-    <div class="section-title">${t('allHabits')} <span class="count">${dig(all.length)}</span></div>
-    ${all.length ? `<div class="habit-desk-list">${all.map(h => {
-      const stats = habitGoalStats(h, new Date());
-      const tracker = habitTracker(h);
-      const totalValue = tracker ? habitTotalValue(h,new Date()) : 0;
-      return `<div class="habit-desk-link">
-        <strong>${escapeHtml(h.title)}</strong>
-        <span>${t('habitCurrentStreak')} ${dig(stats.currentStreak)} · ${t('habitBestStreak')} ${dig(stats.bestStreak)}</span>
-        <span>${t('habitCurrentProgress')} ${dig(stats.current.done)}/${dig(stats.current.target)}${stats.successRate === null ? '' : ` · ${t('habitSuccessRate')} ${dig(Math.round(stats.successRate * 100))}%`}</span>
-        <span>${t('habitTotalDone')} ${dig(stats.totalDone)}${tracker ? ` · ${t(tracker.kind === 'timer' ? 'habitTotalDuration' : 'habitTotalCount')} ${dig(tracker.kind === 'timer' ? clockText(Math.round(totalValue)) : totalValue)}` : ''}</span>
-        <div class="habit-desk-actions">
-        <button type="button" class="btn btn-outline btn-small" data-action="view-item" data-type="habit" data-id="${escapeAttr(h.id)}">${t('details')}</button></div>
-      </div>`;
-    }).join('')}</div>` : `<div class="empty-hint">${t('noHabitsYet')}</div>`}
-    ${selected ? habitCalendarHtml(selected,d,mode) : ''}
+    <div class="section-title">${t('habitsToday')} <span class="count">${dig(todayHabits.length)}</span></div>
+    ${todayHabits.map(h => habitRow(h, d)).join('')}
   </section>`;
 }
-
-function habitCalendarHtml(h,d,mode){
-  const view = ['daily','weekly','monthly'].includes(mode) ? mode : 'daily';
-  const todayKey = dateKey(new Date());
-  let dates = [];
-  if(view === 'daily'){
-    const first = startOfWeek(d);
-    dates = Array.from({length:7},(_,i)=>addDays(first,i));
-  } else if(view === 'weekly'){
-    const first = startOfWeek(d);
-    dates = Array.from({length:5},(_,i)=>addDays(first,(i-4)*7));
-  } else {
-    let month = habitPeriodBounds(d,'monthly').start;
-    for(let i=0;i<5;i++) month = habitPeriodBounds(addDays(month,-1),'monthly').start;
-    for(let i=0;i<6;i++){
-      dates.push(month);
-      month = habitPeriodBounds(addDays(habitPeriodBounds(month,'monthly').end,1),'monthly').start;
-    }
-  }
-  const cells = dates.map(day => {
-    const key = dateKey(day);
-    if(view === 'daily'){
-      const required = key >= h.startDate && (!h.endDate || key <= h.endDate) && habitOccursOnDate(h,day);
-      const done = (h.completedDates || []).includes(key);
-      const partial = !done && Number(habitProgressMap(h)[key]) > 0;
-      const status = key > todayKey ? 'future' : !required ? 'off' : done ? 'done' : partial ? 'partial' : 'open';
-      return `<div class="habit-cal-cell ${status}" aria-label="${escapeAttr(dayLabel(day) + ': ' + t('habitCal'+status))}"><span>${dayLabel(day)}</span><b>${t('habitCal'+status)}</b></div>`;
-    }
-    const bounds = habitPeriodBounds(day,view);
-    const progress = habitCalendarProgress(h,view,day,new Date());
-    const status = key > todayKey ? 'future' : progress.required === 0 ? 'off' : progress.complete ? 'done' : progress.closed ? 'open' : 'partial';
-    const label = view === 'weekly' ? dayLabel(bounds.start) : displayMonthYear(bounds.start);
-    const amount = `${dig(progress.done)}/${dig(progress.target)}`;
-    return `<div class="habit-cal-cell ${status}" aria-label="${escapeAttr(label + ': ' + amount)}"><span>${label}</span><b>${amount}</b></div>`;
-  }).join('');
-  return `<section class="habit-calendar" data-mode="${view}"><div class="section-title">${t('habitProgressCalendar')}: ${escapeHtml(h.title)}</div>
-    <div class="habit-cal-tabs" role="group" aria-label="${escapeAttr(t('habitCalendarView'))}">
-      ${[['daily','day'],['weekly','week'],['monthly','month']].map(([value,label])=>`<button type="button" class="btn btn-small ${view===value?'btn-primary':'btn-outline'}" data-action="habit-cal-mode" data-mode="${value}" aria-pressed="${view===value}">${t(label)}</button>`).join('')}
-    </div><div class="habit-cal-grid">${cells}</div>
-  </section>`;
-}
-
 const MAIN_DESKS = { planning: 'planning', habits: 'habitsDesktop', finance: 'financeDesktop', university: 'universityDesktop', occasions: 'occasionsDesktop', groups: 'groupsDesktop', period: 'periodDesktop' };
 
 function renderDeskAddButton(type){
