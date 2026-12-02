@@ -71,7 +71,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-12-02.7 for demo assets and HTML partials (not published;
+- Demo asset version: 2026-12-02.8 for demo assets and HTML partials (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -82,6 +82,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-02 — Move calendar settings entry from Settings into a Calendar card alongside workspace cards in Management. Calendar has no enable switch. Back navigation returns to Management; existing calendar preferences and handlers are reused.
 
 - 2026-12-02 — Add matching plus actions for Habits and Occasions (habit/event forms). Hide empty habit groups. Remove password setup from Finance: generated web unlock secret is stored with sealed local data; legacy wallets migrate after successful password unlock without discarding records. Android retains Keystore access.
 

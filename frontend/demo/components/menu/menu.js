@@ -1,6 +1,6 @@
 const MENU_PARENT = {
   'profile': null, 'profile-edit': 'profile', 'ai-connect': 'profile', 'share': 'profile', 'about': 'profile', 'contact': 'profile', 'notices': 'profile', 'articles': 'profile', 'tutorials': 'profile', 'date-tools': 'profile', 'templates': 'profile', 'settings': 'profile', 'friends': null, 'store': null, 'admin': null,
-  'settings-general': 'settings', 'settings-calendar': 'settings', 'settings-backup': 'settings', 'settings-avandmenu': 'settings',
+  'settings-general': 'settings', 'settings-calendar': 'admin', 'settings-backup': 'settings', 'settings-avandmenu': 'settings',
   // Monthly-cycle settings live with the desks in Management (its gear), not in Settings.
   'settings-period': 'admin',
   'settings-planning': 'admin', 'settings-occasions': 'admin'
@@ -500,6 +500,10 @@ function renderAdminPanel(){
     <div class="sub" style="margin:-6px 2px 10px 2px;">${t('enabledDesktopsSub')}</div>
     <div class="desktop-manage-grid">
     <div class="desktop-manage-card">
+      <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-calendar" aria-label="${t('calendarSettings')}">${ICONS.gearIcon}</button>
+      <div class="desktop-manage-title">${t('calendar')}</div>
+    </div>
+    <div class="desktop-manage-card">
       <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-occasions" aria-label="${t('occasionsSettings')}">${ICONS.gearIcon}</button>
       <div class="desktop-manage-title">${t('occasionsDesktop')}</div>
       <div class="desktop-manage-desc">${t('occasionsDesktopSub')}</div>
@@ -616,7 +620,6 @@ function renderSettingsList(){
     ${subHeader(t('settings'))}
     <div class="menu-list">
       <div class="menu-item-row" data-action="menu-nav" data-sub="settings-general"><div class="menu-item-icon">${ICONS.gearIcon}</div><div class="menu-item-label">${t('generalSettings')}</div>${ICONS.chevronRightSmall}</div>
-      <div class="menu-item-row" data-action="menu-nav" data-sub="settings-calendar"><div class="menu-item-icon">${ICONS.calendarIcon}</div><div class="menu-item-label">${t('calendarSettings')}</div>${ICONS.chevronRightSmall}</div>
       <div class="menu-item-row" data-action="menu-nav" data-sub="settings-backup"><div class="menu-item-icon">${ICONS.shareIcon}</div><div class="menu-item-label">${t('backupTitle')}</div>${ICONS.chevronRightSmall}</div>
     </div>
   `;
