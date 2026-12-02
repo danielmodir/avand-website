@@ -149,7 +149,7 @@ function renderHabitDesk(d, todayHabits){
         <span>${t('habitCurrentStreak')} ${dig(stats.currentStreak)} · ${t('habitBestStreak')} ${dig(stats.bestStreak)}</span>
         <span>${t('habitCurrentProgress')} ${dig(stats.current.done)}/${dig(stats.current.target)}${stats.successRate === null ? '' : ` · ${t('habitSuccessRate')} ${dig(Math.round(stats.successRate * 100))}%`}</span>
         <span>${t('habitTotalDone')} ${dig(stats.totalDone)}${tracker ? ` · ${t(tracker.kind === 'timer' ? 'habitTotalDuration' : 'habitTotalCount')} ${dig(tracker.kind === 'timer' ? clockText(Math.round(totalValue)) : totalValue)}` : ''}</span>
-        <div class="habit-desk-actions"><button type="button" class="btn btn-outline btn-small" data-action="habit-cal-select" data-id="${escapeAttr(h.id)}">${t('habitProgressCalendar')}</button>
+        <div class="habit-desk-actions">
         <button type="button" class="btn btn-outline btn-small" data-action="view-item" data-type="habit" data-id="${escapeAttr(h.id)}">${t('details')}</button></div>
       </div>`;
     }).join('')}</div>` : `<div class="empty-hint">${t('noHabitsYet')}</div>`}
