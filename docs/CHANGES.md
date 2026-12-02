@@ -71,7 +71,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-12-02.11 for demo assets and HTML partials (not published;
+- Demo asset version: 2026-12-02.12 for demo assets and HTML partials (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -82,6 +82,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-02 — Calendar height follows workspace pull gestures with damped movement, then settles to the nearest size on release; cancellation restores the starting size. Increase settle animation to 650ms for softer wheel and touch transitions.
 
 - 2026-12-02 — Rename the Planning workspace to To-do list / فهرست کارها across workspace titles, Management, settings, onboarding and related references. Internal identifiers remain compatible with saved preferences.
 

@@ -381,6 +381,7 @@ function attachDesktopPager(){
    (wheel and touch) stays native while content can still scroll. */
 function initHomeScrollExpand(){
   const el = document.getElementById('page-home');
+  let pullDragging = false;
   /* The page itself no longer scrolls on phones — the workspace panes
      do. "Scrolled away from the top" therefore means the pane under the
      pointer (or the page, on layouts where it still scrolls). Scroll
@@ -388,6 +389,7 @@ function initHomeScrollExpand(){
   const paneOf = target => target && target.closest ? target.closest('.desktop-pane') : null;
   const scrolledFrom = target => (paneOf(target)?.scrollTop || 0) + el.scrollTop;
   el.addEventListener('scroll', (e) => {
+    if(pullDragging) return;
     const t = e.target;
     if(t !== el && !(t.classList && t.classList.contains('desktop-pane'))) return; // the horizontal pager, tips, etc.
     if(t.scrollTop > 4 && state.calDensity !== 'compact'){
@@ -410,33 +412,50 @@ function initHomeScrollExpand(){
   // reaching us when the pane arrives at its upper scroll boundary.
   const pullSurface = document.getElementById('device');
   let pullStartY = null, pullStartX = null;
+  let pullMetrics = null, pullRows = 1, pullStartRows = 1;
   pullSurface.addEventListener('touchstart', e => {
     if(e.touches.length !== 1 || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget')){
       pullStartY = null; return;
     }
     pullStartY = e.touches[0].clientY;
     pullStartX = e.touches[0].clientX;
+    pullMetrics = null;
   }, { passive:true });
   pullSurface.addEventListener('touchmove', e => {
     if(pullStartY === null || e.touches.length !== 1) return;
     const touch = e.touches[0];
-    const upward = touch.clientY - pullStartY;
-    if(upward < -40 && Math.abs(touch.clientX - pullStartX) < Math.abs(upward) && state.calDensity !== 'compact'){
-      if(e.cancelable) e.preventDefault();
-      setCalDensity('compact'); pullStartY = null; return;
-    }
-    if(scrolledFrom(e.target) > 1){
+    const dy = touch.clientY - pullStartY;
+    if(Math.abs(touch.clientX - pullStartX) > Math.abs(dy)) return;
+    if(!pullDragging && scrolledFrom(e.target) > 1){
       pullStartY = touch.clientY; pullStartX = touch.clientX; return;
     }
-    const dy = touch.clientY - pullStartY;
-    if(dy <= 0 || Math.abs(touch.clientX - pullStartX) > Math.abs(dy)) return;
-    if(state.calDensity === 'full') return;
+    if(!pullDragging && ((dy < 0 && state.calDensity === 'compact') || (dy > 0 && state.calDensity === 'full'))) return;
+    if(Math.abs(dy) < 3 || document.querySelector('.home-cal-full')) return;
     if(e.cancelable) e.preventDefault();
-    if(dy > 40){ setCalDensity('full'); pullStartY = null; }
+    if(!pullMetrics){
+      pullMetrics = homeCalMetrics();
+      if(!pullMetrics) return;
+      pullStartRows = state.calDensity === 'compact' ? 1 : state.calDensity === 'mid' ? 2 : pullMetrics.total;
+      pullMetrics.clip.style.transition = 'none';
+      pullMetrics.grid.style.transition = 'none';
+      pullDragging = true;
+    }
+    pullRows = Math.max(1, Math.min(pullMetrics.total, pullStartRows + dy * .7 / (pullMetrics.rowH + pullMetrics.rowGap)));
+    drawHomeCalAt(pullMetrics, pullRows);
   }, { passive:false });
-  const endPull = () => { pullStartY = null; pullStartX = null; };
-  pullSurface.addEventListener('touchend', endPull, { passive:true });
-  pullSurface.addEventListener('touchcancel', endPull, { passive:true });
+  const endPull = cancelled => {
+    if(pullDragging && pullMetrics){
+      pullMetrics.clip.style.transition = '';
+      pullMetrics.grid.style.transition = '';
+      const stops = [['compact', 1], ['mid', 2], ['full', pullMetrics.total]];
+      const rows = cancelled ? pullStartRows : pullRows;
+      const closest = stops.reduce((best, stop) => Math.abs(stop[1] - rows) < Math.abs(best[1] - rows) ? stop : best);
+      setCalDensity(closest[0]);
+    }
+    pullDragging = false; pullMetrics = null; pullStartY = null; pullStartX = null;
+  };
+  pullSurface.addEventListener('touchend', () => endPull(false), { passive:true });
+  pullSurface.addEventListener('touchcancel', () => endPull(true), { passive:true });
 
   let mouseStartY = null;
   el.addEventListener('pointerdown', e => {

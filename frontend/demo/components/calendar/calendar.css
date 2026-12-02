@@ -17,7 +17,7 @@
    so the 1- and 2-week views could not be opened again by dragging. */
 /* Settling after a drag/tap: a soft spring-like ease (fast start, long
    gentle stop) instead of a stiff linear-ish one. */
-.home-cal-grid-clip{ overflow:hidden; transition:height .42s cubic-bezier(.22,1,.36,1); touch-action:none; }
+.home-cal-grid-clip{ overflow:hidden; transition:height .65s cubic-bezier(.22,1,.36,1); touch-action:none; }
 #page-home{ overscroll-behavior-y:contain; }
 /* Every workspace desktop off (phone): the calendar is the whole page —
    always the full month, cells stretched to fill the screen height. */
@@ -25,7 +25,7 @@
 .home-cal-full .day-cell{ aspect-ratio:auto; height:max(46px, calc((100dvh - 330px) / 6)); border-radius:14px; }
 .home-cal-full .day-cell.today, .home-cal-full .day-cell.selected{ border-radius:14px; }
 .home-cal-full .day-cell-num{ font-size:17px; }
-#home-cal-grid{ transition:transform .42s cubic-bezier(.22,1,.36,1); }
+#home-cal-grid{ transition:transform .65s cubic-bezier(.22,1,.36,1); }
 /* Separate from #home-cal-grid's own translateY (expand/collapse) —
    this wrapper only ever does the horizontal week/month-change slide,
    set/cleared by slideHomeCalDate() rather than a persistent class. */
