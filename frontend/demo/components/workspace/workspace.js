@@ -211,6 +211,11 @@ function renderDesktops(d, data){
         || UniversityDesk.visibleInPlanning('task', task.id));
       return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
+      <div class="planning-actions">
+        <button type="button" class="btn btn-primary planning-add-task" data-action="open-popup" data-type="task" aria-label="${escapeAttr(t('newTask'))}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
       ${renderItemSections(shownTasks, [], shownEvents, d)}
     ` };
     }
@@ -371,8 +376,8 @@ function attachDesktopPager(){
    anymore (it collapses back to the week strip instead). The month view
    only opens via a "pull" gesture at the very top of the page: mouse
    wheel scrolled up, or a touch/pointer drag downward, while already at
-   scrollTop 0. Nothing here calls preventDefault, so native scrolling
-   (wheel and touch) stays completely unaffected either way. */
+   scrollTop 0. Only a downward pull at the top is intercepted; normal scrolling
+   (wheel and touch) stays native while content can still scroll. */
 function initHomeScrollExpand(){
   const el = document.getElementById('page-home');
   /* The page itself no longer scrolls on phones — the workspace panes
@@ -399,20 +404,44 @@ function initHomeScrollExpand(){
     }
   }, { passive: true });
 
-  let pullStartY = null, pullActive = false;
-  el.addEventListener('pointerdown', (e) => {
-    pullActive = scrolledFrom(e.target) <= 0;
-    pullStartY = e.clientY;
-  }, { passive: true });
-  el.addEventListener('pointermove', (e) => {
-    if(!pullActive || pullStartY === null || state.calDensity === 'full') return;
-    if(e.clientY - pullStartY > 50){
-      setCalDensity('full');
-      pullActive = false;
+  // Native touch scrolling cancels pointermove. Touch events continue
+  // reaching us when the pane arrives at its upper scroll boundary.
+  const pullSurface = document.getElementById('device');
+  let pullStartY = null, pullStartX = null;
+  pullSurface.addEventListener('touchstart', e => {
+    if(e.touches.length !== 1 || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget')){
+      pullStartY = null; return;
     }
-  }, { passive: true });
-  el.addEventListener('pointerup', () => { pullActive = false; pullStartY = null; }, { passive: true });
-  el.addEventListener('pointercancel', () => { pullActive = false; pullStartY = null; }, { passive: true });
+    pullStartY = e.touches[0].clientY;
+    pullStartX = e.touches[0].clientX;
+  }, { passive:true });
+  pullSurface.addEventListener('touchmove', e => {
+    if(pullStartY === null || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    if(scrolledFrom(e.target) > 1){
+      pullStartY = touch.clientY; pullStartX = touch.clientX; return;
+    }
+    const dy = touch.clientY - pullStartY;
+    if(dy <= 0 || Math.abs(touch.clientX - pullStartX) > Math.abs(dy)) return;
+    if(state.calDensity === 'full') return;
+    if(e.cancelable) e.preventDefault();
+    if(dy > 40){ setCalDensity('full'); pullStartY = null; }
+  }, { passive:false });
+  const endPull = () => { pullStartY = null; pullStartX = null; };
+  pullSurface.addEventListener('touchend', endPull, { passive:true });
+  pullSurface.addEventListener('touchcancel', endPull, { passive:true });
+
+  let mouseStartY = null;
+  el.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse' && e.button === 0 && scrolledFrom(e.target) <= 1) mouseStartY = e.clientY;
+  }, { passive:true });
+  el.addEventListener('pointermove', e => {
+    if(e.pointerType === 'mouse' && mouseStartY !== null && e.clientY - mouseStartY > 50){
+      setCalDensity('full'); mouseStartY = null;
+    }
+  }, { passive:true });
+  el.addEventListener('pointerup', () => { mouseStartY = null; }, { passive:true });
+  el.addEventListener('pointercancel', () => { mouseStartY = null; }, { passive:true });
 }
 
 /* Set true by any code that programmatically drives #desktop-wrap's
