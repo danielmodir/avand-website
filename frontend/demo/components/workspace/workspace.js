@@ -134,11 +134,11 @@ function deskKeys(){
 
 function renderHabitDesk(d, todayHabits){
   const all = state.habits || [];
+  if(!all.length) return '';
   const selected = all.find(h => h.id === state.habitDeskSelectedId);
   const mode = (state.settings.prefs || {}).habitDeskView || 'daily';
   return `<section class="habit-desk">
-    <div class="section-title">${t('habitsToday')} <span class="count">${dig(todayHabits.length)}</span></div>
-    ${todayHabits.length ? todayHabits.map(h => habitRow(h, d)).join('') : `<div class="empty-hint">${t('noHabitsToday')}</div>`}
+    ${todayHabits.length ? `<div class="section-title">${t('habitsToday')} <span class="count">${dig(todayHabits.length)}</span></div>${todayHabits.map(h => habitRow(h, d)).join('')}` : ''}
     <div class="section-title">${t('allHabits')} <span class="count">${dig(all.length)}</span></div>
     ${all.length ? `<div class="habit-desk-list">${all.map(h => {
       const stats = habitGoalStats(h, new Date());
@@ -200,10 +200,15 @@ function habitCalendarHtml(h,d,mode){
 
 const MAIN_DESKS = { planning: 'planning', habits: 'habitsDesktop', finance: 'financeDesktop', university: 'universityDesktop', occasions: 'occasionsDesktop', groups: 'groupsDesktop', period: 'periodDesktop' };
 
+function renderDeskAddButton(type){
+  const label = t('new' + type[0].toUpperCase() + type.slice(1));
+  return `<div class="planning-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="open-popup" data-type="${type}" aria-label="${escapeAttr(label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+}
+
 function renderDesktops(d, data){
   const {tasks, habits, events} = data;
   const panes = deskKeys().map(key => {
-    if(key === 'occasionsDesktop') return { key, html: renderOccasionsPane(d, events) };
+    if(key === 'occasionsDesktop') return { key, html: renderDeskAddButton('event') + renderOccasionsPane(d, events) };
     if(key === 'planning'){
       const shownEvents = events.filter(e => eventVisibleIn(e, 'planning')
         && (typeof UniversityDesk === 'undefined' || UniversityDesk.visibleInPlanning('event', e.id)));
@@ -211,15 +216,11 @@ function renderDesktops(d, data){
         || UniversityDesk.visibleInPlanning('task', task.id));
       return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
-      <div class="planning-actions">
-        <button type="button" class="btn btn-primary planning-add-task" data-action="open-popup" data-type="task" aria-label="${escapeAttr(t('newTask'))}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-      </div>
+      ${renderDeskAddButton('task')}
       ${renderItemSections(shownTasks, [], shownEvents, d)}
     ` };
     }
-    if(key === 'habitsDesktop') return { key, html: renderHabitDesk(d, habits) };
+    if(key === 'habitsDesktop') return { key, html: renderDeskAddButton('habit') + renderHabitDesk(d, habits) };
     if(key === 'financeDesktop') return { key, html: FinanceDesk.renderDesk() };
     if(key === 'universityDesktop') return { key, html: UniversityDesk.renderDesk() };
     if(key === 'groupsDesktop') return { key, html: renderGroupsPane(d) };
@@ -399,6 +400,7 @@ function initHomeScrollExpand(){
     // per explicit request — it was firing on any left/right scroll
     // over the page, which read as a bug, not a gesture).
     if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if(e.deltaY > 10 && state.calDensity !== 'compact'){ setCalDensity('compact'); return; }
     if(scrolledFrom(e.target) <= 0 && e.deltaY < -10 && state.calDensity !== 'full'){
       setCalDensity('full');
     }
@@ -418,6 +420,11 @@ function initHomeScrollExpand(){
   pullSurface.addEventListener('touchmove', e => {
     if(pullStartY === null || e.touches.length !== 1) return;
     const touch = e.touches[0];
+    const upward = touch.clientY - pullStartY;
+    if(upward < -40 && Math.abs(touch.clientX - pullStartX) < Math.abs(upward) && state.calDensity !== 'compact'){
+      if(e.cancelable) e.preventDefault();
+      setCalDensity('compact'); pullStartY = null; return;
+    }
     if(scrolledFrom(e.target) > 1){
       pullStartY = touch.clientY; pullStartX = touch.clientX; return;
     }
@@ -436,6 +443,9 @@ function initHomeScrollExpand(){
     if(e.pointerType === 'mouse' && e.button === 0 && scrolledFrom(e.target) <= 1) mouseStartY = e.clientY;
   }, { passive:true });
   el.addEventListener('pointermove', e => {
+    if(e.pointerType === 'mouse' && mouseStartY !== null && e.clientY - mouseStartY < -50){
+      setCalDensity('compact'); mouseStartY = null; return;
+    }
     if(e.pointerType === 'mouse' && mouseStartY !== null && e.clientY - mouseStartY > 50){
       setCalDensity('full'); mouseStartY = null;
     }

@@ -108,7 +108,7 @@ function openPopup(type, originEl, existing){
       <button type="button" class="popup-close" data-action="close-popup" aria-label="${t('closeBtn')}">${ICONS.close}</button>
     </div>
     <div class="popup-body"></div>
-    <div class="pop-submit-bar"><button class="pop-submit" id="popup-submit" data-action="submit-popup">${existing?t('saveChanges'):t('add') + ' ' + typeLabel(type)}</button></div>
+    <div class="pop-submit-bar"><button class="pop-submit" id="popup-submit" data-action="submit-popup">${existing?t('saveChanges'):t('add')}</button></div>
   `;
   render();
   if(originStyle) popup.style.transformOrigin = originStyle;

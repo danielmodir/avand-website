@@ -1,12 +1,12 @@
-/* Private finance cache. Only an AES-GCM ciphertext is persisted; the web
-   passphrase-derived key lives in memory. Android uses its Keystore bridge. */
+/* Finance cache. Web wallets store their generated unlock secret alongside
+   the AES-GCM payload for password-free access. Android uses Keystore. */
 const FinanceVault = (function () {
   'use strict';
   const PREFIX = 'toojibee-finance-v1:';
   const ITERATIONS = 210000;
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
-  let activeUid = null, activeKey = null, activeMode = null, activeSalt = null;
+  let activeUid = null, activeKey = null, activeMode = null, activeSalt = null, activeSecret = null;
 
   function bytesToB64(bytes) {
     let text = '';
@@ -50,11 +50,10 @@ const FinanceVault = (function () {
   }
   function aad(uid) { return encoder.encode('toojibee-finance-v1:' + uid); }
   let generation = 0, revision = 0;
-  function lock() { generation++; activeUid = null; activeKey = null; activeMode = null; activeSalt = null; }
+  function lock() { generation++; activeUid = null; activeKey = null; activeMode = null; activeSalt = null; activeSecret = null; }
   function hasStored(uid) { return !!localStorage.getItem(keyName(uid)); }
   function needsPassphrase(uid) {
-    if (!androidBridge()) return true;
-    try { return JSON.parse(localStorage.getItem(keyName(uid)) || 'null')?.m === 'web'; }
+    try { const sealed = JSON.parse(localStorage.getItem(keyName(uid)) || 'null'); return !!sealed && sealed.m === 'web' && !sealed.k; }
     catch (e) { return false; }
   }
   async function open(uid, passphrase) {
@@ -80,7 +79,8 @@ const FinanceVault = (function () {
       } else data = empty();
     } else {
       const salt = sealed ? b64ToBytes(sealed.s) : crypto.getRandomValues(new Uint8Array(16));
-      const key = await derive(passphrase, salt);
+      const secret = sealed ? (sealed.k || passphrase) : bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+      const key = await derive(secret, salt);
       if (sealed) {
         try {
           const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(sealed.iv),
@@ -89,13 +89,20 @@ const FinanceVault = (function () {
         } catch (e) { throw new Error('wrong_passphrase'); }
       } else data = empty();
       if (opened !== generation) throw new Error('finance_locked');
-      activeKey = key; activeSalt = salt;
+      let selectedKey = key, selectedSalt = salt, selectedSecret = sealed ? sealed.k || null : secret;
+      if(sealed && !sealed.k && !bridge){
+        selectedSecret = bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+        selectedSalt = crypto.getRandomValues(new Uint8Array(16));
+        selectedKey = await derive(selectedSecret, selectedSalt);
+      }
+      if(opened !== generation) throw new Error('finance_locked');
+      activeKey = selectedKey; activeSalt = selectedSalt; activeSecret = selectedSecret;
     }
     activeUid = uid; activeMode = mode;
     if (migrateToAndroid) {
       activeMode = 'android'; activeKey = null; activeSalt = null;
       await save(data); // Replace the old web ciphertext only after successful decryption.
-    } else if (!sealed) await save(data);
+    } else if (!sealed || (mode === 'web' && !sealed.k)) await save(data);
     return data;
   }
   async function save(data) {
@@ -114,6 +121,7 @@ const FinanceVault = (function () {
         additionalData: aad(activeUid) }, activeKey, encoder.encode(plain));
       sealed = { v: 1, m: 'web', s: bytesToB64(activeSalt), iv: bytesToB64(iv),
         c: bytesToB64(new Uint8Array(cipher)) };
+      if(activeSecret) sealed.k = activeSecret;
     }
     if (generation !== generationAtSave) throw new Error('finance_locked');
     if (revision === currentRevision) localStorage.setItem(keyName(ownerAtSave), JSON.stringify(sealed));

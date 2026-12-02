@@ -530,6 +530,10 @@ const FinanceDesk = (function () {
     const uid = ensureOwner();
     if (!data) {
       const showPassphrase = FinanceVault.needsPassphrase(uid);
+      if(!showPassphrase && !error){
+        if(!busy) queueMicrotask(() => unlock());
+        return '<section class="finance-desk" aria-busy="true"><div class="empty-hint">…</div></section>';
+      }
       return `<section class="finance-desk">
         <div class="section-title">${t('financeDesktop')}</div>
         <p class="finance-hint">${t('financePrivateHint')}</p>
@@ -573,7 +577,7 @@ const FinanceDesk = (function () {
     }).join('') || '';
     return `<section class="finance-desk">
       <div class="finance-summary"><span>${t('financeWallet')}</span><strong>${money(balance)}</strong>
-        <button type="button" class="btn btn-outline btn-small" data-action="finance-lock">${t('financeLock')}</button></div>
+        </div>
       ${data.pending.length ? `<p class="finance-hint">${t('financePending')}: ${dig(data.pending.length)}</p>` : ''}
       ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
       <div class="section-title">${t('financeAccounts')}</div>

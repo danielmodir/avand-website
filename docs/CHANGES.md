@@ -71,7 +71,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-12-02.3 for demo assets and HTML partials (not published;
+- Demo asset version: 2026-12-02.7 for demo assets and HTML partials (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -82,6 +82,14 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-02 — Add matching plus actions for Habits and Occasions (habit/event forms). Hide empty habit groups. Remove password setup from Finance: generated web unlock secret is stored with sealed local data; legacy wallets migrate after successful password unlock without discarding records. Android retains Keystore access.
+
+- 2026-12-02 — Make workspace calendar gestures bidirectional: upward touch/mouse drag or downward mouse-wheel collapses it, including on empty panes; downward pull at the top expands it.
+
+- 2026-12-02 — Restore Planning plus button to its original position and filled primary styling. Keep the plus glyph centered inside a 44px circle, without visible text.
+
+- 2026-12-02 — Blend popup submit footer with form background by removing its fill and divider. Use a compact centered submit button with a 44px touch height and the localized Add label for new items.
 
 - 2026-12-02 — Expand home calendar when pulling down from any workspace pane at its top, including reaching the top mid-gesture. Use touchmove because native scrolling cancels pointermove; retain mouse-wheel and mouse-drag behavior.
 
