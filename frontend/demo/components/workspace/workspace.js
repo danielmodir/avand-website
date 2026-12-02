@@ -122,7 +122,7 @@ function deskKeys(){
   if(!state.guest && pref('planningDeskEnabled')) keys.push('planning');
   if(!state.guest && pref('habitsDeskEnabled')) keys.push('habitsDesktop');
   if(!state.guest && pref('financeDeskEnabled')) keys.push('financeDesktop');
-  if(!state.guest && pref('universityDeskEnabled') && typeof UniversityDesk !== 'undefined') keys.push('universityDesktop');
+  if(UNIVERSITY_DESK_AVAILABLE && !state.guest && pref('universityDeskEnabled') && typeof UniversityDesk !== 'undefined') keys.push('universityDesktop');
   if(pref('occasionsEnabled')) keys.push('occasionsDesktop');
   if(pref('groupsEnabled') && groupsAvailable()) keys.push('groupsDesktop'); // needs our API and an account
   if(periodViews().length) keys.push('periodDesktop'); // her own cycle and/or ones friends share with this person
@@ -139,6 +139,7 @@ function renderHabitDesk(d, todayHabits){
     ${todayHabits.map(h => habitRow(h, d)).join('')}
   </section>`;
 }
+const UNIVERSITY_DESK_AVAILABLE = false;
 const MAIN_DESKS = { planning: 'planning', habits: 'habitsDesktop', finance: 'financeDesktop', university: 'universityDesktop', occasions: 'occasionsDesktop', groups: 'groupsDesktop', period: 'periodDesktop' };
 
 function renderDeskAddButton(type){
