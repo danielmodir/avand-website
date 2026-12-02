@@ -71,7 +71,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-12-02.8 for demo assets and HTML partials (not published;
+- Demo asset version: 2026-12-02.9 for demo assets and HTML partials (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -82,6 +82,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-02 — Remove habit goal-period selector and delivery/quiet-hours controls from the habit form. Existing saved goal and reminder rules survive editing; new habits retain their defaults.
 
 - 2026-12-02 — Move calendar settings entry from Settings into a Calendar card alongside workspace cards in Management. Calendar has no enable switch. Back navigation returns to Management; existing calendar preferences and handlers are reused.
 

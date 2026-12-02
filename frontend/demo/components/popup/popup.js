@@ -577,13 +577,10 @@ function renderPopupBody(){
     ${state.popupType === 'task' && !state.editingParentId ? subtasksBlock() : ''}
     ${formBody(state.popupType)}
     ${state.popupType === 'task' && !state.editingParentId && formDraft.endTime ? `<label class="field-label"><input type="checkbox" id="f-end-alarm" ${formDraft.endAlarm ? 'checked' : ''}> ${t('taskEndAlarm')}</label>` : ''}
-    ${state.popupType === 'habit' ? habitGoalFields() + habitQuietFields() : ''}
+    ${state.popupType === 'habit' ? habitGoalFields() : ''}
     ${groupFieldHtml()}
   `;
   wireMainFormInteractivity();
-  document.getElementById('f-habit-goal-period')?.addEventListener('change', e => {
-    formDraft.goal = {period:e.target.value, target:1}; renderPopupBody();
-  });
   document.getElementById('f-habit-goal-target')?.addEventListener('input', e => {
     formDraft.goal.target = Number(e.target.value);
   });
@@ -598,22 +595,8 @@ function renderPopupBody(){
 function habitGoalFields(){
   const goal = formDraft.goal || {period:'daily',target:1};
   const limit = goal.period === 'weekly' ? 7 : 31;
-  return `<div class="field"><label for="f-habit-goal-period">${t('habitGoalPeriod')}</label>
-    <select class="settings-select" id="f-habit-goal-period">
-      ${[['daily','day'],['weekly','week'],['monthly','month']].map(([value,label]) => `<option value="${value}" ${goal.period === value ? 'selected' : ''}>${t(label)}</option>`).join('')}
-    </select></div>
-    ${goal.period !== 'daily' ? `<div class="field"><label for="f-habit-goal-target">${t('habitGoalSessions')}</label>
+  return `${goal.period !== 'daily' ? `<div class="field"><label for="f-habit-goal-target">${t('habitGoalSessions')}</label>
       <input id="f-habit-goal-target" type="number" inputmode="numeric" min="1" max="${limit}" step="1" value="${goal.target}"></div>` : ''}`;
-}
-
-function habitQuietFields(){
-  const rule = formDraft.reminderQuiet;
-  return `<div class="field"><label for="f-habit-quiet">${t('habitDelivery')}</label>
-    <select class="settings-select" id="f-habit-quiet">
-      ${[['on','habitAsScheduled'], ['off','habitMuted'], ['quiet','habitQuiet']].map(([v,k]) => `<option value="${v}" ${rule.mode === v ? 'selected' : ''}>${t(k)}</option>`).join('')}
-    </select>
-    ${rule.mode === 'quiet' ? ['start','end'].map(k => `<label class="field-label" for="f-quiet-${k}">${t(k === 'start' ? 'quietFrom' : 'quietUntil')}</label>
-      <input type="time" id="f-quiet-${k}" value="${escapeAttr(rule[k])}">`).join('') : ''}</div>`;
 }
 
 /* The group drop-down (only with groups, never for a subtask) and, for a
@@ -647,8 +630,6 @@ function groupFieldHtml(){
 
 function wireMainFormInteractivity(){
   document.getElementById('f-end-alarm')?.addEventListener('change', e => { formDraft.endAlarm = e.target.checked; });
-  document.getElementById('f-habit-quiet')?.addEventListener('change', e => { formDraft.reminderQuiet.mode = e.target.value; renderPopupBody(); });
-  ['start','end'].forEach(k => document.getElementById('f-quiet-' + k)?.addEventListener('input', e => { formDraft.reminderQuiet[k] = e.target.value; }));
   document.getElementById('f-group')?.addEventListener('change', e => { formDraft.groupId = e.target.value; formDraft.groupAssignee = ''; renderPopupBody(); });
   document.querySelectorAll('[data-ecolor]').forEach(b => b.addEventListener('click', () => { formDraft.color = b.dataset.ecolor; renderPopupBody(); }));
   document.getElementById('f-show-in-planning')?.addEventListener('change', e => { formDraft.showInPlanning = e.target.checked; });
