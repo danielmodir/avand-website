@@ -356,7 +356,7 @@
       versions['habits:' + row.id] = row.version;
       var own = logs[row.id] || [];
       return {
-        id: row.id, title: row.title, startDate: row.start_date, endDate: row.end_date || null,
+        id: row.id, title: row.title, description: row.description || '', startDate: row.start_date, endDate: row.end_date || null,
         recurrence: recurrenceFromApi(row), notification: reminderFromApi(row),
         tracker: row.tracker || null, goal: row.goal || null, progress: progress[row.id] || {},
         completedDates: own.filter(function (l) { return l.status === 'done'; }).map(function (l) { return l.log_date; }),
@@ -524,7 +524,7 @@
 
   function saveHabit(habit) {
     return enqueue('habit:' + habit.id, async function () {
-      await putVersioned('habits', habit.id, Object.assign({ title: habit.title, start_date: habit.startDate, end_date: habit.endDate || null, tracker: habit.tracker || null, goal: habit.goal || null },
+      await putVersioned('habits', habit.id, Object.assign({ title: habit.title, description: habit.description || '', start_date: habit.startDate, end_date: habit.endDate || null, tracker: habit.tracker || null, goal: habit.goal || null },
         recurrenceToApi(habit.recurrence, false), reminderToApi(habit.notification)));
       var values = habit.progress || {};
       var want = {};

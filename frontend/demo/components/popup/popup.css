@@ -146,3 +146,7 @@
 .window-interval .field-label{ grid-column:1 / -1; }
 .window-interval label{ display:grid; gap:var(--space-1); min-width:0; }
 .rec-block.window-interval input[type="number"]{ width:100%; min-width:0; min-height:44px; padding:var(--space-2); font:inherit; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--card); color:var(--text); }
+
+.tracker-type-options{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-3); }
+.tracker-type-choice{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-2); min-height:80px; }
+.tracker-type-choice svg{ width:24px; height:24px; margin:0; }

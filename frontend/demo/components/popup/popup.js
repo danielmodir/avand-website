@@ -211,8 +211,7 @@ function popupIconRow(type){
   if(!state.editingParentId) icons.push({ key:'repeat', icon:ICONS.repeatIcon, set: !!formDraft.recurrence.mode });
   icons.push({ key:'notification', icon:ICONS.bellIcon, set: !!formDraft.notification.type });
   if(type === 'habit'){
-    icons.push({ key:'counter', icon:ICONS.counterIcon, set: formDraft.tracker?.kind === 'counter', label: t('trackerCounter') });
-    icons.push({ key:'timer', icon:ICONS.timerIcon, set: formDraft.tracker?.kind === 'timer', label: t('trackerTimer') });
+    icons.push({ key:'tracker', icon:formDraft.tracker?.kind === 'timer' ? ICONS.timerIcon : ICONS.counterIcon, set:!!formDraft.tracker, label:t('trackerTools') });
   }
   return `<div class="popup-icon-row">${icons.map(i => `<div class="popup-icon-btn ${i.set?'set':''} ${i.disabled?'disabled':''}" data-action="${i.disabled?'notification-coming-soon':'open-subview'}" data-sub="${i.key}"${i.label ? ` title="${escapeAttr(i.label)}" aria-label="${escapeAttr(i.label)}" role="button"` : ''}>${i.icon}</div>`).join('')}</div>`;
 }
@@ -246,6 +245,7 @@ function subtasksListHtml(){
 function formBody(type){
   const parts = [popupIconRow(type)];
   if(type === 'task') parts.push(descriptionBlock());
+  if(type === 'habit') parts.push(descriptionBlock(false));
   if(type === 'event'){ parts.unshift(eventKindRow()); parts.push(eventColorRow(), eventVisibilityRow(), eventLocationRow(), descriptionBlock(false)); } // events: a kind, a description, no photos
   return parts.join('');
 }
@@ -310,11 +310,17 @@ function renderPopupSubView(){
   let title = '', content = '';
   if(sub === 'repeat'){ title = t('repeatTitle'); content = repeatSubviewHtml(type); }
   else if(sub === 'notification'){ title = t('reminderTitle'); content = notificationSubviewHtml(); }
+  else if(sub === 'tracker'){
+    title = t('trackerTools');
+    content = `<div class="tracker-type-options" role="group" aria-label="${escapeAttr(t('trackerTools'))}">
+      ${[['counter', 'counterIcon', 'trackerCounter'], ['timer', 'timerIcon', 'trackerTimer']].map(([kind,icon,label]) => `<button type="button" class="btn btn-outline tracker-type-choice" data-action="open-subview" data-sub="${kind}">${ICONS[icon]}<span>${t(label)}</span></button>`).join('')}
+    </div>`;
+  }
   else if(sub === 'counter'){ title = t('trackerCounter'); content = counterSubviewHtml(); }
   else if(sub === 'timer'){ title = t('trackerTimer'); content = timerSubviewHtml(); }
   return `
     <div class="popup-subview-header">
-      <div class="popup-back" data-action="close-subview">${ICONS.arrowBack}</div>
+      <div class="popup-back" data-action="${sub === 'counter' || sub === 'timer' ? 'open-subview' : 'close-subview'}" data-sub="tracker">${ICONS.arrowBack}</div>
       <div class="popup-subview-title">${title}</div>
     </div>
     ${content}
@@ -902,6 +908,7 @@ async function submitPopup(){
     const obj = {
       id: state.editingId || uid(),
       title,
+      description: (formDraft.description || '').trim(),
       recurrence, notification,
       // A new habit starts on the day picked in the calendar.
       startDate: state.editingId ? findItem('habit', state.editingId).startDate : dateKey(state.homeDate || today),

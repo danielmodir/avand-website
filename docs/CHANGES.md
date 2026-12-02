@@ -71,17 +71,21 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Demo asset version: 2026-12-02.9 for demo assets and HTML partials (not published;
+- Demo asset version: 2026-12-02.11 for demo assets and HTML partials (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
-- Django latest migrations: core 0012, planning 0012, social 0005,
+- Django latest migrations: core 0012, planning 0013, social 0005,
   notifications 0003, calendar_data 0002, period 0001, finance 0010 (ledger report integration pending),
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-02 — Rename the Planning workspace to To-do list / فهرست کارها across workspace titles, Management, settings, onboarding and related references. Internal identifiers remain compatible with saved preferences.
+
+- 2026-12-02 — Replace separate habit Counter/Timer icons with one picker: choose the tool, then configure it; option back returns to the picker. Add a description field to habit creation/editing persisted locally, in the PHP sync document, and in Django via planning migration 0013 and API mapping.
 
 - 2026-12-02 — Remove habit goal-period selector and delivery/quiet-hours controls from the habit form. Existing saved goal and reminder rules survive editing; new habits retain their defaults.
 
@@ -281,7 +285,7 @@ Update these with every change.
   the existing records, daily controls and details. Period goals (daily,
   weekly, monthly), streak and success-rate calculations, and a selectable
   daily/weekly/monthly progress calendar are added without rewriting
-  completion history. Django planning 0012 stores optional goal JSON;
+  completion history. Django planning 0013 stores optional goal JSON;
   the Django client maps it, PHP sync already retains additive habit JSON,
   and offline storage retains the same object. Asset version 2026-11-22.6.
   Node 64/64, Django 98/98 and browser 360/1280 × fa/en × light/dark pass;

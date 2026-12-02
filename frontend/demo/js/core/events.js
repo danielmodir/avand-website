@@ -260,6 +260,7 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'open-subview'){
+    if(el.dataset.sub === 'tracker') trackerDraft = null;
     if(el.dataset.sub === 'repeat') startRepeatDraft(); // edited as a draft until "Confirm" (popup.js)
     if(el.dataset.sub === 'notification') startReminderDraft();
     if(el.dataset.sub === 'counter' || el.dataset.sub === 'timer') startTrackerDraft(el.dataset.sub); // a habit's counter / timer (popup.js)
