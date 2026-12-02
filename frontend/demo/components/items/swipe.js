@@ -2,7 +2,8 @@ function attachSwipeToDelete(container){
   if(!container) return;
   container.querySelectorAll('.swipe-wrap').forEach(wrap => {
     const fg = wrap.querySelector('.item-card');
-    if(!fg) return;
+    if(!fg || fg.dataset.swipeBound) return;
+    fg.dataset.swipeBound = '1';
     let startX=null, startY=null, dx=0, dragging=false, decided=false, isHorizontal=false;
     fg.addEventListener('pointerdown', e => {
       startX = e.clientX; startY = e.clientY; dx = 0; dragging = true; decided = false; isHorizontal = false;
@@ -42,12 +43,12 @@ function attachSwipeToDelete(container){
         bg.style.setProperty('--swipe-p', Math.min(1, Math.abs(dx) / 60).toFixed(2));
       }
     });
-    const end = () => {
+    const end = e => {
       if(!dragging) return;
       dragging = false;
       fg.style.transition = 'transform .22s ease';
       const type = wrap.dataset.swipeType, id = wrap.dataset.swipeId;
-      if(isHorizontal && Math.abs(dx) > 60){
+      if(e.type === 'pointerup' && isHorizontal && Math.abs(dx) > 60){
         if(dx < 0){
           /* Swipe left: toggle done in place, same as tapping the
              checkbox — the row snaps back, it doesn't disappear. */
@@ -55,16 +56,22 @@ function attachSwipeToDelete(container){
           const cb = wrap.querySelector('.checkbox[data-action]');
           if(cb) applyQuicksetState(cb, !cb.classList.contains('checked'));
         } else {
-          /* Swipe right: delete, sliding the rest of the way off. */
-          fg.style.transform = 'translateX(100%)';
-          fg.style.opacity = '0';
-          setTimeout(() => {
-            if(deleteGroupAware(type, id)){ /* a group's item: saved to the group (js/core/groups.js) */ }
-            else if(type === 'task'){ state.tasks = state.tasks.filter(x=>x.id!==id); cloudSync(() => Cloud.deleteTask(id)); }
-            else if(type === 'habit'){ state.habits = state.habits.filter(x=>x.id!==id); cloudSync(() => Cloud.deleteHabit(id)); }
-            if(type === 'task' || type === 'habit') forgetItemReminders(type, id); // its reminders go too (js/core/notify.js)
-            render();
-          }, 190);
+          fg.style.transform = 'translateX(0)';
+          const item = findItem(type, id);
+          if(item && groupItemEditable(item)){
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'swipe-delete-action';
+            button.textContent = t('deleteBtn');
+            button.addEventListener('click', () => {
+              button.remove();
+              confirmItemDeletion(type, id);
+            });
+            wrap.querySelector('.swipe-delete-action')?.remove();
+            wrap.appendChild(button);
+            button.focus();
+            button.addEventListener('keydown', ev => { if(ev.key === 'Escape') button.remove(); });
+          }
         }
       } else {
         fg.style.transform = 'translateX(0)';

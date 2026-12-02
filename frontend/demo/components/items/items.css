@@ -65,8 +65,8 @@
    block (not separate cards): tucked under the card's bottom edge,
    inset from both sides, rows divided by hairlines and joined by a
    cascade line on the checkbox side. */
-.item-card.task-row.has-subtasks{ padding-bottom:14px; }
-.subtask-toggle{ position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:28px; height:14px; border:none; background:transparent; color:var(--text-muted); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+.item-card.task-row.has-subtasks{ padding-bottom:44px; }
+.subtask-toggle{ position:absolute; bottom:0; left:50%; transform:translateX(-50%); min-width:44px; height:44px; gap:4px; font:inherit; border:none; background:transparent; color:var(--text-muted); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
 .subtask-toggle svg{ width:14px; height:14px; transition:transform .2s ease; }
 .subtask-toggle:hover{ color:var(--primary-text); }
 .subtask-toggle.open svg{ transform:rotate(180deg); }
@@ -189,3 +189,5 @@
 .timeline-entry .event-card{ width:100%; height:auto; min-height:64px; padding:var(--space-3); border-radius:var(--radius-md); }
 .timeline-entry .event-title{ overflow-wrap:anywhere; }
 .timeline-entry .event-time{ direction:ltr; unicode-bidi:isolate; text-align:start; }
+
+.swipe-delete-action{ position:absolute; left:0; top:0; bottom:0; z-index:2; min-width:64px; background:var(--error); color:var(--on-error); border:0; font:inherit; cursor:pointer; }

@@ -73,7 +73,7 @@ Update these with every change.
 
 - Workspace and menu scripts: 2026-12-02.17.
 
-- Demo asset version: 2026-12-02.15 for demo assets and HTML partials (not published;
+- Demo asset version: 2026-12-02.16 for demo assets and HTML partials (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v35
@@ -86,6 +86,8 @@ Update these with every change.
 ## Log (newest first)
 
 - 2026-12-02 — Temporarily disable the University desk in navigation, desk management and main-desk selection. Restore with UNIVERSITY_DESK_AVAILABLE in workspace.js. Existing records and preferences are preserved.
+
+- 2026-12-02 — Daily planner cards reveal a named-confirmation delete action on right swipe, share confirmation with the item menu, show a larger subtask count control, and announce recorded or unset checkbox status in both languages.
 
 - 2026-12-02 — Remove the entire All habits section and its progress-calendar panel from Habit Tracker. Keep only the selected day's habits and the add action; hide an empty daily section.
 

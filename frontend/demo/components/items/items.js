@@ -122,7 +122,12 @@ function isSelected(type, id){
   return !!state.selection && state.selection.type === type && state.selection.id === id;
 }
 
+function checkboxLabel(title, done, skipped){
+  return title + ' — ' + t(done ? 'qsDone' : skipped ? 'qsUndone' : 'statusUnrecorded');
+}
+
 function taskRow(task, key){
+  if(task.friendActivity) return FriendActivity.row(task, key);
   const subs = task.subtasks || [];
   const status = taskStatusOn(task, key);
   const done = status === 'done', skipped = status === 'not_done';
@@ -131,14 +136,14 @@ function taskRow(task, key){
   return `<div class="swipe-wrap task-wrap ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
     <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" data-select-type="task" data-select-id="${task.id}">
-      ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" aria-label="${escapeAttr(task.title)}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
+      ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" data-item-title="${escapeAttr(task.title)}" aria-label="${escapeAttr(checkboxLabel(task.title, done, skipped))}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
       <div class="task-title-wrap" data-action="view-item" data-type="task" data-id="${task.id}">
         <p class="item-title">${escapeHtml(task.title)}</p>
         ${task.startTime ? `<span class="item-time" dir="ltr">${itemTimeLabel(task)}</span>` : ''}
         ${groupRowBadge(task, key)}
       </div>
       ${task.groupId ? '' : `<button class="star-mini ${task.pinned?'active':''}" data-action="toggle-pin" data-id="${task.id}" aria-label="${task.pinned?t('unpinBtn'):t('pinBtn')}">${ICONS.star}</button>`}
-      ${subs.length ? `<button type="button" class="subtask-toggle ${open?'open':''}" data-action="toggle-subtasks" data-id="${task.id}" aria-label="${t('subtasksLabel')}" aria-expanded="${open}">${ICONS.chevronDown}</button>` : ''}
+      ${subs.length ? `<button type="button" class="subtask-toggle ${open?'open':''}" data-action="toggle-subtasks" data-id="${task.id}" aria-expanded="${open}">${subs.length} ${t('subtasksLabel')} ${ICONS.chevronDown}</button>` : ''}
     </div>
   </div>
   ${open ? `<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>` : ''}`;
@@ -152,19 +157,20 @@ function subtaskRow(task, s){
   const title = subTitle(s);
   const sel = isSelected('subtask', s.id);
   return `<div class="subtask-row ${s.done?'done':''} ${s.skipped?'skipped':''} ${sel?'is-selected':''}" data-task-id="${task.id}" data-sub-id="${s.id}" data-select-type="subtask" data-select-id="${s.id}">
-    ${task.groupProgress ? '' : `<div class="checkbox ${s.done?'checked':''} ${s.skipped?'skipped':''}" data-action="toggle-subtask" data-task-id="${task.id}" data-sub-id="${s.id}" role="checkbox" aria-checked="${!!s.done}" aria-label="${escapeAttr(title)}" tabindex="0">${s.done?ICONS.check:s.skipped?ICONS.close:''}</div>`}
+    ${task.groupProgress ? '' : `<div class="checkbox ${s.done?'checked':''} ${s.skipped?'skipped':''}" data-action="toggle-subtask" data-task-id="${task.id}" data-sub-id="${s.id}" role="checkbox" aria-checked="${!!s.done}" data-item-title="${escapeAttr(title)}" aria-label="${escapeAttr(checkboxLabel(title, s.done, s.skipped))}" tabindex="0">${s.done?ICONS.check:s.skipped?ICONS.close:''}</div>`}
     <p class="item-title" data-action="view-item" data-type="task" data-id="${s.id}">${escapeHtml(title)}</p>
   </div>`;
 }
 
 function habitRow(h, date){
+  if(h.friendActivity) return FriendActivity.row(h, dateKey(date));
   const key = dateKey(date);
   const checked = h.completedDates.includes(key);
   const skipped = !checked && (h.skippedDates||[]).includes(key);
   return `<div class="swipe-wrap ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
     <div class="item-card ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" data-select-type="habit" data-select-id="${h.id}">
-      <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" aria-label="${escapeAttr(h.title)}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
+      <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
       <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${escapeHtml(h.title)}${groupRowBadge(h, key)}</p>
       ${trackerHtml(h, key)}
     </div>
@@ -247,6 +253,7 @@ function deleteEventById(id){
 function eventColor(e){ return e && /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : ''; }
 
 function eventCard(e){
+  if(e.friendActivity) return FriendActivity.row(e, e.date || '');
   const time = e.startTime ? itemTimeLabel(e) : (eventTime(e) || '');
   return `<div class="event-card ${e.groupId ? 'in-group' : ''}" data-action="view-item" data-type="event" data-id="${e.id}"${e.groupId ? groupStyleAttr(e) : eventColor(e) ? ` style="--event-color:${eventColor(e)}"` : ''}>
     ${time?`<span class="event-time">${time}</span>`:''}
@@ -423,6 +430,7 @@ function paintCheckbox(cb, done, skipped){
   cb.classList.toggle('checked', !!done);
   cb.classList.toggle('skipped', !!skipped);
   cb.setAttribute('aria-checked', !!done);
+  if(cb.hasAttribute('data-item-title')) cb.setAttribute('aria-label', checkboxLabel(cb.dataset.itemTitle, done, skipped));
   cb.innerHTML = done ? ICONS.check : skipped ? ICONS.close : '';
   const row = cb.closest('.item-card, .subtask-row');
   row?.classList.toggle('done', !!done);
@@ -527,6 +535,15 @@ function runItemMenuAction(el, action){
     if(type === 'habit') openPopup('habit', el, findItem('habit', id));
     else openPopup('task', el, findTaskOrSub(id).item);
   } else if(action === 'delete'){
+    confirmItemDeletion(type, id);
+  }
+}
+
+function confirmItemDeletion(type, id){
+  const item = findItem(type === 'subtask' ? 'task' : type, id);
+  if(!item) return;
+  const title = type === 'subtask' ? subTitle(item) : item.title;
+  if(confirm(t('deleteEventConfirm').replace('{title}', () => title))){
     deleteItem(type, id);
     render();
   }
