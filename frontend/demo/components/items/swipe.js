@@ -65,7 +65,7 @@ function attachSwipeToDelete(container){
             button.textContent = t('deleteBtn');
             button.addEventListener('click', () => {
               button.remove();
-              confirmItemDeletion(type, id);
+              requestItemDeletion(type, id);
             });
             wrap.querySelector('.swipe-delete-action')?.remove();
             wrap.appendChild(button);

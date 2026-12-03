@@ -91,9 +91,7 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'delete-event'){
-    if(!deleteGroupAware('event', el.dataset.id)){ state.events = state.events.filter(x=>x.id!==el.dataset.id); cloudSync(() => Cloud.deleteEvent(el.dataset.id)); }
-    forgetItemReminders('event', el.dataset.id); // its reminders go too (js/core/notify.js)
-    render(); return;
+    requestItemDeletion('event', el.dataset.id); return;
   }
   // Group planning (components/groups/groups.js).
   // A habit's counter and timer (js/core/trackers.js).

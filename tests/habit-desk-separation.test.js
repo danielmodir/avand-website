@@ -35,7 +35,7 @@ test('planning desk omits habits while the habit desk shows the same records', (
   assert.deepEqual(Array.from(context.deskKeys()), ['planning', 'habitsDesktop', 'financeDesktop']);
 });
 
-test('habit desk lists every habit and keeps today separate from other days', () => {
+test('habit desk shows only the selected day without All habits or progress-calendar controls', () => {
   const todayHabit = {id:'today',title:'Today'};
   const otherHabit = {id:'other',title:'Other'};
   const context = vm.createContext({
@@ -49,24 +49,14 @@ test('habit desk lists every habit and keeps today separate from other days', ()
   vm.runInContext(source, context);
   const html = context.renderHabitDesk(new Date(2026,10,22), [todayHabit]);
   assert.match(html, /<habit-row>today<\/habit-row>/);
-  assert.match(html, /data-id="other"/);
-  assert.match(html, /habitCurrentStreak.*2/);
+  assert.doesNotMatch(html, /data-id="other"|allHabits|habitCurrentStreak|habit-cal-select/);
+  assert.equal(context.state.habits.length, 2);
   assert.equal((html.match(/<habit-row>today<\/habit-row>/g) || []).length, 1);
 });
 
-test('habit progress calendar exposes daily, weekly and monthly views', () => {
-  const d = new Date(2026,10,22);
-  const h = {id:'habit',title:'Exercise',completedDates:['2026-11-22'],startDate:'2026-11-01',progress:{}};
-  const dayKey = day => `${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`;
-  const addDays = (day,n) => new Date(day.getFullYear(),day.getMonth(),day.getDate()+n);
-  const c=vm.createContext({state:{settings:{calendarSystem:'gregorian'}},dateKey:dayKey,addDays,
-    startOfWeek:day=>addDays(day,-day.getDay()),dayLabel:day=>dayKey(day),displayMonthYear:day=>dayKey(day),
-    habitOccursOnDate:()=>true,habitProgressMap:()=>({}),habitPeriodBounds:(day,period)=>({start:day,end:addDays(day,period==='weekly'?6:29)}),
-    habitCalendarProgress:()=>({done:1,target:3,required:3,complete:false,closed:false}),t:key=>key,dig:String,escapeAttr:String,escapeHtml:String});
-  vm.runInContext(source,c);
-  for(const mode of ['daily','weekly','monthly']){
-    const html=c.habitCalendarHtml(h,d,mode);
-    assert.match(html,/habit-cal-cell/);
-    assert.match(html,new RegExp(`data-mode="${mode}"`));
-  }
+test('an empty selected day hides the habit section even when other habits exist', () => {
+  const c = vm.createContext({ state:{habits:[{id:'another-day'}]} });
+  vm.runInContext(source, c);
+  assert.equal(c.renderHabitDesk(new Date(2026,10,22), []), '');
+  assert.equal(c.state.habits.length, 1);
 });

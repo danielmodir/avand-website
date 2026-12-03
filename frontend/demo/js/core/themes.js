@@ -260,7 +260,12 @@ function apply(id,appearance){
  root.setAttribute('data-palette',id);root.setAttribute('data-theme',mode);root.setAttribute('data-appearance',appearance);root.removeAttribute('data-accent');
  if(document.querySelectorAll)document.querySelectorAll('[data-theme-logo]').forEach(function(img){img.src=logoUrl(id,mode,img.dataset.themeLogo);});
  try{localStorage.setItem('selectedThemeId',id);localStorage.setItem('selectedAppearanceMode',appearance);localStorage.removeItem('toojibee-palette');localStorage.removeItem('toojibee-theme');localStorage.removeItem('toojibee-accents-v1');}catch(e){}
- var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',tokens(id,mode).background);
+ var barColor=tokens(id,mode).surfaceVariant;
+ var darkBarIcons=contrast(barColor,'#000000')>=contrast(barColor,'#FFFFFF');
+ var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',barColor);
+ var appleBar=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(appleBar)appleBar.setAttribute('content',darkBarIcons?'default':'black');
+ var bridge=global.ToojibeeAndroid;
+ if(bridge&&typeof bridge.setBars==='function')bridge.setBars(barColor,darkBarIcons);
  return {id:id,appearance:appearance,mode:mode,background:tokens(id,mode).background};
 }
 function logoUrl(id,mode,kind){return '../assets/icons/logo-'+validId(id)+'-'+(mode==='light'?'light':'dark')+(kind==='banner'?'-banner':'')+'.svg?v=tj7';}

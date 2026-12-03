@@ -128,7 +128,7 @@ function checkboxLabel(title, done, skipped){
 
 function taskRow(task, key){
   if(task.friendActivity) return FriendActivity.row(task, key);
-  const subs = task.subtasks || [];
+  const subs = (task.subtasks || []).filter(s => !isItemPendingDeletion('subtask', s.id));
   const status = taskStatusOn(task, key);
   const done = status === 'done', skipped = status === 'not_done';
   const open = subs.length > 0 && !!state.expandedTasks[task.id];
@@ -206,12 +206,12 @@ function eventBadgeHtml(e){
 }
 /* The Occasions desk's coming countdowns and birthdays (next 60 days). */
 function countdownsHtml(){
-  const list = state.events.filter(e => e.kind).map(e => ({ e, n: eventDaysLeft(e) })).filter(x => x.n != null && x.n <= 60).sort((a, b) => a.n - b.n).slice(0, 4);
+  const list = state.events.filter(e => e.kind && !isItemPendingDeletion('event', e.id)).map(e => ({ e, n: eventDaysLeft(e) })).filter(x => x.n != null && x.n <= 60).sort((a, b) => a.n - b.n).slice(0, 4);
   return list.length ? `<div class="section-title">${t('countdowns')}</div>${list.map(x => `<div class="occasion-row countdown-row" data-action="view-item" data-type="event" data-id="${x.e.id}"><span>${escapeHtml(x.e.title)}</span>${eventBadgeHtml(x.e)}</div>`).join('')}` : '';
 }
 
 /* An event's menu (long press or right click on its card, instead of a
-   trash button): edit, share a copy, delete after a confirm. */
+   trash button): edit, share a copy, delete with a five-second undo window. */
 function openEventMenu(card){
   const id = card.dataset.id, e = state.events.find(x => x.id === id);
   if(!e) return;
@@ -225,7 +225,7 @@ function openEventMenu(card){
     closeTjMenu();
     if(b.dataset.m === 'edit') openPopup('event', null, e);
     else if(b.dataset.m === 'share') shareItemLink('event', id);
-    else if(confirm(t('deleteEventConfirm').replace('{title}', e.title))) deleteEventById(id);
+    else requestItemDeletion('event', id);
   });
   haptic(15);
 }
@@ -535,18 +535,72 @@ function runItemMenuAction(el, action){
     if(type === 'habit') openPopup('habit', el, findItem('habit', id));
     else openPopup('task', el, findTaskOrSub(id).item);
   } else if(action === 'delete'){
-    confirmItemDeletion(type, id);
+    requestItemDeletion(type, id);
   }
 }
 
-function confirmItemDeletion(type, id){
+const pendingItemDeletes = new Map();
+let itemUndoTicker = null;
+
+function isItemPendingDeletion(type, id){
+  const pending = pendingItemDeletes.get(type + ':' + id);
+  return !!pending && pending.owner === state.profile.userId;
+}
+
+function paintItemUndo(){
+  const pending = [...pendingItemDeletes.values()].filter(item => item.owner === state.profile.userId);
+  let bar = document.getElementById('item-delete-snackbar');
+  if(!pending.length){
+    if(bar) bar.hidden = true;
+    if(!pendingItemDeletes.size){ clearInterval(itemUndoTicker); itemUndoTicker = null; }
+    return;
+  }
+  if(!bar){
+    bar = document.createElement('div');
+    bar.id = 'item-delete-snackbar';
+    bar.className = 'item-delete-snackbar';
+    bar.innerHTML = '<span class="item-undo-message" role="status" aria-live="polite"></span><span class="item-undo-seconds" aria-hidden="true"></span><button type="button"></button>';
+    bar.querySelector('button').addEventListener('click', () => {
+      for(const [key, item] of pendingItemDeletes){
+        if(item.owner !== state.profile.userId) continue;
+        clearTimeout(item.timer);
+        pendingItemDeletes.delete(key);
+      }
+      paintItemUndo();
+      render();
+    });
+    document.getElementById('device').appendChild(bar);
+  }
+  bar.hidden = false;
+  const message = pending.length === 1 ? t('itemRemoved').replace('{title}', () => pending[0].title) : t('itemsRemoved').replace('{n}', dig(pending.length));
+  const label = bar.querySelector('.item-undo-message');
+  if(label.textContent !== message) label.textContent = message;
+  bar.querySelector('button').textContent = t('itemUndo');
+  bar.querySelector('.item-undo-seconds').textContent = dig(Math.max(0, Math.ceil((Math.min(...pending.map(item => item.deadline)) - Date.now()) / 1000)));
+}
+
+function requestItemDeletion(type, id){
   const item = findItem(type === 'subtask' ? 'task' : type, id);
   if(!item) return;
+  const parent = type === 'subtask' ? findTaskOrSub(id).parent : null;
+  if(!groupItemEditable(parent || item)){ showToast(t('groupNotYours')); return; }
+  const key = type + ':' + id;
+  if(pendingItemDeletes.has(key)) return;
   const title = type === 'subtask' ? subTitle(item) : item.title;
-  if(confirm(t('deleteEventConfirm').replace('{title}', () => title))){
-    deleteItem(type, id);
-    render();
-  }
+  const pending = { type, id, title, owner:state.profile.userId, deadline:Date.now() + 5000 };
+  pending.timer = setTimeout(() => {
+    pendingItemDeletes.delete(key);
+    if(pending.owner === state.profile.userId){
+      if(type === 'event') deleteEventById(id);
+      else { deleteItem(type, id); render(); }
+    }
+    paintItemUndo();
+  }, 5000);
+  pendingItemDeletes.set(key, pending);
+  if(!itemUndoTicker) itemUndoTicker = setInterval(paintItemUndo, 250);
+  clearSelection();
+  render();
+  paintItemUndo();
 }
 
 function deleteItem(type, id){

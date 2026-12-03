@@ -43,7 +43,6 @@ function applyAppearance(){
   state.settings.palette = result.id;
   state.settings.theme = result.appearance;
   if(state.settings.prefs) delete state.settings.prefs.accent;
-  if(androidApp) androidApp.setBars(result.background, result.mode === 'light');
   if(typeof applyBanner === 'function') applyBanner();
 }
 

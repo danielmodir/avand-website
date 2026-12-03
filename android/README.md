@@ -21,6 +21,9 @@ app. The native side only adds what a WebView can't do:
 
 Widgets and notification buttons never compute dates or items natively: the
 web app hands over ready data (days ahead), so they always agree with it.
+The theme pre-paint script also calls the existing setBars bridge so system bars
+match the header surface immediately, including system light/dark changes.
+
 New bridge methods are only called when they exist (`typeof … === 'function'`),
 so app-file updates keep working on older APKs.
 

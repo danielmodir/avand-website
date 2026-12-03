@@ -333,9 +333,10 @@ function friendRow(c){
   const known = state.connections.find(x => x.id === c.id);
   const merged = known || c;
   if(merged.status === 'accepted'){
+    const username = String(merged.username || merged.name || '').replace(/^@+/, '');
     return `<button type="button" class="settings-row friend-person" data-friend-peer="${escapeAttr(String(merged.id))}">
-      <span class="menu-avatar">${escapeHtml(initials(merged.name))}</span>
-      <span><b dir="auto">${escapeHtml(merged.name)}</b><small dir="ltr">${escapeHtml(merged.userId || '')}</small></span></button>`;
+      <span class="menu-avatar" aria-hidden="true">${escapeHtml(initials(username))}</span>
+      <span class="friend-person-info"><b dir="auto">${escapeHtml(username)}</b><small dir="ltr">${escapeHtml(merged.userId || '')}</small></span></button>`;
   }
   return `
     <div class="settings-row">
@@ -410,13 +411,13 @@ function renderFriendsPage(){
   return `${subHeader(t('connections'))}<div class="friends-view" data-groups="${groups}">
     <div class="friends-nav">${tabs}</div><div class="friends-window"><div class="friends-track">
     <section ${groups ? 'inert' : ''}>${friendListHtml(false)}</section><section ${groups ? '' : 'inert'}>${renderGroupsPane(state.homeDate || today)}</section>
-    </div></div><button type="button" class="friends-fab" data-action="menu-nav" data-sub="friend-add" aria-label="${t('connect')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 7v8m-4-4h8"/></svg></button></div>`;
+    </div></div><button type="button" class="friends-fab" data-action="menu-nav" data-sub="friend-add" aria-label="${t('connect')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="4"/><circle cx="18" cy="8" r="3"/><path d="M1 21v-3a8 8 0 0 1 16 0v3H1zm17 0v-3a10 10 0 0 0-2-6 6 6 0 0 1 8 6v3h-6z"/></svg></button></div>`;
 }
 
 function friendHistory(peer){
   const rows = window.FriendActivity.list().filter(row => String(row.friendId) === String(peer.id))
     .sort((a,b) => String(a.createdAt).localeCompare(String(b.createdAt)));
-  if(!rows.length) return `<p class="empty-hint">${t('friendEmptyThread')}</p>`;
+  if(!rows.length) return '';
   return rows.map(row => {
     const done = row.kind === 'habit' ? (row.completedDates || []).includes(dateKey(today)) : row.done;
     const canTick = row.kind === 'task' || row.kind === 'habit';
@@ -435,14 +436,18 @@ function renderFriendThread(){
   const peer = state.connections.find(c => String(c.id) === draft.friendId && c.status === 'accepted');
   if(!peer) return subHeader(t('connections'));
   const planning = ['task','habit','event'].includes(draft.kind);
-  const actions = [['message','friendMessage'],['task','friendPlan'],['debt','friendDebt']];
-  const buttons = actions.map(([kind,label]) => `<button type="button" class="btn btn-outline" data-compose-kind="${kind}" aria-pressed="${draft.kind===kind || (kind==='task' && planning)}">${t(label)}</button>`).join('');
-  return `${subHeader(escapeHtml(peer.name))}
-    <details class="friend-management"><summary>${t('friendManage')}</summary>${friendRowActions(peer)}</details>
+  const actions = ['message','task','habit','event','debt'];
+  const buttons = actions.map(kind => `<button type="button" class="btn btn-primary" data-compose-kind="${kind}" aria-pressed="${draft.kind===kind}">${t(FRIEND_KIND_LABEL[kind])}</button>`).join('');
+  const username = String(peer.username || peer.name || '').replace(/^@+/, '');
+  return `<div class="friend-thread-header">
+    ${subHeader(escapeHtml(username))}
+    <button type="button" class="friend-thread-more" id="friend-thread-more" aria-label="${t('friendManage')}" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+  </div>
     <div class="friend-history" aria-live="polite">${friendHistory(peer)}</div>
     <div class="friend-dock"><div class="friend-tabs">${buttons}</div>
     ${draft.kind ? `<form class="friend-form" id="friend-compose">
-      ${planning ? `<label>${t('friendShareKind')}<select name="kind">${['task','habit','event'].map(kind => `<option value="${kind}" ${draft.kind===kind ? 'selected' : ''}>${t(FRIEND_KIND_LABEL[kind])}</option>`).join('')}</select></label>` : ''}
       <label>${t(draft.kind === 'message' ? 'friendMessage' : 'friendTitle')}<textarea required name="title" maxlength="${draft.kind === 'message' ? 280 : 160}" dir="auto">${escapeHtml(draft.title)}</textarea></label>
       ${planning ? `<label>${t('friendDate')}<input type="date" name="date" required value="${escapeAttr(draft.date)}"></label>` : ''}
       ${draft.kind === 'debt' ? `<label>${t('financeAmount')} (${t('financeToman')})<input type="number" min="1" step="1" name="amount" required value="${escapeAttr(draft.amount)}"></label>` : ''}
@@ -452,6 +457,33 @@ function renderFriendThread(){
 
 function wireFriendsUI(){
   const panel = document.getElementById('page-menu');
+  const more = panel.querySelector('#friend-thread-more');
+  if(more) more.onclick = () => {
+    if(tjMenuOwner === more){ closeTjMenu(); return; }
+    const peer = state.connections.find(c => String(c.id) === friendThread.friendId && c.status === 'accepted');
+    if(!peer) return;
+    const menu = tjMenu(more, `
+      <button type="button" class="tj-option" data-friend-menu="copy">${t('friendCopyId')}</button>
+      <button type="button" class="tj-option tj-danger" data-friend-menu="remove">${t('remove')}</button>
+      <button type="button" class="tj-option tj-danger" data-friend-menu="block">${t('block')}</button>
+    `, 'friend-thread-menu');
+    menu.addEventListener('click', e => {
+      const option = e.target.closest('[data-friend-menu]');
+      if(!option) return;
+      closeTjMenu();
+      if(option.dataset.friendMenu === 'copy'){
+        copyText(peer.userId || String(peer.id));
+        showToast(t('friendIdCopied'));
+        return;
+      }
+      runConnectionAction(option, () => {
+        const request = option.dataset.friendMenu === 'block' ? Cloud.blockUser(peer.id) : Cloud.removeConnection(peer.id);
+        return request.then(() => {
+          if(state.menuSubView === 'friend-thread' && friendThread.friendId === String(peer.id)) state.menuSubView = 'friends';
+        });
+      });
+    });
+  };
   panel.querySelectorAll('[data-friend-tab]').forEach(btn => btn.onclick = () => { friendTab = btn.dataset.friendTab; const view = btn.closest('.friends-view'); view.dataset.groups = String(friendTab === 'groups'); view.querySelectorAll('[data-friend-tab]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === btn))); view.querySelectorAll('.friends-track > section').forEach((pane,i) => pane.toggleAttribute('inert', i !== Number(friendTab === 'groups'))); });
   panel.onclick = e => {
     const btn = e.target.closest('[data-friend-peer]');
@@ -544,7 +576,7 @@ function friendListHtml(search = true){
         : state.friendSearchResults.length ? state.friendSearchResults.map(friendRow).join('') : `<div class="empty-hint">${t('noSearchResults')}</div>`}
     ` : `
       ${incoming.length ? `<div class="section-title">${t('incomingRequests')} <span class="count">${dig(incoming.length)}</span></div>${incoming.map(friendRow).join('')}` : ''}
-      ${accepted.length ? `<div class="section-title">${t('myConnections')} <span class="count">${dig(accepted.length)}</span></div>${accepted.map(friendRow).join('')}` : ''}
+      ${accepted.length ? `${search ? `<div class="section-title">${t('myConnections')} <span class="count">${dig(accepted.length)}</span></div>` : ''}${accepted.map(friendRow).join('')}` : ''}
       ${outgoing.length ? `<div class="section-title">${t('sentRequests')} <span class="count">${dig(outgoing.length)}</span></div>${outgoing.map(friendRow).join('')}` : ''}
       ${nothingYet && search ? `<div class="empty-hint" style="margin-top:16px;">${t('noConnectionsYet')}</div>` : ''}
       ${blocked.length ? `<div class="section-title">${t('blockedUsers')} <span class="count">${dig(blocked.length)}</span></div>${blocked.map(friendRow).join('')}` : ''}
@@ -1159,7 +1191,7 @@ function attachMenuSwipeClose(){
   const panel = document.getElementById('page-menu');
   if(!panel) return;
   let x0 = null, y0 = 0, dx = 0, axis = null;
-  const skip = t => t.closest('input, textarea, select, .events-scroll, .store-grid, .toggle-pair, .dob-cal-popover, .logout-hold-btn');
+  const skip = t => t.closest('input, textarea, select, .events-scroll, .store-grid, .toggle-pair, .dob-cal-popover, .logout-hold-btn, .friend-tabs');
   panel.addEventListener('pointerdown', e => {
     if(window.innerWidth >= 960 || !state.menuPanelOpen || skip(e.target)) return;
     x0 = e.clientX; y0 = e.clientY; dx = 0; axis = null;

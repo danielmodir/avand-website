@@ -71,11 +71,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-03.2.
+- Workspace CSS: 2026-12-03.6.
 
-- Workspace and menu scripts: 2026-12-03.2.
+- Workspace and menu scripts: 2026-12-03.6.
 
-- Demo asset version: 2026-12-03.2 for demo assets and HTML partials.
+- Demo asset version: 2026-12-03.6 for demo assets and HTML partials.
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v36
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -86,9 +86,17 @@ Update these with every change.
 
 ## Log (newest first)
 
+- 2026-12-03 — Add a three-dot menu opposite the friend-thread name with Copy unique ID, Remove friend and Block. Reuse themed dropdown and existing connection operations; return to Friends after a successful remove/block.
+
+- 2026-12-03 — Replace task, habit, subtask and event delete confirmations with a five-second Undo snackbar. Hide pending items without modifying synced records; delete only on expiry, and cancel pending deletes on Undo. Account switches do not execute another account's deletion. Local logic checks passed for undo, delayed deletion, batch undo and account isolation; 21 focused existing tests passed after updating older fixtures to the current desk layout. Header/meta/Android-bridge color logic passed all 12 palette/appearance combinations, and friend-thread rendering checks passed. Browser checks passed for friend rows, the three-dot menu, five thread actions, Undo and five-second final deletion. Native-device validation remains pending.
+
 - 2026-12-03 — Friends list places the avatar to the left of the username in both languages (menu CSS .9).
 
 - 2026-12-03 — Friends tabs keep the underline aligned with the selected pane in both languages and retain outgoing content during slides (menu CSS .8).
+
+- 2026-12-03 — Simplify friend thread: remove empty-history hint and friendship-management block. Compact theme-colored action row scrolls horizontally; Message, Task, Habit, Event and Split expense open their forms directly.
+
+- 2026-12-03 — System-bar theme now follows the app header surface before first paint and on theme changes; the existing Android bridge receives the same color and contrast-based icon style. Add standalone iOS metadata (platform-controlled bar styling). Friends rows are joined with thin separators, username without @ beside the avatar, unique ID underneath; remove overview count heading and match the Friends toolbar icon.
 
 - 2026-12-03 — Friends overview on mobile uses a 16px top inset. Menu CSS and render script .4.
 
