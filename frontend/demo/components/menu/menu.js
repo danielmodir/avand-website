@@ -1,5 +1,5 @@
 const MENU_PARENT = {
-  'profile': null, 'profile-edit': 'profile', 'ai-connect': 'profile', 'share': 'profile', 'about': 'profile', 'contact': 'profile', 'notices': 'profile', 'articles': 'profile', 'tutorials': 'profile', 'date-tools': 'profile', 'templates': 'profile', 'settings': 'profile', 'friends': null, 'store': null, 'admin': null,
+  'profile': null, 'profile-edit': 'profile', 'ai-connect': 'profile', 'share': 'profile', 'about': 'profile', 'contact': 'profile', 'notices': 'profile', 'articles': 'profile', 'tutorials': 'profile', 'date-tools': 'profile', 'templates': 'profile', 'settings': 'profile', 'friends': null, 'friend-add': 'friends', 'friend-thread': 'friends', 'store': null, 'admin': null,
   'settings-general': 'settings', 'settings-calendar': 'admin', 'settings-backup': 'settings', 'settings-avandmenu': 'settings',
   // Monthly-cycle settings live with the desks in Management (its gear), not in Settings.
   'settings-period': 'admin',
@@ -23,6 +23,9 @@ function renderMenu(){
   if((sub !== 'contact' || !state.menuPanelOpen) && !contactLoading) contactList = null; // fetched fresh each time the page opens
   if(sub === 'profile') return renderProfilePage();
   if(sub === 'profile-edit') return renderProfileEditPage();
+  if(sub !== 'friend-thread' || !state.menuPanelOpen) friendThread = null;
+  if(sub === 'friend-add') return renderAddFriendPage();
+  if(sub === 'friend-thread' && friendThread) return renderFriendThread();
   if(sub === 'friends') return renderFriendsPage();
   if(sub === 'ai-connect') return renderAiConnectPage();
   if(sub === 'store') return renderStorePage();
@@ -329,6 +332,11 @@ function friendRow(c){
   // already have a pending/accepted connection with).
   const known = state.connections.find(x => x.id === c.id);
   const merged = known || c;
+  if(merged.status === 'accepted'){
+    return `<button type="button" class="settings-row friend-person" data-friend-peer="${escapeAttr(String(merged.id))}">
+      <span class="menu-avatar">${escapeHtml(initials(merged.name))}</span>
+      <span><b dir="auto">${escapeHtml(merged.name)}</b><small dir="ltr">${escapeHtml(merged.userId || '')}</small></span></button>`;
+  }
   return `
     <div class="settings-row">
       <div style="display:flex; align-items:center; gap:10px; min-width:0;">
@@ -388,11 +396,106 @@ function scheduleFriendSearch(){
     try{ state.friendSearchResults = await Cloud.searchUser(q); }
     catch(e){ state.friendSearchResults = []; }
     state.friendSearchBusy = false;
-    if(state.menuSubView === 'friends') refreshFriendList();
+    if(state.menuSubView === 'friend-add') refreshFriendList();
   }, 350);
 }
 
+let friendTab = 'people';
+let friendThread = null;
+const FRIEND_KIND_LABEL = { message:'friendMessage', task:'task', habit:'habit', event:'event', debt:'friendDebt' };
+
 function renderFriendsPage(){
+  const groups = friendTab === 'groups';
+  const tabs = ['people','groups'].map(key => `<button type="button" class="btn ${friendTab === key ? 'btn-primary' : 'btn-outline'}" aria-pressed="${friendTab === key}" data-friend-tab="${key}">${t(key === 'people' ? 'friendPeople' : 'friendGroups')}</button>`).join('');
+  return `${subHeader(t('connections'))}<div class="friend-tabs">${tabs}
+    ${groups ? '' : `<button type="button" class="btn btn-outline friend-add" aria-label="${t('connect')}" data-action="menu-nav" data-sub="friend-add">＋</button>`}</div>
+    ${groups ? renderGroupsPane(state.homeDate || today) : friendListHtml(false)}`;
+}
+
+function friendHistory(peer){
+  const rows = window.FriendActivity.list().filter(row => String(row.friendId) === String(peer.id))
+    .sort((a,b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  if(!rows.length) return `<p class="empty-hint">${t('friendEmptyThread')}</p>`;
+  return rows.map(row => {
+    const done = row.kind === 'habit' ? (row.completedDates || []).includes(dateKey(today)) : row.done;
+    const canTick = row.kind === 'task' || row.kind === 'habit';
+    return `<article class="friend-bubble ${row.outgoing ? 'outgoing' : ''}">
+      <small>${escapeHtml(row.outgoing ? t('friendYou') : peer.name)} · ${t(FRIEND_KIND_LABEL[row.kind])}</small>
+      <div dir="auto">${escapeHtml(row.title)}</div>
+      ${row.date ? `<small>${escapeHtml(dig(row.date))}</small>` : ''}
+      ${row.kind === 'debt' ? `<b>${dig(row.amount)} ${t('financeToman')}</b>` : ''}
+      ${canTick ? `<button type="button" class="btn btn-outline btn-small" aria-pressed="${!!done}" ${row.kind === 'habit' ? `data-habit-day="${dateKey(today)}"` : ''} data-friend-tick="${escapeAttr(String(row.id))}">${t(done ? 'qsDone' : 'qsUndone')}</button>` : ''}
+    </article>`;
+  }).join('');
+}
+
+function renderFriendThread(){
+  const draft = friendThread;
+  const peer = state.connections.find(c => String(c.id) === draft.friendId && c.status === 'accepted');
+  if(!peer) return subHeader(t('connections'));
+  const planning = ['task','habit','event'].includes(draft.kind);
+  const actions = [['message','friendMessage'],['task','friendPlan'],['debt','friendDebt']];
+  const buttons = actions.map(([kind,label]) => `<button type="button" class="btn btn-outline" data-compose-kind="${kind}" aria-pressed="${draft.kind===kind || (kind==='task' && planning)}">${t(label)}</button>`).join('');
+  return `${subHeader(escapeHtml(peer.name))}
+    <details class="friend-management"><summary>${t('friendManage')}</summary>${friendRowActions(peer)}</details>
+    <div class="friend-history" aria-live="polite">${friendHistory(peer)}</div>
+    <div class="friend-dock"><div class="friend-tabs">${buttons}</div>
+    ${draft.kind ? `<form class="friend-form" id="friend-compose">
+      ${planning ? `<label>${t('friendShareKind')}<select name="kind">${['task','habit','event'].map(kind => `<option value="${kind}" ${draft.kind===kind ? 'selected' : ''}>${t(FRIEND_KIND_LABEL[kind])}</option>`).join('')}</select></label>` : ''}
+      <label>${t(draft.kind === 'message' ? 'friendMessage' : 'friendTitle')}<textarea required name="title" maxlength="${draft.kind === 'message' ? 280 : 160}" dir="auto">${escapeHtml(draft.title)}</textarea></label>
+      ${planning ? `<label>${t('friendDate')}<input type="date" name="date" required value="${escapeAttr(draft.date)}"></label>` : ''}
+      ${draft.kind === 'debt' ? `<label>${t('financeAmount')} (${t('financeToman')})<input type="number" min="1" step="1" name="amount" required value="${escapeAttr(draft.amount)}"></label>` : ''}
+      <button type="submit" class="btn btn-primary" ${draft.busy ? 'disabled' : ''}>${t('friendSend')}</button>
+    </form>` : ''}</div>`;
+}
+
+function wireFriendsUI(){
+  const panel = document.getElementById('page-menu');
+  panel.querySelectorAll('[data-friend-tab]').forEach(btn => btn.onclick = () => { friendTab = btn.dataset.friendTab; render(); });
+  panel.onclick = e => {
+    const btn = e.target.closest('[data-friend-peer]');
+    if(!btn) return;
+    friendThread = {friendId:btn.dataset.friendPeer, kind:null, title:'', date:dateKey(state.homeDate || today), amount:'', busy:false};
+    state.menuSubView = 'friend-thread';
+    FriendActivity.refresh();
+    render();
+  };
+  panel.querySelectorAll('[data-friend-tick]').forEach(btn => btn.onclick = async () => {
+    btn.disabled = true;
+    try{ await window.FriendActivity.update(btn.dataset.friendTick, {done:btn.getAttribute('aria-pressed') !== 'true', ...(btn.dataset.habitDay ? {date:btn.dataset.habitDay} : {})}); }
+    catch(error){ showToast(t('saveFailed')); }
+    finally{ btn.disabled = false; }
+  });
+  panel.querySelectorAll('[data-compose-kind]').forEach(btn => btn.onclick = () => {
+    if(friendThread.busy) return;
+    friendThread.kind = friendThread.kind === btn.dataset.composeKind ? null : btn.dataset.composeKind;
+    friendThread.title = ''; friendThread.amount = ''; friendThread.clientId = uid(); render();
+  });
+  const form = panel.querySelector('#friend-compose');
+  if(!form) return;
+  const draft = friendThread;
+  form.oninput = e => { if(['title','amount','date'].includes(e.target.name)) { draft.clientId = uid(); draft[e.target.name] = e.target.value; } };
+  if(form.elements.kind) form.elements.kind.onchange = e => { draft.clientId = uid(); draft.kind = e.target.value; render(); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if(draft.busy || !draft.title.trim()) return;
+    draft.busy = true;
+    form.querySelector('[type=submit]').disabled = true;
+    try{
+      await window.FriendActivity.create({clientId:draft.clientId, friendId:draft.friendId, kind:draft.kind, title:draft.title.trim(),
+        date:['task','habit','event'].includes(draft.kind) ? draft.date : '', amount:draft.kind === 'debt' ? Number(draft.amount) : null});
+      draft.kind = null; draft.title = ''; draft.amount = '';
+    }catch(error){ showToast(t('saveFailed')); }
+    finally{ draft.busy = false; if(friendThread === draft) render(); }
+  };
+
+}
+
+document.addEventListener('friend-activities-changed', () => {
+  if(state.menuPanelOpen && state.menuSubView === 'friend-thread') render();
+});
+
+function renderAddFriendPage(){
   // Personal invite link (backend: GET /social/invite): whoever opens it
   // becomes a friend right away. Without that API: the site + my code.
   const inviteHtml = Cloud.inviteToken ? `
@@ -412,7 +515,7 @@ function renderFriendsPage(){
       <span class="link-btn" data-action="copy-invite-link" aria-label="${t('copyBtn')}">${ICONS.copyIcon}</span>
     </div>`;
   return `
-    ${subHeader(t('connections'))}
+    ${subHeader(t('connect'))}
     ${inviteHtml}
     <div class="search-capsule" style="margin-top:16px;">
       <input type="text" id="friend-search" value="${escapeAttr(state.friendSearch)}" placeholder="${t('friendsSearchPlaceholder')}"
@@ -426,8 +529,8 @@ function renderFriendsPage(){
 /* Everything under the search field. Typing only refreshes this part:
    rebuilding the field itself on every key broke phone keyboards mid-word
    (Persian/Gboard composition), dropping or jumping characters. */
-function friendListHtml(){
-  const q = state.friendSearch.trim();
+function friendListHtml(search = true){
+  const q = search && state.friendSearch.trim();
   const incoming = state.connections.filter(c=>c.status==='pending-incoming');
   const accepted = state.connections.filter(c=>c.status==='accepted');
   const outgoing = state.connections.filter(c=>c.status==='pending-outgoing');
@@ -442,7 +545,7 @@ function friendListHtml(){
       ${incoming.length ? `<div class="section-title">${t('incomingRequests')} <span class="count">${dig(incoming.length)}</span></div>${incoming.map(friendRow).join('')}` : ''}
       ${accepted.length ? `<div class="section-title">${t('myConnections')} <span class="count">${dig(accepted.length)}</span></div>${accepted.map(friendRow).join('')}` : ''}
       ${outgoing.length ? `<div class="section-title">${t('sentRequests')} <span class="count">${dig(outgoing.length)}</span></div>${outgoing.map(friendRow).join('')}` : ''}
-      ${nothingYet ? `<div class="empty-hint" style="margin-top:16px;">${t('noConnectionsYet')}</div>` : ''}
+      ${nothingYet ? `<div class="empty-hint" style="margin-top:16px;">${t(search ? 'noConnectionsYet' : 'friendEmptyPeople')}</div>` : ''}
       ${blocked.length ? `<div class="section-title">${t('blockedUsers')} <span class="count">${dig(blocked.length)}</span></div>${blocked.map(friendRow).join('')}` : ''}
     `}
   `;
@@ -839,6 +942,7 @@ function saveProfileDraft(){
 }
 
 function wireMenuInteractivity(){
+  wireFriendsUI();
   // Profile edit: every field writes to the draft only (see ensureProfileDraft).
   if(state.menuSubView === 'profile-edit' && profileDraft){
     const field = (id, key, ev = 'input') => document.getElementById(id)?.addEventListener(ev, e => { profileDraft[key] = e.target.value; refreshProfileSave(); });
@@ -920,7 +1024,7 @@ function runFriendSearchNow(){
   state.friendSearchBusy = true;
   refreshFriendList();
   Cloud.searchUser(q).then(r => { state.friendSearchResults = r; }).catch(() => { state.friendSearchResults = []; })
-    .finally(() => { state.friendSearchBusy = false; if(state.menuSubView === 'friends') refreshFriendList(); });
+    .finally(() => { state.friendSearchBusy = false; if(state.menuSubView === 'friend-add') refreshFriendList(); });
 }
 
 /* A small note for the landing page (assets/js/buttons.js): signed in,

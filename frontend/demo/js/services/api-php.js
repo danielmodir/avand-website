@@ -346,6 +346,9 @@
   function unsupported() { var e = new Error('not_available'); e.status = 501; e.code = 'not_available'; return Promise.reject(e); }
 
   Object.assign(api, {
+    friendActivities: function () { return request('GET', '/social/friend-activities/'); },
+    createFriendActivity: function (body) { return request('POST', '/social/friend-activities/', body); },
+    updateFriendActivity: function (id, body) { return request('PATCH', '/social/friend-activities/' + encodeURIComponent(id) + '/', body); },
     financeState: function () { return request('GET', '/finance/state'); },
     financeCreateAccount: function (body) { return request('POST', '/finance/accounts', body); },
     financeCreateCategory: function (body) { return request('POST', '/finance/categories', body); },

@@ -193,3 +193,19 @@ class TaskGrant(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["owner", "recipient", "task_id"], name="social_task_grant_uq")]
+
+class FriendActivity(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    connection = models.ForeignKey(Connection, on_delete=models.CASCADE)
+    sender = models.UUIDField()
+    client_id = models.CharField(max_length=80)
+    kind = models.CharField(max_length=10)
+    title = models.CharField(max_length=2000)
+    date = models.DateField(null=True)
+    completed_dates = models.JSONField(default=list)
+    amount = models.PositiveBigIntegerField(default=0)
+    done = models.BooleanField(default=False)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["connection", "sender", "client_id"], name="social_activity_client_uq")]

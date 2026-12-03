@@ -220,9 +220,9 @@ function daysBetween(a,b){ return Math.round((new Date(dateKey(b)) - new Date(da
 
 function itemsForDate(date){
   return {
-    tasks: state.tasks.filter(t => occursOnDate(t, date)),
-    habits: state.habits.filter(h => habitOccursOnDate(h, date)),
-    events: state.events.filter(e => occursOnDate(e, date))
+    tasks: state.tasks.filter(t => occursOnDate(t, date)).concat(globalThis.FriendActivity?.forDate('task', dateKey(date)) || []),
+    habits: state.habits.filter(h => habitOccursOnDate(h, date)).concat(globalThis.FriendActivity?.forDate('habit', dateKey(date)) || []),
+    events: state.events.filter(e => occursOnDate(e, date)).concat(globalThis.FriendActivity?.forDate('event', dateKey(date)) || [])
   };
 }
 

@@ -309,7 +309,8 @@ const FinanceDesk = (function () {
   }
 
   function renderDebts(options) {
-    const rows = data.debts.map(row => `<div class="finance-budget" data-debt-id="${escapeAttr(row.client_id)}">
+    const sharedRows = (window.FriendActivity?.list() || []).filter(r => r.kind === 'debt').map(r => `<div class="finance-budget"><strong>${escapeHtml(r.title)}</strong><small>${t(r.outgoing ? 'financeDebtKindreceivable' : 'financeDebtKinddebt')} · ${escapeHtml(FriendActivity.peer(r))}</small><span>${money(r.amount)}${r.done ? ' · ' + t('financeDebtSettled') : ''}</span></div>`).join('');
+    const rows = sharedRows + data.debts.map(row => `<div class="finance-budget" data-debt-id="${escapeAttr(row.client_id)}">
       <strong>${escapeHtml(row.subject)}</strong>
       <small>${t('financeDebtKind' + row.kind)} · ${escapeHtml(row.person)}${row.due_date ? ' · ' + escapeHtml(row.due_date) : ''}</small>
       <span>${t('financeDebtPrincipal')} ${money(row.principal_toman)} · ${row.remaining_toman ? t('financeDebtRemaining') + ' ' + money(row.remaining_toman) : t('financeDebtSettled')}</span>

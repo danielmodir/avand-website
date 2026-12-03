@@ -71,15 +71,15 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-02.19.
+- Workspace CSS: 2026-12-02.20.
 
-- Workspace and menu scripts: 2026-12-02.17.
+- Workspace and menu scripts: 2026-12-02.20.
 
-- Demo asset version: 2026-12-02.16 for demo assets and HTML partials (not published;
+- Demo asset version: 2026-12-02.20 for demo assets and HTML partials (not published;
   Pages remains on `2026-11-26.1` from `d7df561`)
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
-- PHP schema: v35
-- Django latest migrations: core 0012, planning 0013, social 0005,
+- PHP schema: v36
+- Django latest migrations: core 0012, planning 0013, social 0006,
   notifications 0003, calendar_data 0002, period 0001, finance 0010 (ledger report integration pending),
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
@@ -88,6 +88,8 @@ Update these with every change.
 ## Log (newest first)
 
 - 2026-12-02 — Align the task-add plus button to the right edge of the To-do list workspace.
+
+- 2026-12-02 — Friends now has people and group tabs, an add flow and bilateral threads. `js/core/friend-activities.js` projects shared tasks, daily habits and events onto the desks/calendar and expenses into the wallet. Both API clients use `/social/friend-activities/` (PHP `lib/friend-activities.php`, Django `apps/social/activities.py`). Messages notify the recipient. The offline demo saves its own activities on this device.
 
 - 2026-12-02 — Temporarily disable the University desk in navigation, desk management and main-desk selection. Restore with UNIVERSITY_DESK_AVAILABLE in workspace.js. Existing records and preferences are preserved.
 

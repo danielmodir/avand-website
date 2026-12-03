@@ -18,6 +18,7 @@ require __DIR__ . '/../lib/content.php';
 require __DIR__ . '/../lib/articles.php';
 require __DIR__ . '/../lib/calendar.php';
 require __DIR__ . '/../lib/social.php';
+require __DIR__ . '/../lib/friend-activities.php';
 require __DIR__ . '/../lib/push.php';
 require __DIR__ . '/../lib/support.php';
 require __DIR__ . '/../lib/notices.php';
@@ -65,6 +66,8 @@ $routes = [
     'GET /me/profile/username-available' => 'tj_username_available',
     'GET /social/search'        => 'tj_social_search',
     'GET /social/connections'   => 'tj_social_list',
+    'GET /social/friend-activities' => 'tj_friend_activities_list',
+    'POST /social/friend-activities' => 'tj_friend_activity_create',
     'GET /social/invite'        => 'tj_social_invite',
     'POST /social/invite/reset' => 'tj_social_invite_reset',
     'POST /social/invite/accept'=> 'tj_social_invite_accept',
@@ -183,6 +186,11 @@ if (preg_match('#^/social/(connections|blocks)/([a-f0-9]{32})(?:/(request|respon
         if ($method === 'PUT') tj_social_block($m[2]);
         if ($method === 'DELETE') tj_social_unblock($m[2]);
     }
+    tj_fail(405, 'method_not_allowed');
+}
+
+if (preg_match('#^/social/friend-activities/([a-f0-9]{32})$#', $path, $m)) {
+    if ($method === 'PATCH') tj_friend_activity_update($m[1]);
     tj_fail(405, 'method_not_allowed');
 }
 

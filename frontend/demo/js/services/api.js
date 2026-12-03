@@ -812,6 +812,9 @@
     makeMcpLink: function () { return request('POST', '/me/mcp'); },
     removeMcpLink: function () { return request('DELETE', '/me/mcp'); },
     calendarYear: calendarYear,
+    friendActivities: function () { return request('GET', '/social/friend-activities/'); },
+    createFriendActivity: function (body) { return request('POST', '/social/friend-activities/', body); },
+    updateFriendActivity: function (id, body) { return request('PATCH', '/social/friend-activities/' + encodeURIComponent(id) + '/', body); },
     supportsGroups: true, groups: groups, createGroup: createGroup, updateGroup: updateGroup, deleteGroup: deleteGroup, leaveGroup: leaveGroup,
     resetGroupLink: resetGroupLink, joinGroup: joinGroup, saveGroupItem: saveGroupItem, deleteGroupItem: deleteGroupItem, markGroupItem: markGroupItem, setGroupProgress: setGroupProgress,
   });

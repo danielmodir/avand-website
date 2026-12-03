@@ -661,6 +661,17 @@ function tj_migrate(PDO $db): void {
         )$tail");
         $db->exec('INSERT INTO tj_schema (version) VALUES (35)');
     }
+    if ($v < 36) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_friend_activities (
+            id CHAR(32) PRIMARY KEY, connection_id $fk NOT NULL, sender_id $fk NOT NULL,
+            client_id VARCHAR(80) NOT NULL, kind VARCHAR(8) NOT NULL, title TEXT NOT NULL,
+            completed_dates TEXT NULL, activity_date DATE NULL, amount BIGINT NOT NULL DEFAULT 0, done TINYINT NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL, UNIQUE (connection_id, sender_id, client_id),
+            FOREIGN KEY (connection_id) REFERENCES tj_connections(id) ON DELETE CASCADE,
+            FOREIGN KEY (sender_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (36)');
+    }
 }
 
 /* data/articles/*.md: a front matter block (lang, slug, title, summary,
