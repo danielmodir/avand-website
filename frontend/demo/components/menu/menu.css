@@ -357,3 +357,5 @@
 .friends-fab { position:sticky; bottom:var(--space-4,1rem); margin-top:auto; margin-left:auto; margin-right:0; width:3.25rem; height:3.25rem; border:0; border-radius:50%; background:var(--primary); color:var(--on-primary); display:grid; place-items:center; cursor:pointer; }
 .friends-fab svg { width:1.55rem; }
 @media(prefers-reduced-motion:reduce){ .friends-track,.friends-nav::after { transition:none; } }
+
+@media (max-width:959px){ #page-menu.friends-overview { padding-top:var(--space-4,1rem); } }

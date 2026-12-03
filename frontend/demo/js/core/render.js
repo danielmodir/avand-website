@@ -132,6 +132,7 @@ function render(){
   // Phone: Profile, Management and everything under them cover the whole
   // screen (back arrow or a sideways swipe closes them); only the Store
   // keeps the bottom bar visible below it.
+  document.getElementById('page-menu').classList.toggle('friends-overview', state.menuSubView === 'friends');
   document.getElementById('page-menu').classList.toggle('leave-bottom-bar', state.menuSubView === 'store');
   document.getElementById('page-calendar').classList.toggle('no-scroll', state.calMode === 'month');
   document.getElementById('device').classList.toggle('show-menu', state.menuPanelOpen);
