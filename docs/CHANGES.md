@@ -86,6 +86,8 @@ Update these with every change.
 
 ## Log (newest first)
 
+- 2026-12-03 — Friends menu .3 uses sliding text tabs, a bottom-right add-person action and no empty people prompt.
+
 - 2026-12-03 — Complete chat UI follow-ups: Period desk can be hidden even for shared cycles, compact calendar title animates into place, repeated date picks animate from the circle's current position, and calendar-only view preserves its rounded frame. Header wheel gestures also control calendar density. Align asset and partial versions; respect reduced motion. Fixed desktop panel origin when offsetParent is null. Browser checks passed at 360/1280 in fa/en and light/dark, followed by desktop/mobile navigation, shared Period switching, rapid date selection and calendar-only view checks. Core backend suite: 34 passed.
 
 - 2026-12-03 — Offline demo boot (app.js 2026-12-03.1) shows four sample friends with stable IDs for local activity threads.

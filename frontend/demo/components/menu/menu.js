@@ -406,10 +406,11 @@ const FRIEND_KIND_LABEL = { message:'friendMessage', task:'task', habit:'habit',
 
 function renderFriendsPage(){
   const groups = friendTab === 'groups';
-  const tabs = ['people','groups'].map(key => `<button type="button" class="btn ${friendTab === key ? 'btn-primary' : 'btn-outline'}" aria-pressed="${friendTab === key}" data-friend-tab="${key}">${t(key === 'people' ? 'friendPeople' : 'friendGroups')}</button>`).join('');
-  return `${subHeader(t('connections'))}<div class="friend-tabs">${tabs}
-    ${groups ? '' : `<button type="button" class="btn btn-outline friend-add" aria-label="${t('connect')}" data-action="menu-nav" data-sub="friend-add">＋</button>`}</div>
-    ${groups ? renderGroupsPane(state.homeDate || today) : friendListHtml(false)}`;
+  const tabs = ['people','groups'].map(key => `<button type="button" aria-pressed="${friendTab === key}" data-friend-tab="${key}">${t(key === 'people' ? 'friendPeople' : 'friendGroups')}</button>`).join('');
+  return `${subHeader(t('connections'))}<div class="friends-view" data-groups="${groups}">
+    <div class="friends-nav">${tabs}</div><div class="friends-window"><div class="friends-track">
+    <section ${groups ? 'inert' : ''}>${friendListHtml(false)}</section><section ${groups ? '' : 'inert'}>${renderGroupsPane(state.homeDate || today)}</section>
+    </div></div><button type="button" class="friends-fab" data-action="menu-nav" data-sub="friend-add" aria-label="${t('connect')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 7v8m-4-4h8"/></svg></button></div>`;
 }
 
 function friendHistory(peer){
@@ -451,7 +452,7 @@ function renderFriendThread(){
 
 function wireFriendsUI(){
   const panel = document.getElementById('page-menu');
-  panel.querySelectorAll('[data-friend-tab]').forEach(btn => btn.onclick = () => { friendTab = btn.dataset.friendTab; render(); });
+  panel.querySelectorAll('[data-friend-tab]').forEach(btn => btn.onclick = () => { friendTab = btn.dataset.friendTab; const view = btn.closest('.friends-view'); view.dataset.groups = String(friendTab === 'groups'); view.querySelectorAll('[data-friend-tab]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === btn))); view.querySelectorAll('.friends-track > section').forEach((pane,i) => pane.toggleAttribute('inert', i !== Number(friendTab === 'groups'))); });
   panel.onclick = e => {
     const btn = e.target.closest('[data-friend-peer]');
     if(!btn) return;
@@ -545,7 +546,7 @@ function friendListHtml(search = true){
       ${incoming.length ? `<div class="section-title">${t('incomingRequests')} <span class="count">${dig(incoming.length)}</span></div>${incoming.map(friendRow).join('')}` : ''}
       ${accepted.length ? `<div class="section-title">${t('myConnections')} <span class="count">${dig(accepted.length)}</span></div>${accepted.map(friendRow).join('')}` : ''}
       ${outgoing.length ? `<div class="section-title">${t('sentRequests')} <span class="count">${dig(outgoing.length)}</span></div>${outgoing.map(friendRow).join('')}` : ''}
-      ${nothingYet ? `<div class="empty-hint" style="margin-top:16px;">${t(search ? 'noConnectionsYet' : 'friendEmptyPeople')}</div>` : ''}
+      ${nothingYet && search ? `<div class="empty-hint" style="margin-top:16px;">${t('noConnectionsYet')}</div>` : ''}
       ${blocked.length ? `<div class="section-title">${t('blockedUsers')} <span class="count">${dig(blocked.length)}</span></div>${blocked.map(friendRow).join('')}` : ''}
     `}
   `;
