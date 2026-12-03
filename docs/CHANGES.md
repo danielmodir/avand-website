@@ -87,6 +87,8 @@ Update these with every change.
 
 ## Log (newest first)
 
+- 2026-12-03 — Offline demo boot (app.js 2026-12-03.1) shows four sample friends with stable IDs for local activity threads.
+
 - 2026-12-02 — Align the task-add plus button to the right edge of the To-do list workspace.
 
 - 2026-12-02 — Friends now has people and group tabs, an add flow and bilateral threads. `js/core/friend-activities.js` projects shared tasks, daily habits and events onto the desks/calendar and expenses into the wallet. Both API clients use `/social/friend-activities/` (PHP `lib/friend-activities.php`, Django `apps/social/activities.py`). Messages notify the recipient. The offline demo saves its own activities on this device.

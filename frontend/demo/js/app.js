@@ -133,6 +133,10 @@ async function boot(){
     // sample person or sample tasks.
     state.authScreen = false;
     loadLocalData();
+    state.connections = ['sara.demo', 'ali.demo', 'nika.demo', 'armin.demo'].map((username, index) => ({
+      id: 'demo-friend-' + (index + 1), name: '@' + username, username,
+      userId: 'TJ-DEMO000' + (index + 1), status: 'accepted'
+    }));
     // Local testing only (never the live site, which has a backend): cycles
     // "shared with me" from localStorage, to try the partner view offline.
     if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
