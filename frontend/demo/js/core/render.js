@@ -33,6 +33,11 @@ function forgetPageHtml(r){
    the desk under it (that day's items) — not the whole page, so nothing
    flashes or restarts (the calendars, their scroll and animations stay). */
 function selectDay(d){
+  const selectionOrigins = new Map();
+  document.querySelectorAll('#cal-month-grid, #home-cal-grid').forEach(grid => {
+    const cell = grid.querySelector('.day-cell.selected');
+    if(cell) selectionOrigins.set(grid.id, cell.querySelector('.day-cell-bg').getBoundingClientRect());
+  });
   state.selectedDate = d; state.homeDate = d;
   const key = dateKey(d);
   document.querySelectorAll('#cal-month-grid .day-cell[data-date], #home-cal-grid .day-cell[data-date]').forEach(c => {
@@ -51,8 +56,22 @@ function selectDay(d){
   attachDesktopPager();
   attachSwipeToDelete(home);
   positionHomeCalGrid();
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    selectionOrigins.forEach((origin, id) => {
+      const cell = document.querySelector('#' + id + ' .day-cell.selected');
+      const circle = cell && cell.querySelector('.day-cell-bg');
+      if(!circle || !circle.animate) return;
+      const target = cell.getBoundingClientRect();
+      const dx = origin.left + origin.width / 2 - target.left - target.width / 2;
+      const dy = origin.top + origin.height / 2 - target.top - target.height / 2;
+      circle.getAnimations().forEach(animation => animation.cancel());
+      circle.animate([
+        { transform:'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(1)', opacity:1 },
+        { transform:'translate(-50%, -50%) scale(1)', opacity:1 }
+      ], { duration:320, easing:'cubic-bezier(.22,1,.36,1)' });
+    });
+  }
   updateNav();
-  animateDayStats();
   if(periodViews().length){ startPeriodTipsRotator(); attachPeriodWheel(); }
   scheduleLocalSave();
   syncBackSteps();
@@ -113,6 +132,7 @@ function render(){
   // Phone: Profile, Management and everything under them cover the whole
   // screen (back arrow or a sideways swipe closes them); only the Store
   // keeps the bottom bar visible below it.
+  document.getElementById('page-menu').classList.toggle('friends-overview', state.menuSubView === 'friends');
   document.getElementById('page-menu').classList.toggle('leave-bottom-bar', state.menuSubView === 'store');
   document.getElementById('page-calendar').classList.toggle('no-scroll', state.calMode === 'month');
   document.getElementById('device').classList.toggle('show-menu', state.menuPanelOpen);
@@ -161,7 +181,6 @@ function render(){
      measuring any earlier caught the previous month's (stale) height
      whenever a month change also changed the row count. */
   updateNav();
-  if(homeChanged) animateDayStats();
   if(menuChanged) wireMenuInteractivity();
   /* #period-tips lives in the میزکار pane (renderDesktops), not
      behind any menu navigation — it exists whenever the pane itself

@@ -1,8 +1,6 @@
 function renderHome(){
   const d = state.homeDate;
   const {tasks, habits, events} = itemsForDate(d);
-  /* The day summary card follows its setting (planningDaySummary) on
-     both phone and desktop. */
   return renderDesktops(d, {tasks, habits, events});
 }
 
@@ -12,9 +10,15 @@ function renderHome(){
 function renderOccasionsPane(d, events){
   const items = visibleOccasionsForDate(d); // null while still loading
   const occasionsHtml = items === null ? `<div class="empty-hint">…</div>` : (() => {
-    return items.length ? items.map(it => `<div class="occasion-row ${it.is_holiday?'holiday':''}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}${escapeHtml(it.event_name)}</div>`).join('') : '';
+    return items.length ? items.map(it => {
+      const list = state.settings.prefs?.occasionReminders?.[it.key] || [];
+      const open = state.occasionEditorKey === it.key;
+      return `<div class="occasion-row ${it.is_holiday?'holiday':''}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}</span>
+        <button type="button" class="occasion-reminder-open ${list.some(r => r.enabled)?'active':''}" data-action="occasion-reminder-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}" aria-label="${escapeAttr(t('occasionReminder'))}: ${escapeAttr(it.event_name)}">${ICONS.bellIcon}<span>${dig(list.length)}</span></button></div>
+        ${open ? renderOccasionReminderEditor(it.key, list) : ''}`;
+    }).join('') : '';
   })();
-  const dayEvents = pref('occasionsShowEvents') ? (events || []) : [];
+  const dayEvents = pref('occasionsShowEvents') ? (events || []).filter(e => eventVisibleIn(e, 'occasions')) : [];
   const eventsHtml = dayEvents.length ? `
     <div class="section-title">${t('events')} <span class="count">${dig(dayEvents.length)}</span></div>
     <div class="events-scroll">${sortEvents(dayEvents).map(e=>eventCard(e)).join('')}</div>
@@ -22,6 +26,25 @@ function renderOccasionsPane(d, events){
   const share = `<div class="occ-share-row">${shareCardBtn('day', '', 'cardDay')}</div>`;
   if(!occasionsHtml && !eventsHtml) return `<div class="empty-hint">${t('noOccasionsToday')}</div>` + countdownsHtml() + prayerBlockHtml(d) + share;
   return occasionsHtml + eventsHtml + countdownsHtml() + prayerBlockHtml(d) + share;
+}
+
+function renderOccasionReminderEditor(key, list){
+  const row = r => `<div class="occasion-reminder-row" data-reminder-id="${escapeAttr(r.id)}">
+    <label>${t('occasionReminderDays')}<input class="occ-days" type="number" min="0" max="56" step="1" value="${r.daysBefore}" inputmode="numeric"></label>
+    <label>${t('occasionReminderTime')}<input class="occ-time" type="time" value="${escapeAttr(r.time)}"></label>
+    <button type="button" class="btn" data-action="occasion-reminder-toggle" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}" aria-pressed="${!!r.enabled}">${t(r.enabled ? 'occasionReminderOn' : 'occasionReminderOff')}</button>
+    <button type="button" class="btn" data-action="occasion-reminder-save" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}">${t('occasionReminderSave')}</button>
+    <button type="button" class="btn" data-action="occasion-reminder-delete" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}">${t('occasionReminderDelete')}</button>
+  </div>`;
+  return `<div class="occasion-reminder-editor" data-key="${escapeAttr(key)}">
+    <div class="section-title">${t('occasionReminder')}</div>
+    ${list.map(row).join('')}
+    ${list.length < 10 ? `<div class="occasion-reminder-row occasion-reminder-new">
+      <label>${t('occasionReminderDays')}<input class="occ-days" type="number" min="0" max="56" step="1" value="0" inputmode="numeric"></label>
+      <label>${t('occasionReminderTime')}<input class="occ-time" type="time" value="" required></label>
+      <button type="button" class="btn btn-primary" data-action="occasion-reminder-add" data-key="${escapeAttr(key)}">${t('occasionReminderAdd')}</button>
+    </div>` : ''}
+  </div>`;
 }
 
 /* The day's prayer times (js/core/prayer.js) for the chosen city; on today
@@ -91,30 +114,53 @@ function renderArticleStrip(place){
 /* Which desks show, in order (also used to jump to one: search, a group link). */
 function deskKeys(){
   const keys = [];
-  /* Planning is the main desk: always there for an account and always
-     first, so signing in or opening the app lands on it (the owner's
-     request, 2026-10-25). Guests only browse the calendar and occasions. */
-  if(!state.guest) keys.push('planning');
+  // Only enabled desks appear. Guests browse the calendar and occasions.
+  if(!state.guest && pref('planningDeskEnabled')) keys.push('planning');
+  if(!state.guest && pref('habitsDeskEnabled')) keys.push('habitsDesktop');
+  if(!state.guest && pref('financeDeskEnabled')) keys.push('financeDesktop');
+  if(UNIVERSITY_DESK_AVAILABLE && !state.guest && pref('universityDeskEnabled') && typeof UniversityDesk !== 'undefined') keys.push('universityDesktop');
   if(pref('occasionsEnabled')) keys.push('occasionsDesktop');
   if(pref('groupsEnabled') && groupsAvailable()) keys.push('groupsDesktop'); // needs our API and an account
-  if(periodViews().length) keys.push('periodDesktop'); // her own cycle and/or ones friends share with this person
+  if(pref('periodDeskEnabled') && periodViews().length) keys.push('periodDesktop');
   // The main desk (Settings > General) comes first, so the app opens on it.
   const main = MAIN_DESKS[(state.settings.prefs || {}).mainDesk];
   if(main && keys.includes(main)){ keys.splice(keys.indexOf(main), 1); keys.unshift(main); }
   return keys;
 }
 
-const MAIN_DESKS = { planning: 'planning', occasions: 'occasionsDesktop', groups: 'groupsDesktop', period: 'periodDesktop' };
+function renderHabitDesk(d, todayHabits){
+  if(!todayHabits.length) return '';
+  return `<section class="habit-desk">
+    <div class="section-title">${t('habitsToday')} <span class="count">${dig(todayHabits.length)}</span></div>
+    ${todayHabits.map(h => habitRow(h, d)).join('')}
+  </section>`;
+}
+const UNIVERSITY_DESK_AVAILABLE = false;
+const MAIN_DESKS = { planning: 'planning', habits: 'habitsDesktop', finance: 'financeDesktop', university: 'universityDesktop', occasions: 'occasionsDesktop', groups: 'groupsDesktop', period: 'periodDesktop' };
+
+function renderDeskAddButton(type){
+  const label = t('new' + type[0].toUpperCase() + type.slice(1));
+  return `<div class="planning-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="open-popup" data-type="${type}" aria-label="${escapeAttr(label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+}
 
 function renderDesktops(d, data){
   const {tasks, habits, events} = data;
   const panes = deskKeys().map(key => {
-    if(key === 'occasionsDesktop') return { key, html: renderOccasionsPane(d, events) };
-    if(key === 'planning') return { key, html:`
+    if(key === 'occasionsDesktop') return { key, html: renderDeskAddButton('event') + renderOccasionsPane(d, events) };
+    if(key === 'planning'){
+      const shownEvents = events.filter(e => eventVisibleIn(e, 'planning')
+        && (typeof UniversityDesk === 'undefined' || UniversityDesk.visibleInPlanning('event', e.id)));
+      const shownTasks = tasks.filter(task => typeof UniversityDesk === 'undefined'
+        || UniversityDesk.visibleInPlanning('task', task.id));
+      return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
-      ${pref('planningDaySummary') ? renderDayStatsCard(tasks, habits, events, d) : ''}
-      ${renderItemSections(tasks, habits, events, d)}
+      ${renderDeskAddButton('task')}
+      ${renderItemSections(shownTasks, [], shownEvents, d)}
     ` };
+    }
+    if(key === 'habitsDesktop') return { key, html: renderDeskAddButton('habit') + renderHabitDesk(d, habits) };
+    if(key === 'financeDesktop') return { key, html: FinanceDesk.renderDesk() };
+    if(key === 'universityDesktop') return { key, html: UniversityDesk.renderDesk() };
     if(key === 'groupsDesktop') return { key, html: renderGroupsPane(d) };
     return { key, html: renderPeriodPage('') + renderArticleStrip('app_period') };
   });
@@ -132,34 +178,16 @@ function renderDesktops(d, data){
   state.activeDesktopIndex = Math.max(0, Math.min(state.activeDesktopIndex || 0, panes.length - 1));
   const activeKey = panes[state.activeDesktopIndex]?.key || 'workspace';
   syncPeriodDeskOnCalendar(activeKey);
-  const atStart = state.activeDesktopIndex <= 0;
-  const atEnd = state.activeDesktopIndex >= panes.length - 1;
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
-      <div class="desktop-box-topbar">
-        <button type="button" class="desk-full-btn" data-action="toggle-desk-full" aria-pressed="${!!state.deskFull}" aria-label="${t(state.deskFull ? 'deskExitFull' : 'deskFull')}" title="${t(state.deskFull ? 'deskExitFull' : 'deskFull')}">
-          ${state.deskFull
-            ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h2v7H4V9h3.6L3.3 4.7l1.4-1.4L9 7.6V4zm6 16h-2v-7h7v2h-3.6l4.3 4.3-1.4 1.4-4.3-4.3V20z"/></svg>'
-            : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h7v2H7.4l4.3 4.3-1.4 1.4L6 7.4V11H4V4zm16 16h-7v-2h3.6l-4.3-4.3 1.4-1.4 4.3 4.3V13h2v7z"/></svg>'}
-        </button>
-        <div class="desktop-box-title-group">
-          <button type="button" class="desktop-nav-arrow ${atStart?'disabled':''}" data-action="desktop-step" data-dir="-1" aria-label="${t('prev')}">${ICONS.chevronLeft}</button>
-          <div class="desktop-box-title" id="desktop-box-title" data-action="toggle-desktop-title-menu">${t(activeKey)}</div>
-          <button type="button" class="desktop-nav-arrow ${atEnd?'disabled':''}" data-action="desktop-step" data-dir="1" aria-label="${t('next')}">${ICONS.chevronRight}</button>
-          ${state.desktopTitleMenuOpen ? `
-            <div class="cal-dropdown" id="desktop-title-menu" style="top:calc(100% + 6px);">
-              ${panes.map((p,i) => `<div class="cal-dropdown-item ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}">${t(p.key)}</div>`).join('')}
-            </div>
-          ` : ''}
-        </div>
-      </div>
+      <div class="workspace-caption" id="desktop-box-title" aria-live="polite">${t(activeKey)}</div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
           ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}">${p.html}</div>`).join('')}
         </div>
       </div>
-      <div class="desktop-dots" id="desktop-dots">
+      <div class="desktop-dots" id="desktop-dots" hidden aria-hidden="true" style="display:none">
         ${panes.map((p,i) => `<span class="${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-label="${t(p.key)}"></span>`).join('')}
       </div>
     </div>
@@ -282,102 +310,17 @@ function attachDesktopPager(){
   }, { passive:false });
 }
 
-/* Small dashboard-style stat card: a progress ring for the day's overall
-   completion + a 3-line breakdown. Numbers animate in on every render via
-   animateDayStats() (called from render()), not just on first paint. */
-const STAT_RING_CIRC = 2 * Math.PI * 42;
-
-/* The day's numbers for the card: what share of the ring each kind's
-   done items fill (tasks then habits, each in its own color). */
-function dayStats(d){
-  const key = dateKey(d);
-  const { tasks, habits } = itemsForDate(d);
-  const doneTasks = tasks.filter(x => taskStatusOn(x, key) === 'done').length;
-  const doneHabits = habits.filter(h => h.completedDates.includes(key)).length;
-  const total = tasks.length + habits.length;
-  return {
-    tasks, habits, doneTasks, doneHabits,
-    pct: total ? Math.round((doneTasks + doneHabits) / total * 100) : 0,
-    taskFrac: total ? doneTasks / total : 0, habitFrac: total ? doneHabits / total : 0,
-  };
-}
-
-function renderDayStatsCard(tasks, habits, events, d){
-  const s = dayStats(d);
-  return `
-    <div class="stat-card" id="day-stat-card" data-pct="${s.pct}" data-task-frac="${s.taskFrac}" data-habit-frac="${s.habitFrac}">
-      <div class="stat-ring-wrap">
-        <svg viewBox="0 0 100 100" class="stat-ring">
-          <circle cx="50" cy="50" r="42" class="stat-ring-track"></circle>
-          <circle cx="50" cy="50" r="42" class="stat-ring-progress stat-ring-habits" id="stat-ring-habits" stroke-dasharray="0 ${STAT_RING_CIRC}"></circle>
-          <circle cx="50" cy="50" r="42" class="stat-ring-progress stat-ring-tasks" id="stat-ring-progress" stroke-dasharray="0 ${STAT_RING_CIRC}"></circle>
-        </svg>
-        <div class="stat-ring-label"><span id="stat-ring-pct">0%</span></div>
-      </div>
-      <div class="stat-mini-list">
-        <div class="stat-mini"><span class="stat-dot" style="background:var(--task-color)"></span>${t('tasks')} <b>${dig(s.doneTasks)}/${dig(tasks.length)}</b></div>
-        <div class="stat-mini"><span class="stat-dot" style="background:var(--habit-color)"></span>${t('habits')} <b>${dig(s.doneHabits)}/${dig(habits.length)}</b></div>
-        <div class="stat-mini"><span class="stat-dot" style="background:var(--event-color)"></span>${t('events')} <b>${dig(events.length)}</b></div>
-      </div>
-    </div>
-  `;
-}
-
-function animateDayStats(){
-  const card = document.getElementById('day-stat-card');
-  const ring = document.getElementById('stat-ring-progress');
-  const habitRing = document.getElementById('stat-ring-habits');
-  const label = document.getElementById('stat-ring-pct');
-  if(!card || !ring || !label) return;
-  const pct = Number(card.dataset.pct) || 0;
-  // Tasks' arc first, the habits' arc right after it.
-  const taskLen = STAT_RING_CIRC * (Number(card.dataset.taskFrac) || 0);
-  const habitLen = STAT_RING_CIRC * (Number(card.dataset.habitFrac) || 0);
-  requestAnimationFrame(() => {
-    ring.style.strokeDasharray = `${taskLen} ${STAT_RING_CIRC}`;
-    if(habitRing){ habitRing.style.strokeDasharray = `${habitLen} ${STAT_RING_CIRC}`; habitRing.style.strokeDashoffset = -taskLen; }
-  });
-
-  const start = Number(label.dataset.animFrom || 0);
-  const duration = 500;
-  const t0 = performance.now();
-  function step(now){
-    const p = Math.min(1, (now - t0) / duration);
-    const val = Math.round(start + (pct - start) * p);
-    label.textContent = dig(val) + '%';
-    if(p < 1) requestAnimationFrame(step); else label.dataset.animFrom = pct;
-  }
-  requestAnimationFrame(step);
-}
-
-/* Recomputes and animates the stat card's ring/percentage and the
-   tasks/habits mini-counts in place, without touching any other DOM —
-   used after toggling a task/habit so the whole page never re-renders
-   just because a checkbox was tapped (see the toggle-task/habit/pin
-   action handlers). The card node persists, so animateDayStats() eases
-   from its current value instead of restarting from 0. */
-function updateDayStatsInPlace(){
-  const card = document.getElementById('day-stat-card');
-  if(!card) return;
-  const s = dayStats(state.homeDate);
-  card.dataset.pct = s.pct;
-  card.dataset.taskFrac = s.taskFrac;
-  card.dataset.habitFrac = s.habitFrac;
-  animateDayStats();
-  const counts = card.querySelectorAll('.stat-mini b');
-  if(counts[0]) counts[0].textContent = `${dig(s.doneTasks)}/${dig(s.tasks.length)}`;
-  if(counts[1]) counts[1].textContent = `${dig(s.doneHabits)}/${dig(s.habits.length)}`;
-}
-
 /* Expand/collapse the merged calendar widget — reversed from the old
    behavior by request: scrolling DOWN into the agenda never expands it
    anymore (it collapses back to the week strip instead). The month view
    only opens via a "pull" gesture at the very top of the page: mouse
    wheel scrolled up, or a touch/pointer drag downward, while already at
-   scrollTop 0. Nothing here calls preventDefault, so native scrolling
-   (wheel and touch) stays completely unaffected either way. */
+   scrollTop 0. Only a downward pull at the top is intercepted; normal scrolling
+   (wheel and touch) stays native while content can still scroll. */
 function initHomeScrollExpand(){
   const el = document.getElementById('page-home');
+  const pullSurface = document.getElementById('device');
+  let pullDragging = false;
   /* The page itself no longer scrolls on phones — the workspace panes
      do. "Scrolled away from the top" therefore means the pane under the
      pointer (or the page, on layouts where it still scrolls). Scroll
@@ -385,6 +328,7 @@ function initHomeScrollExpand(){
   const paneOf = target => target && target.closest ? target.closest('.desktop-pane') : null;
   const scrolledFrom = target => (paneOf(target)?.scrollTop || 0) + el.scrollTop;
   el.addEventListener('scroll', (e) => {
+    if(pullDragging) return;
     const t = e.target;
     if(t !== el && !(t.classList && t.classList.contains('desktop-pane'))) return; // the horizontal pager, tips, etc.
     if(t.scrollTop > 4 && state.calDensity !== 'compact'){
@@ -392,30 +336,80 @@ function initHomeScrollExpand(){
     }
   }, { passive: true, capture: true });
 
-  el.addEventListener('wheel', (e) => {
+  pullSurface.addEventListener('wheel', (e) => {
+    if(!e.target.closest('#page-home, .app-banner') || e.target.closest('.home-cal-widget')) return;
     // Horizontal scroll here no longer changes the day at all (removed
     // per explicit request — it was firing on any left/right scroll
     // over the page, which read as a bug, not a gesture).
     if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if(e.deltaY > 10 && state.calDensity !== 'compact'){ setCalDensity('compact'); return; }
     if(scrolledFrom(e.target) <= 0 && e.deltaY < -10 && state.calDensity !== 'full'){
       setCalDensity('full');
     }
   }, { passive: true });
 
-  let pullStartY = null, pullActive = false;
-  el.addEventListener('pointerdown', (e) => {
-    pullActive = scrolledFrom(e.target) <= 0;
-    pullStartY = e.clientY;
-  }, { passive: true });
-  el.addEventListener('pointermove', (e) => {
-    if(!pullActive || pullStartY === null || state.calDensity === 'full') return;
-    if(e.clientY - pullStartY > 50){
-      setCalDensity('full');
-      pullActive = false;
+  // Native touch scrolling cancels pointermove. Touch events continue
+  // reaching us when the pane arrives at its upper scroll boundary.
+  let pullStartY = null, pullStartX = null;
+  let pullMetrics = null, pullRows = 1, pullStartRows = 1;
+  pullSurface.addEventListener('touchstart', e => {
+    if(e.touches.length !== 1 || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget')){
+      pullStartY = null; return;
     }
-  }, { passive: true });
-  el.addEventListener('pointerup', () => { pullActive = false; pullStartY = null; }, { passive: true });
-  el.addEventListener('pointercancel', () => { pullActive = false; pullStartY = null; }, { passive: true });
+    pullStartY = e.touches[0].clientY;
+    pullStartX = e.touches[0].clientX;
+    pullMetrics = null;
+  }, { passive:true });
+  pullSurface.addEventListener('touchmove', e => {
+    if(pullStartY === null || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const dy = touch.clientY - pullStartY;
+    if(Math.abs(touch.clientX - pullStartX) > Math.abs(dy)) return;
+    if(!pullDragging && scrolledFrom(e.target) > 1){
+      pullStartY = touch.clientY; pullStartX = touch.clientX; return;
+    }
+    if(!pullDragging && ((dy < 0 && state.calDensity === 'compact') || (dy > 0 && state.calDensity === 'full'))) return;
+    if(Math.abs(dy) < 3 || document.querySelector('.home-cal-full')) return;
+    if(e.cancelable) e.preventDefault();
+    if(!pullMetrics){
+      pullMetrics = homeCalMetrics();
+      if(!pullMetrics) return;
+      pullStartRows = state.calDensity === 'compact' ? 1 : state.calDensity === 'mid' ? 2 : pullMetrics.total;
+      pullMetrics.clip.style.transition = 'none';
+      pullMetrics.grid.style.transition = 'none';
+      pullDragging = true;
+    }
+    pullRows = Math.max(1, Math.min(pullMetrics.total, pullStartRows + dy * .7 / (pullMetrics.rowH + pullMetrics.rowGap)));
+    drawHomeCalAt(pullMetrics, pullRows);
+  }, { passive:false });
+  const endPull = cancelled => {
+    if(pullDragging && pullMetrics){
+      pullMetrics.clip.style.transition = '';
+      pullMetrics.grid.style.transition = '';
+      const stops = [['compact', 1], ['mid', 2], ['full', pullMetrics.total]];
+      const rows = cancelled ? pullStartRows : pullRows;
+      const closest = stops.reduce((best, stop) => Math.abs(stop[1] - rows) < Math.abs(best[1] - rows) ? stop : best);
+      setCalDensity(closest[0]);
+    }
+    pullDragging = false; pullMetrics = null; pullStartY = null; pullStartX = null;
+  };
+  pullSurface.addEventListener('touchend', () => endPull(false), { passive:true });
+  pullSurface.addEventListener('touchcancel', () => endPull(true), { passive:true });
+
+  let mouseStartY = null;
+  el.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse' && e.button === 0 && scrolledFrom(e.target) <= 1) mouseStartY = e.clientY;
+  }, { passive:true });
+  el.addEventListener('pointermove', e => {
+    if(e.pointerType === 'mouse' && mouseStartY !== null && e.clientY - mouseStartY < -50){
+      setCalDensity('compact'); mouseStartY = null; return;
+    }
+    if(e.pointerType === 'mouse' && mouseStartY !== null && e.clientY - mouseStartY > 50){
+      setCalDensity('full'); mouseStartY = null;
+    }
+  }, { passive:true });
+  el.addEventListener('pointerup', () => { mouseStartY = null; }, { passive:true });
+  el.addEventListener('pointercancel', () => { mouseStartY = null; }, { passive:true });
 }
 
 /* Set true by any code that programmatically drives #desktop-wrap's

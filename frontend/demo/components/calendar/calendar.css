@@ -17,7 +17,7 @@
    so the 1- and 2-week views could not be opened again by dragging. */
 /* Settling after a drag/tap: a soft spring-like ease (fast start, long
    gentle stop) instead of a stiff linear-ish one. */
-.home-cal-grid-clip{ overflow:hidden; transition:height .42s cubic-bezier(.22,1,.36,1); touch-action:none; }
+.home-cal-grid-clip{ overflow:hidden; transition:height .65s cubic-bezier(.22,1,.36,1); touch-action:none; }
 #page-home{ overscroll-behavior-y:contain; }
 /* Every workspace desktop off (phone): the calendar is the whole page —
    always the full month, cells stretched to fill the screen height. */
@@ -25,13 +25,13 @@
 .home-cal-full .day-cell{ aspect-ratio:auto; height:max(46px, calc((100dvh - 330px) / 6)); border-radius:14px; }
 .home-cal-full .day-cell.today, .home-cal-full .day-cell.selected{ border-radius:14px; }
 .home-cal-full .day-cell-num{ font-size:17px; }
-#home-cal-grid{ transition:transform .42s cubic-bezier(.22,1,.36,1); }
+#home-cal-grid{ transition:transform .65s cubic-bezier(.22,1,.36,1); }
 /* Separate from #home-cal-grid's own translateY (expand/collapse) —
    this wrapper only ever does the horizontal week/month-change slide,
    set/cleared by slideHomeCalDate() rather than a persistent class. */
 #home-cal-slide{ transform:translateX(0); opacity:1; }
 .home-cal-handle{ display:flex; justify-content:center; padding:8px 0 2px 0; cursor:grab; touch-action:none; }
-.home-cal-handle span{ width:36px; height:4px; border-radius:999px; background:var(--border); }
+.home-cal-handle span{ height:4px; }
 /* calendar */
 .cal-topbar{ position:relative; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:18px; padding:6px 0; }
 /* Mobile-only: sits just above the bottom bar (FAB/profile/capsule) —
@@ -318,3 +318,70 @@
 .cf-task{ background:color-mix(in srgb, var(--task-color) 22%, transparent); box-shadow:inset 3px 0 0 var(--task-color); }
 .cal-full[dir="rtl"] .cf-task{ box-shadow:inset -3px 0 0 var(--task-color); }
 .cf-task.missed{ text-decoration:line-through; color:var(--danger); }
+.day-cell.weekend:not(.selected) .day-cell-num,
+.cf-cell.weekend:not(.today) .day-cell-num, .week-row.weekend .wd,
+.weekday-header .weekend-label{ color:var(--danger); }
+
+/* Floating home calendar. The compact title straddles the outline. */
+@media (max-width:959px){
+  #page-home > .home-cal-widget:not(.home-cal-full){
+    position:relative; z-index:3; flex:0 0 auto;
+    margin:var(--space-4) var(--space-3);
+    padding:var(--space-3) var(--space-4);
+    border:2px solid var(--border); border-radius:var(--radius-xl);
+    background:transparent; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+    transition:padding .3s ease;
+  }
+  #page-home[data-density="compact"] > .home-cal-widget:not(.home-cal-full){
+    padding:0 var(--space-2); border-radius:var(--radius-xl);
+  }
+  #page-home[data-density="compact"] .home-cal-topbar{
+    position:absolute; top:-10px; right:var(--space-5);
+    height:20px; margin:0; padding:0; gap:0;
+    background:var(--surface-solid); z-index:2;
+  }
+  #page-home[data-density="compact"] .home-cal-topbar .cal-label{
+    min-width:0; font-size:12px; line-height:20px; padding:0 var(--space-1);
+    color:var(--text-muted);
+  }
+  #page-home[data-density="compact"] .home-cal-topbar .cal-full-btn,
+  #page-home[data-density="compact"] .weekday-header{ display:none; }
+  #page-home[data-density="compact"] #home-cal-grid{ gap:4px; }
+  #page-home[data-density="compact"] #home-cal-grid .day-cell{
+    height:58.53px; aspect-ratio:auto; padding:0;
+    --day-circle:40.847328px; --day-circle-r:20.423664px;
+  }
+  #page-home[data-density="compact"] #home-cal-grid .day-cell.rng::before{ height:40.847328px; }
+  #page-home[data-density="compact"] .day-cell.selected .day-cell-bg{
+    box-shadow:inset 0 1px 2px color-mix(in srgb, var(--on-primary) 24%, transparent), var(--shadow-soft-sm);
+    border:1px solid color-mix(in srgb, var(--on-primary) 12%, transparent);
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-handle{
+    position:absolute; inset-inline:var(--space-5); bottom:0;
+    height:var(--space-2); padding:0; z-index:1;
+  }
+}
+@media (max-width:959px){
+  #page-home{ background:var(--surface-solid); }
+  #page-home > .desktop-box{ background:var(--surface-solid); border-top:0; box-shadow:none; }
+}
+
+@media (max-width:959px){
+  #page-home[data-density="compact"] .home-cal-topbar{
+    transform-origin:right center;
+    animation:home-cal-title-settle .35s ease-out;
+  }
+  #page-home > .home-cal-widget.home-cal-full{
+    border:2px solid var(--border); border-radius:var(--radius-xl);
+    margin:var(--space-4) var(--space-3); background:transparent; box-shadow:none;
+  }
+}
+@keyframes home-cal-title-settle{
+  from{ transform:translate(-12px, 6px) scale(1.15); opacity:.5; }
+  to{ transform:none; opacity:1; }
+}
+@media (prefers-reduced-motion:reduce){
+  #page-home[data-density="compact"] .home-cal-topbar{ animation:none; }
+  .home-cal-grid-clip, #home-cal-grid{ transition:none; }
+}

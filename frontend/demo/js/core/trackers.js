@@ -160,7 +160,6 @@ function paintTracker(h, day){
     const done = h.completedDates.includes(day), skipped = !done && (h.skippedDates || []).includes(day);
     paintCheckbox(cb, done, skipped);
   });
-  updateDayStatsInPlace();
 }
 
 /* Once a second while a timer runs: its clock, and a countdown's end. */

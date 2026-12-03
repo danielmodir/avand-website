@@ -208,7 +208,7 @@ function renderAuthScreen(){
   return `
     <div class="auth-card" dir="${lang()==='fa'?'rtl':'ltr'}" role="dialog" aria-modal="true" aria-label="${t('loginSignup')}">
       <button type="button" class="auth-close" data-action="close-auth" aria-label="${t('closeBtn')}">${ICONS.close}</button>
-      <div class="auth-logo"><img src="../assets/icons/logo.svg?v=tj5" alt=""></div>
+      <div class="auth-logo"><img src="../assets/icons/logo.svg?v=tj7" alt=""></div>
       ${body}
     </div>`;
 }
@@ -369,7 +369,7 @@ async function enterSignedIn(){
   authErrors = { ...EMPTY_AUTH_ERRORS };
   render();
   acceptPendingInvite(); // opened a friend's invite link before signing in (app.js)
-  loadGroups().then(joinPendingGroup); // ... or a group's link (js/core/groups.js)
+  FriendActivity.refresh(); loadGroups().then(joinPendingGroup); // ... or a group's link (js/core/groups.js)
   loadSharedPeriods();
   startReminders();
   refreshContactUnread();

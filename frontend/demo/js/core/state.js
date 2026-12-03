@@ -14,6 +14,8 @@ const state = {
   // shown — persisted so a re-render (which rebuilds the pager's whole
   // DOM) doesn't snap it back to pane 0.
   activeDesktopIndex: 0,
+  habitDeskSelectedId: null,
+  occasionEditorKey: null,
   monthDropdownOpen: false,
   yearDropdownOpen: false,
   /* Tapping a *secondary* (non-primary) calendar system's month/year in
@@ -53,7 +55,7 @@ const state = {
     userId: genUserId()
   },
   settings: { notifications: true, weekStartDay: 'saturday', showAddMenuLabels: true, language: 'fa', calendarSystem: 'jalali', calendarEnabled: { gregorian: true, jalali: true, hijri: true }, planningEnabled: true,
-    theme: null, palette: 'toojibee', prefs: {} },
+    theme: 'system', palette: 'sustainable-tangerine', prefs: {} },
   /* Admin-editable "About us" text, per language. Empty string means
      "use the default aboutDesc translation" — renderAboutPage() falls
      back to t('aboutDesc') until an admin actually fills this in. */
@@ -217,9 +219,16 @@ function habitOccursOnDate(habit, date){
 function daysBetween(a,b){ return Math.round((new Date(dateKey(b)) - new Date(dateKey(a))) / 86400000); }
 
 function itemsForDate(date){
+  const pending = typeof isItemPendingDeletion === 'function' ? isItemPendingDeletion : () => false;
   return {
-    tasks: state.tasks.filter(t => occursOnDate(t, date)),
-    habits: state.habits.filter(h => habitOccursOnDate(h, date)),
-    events: state.events.filter(e => occursOnDate(e, date))
+    tasks: state.tasks.filter(t => !pending('task', t.id) && occursOnDate(t, date)).concat(globalThis.FriendActivity?.forDate('task', dateKey(date)) || []),
+    habits: state.habits.filter(h => !pending('habit', h.id) && habitOccursOnDate(h, date)).concat(globalThis.FriendActivity?.forDate('habit', dateKey(date)) || []),
+    events: state.events.filter(e => !pending('event', e.id) && occursOnDate(e, date)).concat(globalThis.FriendActivity?.forDate('event', dateKey(date)) || [])
   };
+}
+
+/* A missing flag is an older event: it remains visible on both desks.
+   This only controls presentation; reminders and the stored event stay put. */
+function eventVisibleIn(event, desk){
+  return desk === 'occasions' ? event.showInOccasions !== false : event.showInPlanning !== false;
 }

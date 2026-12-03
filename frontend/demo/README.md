@@ -42,5 +42,41 @@ demo/
   for the partials. Bump it (one find-and-replace across both files) with
   each change, or phones keep the old files for up to 10 minutes after a
   GitHub Pages deploy.
+- Public occasion reminders are opt-in plans in `settings.prefs.occasionReminders`.
+  `js/core/occasions.js` gives each calendar rule a stable key and emits
+  slots from its current date; `js/core/notify.js` feeds the same slots to
+  browser, push and Android schedules. Django stores the plans in the
+  existing settings JSON; PHP keeps them in the synced document.
+- Events can carry optional `location` and `meetingUrl` text from the
+  existing popup. The Django adapter maps them to `location` and
+  `meeting_url`; PHP sync keeps the additive event fields as JSON.
+- The Habit Tracker pane is rendered in `components/workspace/workspace.js`.
+  It reuses `state.habits`, `habitRow()` and the existing detail editor;
+  Planning no longer renders habit rows or includes them in its progress card.
+  `js/core/habit-goals.js` calculates period goals, streaks and success rates
+  from those daily logs in the selected calendar and week-start setting.
+- The Finance pane is rendered by `js/core/finance.js` inside the existing
+  workspace. `js/core/finance-vault.js` stores only AES-GCM ciphertext in a
+  separate per-user key. New web wallets keep a generated unlock secret with the sealed payload and open without a password. Legacy password wallets migrate after one successful unlock, while the Android
+  bridge uses Keystore. Pending account and transaction writes are sealed
+  before sending to `/finance/*` and use idempotency keys on retry. The
+  general `local-store.js` and `/sync` document do not contain finance data.
+- Finance categories and budgets use the same encrypted queue. Budget periods
+  are calculated from expenses, with optional unused rollover; the Android
+  bridge offers bank SMS drafts only after opt-in and explicit confirmation.
+- The University pane uses `js/core/university.js` and `university-gpa.js`.
+  Academic dossiers, terms, course attempts and links are stored separately
+  per owner for offline use and synced through `/university/*` when available.
+  Class/exam/assignment links point to existing events or tasks.
 - Partials are fetched at runtime, so open the demo over HTTP
   (`npx http-server frontend`), not from `file://`.
+
+## Application themes (2026-11-16)
+
+The six replacement palettes and their twelve schemes are centralized in
+`js/core/themes.js`, loaded synchronously in the head before first paint.
+Theme palette and light/dark/system appearance are independent; settings
+previews and accessible component states live in `css/themes.css`. Shared
+spacing/radius tokens come from `../assets/css/tokens.css`. No old palette
+stylesheet or accent override should be reintroduced. See
+`../../docs/theme-system/README.md` for storage migration, contrast and tests.

@@ -37,10 +37,15 @@ function findTaskOrSub(id){
    day-summary dot and chart, the calendar dots and the full-screen chips.
    state.settings.itemColors = { task, habit, event }: '#RRGGBB', or
    missing for the default (tasks: the theme's own primary). */
-const ITEM_COLOR_DEFAULTS = { task: null, habit: '#4CC38A', event: '#D9B65C' };
+const ITEM_COLOR_DEFAULTS = { task: null, habit: null, event: null };
 const ITEM_COLOR_CHOICES = ['#EB7D00', '#E5484D', '#E93D82', '#8E4EC6', '#3E63DD', '#0EA5B7', '#30A46C', '#D9B65C'];
 
-function itemColor(kind){ return state.settings.itemColors?.[kind] || ITEM_COLOR_DEFAULTS[kind]; }
+function itemColor(kind){
+  const custom = state.settings.itemColors?.[kind];
+  if(custom) return custom;
+  const token = { task: '--primary', habit: '--success', event: '--warning' }[kind];
+  return token ? getComputedStyle(document.documentElement).getPropertyValue(token).trim() : null;
+}
 
 /* --task-color etc. on #device (defaults in items.css); called by render(). */
 function applyItemColors(){
@@ -50,7 +55,7 @@ function applyItemColors(){
     if(c) dev.style.setProperty(`--${k}-color`, c); else dev.style.removeProperty(`--${k}-color`);
     // Text/tick on that color: dark on light colors, white on dark ones.
     const hex = c || ITEM_COLOR_DEFAULTS[k];
-    if(hex) dev.style.setProperty(`--${k}-on`, colorIsLight(hex) ? '#1A1708' : '#FFFFFF'); else dev.style.removeProperty(`--${k}-on`);
+    if(hex) dev.style.setProperty(`--${k}-on`, AppThemes.contrast(hex, '#141414') >= AppThemes.contrast(hex, '#FFFFFF') ? '#141414' : '#FFFFFF'); else dev.style.removeProperty(`--${k}-on`);
   });
 }
 
@@ -69,6 +74,7 @@ function colorIsLight(hex){
 function isRecurringTask(task){ return !!task.recurrence?.mode; }
 
 function taskStatusOn(task, key){
+  if(task.groupProgress) return task.groupProgress === 'done' ? 'done' : null;
   const set = !isRecurringTask(task) ? (task.done ? 'done' : task.skipped ? 'not_done' : null) : (task.statusByDate?.[key] || null);
   // Not ticked and its time is over: "not done" by itself (it can still be
   // ticked as done afterwards — an explicit status always wins).
@@ -99,7 +105,6 @@ function itemTimeLabel(item){
    out, in place — no full render. */
 function refreshOverdueTasks(){
   state.tasks.forEach(syncTaskDom);
-  updateDayStatsInPlace();
 }
 
 function setTaskStatusOn(task, key, status){
@@ -117,8 +122,13 @@ function isSelected(type, id){
   return !!state.selection && state.selection.type === type && state.selection.id === id;
 }
 
+function checkboxLabel(title, done, skipped){
+  return title + ' — ' + t(done ? 'qsDone' : skipped ? 'qsUndone' : 'statusUnrecorded');
+}
+
 function taskRow(task, key){
-  const subs = task.subtasks || [];
+  if(task.friendActivity) return FriendActivity.row(task, key);
+  const subs = (task.subtasks || []).filter(s => !isItemPendingDeletion('subtask', s.id));
   const status = taskStatusOn(task, key);
   const done = status === 'done', skipped = status === 'not_done';
   const open = subs.length > 0 && !!state.expandedTasks[task.id];
@@ -126,14 +136,14 @@ function taskRow(task, key){
   return `<div class="swipe-wrap task-wrap ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
     <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" data-select-type="task" data-select-id="${task.id}">
-      <div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" aria-label="${escapeAttr(task.title)}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>
+      ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" data-item-title="${escapeAttr(task.title)}" aria-label="${escapeAttr(checkboxLabel(task.title, done, skipped))}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
       <div class="task-title-wrap" data-action="view-item" data-type="task" data-id="${task.id}">
         <p class="item-title">${escapeHtml(task.title)}</p>
         ${task.startTime ? `<span class="item-time" dir="ltr">${itemTimeLabel(task)}</span>` : ''}
         ${groupRowBadge(task, key)}
       </div>
       ${task.groupId ? '' : `<button class="star-mini ${task.pinned?'active':''}" data-action="toggle-pin" data-id="${task.id}" aria-label="${task.pinned?t('unpinBtn'):t('pinBtn')}">${ICONS.star}</button>`}
-      ${subs.length ? `<button type="button" class="subtask-toggle ${open?'open':''}" data-action="toggle-subtasks" data-id="${task.id}" aria-label="${t('subtasksLabel')}" aria-expanded="${open}">${ICONS.chevronDown}</button>` : ''}
+      ${subs.length ? `<button type="button" class="subtask-toggle ${open?'open':''}" data-action="toggle-subtasks" data-id="${task.id}" aria-expanded="${open}">${subs.length} ${t('subtasksLabel')} ${ICONS.chevronDown}</button>` : ''}
     </div>
   </div>
   ${open ? `<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>` : ''}`;
@@ -147,19 +157,20 @@ function subtaskRow(task, s){
   const title = subTitle(s);
   const sel = isSelected('subtask', s.id);
   return `<div class="subtask-row ${s.done?'done':''} ${s.skipped?'skipped':''} ${sel?'is-selected':''}" data-task-id="${task.id}" data-sub-id="${s.id}" data-select-type="subtask" data-select-id="${s.id}">
-    <div class="checkbox ${s.done?'checked':''} ${s.skipped?'skipped':''}" data-action="toggle-subtask" data-task-id="${task.id}" data-sub-id="${s.id}" role="checkbox" aria-checked="${!!s.done}" aria-label="${escapeAttr(title)}" tabindex="0">${s.done?ICONS.check:s.skipped?ICONS.close:''}</div>
+    ${task.groupProgress ? '' : `<div class="checkbox ${s.done?'checked':''} ${s.skipped?'skipped':''}" data-action="toggle-subtask" data-task-id="${task.id}" data-sub-id="${s.id}" role="checkbox" aria-checked="${!!s.done}" data-item-title="${escapeAttr(title)}" aria-label="${escapeAttr(checkboxLabel(title, s.done, s.skipped))}" tabindex="0">${s.done?ICONS.check:s.skipped?ICONS.close:''}</div>`}
     <p class="item-title" data-action="view-item" data-type="task" data-id="${s.id}">${escapeHtml(title)}</p>
   </div>`;
 }
 
 function habitRow(h, date){
+  if(h.friendActivity) return FriendActivity.row(h, dateKey(date));
   const key = dateKey(date);
   const checked = h.completedDates.includes(key);
   const skipped = !checked && (h.skippedDates||[]).includes(key);
   return `<div class="swipe-wrap ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
     <div class="item-card ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" data-select-type="habit" data-select-id="${h.id}">
-      <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" aria-label="${escapeAttr(h.title)}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
+      <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
       <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${escapeHtml(h.title)}${groupRowBadge(h, key)}</p>
       ${trackerHtml(h, key)}
     </div>
@@ -195,12 +206,12 @@ function eventBadgeHtml(e){
 }
 /* The Occasions desk's coming countdowns and birthdays (next 60 days). */
 function countdownsHtml(){
-  const list = state.events.filter(e => e.kind).map(e => ({ e, n: eventDaysLeft(e) })).filter(x => x.n != null && x.n <= 60).sort((a, b) => a.n - b.n).slice(0, 4);
+  const list = state.events.filter(e => e.kind && !isItemPendingDeletion('event', e.id)).map(e => ({ e, n: eventDaysLeft(e) })).filter(x => x.n != null && x.n <= 60).sort((a, b) => a.n - b.n).slice(0, 4);
   return list.length ? `<div class="section-title">${t('countdowns')}</div>${list.map(x => `<div class="occasion-row countdown-row" data-action="view-item" data-type="event" data-id="${x.e.id}"><span>${escapeHtml(x.e.title)}</span>${eventBadgeHtml(x.e)}</div>`).join('')}` : '';
 }
 
 /* An event's menu (long press or right click on its card, instead of a
-   trash button): edit, share a copy, delete after a confirm. */
+   trash button): edit, share a copy, delete with a five-second undo window. */
 function openEventMenu(card){
   const id = card.dataset.id, e = state.events.find(x => x.id === id);
   if(!e) return;
@@ -214,7 +225,7 @@ function openEventMenu(card){
     closeTjMenu();
     if(b.dataset.m === 'edit') openPopup('event', null, e);
     else if(b.dataset.m === 'share') shareItemLink('event', id);
-    else if(confirm(t('deleteEventConfirm').replace('{title}', e.title))) deleteEventById(id);
+    else requestItemDeletion('event', id);
   });
   haptic(15);
 }
@@ -242,6 +253,7 @@ function deleteEventById(id){
 function eventColor(e){ return e && /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : ''; }
 
 function eventCard(e){
+  if(e.friendActivity) return FriendActivity.row(e, e.date || '');
   const time = e.startTime ? itemTimeLabel(e) : (eventTime(e) || '');
   return `<div class="event-card ${e.groupId ? 'in-group' : ''}" data-action="view-item" data-type="event" data-id="${e.id}"${e.groupId ? groupStyleAttr(e) : eventColor(e) ? ` style="--event-color:${eventColor(e)}"` : ''}>
     ${time?`<span class="event-time">${time}</span>`:''}
@@ -312,8 +324,43 @@ function renderHabitsSection(habits, date){
   `;
 }
 
+/* Date filtering stays in itemsForDate. Only an explicit activity start
+   belongs on the timeline; a reminder is not the event's start time. */
+function planningTimeline(tasks, events){
+  const result = { timed: [], tasks: [], events: [] };
+  const add = (items, type, untimed) => items.forEach(item => {
+    const time = item.startTime;
+    if(typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){
+      untimed.push(item);
+      return;
+    }
+    const hour = Number(time.slice(0, 2));
+    result.timed.push({ type, item, hour, minute: hour * 60 + Number(time.slice(3)), order: result.timed.length });
+  });
+  add(tasks, 'task', result.tasks);
+  add(events, 'event', result.events);
+  result.timed.sort((a, b) => a.minute - b.minute || a.order - b.order);
+  return result;
+}
+
+function renderPlanningTimeline(rows, date){
+  if(!rows.length) return '';
+  const key = dateKey(date);
+  let previousHour = -1;
+  const html = rows.map(row => {
+    const heading = row.hour === previousHour ? '' : `<h3 class="timeline-hour"><time dir="ltr">${dig(String(row.hour).padStart(2, '0') + ':00')}</time></h3>`;
+    previousHour = row.hour;
+    return `${heading}<div class="timeline-entry timeline-${row.type}">
+      <span class="timeline-kind">${t(row.type === 'task' ? 'timelineTask' : 'timelineEvent')}</span>
+      ${row.type === 'task' ? taskRow(row.item, key) : eventCard(row.item)}
+    </div>`;
+  }).join('');
+  return `<section class="planning-timeline" aria-label="${t('timelineTitle')}"><div class="section-title">${t('timelineTitle')} <span class="count">${dig(rows.length)}</span></div>${html}</section>`;
+}
+
 function renderItemSections(tasks, habits, events, date){
-  return `${renderEventsSection(events)}${renderTasksSection(tasks, date)}${renderHabitsSection(habits, date)}`;
+  const plan = planningTimeline(tasks, events);
+  return `${renderPlanningTimeline(plan.timed, date)}${renderEventsSection(plan.events)}${renderTasksSection(plan.tasks, date)}${renderHabitsSection(habits, date)}`;
 }
 
 /* ============ DONE / NOT DONE ============
@@ -334,7 +381,7 @@ function applyQuicksetState(cb, wantDone, markSkipped){
   if((wantDone || isSkipped) && day && day > dateKey(today)){ showToast(t('futureNotYet')); haptic(20); return; }
   if(action === 'toggle-task'){
     const task = state.tasks.find(x => x.id === cb.dataset.id);
-    if(!task) return;
+    if(!task || task.groupProgress) return;
     setTaskStatusOn(task, cb.dataset.date, wantDone ? 'done' : isSkipped ? 'not_done' : null);
     // A one-off parent and its subtasks move together. A repeating parent
     // is ticked per day while its (one-off) subtasks keep their own state.
@@ -345,7 +392,7 @@ function applyQuicksetState(cb, wantDone, markSkipped){
   } else if(action === 'toggle-subtask'){
     const task = state.tasks.find(x => x.id === cb.dataset.taskId);
     const sub = task?.subtasks?.find(s => s.id === cb.dataset.subId);
-    if(!sub) return;
+    if(!sub || task.groupProgress) return;
     sub.done = wantDone; sub.skipped = isSkipped;
     if(!isRecurringTask(task)){
       task.done = task.subtasks.every(s => s.done);
@@ -367,7 +414,8 @@ function applyQuicksetState(cb, wantDone, markSkipped){
     if(habit.groupId) groupMarkHabit(habit, dk); else cloudSync(() => Cloud.saveHabit(habit));
     paintCheckbox(cb, wantDone, isSkipped);
   } else return;
-  updateDayStatsInPlace();
+  syncAndroidSchedule(false);
+  syncPushSchedule(false);
 }
 
 function toggleSubtask(taskId, subId){
@@ -382,6 +430,7 @@ function paintCheckbox(cb, done, skipped){
   cb.classList.toggle('checked', !!done);
   cb.classList.toggle('skipped', !!skipped);
   cb.setAttribute('aria-checked', !!done);
+  if(cb.hasAttribute('data-item-title')) cb.setAttribute('aria-label', checkboxLabel(cb.dataset.itemTitle, done, skipped));
   cb.innerHTML = done ? ICONS.check : skipped ? ICONS.close : '';
   const row = cb.closest('.item-card, .subtask-row');
   row?.classList.toggle('done', !!done);
@@ -405,7 +454,7 @@ function syncTaskDom(task){
 const LONG_PRESS_MS = 450;
 
 function selectableFrom(target){
-  if(target.closest('.star-mini, .subtask-toggle, .row-context-menu, .group-add-item, .habit-tracker')) return null;
+  if(target.closest('.star-mini, .subtask-toggle, .row-context-menu, .group-add-item, .habit-tracker, .group-progress')) return null;
   return target.closest('[data-select-type]');
 }
 
@@ -444,8 +493,8 @@ function showRowContextMenu(el, point){
   menu.innerHTML = groupEntries
     ? groupEntries.map((e, i) => `<button type="button" role="menuitem" data-ctx="group" data-i="${i}" class="${e.danger ? 'danger' : ''}">${e.icon}${escapeHtml(e.label)}</button>`).join('')
     : `
-    <button type="button" role="menuitem" data-ctx="done">${ICONS.check}${t('qsDone')}</button>
-    <button type="button" role="menuitem" data-ctx="undone">${ICONS.close}${t('qsUndone')}</button>
+    ${owner?.groupProgress ? `<button type="button" role="menuitem" data-ctx="view">${t('groupProgress')}</button>` : `<button type="button" role="menuitem" data-ctx="done">${ICONS.check}${t('qsDone')}</button>
+    <button type="button" role="menuitem" data-ctx="undone">${ICONS.close}${t('qsUndone')}</button>`}
     ${type === 'habit' && habitTracker(owner) ? `<button type="button" role="menuitem" data-ctx="reset">${ICONS.repeatIcon}${t('trackerReset')}</button>` : ''}
     ${editable ? `<button type="button" role="menuitem" data-ctx="edit">${ICONS.pencilIcon}${t('editBtn')}</button>
     <button type="button" role="menuitem" data-ctx="delete" class="danger">${ICONS.trash}${t('deleteBtn')}</button>` : ''}
@@ -478,16 +527,80 @@ function runItemMenuAction(el, action){
   const type = el.dataset.selectType, id = el.dataset.selectId;
   const cb = el.querySelector('.checkbox[data-action]');
   clearSelection();
-  if(action === 'done' && cb) applyQuicksetState(cb, true);
+  if(action === 'view') openItemDetails('task', id, el);
+  else if(action === 'done' && cb) applyQuicksetState(cb, true);
   else if(action === 'undone' && cb) applyQuicksetState(cb, false, true);
   else if(action === 'reset' && cb) habitTrackerReset(id, cb.dataset.date); // counter / timer back to zero (js/core/trackers.js)
   else if(action === 'edit'){
     if(type === 'habit') openPopup('habit', el, findItem('habit', id));
     else openPopup('task', el, findTaskOrSub(id).item);
   } else if(action === 'delete'){
-    deleteItem(type, id);
-    render();
+    requestItemDeletion(type, id);
   }
+}
+
+const pendingItemDeletes = new Map();
+let itemUndoTicker = null;
+
+function isItemPendingDeletion(type, id){
+  const pending = pendingItemDeletes.get(type + ':' + id);
+  return !!pending && pending.owner === state.profile.userId;
+}
+
+function paintItemUndo(){
+  const pending = [...pendingItemDeletes.values()].filter(item => item.owner === state.profile.userId);
+  let bar = document.getElementById('item-delete-snackbar');
+  if(!pending.length){
+    if(bar) bar.hidden = true;
+    if(!pendingItemDeletes.size){ clearInterval(itemUndoTicker); itemUndoTicker = null; }
+    return;
+  }
+  if(!bar){
+    bar = document.createElement('div');
+    bar.id = 'item-delete-snackbar';
+    bar.className = 'item-delete-snackbar';
+    bar.innerHTML = '<span class="item-undo-message" role="status" aria-live="polite"></span><span class="item-undo-seconds" aria-hidden="true"></span><button type="button"></button>';
+    bar.querySelector('button').addEventListener('click', () => {
+      for(const [key, item] of pendingItemDeletes){
+        if(item.owner !== state.profile.userId) continue;
+        clearTimeout(item.timer);
+        pendingItemDeletes.delete(key);
+      }
+      paintItemUndo();
+      render();
+    });
+    document.getElementById('device').appendChild(bar);
+  }
+  bar.hidden = false;
+  const message = pending.length === 1 ? t('itemRemoved').replace('{title}', () => pending[0].title) : t('itemsRemoved').replace('{n}', dig(pending.length));
+  const label = bar.querySelector('.item-undo-message');
+  if(label.textContent !== message) label.textContent = message;
+  bar.querySelector('button').textContent = t('itemUndo');
+  bar.querySelector('.item-undo-seconds').textContent = dig(Math.max(0, Math.ceil((Math.min(...pending.map(item => item.deadline)) - Date.now()) / 1000)));
+}
+
+function requestItemDeletion(type, id){
+  const item = findItem(type === 'subtask' ? 'task' : type, id);
+  if(!item) return;
+  const parent = type === 'subtask' ? findTaskOrSub(id).parent : null;
+  if(!groupItemEditable(parent || item)){ showToast(t('groupNotYours')); return; }
+  const key = type + ':' + id;
+  if(pendingItemDeletes.has(key)) return;
+  const title = type === 'subtask' ? subTitle(item) : item.title;
+  const pending = { type, id, title, owner:state.profile.userId, deadline:Date.now() + 5000 };
+  pending.timer = setTimeout(() => {
+    pendingItemDeletes.delete(key);
+    if(pending.owner === state.profile.userId){
+      if(type === 'event') deleteEventById(id);
+      else { deleteItem(type, id); render(); }
+    }
+    paintItemUndo();
+  }, 5000);
+  pendingItemDeletes.set(key, pending);
+  if(!itemUndoTicker) itemUndoTicker = setInterval(paintItemUndo, 250);
+  clearSelection();
+  render();
+  paintItemUndo();
 }
 
 function deleteItem(type, id){

@@ -6,7 +6,7 @@ name: Deploy frontend to GitHub Pages
 
 on:
   push:
-    branches: [master]
+    branches: [master, codex/phase2-development-2026-11-22]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master' || contains(github.event.head_commit.message, '[pages-preview]')
     runs-on: ubuntu-latest
     environment:
       name: github-pages

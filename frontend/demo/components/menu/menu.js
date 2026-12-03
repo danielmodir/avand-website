@@ -1,6 +1,6 @@
 const MENU_PARENT = {
-  'profile': null, 'profile-edit': 'profile', 'ai-connect': 'profile', 'share': 'profile', 'about': 'profile', 'contact': 'profile', 'notices': 'profile', 'articles': 'profile', 'tutorials': 'profile', 'date-tools': 'profile', 'templates': 'profile', 'settings': 'profile', 'friends': 'profile', 'store': null, 'admin': null,
-  'settings-general': 'settings', 'settings-calendar': 'settings', 'settings-backup': 'settings', 'settings-avandmenu': 'settings',
+  'profile': null, 'profile-edit': 'profile', 'ai-connect': 'profile', 'share': 'profile', 'about': 'profile', 'contact': 'profile', 'notices': 'profile', 'articles': 'profile', 'tutorials': 'profile', 'date-tools': 'profile', 'templates': 'profile', 'settings': 'profile', 'friends': null, 'friend-add': 'friends', 'friend-thread': 'friends', 'store': null, 'admin': null,
+  'settings-general': 'settings', 'settings-calendar': 'admin', 'settings-backup': 'settings', 'settings-avandmenu': 'settings',
   // Monthly-cycle settings live with the desks in Management (its gear), not in Settings.
   'settings-period': 'admin',
   'settings-planning': 'admin', 'settings-occasions': 'admin'
@@ -23,6 +23,9 @@ function renderMenu(){
   if((sub !== 'contact' || !state.menuPanelOpen) && !contactLoading) contactList = null; // fetched fresh each time the page opens
   if(sub === 'profile') return renderProfilePage();
   if(sub === 'profile-edit') return renderProfileEditPage();
+  if(sub !== 'friend-thread' || !state.menuPanelOpen) friendThread = null;
+  if(sub === 'friend-add') return renderAddFriendPage();
+  if(sub === 'friend-thread' && friendThread) return renderFriendThread();
   if(sub === 'friends') return renderFriendsPage();
   if(sub === 'ai-connect') return renderAiConnectPage();
   if(sub === 'store') return renderStorePage();
@@ -329,6 +332,12 @@ function friendRow(c){
   // already have a pending/accepted connection with).
   const known = state.connections.find(x => x.id === c.id);
   const merged = known || c;
+  if(merged.status === 'accepted'){
+    const username = String(merged.username || merged.name || '').replace(/^@+/, '');
+    return `<button type="button" class="settings-row friend-person" data-friend-peer="${escapeAttr(String(merged.id))}">
+      <span class="menu-avatar" aria-hidden="true">${escapeHtml(initials(username))}</span>
+      <span class="friend-person-info"><b dir="auto">${escapeHtml(username)}</b><small dir="ltr">${escapeHtml(merged.userId || '')}</small></span></button>`;
+  }
   return `
     <div class="settings-row">
       <div style="display:flex; align-items:center; gap:10px; min-width:0;">
@@ -388,11 +397,138 @@ function scheduleFriendSearch(){
     try{ state.friendSearchResults = await Cloud.searchUser(q); }
     catch(e){ state.friendSearchResults = []; }
     state.friendSearchBusy = false;
-    if(state.menuSubView === 'friends') refreshFriendList();
+    if(state.menuSubView === 'friend-add') refreshFriendList();
   }, 350);
 }
 
+let friendTab = 'people';
+let friendThread = null;
+const FRIEND_KIND_LABEL = { message:'friendMessage', task:'task', habit:'habit', event:'event', debt:'friendDebt' };
+
 function renderFriendsPage(){
+  const groups = friendTab === 'groups';
+  const tabs = ['people','groups'].map(key => `<button type="button" aria-pressed="${friendTab === key}" data-friend-tab="${key}">${t(key === 'people' ? 'friendPeople' : 'friendGroups')}</button>`).join('');
+  return `${subHeader(t('connections'))}<div class="friends-view" data-groups="${groups}">
+    <div class="friends-nav">${tabs}</div><div class="friends-window"><div class="friends-track">
+    <section ${groups ? 'inert' : ''}>${friendListHtml(false)}</section><section ${groups ? '' : 'inert'}>${renderGroupsPane(state.homeDate || today)}</section>
+    </div></div><button type="button" class="friends-fab" data-action="menu-nav" data-sub="friend-add" aria-label="${t('connect')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="4"/><circle cx="18" cy="8" r="3"/><path d="M1 21v-3a8 8 0 0 1 16 0v3H1zm17 0v-3a10 10 0 0 0-2-6 6 6 0 0 1 8 6v3h-6z"/></svg></button></div>`;
+}
+
+function friendHistory(peer){
+  const rows = window.FriendActivity.list().filter(row => String(row.friendId) === String(peer.id))
+    .sort((a,b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  if(!rows.length) return '';
+  return rows.map(row => {
+    const done = row.kind === 'habit' ? (row.completedDates || []).includes(dateKey(today)) : row.done;
+    const canTick = row.kind === 'task' || row.kind === 'habit';
+    return `<article class="friend-bubble ${row.outgoing ? 'outgoing' : ''}">
+      <small>${escapeHtml(row.outgoing ? t('friendYou') : peer.name)} · ${t(FRIEND_KIND_LABEL[row.kind])}</small>
+      <div dir="auto">${escapeHtml(row.title)}</div>
+      ${row.date ? `<small>${escapeHtml(dig(row.date))}</small>` : ''}
+      ${row.kind === 'debt' ? `<b>${dig(row.amount)} ${t('financeToman')}</b>` : ''}
+      ${canTick ? `<button type="button" class="btn btn-outline btn-small" aria-pressed="${!!done}" ${row.kind === 'habit' ? `data-habit-day="${dateKey(today)}"` : ''} data-friend-tick="${escapeAttr(String(row.id))}">${t(done ? 'qsDone' : 'qsUndone')}</button>` : ''}
+    </article>`;
+  }).join('');
+}
+
+function renderFriendThread(){
+  const draft = friendThread;
+  const peer = state.connections.find(c => String(c.id) === draft.friendId && c.status === 'accepted');
+  if(!peer) return subHeader(t('connections'));
+  const planning = ['task','habit','event'].includes(draft.kind);
+  const actions = ['message','task','habit','event','debt'];
+  const buttons = actions.map(kind => `<button type="button" class="btn btn-primary" data-compose-kind="${kind}" aria-pressed="${draft.kind===kind}">${t(FRIEND_KIND_LABEL[kind])}</button>`).join('');
+  const username = String(peer.username || peer.name || '').replace(/^@+/, '');
+  return `<div class="friend-thread-header">
+    ${subHeader(escapeHtml(username))}
+    <button type="button" class="friend-thread-more" id="friend-thread-more" aria-label="${t('friendManage')}" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+  </div>
+    <div class="friend-history" aria-live="polite">${friendHistory(peer)}</div>
+    <div class="friend-dock"><div class="friend-tabs">${buttons}</div>
+    ${draft.kind ? `<form class="friend-form" id="friend-compose">
+      <label>${t(draft.kind === 'message' ? 'friendMessage' : 'friendTitle')}<textarea required name="title" maxlength="${draft.kind === 'message' ? 280 : 160}" dir="auto">${escapeHtml(draft.title)}</textarea></label>
+      ${planning ? `<label>${t('friendDate')}<input type="date" name="date" required value="${escapeAttr(draft.date)}"></label>` : ''}
+      ${draft.kind === 'debt' ? `<label>${t('financeAmount')} (${t('financeToman')})<input type="number" min="1" step="1" name="amount" required value="${escapeAttr(draft.amount)}"></label>` : ''}
+      <button type="submit" class="btn btn-primary" ${draft.busy ? 'disabled' : ''}>${t('friendSend')}</button>
+    </form>` : ''}</div>`;
+}
+
+function wireFriendsUI(){
+  const panel = document.getElementById('page-menu');
+  const more = panel.querySelector('#friend-thread-more');
+  if(more) more.onclick = () => {
+    if(tjMenuOwner === more){ closeTjMenu(); return; }
+    const peer = state.connections.find(c => String(c.id) === friendThread.friendId && c.status === 'accepted');
+    if(!peer) return;
+    const menu = tjMenu(more, `
+      <button type="button" class="tj-option" data-friend-menu="copy">${t('friendCopyId')}</button>
+      <button type="button" class="tj-option tj-danger" data-friend-menu="remove">${t('remove')}</button>
+      <button type="button" class="tj-option tj-danger" data-friend-menu="block">${t('block')}</button>
+    `, 'friend-thread-menu');
+    menu.addEventListener('click', e => {
+      const option = e.target.closest('[data-friend-menu]');
+      if(!option) return;
+      closeTjMenu();
+      if(option.dataset.friendMenu === 'copy'){
+        copyText(peer.userId || String(peer.id));
+        showToast(t('friendIdCopied'));
+        return;
+      }
+      runConnectionAction(option, () => {
+        const request = option.dataset.friendMenu === 'block' ? Cloud.blockUser(peer.id) : Cloud.removeConnection(peer.id);
+        return request.then(() => {
+          if(state.menuSubView === 'friend-thread' && friendThread.friendId === String(peer.id)) state.menuSubView = 'friends';
+        });
+      });
+    });
+  };
+  panel.querySelectorAll('[data-friend-tab]').forEach(btn => btn.onclick = () => { friendTab = btn.dataset.friendTab; const view = btn.closest('.friends-view'); view.dataset.groups = String(friendTab === 'groups'); view.querySelectorAll('[data-friend-tab]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === btn))); view.querySelectorAll('.friends-track > section').forEach((pane,i) => pane.toggleAttribute('inert', i !== Number(friendTab === 'groups'))); });
+  panel.onclick = e => {
+    const btn = e.target.closest('[data-friend-peer]');
+    if(!btn) return;
+    friendThread = {friendId:btn.dataset.friendPeer, kind:null, title:'', date:dateKey(state.homeDate || today), amount:'', busy:false};
+    state.menuSubView = 'friend-thread';
+    FriendActivity.refresh();
+    render();
+  };
+  panel.querySelectorAll('[data-friend-tick]').forEach(btn => btn.onclick = async () => {
+    btn.disabled = true;
+    try{ await window.FriendActivity.update(btn.dataset.friendTick, {done:btn.getAttribute('aria-pressed') !== 'true', ...(btn.dataset.habitDay ? {date:btn.dataset.habitDay} : {})}); }
+    catch(error){ showToast(t('saveFailed')); }
+    finally{ btn.disabled = false; }
+  });
+  panel.querySelectorAll('[data-compose-kind]').forEach(btn => btn.onclick = () => {
+    if(friendThread.busy) return;
+    friendThread.kind = friendThread.kind === btn.dataset.composeKind ? null : btn.dataset.composeKind;
+    friendThread.title = ''; friendThread.amount = ''; friendThread.clientId = uid(); render();
+  });
+  const form = panel.querySelector('#friend-compose');
+  if(!form) return;
+  const draft = friendThread;
+  form.oninput = e => { if(['title','amount','date'].includes(e.target.name)) { draft.clientId = uid(); draft[e.target.name] = e.target.value; } };
+  if(form.elements.kind) form.elements.kind.onchange = e => { draft.clientId = uid(); draft.kind = e.target.value; render(); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if(draft.busy || !draft.title.trim()) return;
+    draft.busy = true;
+    form.querySelector('[type=submit]').disabled = true;
+    try{
+      await window.FriendActivity.create({clientId:draft.clientId, friendId:draft.friendId, kind:draft.kind, title:draft.title.trim(),
+        date:['task','habit','event'].includes(draft.kind) ? draft.date : '', amount:draft.kind === 'debt' ? Number(draft.amount) : null});
+      draft.kind = null; draft.title = ''; draft.amount = '';
+    }catch(error){ showToast(t('saveFailed')); }
+    finally{ draft.busy = false; if(friendThread === draft) render(); }
+  };
+
+}
+
+document.addEventListener('friend-activities-changed', () => {
+  if(state.menuPanelOpen && state.menuSubView === 'friend-thread') render();
+});
+
+function renderAddFriendPage(){
   // Personal invite link (backend: GET /social/invite): whoever opens it
   // becomes a friend right away. Without that API: the site + my code.
   const inviteHtml = Cloud.inviteToken ? `
@@ -412,7 +548,7 @@ function renderFriendsPage(){
       <span class="link-btn" data-action="copy-invite-link" aria-label="${t('copyBtn')}">${ICONS.copyIcon}</span>
     </div>`;
   return `
-    ${subHeader(t('connections'))}
+    ${subHeader(t('connect'))}
     ${inviteHtml}
     <div class="search-capsule" style="margin-top:16px;">
       <input type="text" id="friend-search" value="${escapeAttr(state.friendSearch)}" placeholder="${t('friendsSearchPlaceholder')}"
@@ -426,8 +562,8 @@ function renderFriendsPage(){
 /* Everything under the search field. Typing only refreshes this part:
    rebuilding the field itself on every key broke phone keyboards mid-word
    (Persian/Gboard composition), dropping or jumping characters. */
-function friendListHtml(){
-  const q = state.friendSearch.trim();
+function friendListHtml(search = true){
+  const q = search && state.friendSearch.trim();
   const incoming = state.connections.filter(c=>c.status==='pending-incoming');
   const accepted = state.connections.filter(c=>c.status==='accepted');
   const outgoing = state.connections.filter(c=>c.status==='pending-outgoing');
@@ -440,9 +576,9 @@ function friendListHtml(){
         : state.friendSearchResults.length ? state.friendSearchResults.map(friendRow).join('') : `<div class="empty-hint">${t('noSearchResults')}</div>`}
     ` : `
       ${incoming.length ? `<div class="section-title">${t('incomingRequests')} <span class="count">${dig(incoming.length)}</span></div>${incoming.map(friendRow).join('')}` : ''}
-      ${accepted.length ? `<div class="section-title">${t('myConnections')} <span class="count">${dig(accepted.length)}</span></div>${accepted.map(friendRow).join('')}` : ''}
+      ${accepted.length ? `${search ? `<div class="section-title">${t('myConnections')} <span class="count">${dig(accepted.length)}</span></div>` : ''}${accepted.map(friendRow).join('')}` : ''}
       ${outgoing.length ? `<div class="section-title">${t('sentRequests')} <span class="count">${dig(outgoing.length)}</span></div>${outgoing.map(friendRow).join('')}` : ''}
-      ${nothingYet ? `<div class="empty-hint" style="margin-top:16px;">${t('noConnectionsYet')}</div>` : ''}
+      ${nothingYet && search ? `<div class="empty-hint" style="margin-top:16px;">${t('noConnectionsYet')}</div>` : ''}
       ${blocked.length ? `<div class="section-title">${t('blockedUsers')} <span class="count">${dig(blocked.length)}</span></div>${blocked.map(friendRow).join('')}` : ''}
     `}
   `;
@@ -500,6 +636,10 @@ function renderAdminPanel(){
     <div class="sub" style="margin:-6px 2px 10px 2px;">${t('enabledDesktopsSub')}</div>
     <div class="desktop-manage-grid">
     <div class="desktop-manage-card">
+      <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-calendar" aria-label="${t('calendarSettings')}">${ICONS.gearIcon}</button>
+      <div class="desktop-manage-title">${t('calendar')}</div>
+    </div>
+    <div class="desktop-manage-card">
       <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-occasions" aria-label="${t('occasionsSettings')}">${ICONS.gearIcon}</button>
       <div class="desktop-manage-title">${t('occasionsDesktop')}</div>
       <div class="desktop-manage-desc">${t('occasionsDesktopSub')}</div>
@@ -509,7 +649,23 @@ function renderAdminPanel(){
       <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-planning" aria-label="${t('planningSettings')}">${ICONS.gearIcon}</button>
       <div class="desktop-manage-title">${t('planning')}</div>
       <div class="desktop-manage-desc">${t('planningDesktopSub')}</div>
+<div class="switch ${pref('planningDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="planningDeskEnabled"><div class="knob"></div></div>
     </div>
+    <div class="desktop-manage-card">
+      <div class="desktop-manage-title">${t('habitsDesktop')}</div>
+      <div class="desktop-manage-desc">${t('habitsDesktopSub')}</div>
+<div class="switch ${pref('habitsDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="habitsDeskEnabled"><div class="knob"></div></div>
+    </div>
+    <div class="desktop-manage-card">
+      <div class="desktop-manage-title">${t('financeDesktop')}</div>
+      <div class="desktop-manage-desc">${t('financeDesktopSub')}</div>
+<div class="switch ${pref('financeDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="financeDeskEnabled"><div class="knob"></div></div>
+    </div>
+    ${UNIVERSITY_DESK_AVAILABLE ? `<div class="desktop-manage-card">
+      <div class="desktop-manage-title">${t('universityDesktop')}</div>
+      <div class="desktop-manage-desc">${t('universityDesktopSub')}</div>
+<div class="switch ${pref('universityDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="universityDeskEnabled"><div class="knob"></div></div>
+    </div>` : ''}
     ${Cloud.supportsGroups && !REAL_LOGIN_DISABLED ? `
       <div class="desktop-manage-card">
         <div class="desktop-manage-title">${t('groupsDesktop')}</div>
@@ -517,12 +673,12 @@ function renderAdminPanel(){
         <div class="switch ${pref('groupsEnabled')?'on':''}" data-action="toggle-groups-enabled"><div class="knob"></div></div>
       </div>
     ` : ''}
-    ${state.profile.gender === 'female' && periodAgeOk() ? `
+    ${(state.profile.gender === 'female' && periodAgeOk()) || periodViews().length ? `
       <div class="desktop-manage-card">
         <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-period" aria-label="${t('settings')}">${ICONS.gearIcon}</button>
         <div class="desktop-manage-title">${t('periodDesktop')}</div>
         <div class="desktop-manage-desc">${t('periodDesktopSub')}</div>
-        <div class="switch ${state.period.enabled?'on':''}" data-action="toggle-period-enabled"><div class="knob"></div></div>
+        <div class="switch ${pref('periodDeskEnabled') && periodViews().length?'on':''}" data-action="toggle-period-desk-enabled"><div class="knob"></div></div>
       </div>
     ` : ''}
     </div>
@@ -536,7 +692,7 @@ function renderSharePage(){
   return `
     ${subHeader(t('shareToojibee'))}
     <div class="share-hero">
-      <div class="share-app-icon"><img class="brand-mark-img" src="../assets/icons/logo.svg?v=tj5" alt=""></div>
+      <div class="share-app-icon"><img class="brand-mark-img" src="../assets/icons/logo.svg?v=tj7" alt=""></div>
       <div class="share-app-name">${t('appName')}</div>
       <div class="share-app-desc">${t('shareDesc')}</div>
     </div>
@@ -583,7 +739,7 @@ function renderAboutPage(){
   const customText = state.aboutText[lang()];
   return `
     ${subHeader(t('aboutUs'))}
-    <div class="about-logo"><img class="brand-mark-img" src="../assets/icons/logo.svg?v=tj5" alt=""></div>
+    <div class="about-logo"><img class="brand-mark-img" src="../assets/icons/logo.svg?v=tj7" alt=""></div>
     <div class="about-name">${t('appName')}</div>
     <div class="about-tagline">${t('appTagline')}</div>
     <div class="about-version" dir="auto">${escapeHtml(appVersionLabel())}</div>
@@ -600,7 +756,6 @@ function renderSettingsList(){
     ${subHeader(t('settings'))}
     <div class="menu-list">
       <div class="menu-item-row" data-action="menu-nav" data-sub="settings-general"><div class="menu-item-icon">${ICONS.gearIcon}</div><div class="menu-item-label">${t('generalSettings')}</div>${ICONS.chevronRightSmall}</div>
-      <div class="menu-item-row" data-action="menu-nav" data-sub="settings-calendar"><div class="menu-item-icon">${ICONS.calendarIcon}</div><div class="menu-item-label">${t('calendarSettings')}</div>${ICONS.chevronRightSmall}</div>
       <div class="menu-item-row" data-action="menu-nav" data-sub="settings-backup"><div class="menu-item-icon">${ICONS.shareIcon}</div><div class="menu-item-label">${t('backupTitle')}</div>${ICONS.chevronRightSmall}</div>
     </div>
   `;
@@ -617,20 +772,9 @@ function renderGeneralSettings(){
       </div>
     </div>
     <div class="section-title">${t('appearance')}</div>
-    <div class="palette-picker" role="radiogroup" aria-label="${t('themePalette')}">
-      ${['toojibee','classic'].map(p => `
-        <button type="button" class="palette-option ${state.settings.palette===p?'active':''}" data-action="set-palette" data-val="${p}" role="radio" aria-checked="${state.settings.palette===p}">
-          <span class="palette-swatches palette-swatches-${p}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span class="palette-name">${t(p==='toojibee'?'paletteToojibee':'paletteClassic')}</span>
-        </button>`).join('')}
-    </div>
-    ${state.settings.palette !== 'classic' ? accentRowHtml() : ''}
+    ${themeSelectorHtml()}
     ${state.guest ? '' : `<div class="settings-row"><div><div class="lbl">${t('mainDesk')}</div><div class="sub">${t('mainDeskSub')}</div></div>
-      <select class="settings-select" id="main-desk-select" aria-label="${escapeAttr(t('mainDesk'))}">${[['planning', 'planning'], ['occasions', 'occasionsDesktop'], ['groups', 'groupsDesktop'], ['period', 'periodDesktop']].map(([v, l]) => `<option value="${v}" ${((state.settings.prefs || {}).mainDesk || 'planning') === v ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></div>`}
-    <div class="settings-row">
-      <div><div class="lbl">${t('darkMode')}</div><div class="sub">${t('darkModeSub')}</div></div>
-      <div class="switch ${document.documentElement.getAttribute('data-theme')!=='light'?'on':''}" data-action="toggle-app-theme" role="switch" aria-checked="${document.documentElement.getAttribute('data-theme')!=='light'}"><div class="knob"></div></div>
-    </div>
+      <select class="settings-select" id="main-desk-select" aria-label="${escapeAttr(t('mainDesk'))}">${[['planning', 'planning'], ['habits', 'habitsDesktop'], ['finance', 'financeDesktop'], ['university', 'universityDesktop'], ['occasions', 'occasionsDesktop'], ['groups', 'groupsDesktop'], ['period', 'periodDesktop']].filter(([v]) => v !== 'university' || UNIVERSITY_DESK_AVAILABLE).map(([v, l]) => `<option value="${v}" ${((state.settings.prefs || {}).mainDesk || 'planning') === v ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></div>`}
     ${(() => {
       // Reminders (js/core/notify.js): the switch, what the browser allows, and overdue tasks.
       const on = !!state.settings.notifications;
@@ -670,19 +814,27 @@ function renderCalendarSettings(){
         ${weekdayLabels.map((key,i) => `<option value="${key}" ${state.settings.weekStartDay===key?'selected':''}>${weekdayFull(i)}</option>`).join('')}
       </select>
     </div>
+    <fieldset class="weekend-settings">
+      <legend class="section-title">${t('weekendDays')}</legend>
+      <p class="sub">${t('weekendDaysHint')}</p>
+      ${weekdayOrder().map(i => `<label class="settings-row"><span class="lbl">${weekdayFull(i)}</span><input type="checkbox" data-weekend="${i}" ${pref(WEEKEND_PREF_KEYS[i]) ? 'checked' : ''}></label>`).join('')}
+    </fieldset>
   `;
 }
 
-/* Accent colours, unlocked by friends (js/core/util.js ACCENTS; Phase 3.12). */
-function accentRowHtml(){
-  rememberUnlockedAccents();
-  const cur = (state.settings.prefs || {}).accent || 'orange';
-  return `<div class="section-title">${t('accentTitle')}</div><div class="sub" style="margin:-6px 2px 10px;">${t('accentSub')}</div>
-    <div class="accent-row" role="radiogroup" aria-label="${escapeAttr(t('accentTitle'))}">${ACCENTS.map(([id, need]) => {
-      const open = accentUnlocked(id);
-      return `<button type="button" class="accent-opt ${cur === id ? 'active' : ''}" data-action="set-accent" data-val="${id}" role="radio" aria-checked="${cur === id}" ${open ? '' : 'disabled'}>
-        <span class="accent-dot ${id}"></span><span>${t('accent_' + id)}${open ? '' : ' · ' + t('accentLocked').replace('{n}', dig(need))}</span></button>`;
-    }).join('')}</div>`;
+/* Fixed previews describe each identity independently of the current appearance. */
+function themeSelectorHtml(){
+  const fa = lang() === 'fa';
+  return `<div class="appearance-picker" dir="${fa ? 'rtl' : 'ltr'}" role="group" aria-label="${t('appearanceMode')}">
+    ${['light','dark','system'].map(mode => `<button type="button" data-action="set-appearance" data-val="${mode}" aria-pressed="${state.settings.theme === mode}" class="${state.settings.theme === mode ? 'active' : ''}">${t('appearance_' + mode)}</button>`).join('')}
+    </div><div class="theme-grid" dir="${fa ? 'rtl' : 'ltr'}" role="group" aria-label="${t('themePalette')}">
+    ${AppThemes.palettes.map(p => `<button type="button" class="theme-option ${state.settings.palette === p.id ? 'active' : ''}" data-action="set-palette" data-val="${p.id}" aria-pressed="${state.settings.palette === p.id}">
+      <span class="theme-heading"><span>${escapeHtml(fa ? p.nameFa : p.name)}</span><span class="theme-check" aria-hidden="true">${state.settings.palette === p.id ? '✓' : '○'}</span></span>
+      <span class="theme-description">${escapeHtml(fa ? p.descriptionFa : p.description)}</span>
+      <span class="theme-swatches" aria-hidden="true">${p.original.map(color => `<i style="--swatch:${color}"></i>`).join('')}</span>
+      <span class="theme-previews" aria-hidden="true">${['light','dark'].map(mode => { const v=AppThemes.tokens(p.id,mode); return `<span class="theme-preview" style="--preview-bg:${v.background};--preview-surface:${v.surface};--preview-text:${v.textPrimary};--preview-muted:${v.textSecondary};--preview-primary:${v.primary};--preview-on:${v.onPrimary}"><span>${t('appearance_'+mode)}</span><span class="theme-preview-card">${t('themeSampleCard')}<small>${t('themeSampleText')}</small></span><span class="theme-preview-button">${t('themeSampleAction')}</span></span>`; }).join('')}</span>
+      <span class="theme-selected">${state.settings.palette === p.id ? t('themeSelected') : t('themeChoose')}</span>
+    </button>`).join('')}</div>`;
 }
 
 function prefRow(key, label, sub){
@@ -696,7 +848,6 @@ function prefRow(key, label, sub){
 function renderPlanningSettings(){
   return `
     ${subHeader(t('planningSettings'))}
-    ${prefRow('planningDaySummary', 'prefDaySummary', 'prefDaySummarySub')}
     <div class="section-title">${t('itemColors')}</div>
     <div class="sub" style="margin:-6px 2px 10px 2px;">${t('itemColorsSub')}</div>
     ${[['task','tasks'], ['habit','habits']].map(([kind, label]) => { // events: a colour per event, in its form
@@ -824,6 +975,7 @@ function saveProfileDraft(){
 }
 
 function wireMenuInteractivity(){
+  wireFriendsUI();
   // Profile edit: every field writes to the draft only (see ensureProfileDraft).
   if(state.menuSubView === 'profile-edit' && profileDraft){
     const field = (id, key, ev = 'input') => document.getElementById(id)?.addEventListener(ev, e => { profileDraft[key] = e.target.value; refreshProfileSave(); });
@@ -863,6 +1015,12 @@ function wireMenuInteractivity(){
   document.getElementById('main-desk-select')?.addEventListener('change', e => { setPref('mainDesk', e.target.value); state.activeDesktopIndex = 0; render(); });
   document.getElementById('prayer-city-select')?.addEventListener('change', e => { setPref('prayerCity', e.target.value); render(); });
   document.getElementById('week-start-select')?.addEventListener('change', e => { state.settings.weekStartDay = e.target.value; cloudSync(() => Cloud.saveSettings(state.settings)); render(); });
+  document.querySelectorAll('[data-weekend]').forEach(input => input.addEventListener('change', () => {
+    const index = input.dataset.weekend;
+    setPref(WEEKEND_PREF_KEYS[Number(index)], input.checked);
+    render();
+    document.querySelector(`[data-weekend="${index}"]`)?.focus();
+  }));
   document.getElementById('primary-calendar-select')?.addEventListener('change', e => {
     state.settings.calendarSystem = e.target.value;
     state.monthDropdownOpen = false; state.yearDropdownOpen = false;
@@ -899,7 +1057,7 @@ function runFriendSearchNow(){
   state.friendSearchBusy = true;
   refreshFriendList();
   Cloud.searchUser(q).then(r => { state.friendSearchResults = r; }).catch(() => { state.friendSearchResults = []; })
-    .finally(() => { state.friendSearchBusy = false; if(state.menuSubView === 'friends') refreshFriendList(); });
+    .finally(() => { state.friendSearchBusy = false; if(state.menuSubView === 'friend-add') refreshFriendList(); });
 }
 
 /* A small note for the landing page (assets/js/buttons.js): signed in,
@@ -929,7 +1087,10 @@ function updateNav(){
   }
   document.getElementById('fab-add').classList.toggle('active', state.navExpanded);
   document.getElementById('fab-menu').classList.toggle('show', state.navExpanded);
-  document.getElementById('fab-menu').classList.toggle('labels-hidden', !state.settings.showAddMenuLabels);
+  const deskMenu = document.getElementById('fab-menu');
+  deskMenu.classList.remove('labels-hidden');
+  deskMenu.setAttribute('aria-hidden', String(!state.navExpanded));
+  deskMenu.innerHTML = deskKeys().map((key, i) => '<button type="button" class="nav-add-item" data-action="goto-desktop" data-i="' + i + '" aria-pressed="' + (i === state.activeDesktopIndex) + '"><span>' + t(key) + '</span></button>').join('');
 
   const avatarBtn = document.getElementById('toolbar-avatar-btn');
   if(state.profile.photo){
@@ -941,16 +1102,13 @@ function updateNav(){
   }
   noteSignedInForLanding();
 
-  /* Mobile-only: '+' doesn't make sense while browsing Store/Management
-     (reached via the capsule next to this same button), so it swaps to a
-     "back to today" control there instead of opening the add-menu — see
-     the click handler in initFabAndMenuInteractions() for the behavior. */
   const fab = document.getElementById('fab-add');
-  const inStoreOrAdmin = state.menuPanelOpen && (state.menuSubView === 'store' || state.menuSubView === 'admin');
-  fab.setAttribute('aria-label', inStoreOrAdmin ? t('calendar') : t('add'));
-  fab.innerHTML = inStoreOrAdmin ? ICONS.calendarIcon
-    : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"/></svg>';
-
+  fab.setAttribute('aria-label', t('workspace'));
+  fab.setAttribute('aria-expanded', String(state.navExpanded));
+  fab.setAttribute('aria-controls', 'fab-menu');
+  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const friendsBtn = document.getElementById('toolbar-friends-btn');
+  if(friendsBtn){ friendsBtn.setAttribute('aria-label', t('connections')); friendsBtn.title = t('connections'); }
   const searchBtn = document.getElementById('toolbar-search-btn');
   if(searchBtn){ searchBtn.setAttribute('aria-label', t('searchLabel')); searchBtn.title = t('searchLabel'); }
 
@@ -1003,18 +1161,13 @@ function updateNav(){
     fabMenu.style.top = (addRect.top + addRect.height / 2) + 'px';
     fabMenu.style.left = '';
   } else {
-    fabMenu.style.left = (addRect.left + addRect.width / 2) + 'px';
+    fabMenu.style.left = '';
     fabMenu.style.top = '';
   }
 }
 
 function initFabAndMenuInteractions(){
   document.getElementById('fab-add').addEventListener('click', () => {
-    if(state.guest) return; // the delegated click handler opens sign-in instead
-    if(state.menuPanelOpen && (state.menuSubView === 'store' || state.menuSubView === 'admin')){
-      state.menuPanelOpen = false; render();
-      return;
-    }
     /* The person stays on whatever desk they're on (no jump to planning),
        and nothing else is redrawn: only the button and its menu change,
        so the open/close animation runs smoothly (toolbar.css). */
@@ -1038,7 +1191,7 @@ function attachMenuSwipeClose(){
   const panel = document.getElementById('page-menu');
   if(!panel) return;
   let x0 = null, y0 = 0, dx = 0, axis = null;
-  const skip = t => t.closest('input, textarea, select, .events-scroll, .store-grid, .toggle-pair, .dob-cal-popover, .logout-hold-btn');
+  const skip = t => t.closest('input, textarea, select, .events-scroll, .store-grid, .toggle-pair, .dob-cal-popover, .logout-hold-btn, .friend-tabs');
   panel.addEventListener('pointerdown', e => {
     if(window.innerWidth >= 960 || !state.menuPanelOpen || skip(e.target)) return;
     x0 = e.clientX; y0 = e.clientY; dx = 0; axis = null;

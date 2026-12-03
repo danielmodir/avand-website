@@ -133,6 +133,10 @@ async function boot(){
     // sample person or sample tasks.
     state.authScreen = false;
     loadLocalData();
+    state.connections = ['sara.demo', 'ali.demo', 'nika.demo', 'armin.demo'].map((username, index) => ({
+      id: 'demo-friend-' + (index + 1), name: '@' + username, username,
+      userId: 'TJ-DEMO000' + (index + 1), status: 'accepted'
+    }));
     // Local testing only (never the live site, which has a backend): cycles
     // "shared with me" from localStorage, to try the partner view offline.
     if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
@@ -170,7 +174,7 @@ async function boot(){
   }
   handleEmailLink();
   openAuthFromLink();
-  if(!state.guest && !state.bootError){ acceptPendingInvite(); loadGroups().then(joinPendingGroup); loadSharedPeriods(); startReminders(); takeReminderFromLink(); refreshContactUnread(); welcomeChain(); takeItemFromLink(); }
+  if(!state.guest && !state.bootError){ acceptPendingInvite(); FriendActivity.refresh(); loadGroups().then(joinPendingGroup); loadSharedPeriods(); startReminders(); takeReminderFromLink(); refreshContactUnread(); welcomeChain(); takeItemFromLink(); }
   else if(state.guest && (pendingInvite() || pendingGroup()) && !state.authOpen) openAuth('signup', pendingInvite() ? 'inviteSignInFirst' : 'groupSignInFirst');
   trackReturn(); // opt-in anonymous "came back on day 1/7/30" (js/core/stats.js)
   // The installable web app's offline copy (sw.js); the Android app has its own files.
@@ -281,7 +285,9 @@ function loadSiteContent(){
 
 async function start(){
   // Last palette/mode used on this device, until the account's settings load.
-  state.settings.palette = document.documentElement.getAttribute('data-palette') === 'classic' ? 'classic' : 'toojibee';
+  const appearance = AppThemes.read();
+  state.settings.palette = appearance.id;
+  state.settings.theme = appearance.appearance;
   loadLocalPrefs();
   try{ const l = localStorage.getItem('toojibee-lang'); if(l === 'fa' || l === 'en') state.settings.language = l; }catch(e){}
   applyAppearance();
