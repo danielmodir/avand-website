@@ -86,6 +86,8 @@ Update these with every change.
 
 ## Log (newest first)
 
+- 2026-12-03 — Friends list places the avatar to the left of the username in both languages (menu CSS .9).
+
 - 2026-12-03 — Friends tabs keep the underline aligned with the selected pane in both languages and retain outgoing content during slides (menu CSS .8).
 
 - 2026-12-03 — Friends overview on mobile uses a 16px top inset. Menu CSS and render script .4.

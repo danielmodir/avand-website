@@ -331,7 +331,7 @@
 }
 .friend-tabs { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2,.5rem); }
 .friend-add { margin-inline-start:auto; }
-.friend-person { width:100%; text-align:start; }
+.friend-person { direction:ltr; flex-direction:row; width:100%; text-align:start; }
 .friend-person small, .friend-form label { display:block; }
 .friend-history { display:flex; flex-direction:column; gap:var(--space-2,.5rem); padding-block:var(--space-3,.75rem); min-height:30vh; }
 .friend-bubble { align-self:flex-start; max-width:85%; padding:var(--space-3,.75rem); border-radius:var(--radius-md); background:var(--bg-soft); overflow-wrap:anywhere; }
