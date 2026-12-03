@@ -86,6 +86,8 @@ Update these with every change.
 
 ## Log (newest first)
 
+- 2026-12-03 — Friends tabs keep the underline aligned with the selected pane in both languages and retain outgoing content during slides (menu CSS .8).
+
 - 2026-12-03 — Friends overview on mobile uses a 16px top inset. Menu CSS and render script .4.
 
 - 2026-12-03 — Friends menu .3 uses sliding text tabs, a bottom-right add-person action and no empty people prompt.
