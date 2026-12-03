@@ -349,6 +349,7 @@ class UserSettings(models.Model):
         "habits_desk_enabled": True,
         "finance_desk_enabled": True,
         "university_desk_enabled": True,
+        "period_desk_enabled": True,
         "groups_enabled": True,             # the Group planning desktop
         "ongoing_notification": True,       # Android app: today's date and what's left, always in the notification shade
         "invite_approve": False,            # invite-link openers send a request instead of becoming friends at once

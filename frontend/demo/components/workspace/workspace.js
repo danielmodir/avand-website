@@ -1,8 +1,6 @@
 function renderHome(){
   const d = state.homeDate;
   const {tasks, habits, events} = itemsForDate(d);
-  /* The day summary card follows its setting (planningDaySummary) on
-     both phone and desktop. */
   return renderDesktops(d, {tasks, habits, events});
 }
 
@@ -116,16 +114,14 @@ function renderArticleStrip(place){
 /* Which desks show, in order (also used to jump to one: search, a group link). */
 function deskKeys(){
   const keys = [];
-  /* Planning is the main desk: always there for an account and always
-     first, so signing in or opening the app lands on it (the owner's
-     request, 2026-10-25). Guests only browse the calendar and occasions. */
+  // Only enabled desks appear. Guests browse the calendar and occasions.
   if(!state.guest && pref('planningDeskEnabled')) keys.push('planning');
   if(!state.guest && pref('habitsDeskEnabled')) keys.push('habitsDesktop');
   if(!state.guest && pref('financeDeskEnabled')) keys.push('financeDesktop');
   if(UNIVERSITY_DESK_AVAILABLE && !state.guest && pref('universityDeskEnabled') && typeof UniversityDesk !== 'undefined') keys.push('universityDesktop');
   if(pref('occasionsEnabled')) keys.push('occasionsDesktop');
   if(pref('groupsEnabled') && groupsAvailable()) keys.push('groupsDesktop'); // needs our API and an account
-  if(periodViews().length) keys.push('periodDesktop'); // her own cycle and/or ones friends share with this person
+  if(pref('periodDeskEnabled') && periodViews().length) keys.push('periodDesktop');
   // The main desk (Settings > General) comes first, so the app opens on it.
   const main = MAIN_DESKS[(state.settings.prefs || {}).mainDesk];
   if(main && keys.includes(main)){ keys.splice(keys.indexOf(main), 1); keys.unshift(main); }
@@ -323,6 +319,7 @@ function attachDesktopPager(){
    (wheel and touch) stays native while content can still scroll. */
 function initHomeScrollExpand(){
   const el = document.getElementById('page-home');
+  const pullSurface = document.getElementById('device');
   let pullDragging = false;
   /* The page itself no longer scrolls on phones — the workspace panes
      do. "Scrolled away from the top" therefore means the pane under the
@@ -339,7 +336,8 @@ function initHomeScrollExpand(){
     }
   }, { passive: true, capture: true });
 
-  el.addEventListener('wheel', (e) => {
+  pullSurface.addEventListener('wheel', (e) => {
+    if(!e.target.closest('#page-home, .app-banner') || e.target.closest('.home-cal-widget')) return;
     // Horizontal scroll here no longer changes the day at all (removed
     // per explicit request — it was firing on any left/right scroll
     // over the page, which read as a bug, not a gesture).
@@ -352,7 +350,6 @@ function initHomeScrollExpand(){
 
   // Native touch scrolling cancels pointermove. Touch events continue
   // reaching us when the pane arrives at its upper scroll boundary.
-  const pullSurface = document.getElementById('device');
   let pullStartY = null, pullStartX = null;
   let pullMetrics = null, pullRows = 1, pullStartRows = 1;
   pullSurface.addEventListener('touchstart', e => {

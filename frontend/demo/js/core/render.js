@@ -36,7 +36,7 @@ function selectDay(d){
   const selectionOrigins = new Map();
   document.querySelectorAll('#cal-month-grid, #home-cal-grid').forEach(grid => {
     const cell = grid.querySelector('.day-cell.selected');
-    if(cell) selectionOrigins.set(grid.id, cell.getBoundingClientRect());
+    if(cell) selectionOrigins.set(grid.id, cell.querySelector('.day-cell-bg').getBoundingClientRect());
   });
   state.selectedDate = d; state.homeDate = d;
   const key = dateKey(d);

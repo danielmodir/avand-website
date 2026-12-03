@@ -220,7 +220,7 @@ document.getElementById('device').addEventListener('click', (e) => {
     }
     const panel = document.getElementById('page-menu');
     const iconRect = el.getBoundingClientRect();
-    const parentRect = panel.offsetParent.getBoundingClientRect();
+    const parentRect = panel.offsetParent ? panel.offsetParent.getBoundingClientRect() : { left:0, top:0 };
     panel.style.setProperty('--menu-origin-x', (iconRect.left + iconRect.width / 2 - parentRect.left - panel.offsetLeft) + 'px');
     panel.style.setProperty('--menu-origin-y', (iconRect.top + iconRect.height / 2 - parentRect.top - panel.offsetTop) + 'px');
     const wasOpen = state.menuPanelOpen;
@@ -532,6 +532,16 @@ document.getElementById('device').addEventListener('click', (e) => {
     state.menuSubView = el.dataset.sub;
     render();
     return;
+  }
+  if(action === 'toggle-period-desk-enabled'){
+    const enabled = !(pref('periodDeskEnabled') && periodViews().length);
+    setPref('periodDeskEnabled', enabled);
+    if(enabled && state.profile.gender === 'female' && periodAgeOk() && !state.period.enabled){
+      state.period.enabled = true;
+      savePeriodSetup();
+    }
+    state.activeDesktopIndex = 0;
+    render(); return;
   }
   if(action === 'toggle-period-enabled'){ state.period.enabled = !state.period.enabled; savePeriodSetup(); render(); return; }
   if(action === 'toggle-planning-enabled'){ state.settings.planningEnabled = !state.settings.planningEnabled; cloudSync(() => Cloud.saveSettings(state.settings)); render(); return; }

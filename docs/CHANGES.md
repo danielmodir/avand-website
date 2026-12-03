@@ -71,12 +71,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-02.20.
+- Workspace CSS: 2026-12-03.2.
 
-- Workspace and menu scripts: 2026-12-02.20.
+- Workspace and menu scripts: 2026-12-03.2.
 
-- Demo asset version: 2026-12-02.20 for demo assets and HTML partials (not published;
-  Pages remains on `2026-11-26.1` from `d7df561`)
+- Demo asset version: 2026-12-03.2 for demo assets and HTML partials.
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v36
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -86,6 +85,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-03 — Complete chat UI follow-ups: Period desk can be hidden even for shared cycles, compact calendar title animates into place, repeated date picks animate from the circle's current position, and calendar-only view preserves its rounded frame. Header wheel gestures also control calendar density. Align asset and partial versions; respect reduced motion. Fixed desktop panel origin when offsetParent is null. Browser checks passed at 360/1280 in fa/en and light/dark, followed by desktop/mobile navigation, shared Period switching, rapid date selection and calendar-only view checks. Core backend suite: 34 passed.
 
 - 2026-12-03 — Offline demo boot (app.js 2026-12-03.1) shows four sample friends with stable IDs for local activity threads.
 

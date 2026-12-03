@@ -8,7 +8,7 @@ const DEFAULT_PREFS = {
   weekendThursday:false, weekendFriday:false, weekendSaturday:false,
   planningDaySummary: true, planningCalendarDots: true, planningShowEvents: true, planningShowHabits: true,
   planningDeskEnabled:true, habitsDeskEnabled:true, financeDeskEnabled:true, universityDeskEnabled:true,
-  habitDeskView: 'daily',
+  habitDeskView: 'daily', periodDeskEnabled:true,
   occasionsEnabled: true, occasionsJalali: true, occasionsHijri: true, occasionsGregorian: true,
   occasionsHolidaysOnly: false, occasionsMarkHolidays: true, occasionsShowEvents: true,
   notifyOverdue: true, // one reminder when a task turns "not done" (js/core/notify.js)

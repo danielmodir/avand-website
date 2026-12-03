@@ -640,12 +640,12 @@ function renderAdminPanel(){
         <div class="switch ${pref('groupsEnabled')?'on':''}" data-action="toggle-groups-enabled"><div class="knob"></div></div>
       </div>
     ` : ''}
-    ${state.profile.gender === 'female' && periodAgeOk() ? `
+    ${(state.profile.gender === 'female' && periodAgeOk()) || periodViews().length ? `
       <div class="desktop-manage-card">
         <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-period" aria-label="${t('settings')}">${ICONS.gearIcon}</button>
         <div class="desktop-manage-title">${t('periodDesktop')}</div>
         <div class="desktop-manage-desc">${t('periodDesktopSub')}</div>
-        <div class="switch ${state.period.enabled?'on':''}" data-action="toggle-period-enabled"><div class="knob"></div></div>
+        <div class="switch ${pref('periodDeskEnabled') && periodViews().length?'on':''}" data-action="toggle-period-desk-enabled"><div class="knob"></div></div>
       </div>
     ` : ''}
     </div>
