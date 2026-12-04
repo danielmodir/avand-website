@@ -25,3 +25,32 @@
 .finance-field input:focus-visible,.finance-field select:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
 .finance-form .btn{justify-self:start}
 @media(max-width:390px){.finance-summary strong{width:100%}.finance-account,.finance-transaction{grid-template-columns:1fr}.finance-account b,.finance-transaction b{grid-column:1;grid-row:auto}}
+
+.finance-desk .finance-summary{ flex-wrap:nowrap; direction:rtl; justify-content:space-between; }
+.finance-summary-copy{ flex:1; min-width:0; text-align:right; }
+.finance-summary-copy span, .finance-summary-copy strong{ display:block; }
+.finance-summary-copy strong{ margin:0; }
+.finance-accounts-toggle{ display:grid; place-items:center; flex:0 0 auto; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-full); background:transparent; color:var(--text); cursor:pointer; }
+.finance-accounts-toggle svg{ width:24px; height:24px; transition:transform .25s ease; }
+.finance-accounts-toggle[aria-expanded="true"] svg{ transform:rotate(180deg); }
+#finance-accounts[hidden]{ display:none; }
+#finance-accounts{ display:grid; gap:0; margin:calc(-1 * var(--space-3)) var(--space-3) 0; padding:var(--space-3) 0 var(--space-1); border:1px solid var(--border); border-top:0; border-radius:0 0 var(--radius-lg) var(--radius-lg); background:var(--bg-soft); }
+.finance-account{ width:100%; text-align:start; color:var(--text); font:inherit; cursor:pointer; }
+.finance-account-add{ display:grid; place-items:center; justify-self:right; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-full); background:var(--primary); color:var(--on-primary); cursor:pointer; }
+.finance-account-add svg{ width:24px; height:24px; }
+.finance-account-dialog .finance-form{ border:0; background:transparent; }
+.finance-accounts-toggle:focus-visible, .finance-account-add:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce){ .finance-accounts-toggle svg{ transition:none; } }
+.finance-account-dialog .finance-form{ min-height:0; overflow-y:auto; }
+.finance-wallet .finance-summary{ position:relative; z-index:1; }
+.finance-account-child{ position:relative; min-width:0; min-height:44px; margin:0; padding:var(--space-2) var(--space-6) var(--space-2) var(--space-3); border:0; border-radius:0; background:transparent; color:var(--text); font:inherit; text-align:right; }
+.finance-account-child + .finance-account-child{ border-top:1px solid var(--border); }
+.finance-account-child::before{ content:''; position:absolute; right:var(--space-3); top:0; bottom:0; border-right:1px solid var(--border); }
+.finance-account-child::after{ content:''; position:absolute; right:var(--space-3); top:50%; width:var(--space-2); border-top:1px solid var(--border); }
+.finance-account-child:last-child::before{ bottom:50%; width:var(--space-2); border-bottom:1px solid var(--border); border-bottom-right-radius:var(--radius-sm); }
+.finance-account-child:last-child::after{ display:none; }
+.finance-wallet-total{ cursor:pointer; }
+.finance-account-add-row{ display:flex; justify-content:flex-end; direction:ltr; }
+.finance-account-child .finance-account-add{ flex:0 0 auto; }
+.finance-wallet-total:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; }
+@media(hover:hover){ .finance-wallet-total:hover, .finance-account:hover{ background:var(--primary-soft); } }

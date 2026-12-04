@@ -134,6 +134,8 @@ function render(){
   // keeps the bottom bar visible below it.
   document.getElementById('page-menu').classList.toggle('friends-overview', state.menuSubView === 'friends');
   document.getElementById('page-menu').classList.toggle('leave-bottom-bar', state.menuSubView === 'store');
+  document.getElementById('page-menu').classList.toggle('friend-thread-open', state.menuSubView === 'friend-thread');
+  document.getElementById('page-menu').classList.toggle('friend-add-open', state.menuSubView === 'friend-add');
   document.getElementById('page-calendar').classList.toggle('no-scroll', state.calMode === 'month');
   document.getElementById('device').classList.toggle('show-menu', state.menuPanelOpen);
   document.getElementById('device').classList.toggle('menu-maximized', state.menuMaximized);

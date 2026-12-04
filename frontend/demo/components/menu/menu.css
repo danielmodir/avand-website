@@ -77,6 +77,8 @@
 .search-capsule:focus-within{ border-color:var(--primary); box-shadow:0 0 0 4px var(--primary-soft); }
 .search-capsule input{ flex:1; min-width:0; border:none; background:transparent; padding:9px 0; font-size:14px; color:var(--text); font-family:inherit; }
 .search-capsule input::placeholder{ color:var(--text-muted); }
+.search-capsule input:focus{ outline:none; box-shadow:none; }
+.friend-invite-copy{ background:transparent; color:var(--primary-text); }
 .search-capsule-btn{ flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:none; background:var(--primary); color:var(--on-primary); display:flex; align-items:center; justify-content:center; cursor:pointer; }
 .search-capsule-btn svg{ width:16px; height:16px; }
 /* Profile-edit fields echo the add-popup title field's look (plain
@@ -393,3 +395,43 @@
 .friend-thread-more svg{ width:24px; height:24px; }
 .friend-thread-more:hover{ background:var(--bg-soft); }
 .friend-thread-more:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+
+#page-menu.friend-thread-open{
+  display:flex; flex-direction:column; overflow:hidden;
+  padding-bottom:calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+}
+#page-menu.friend-thread-open .menu-panel-content{ display:flex; flex-direction:column; flex:1; min-height:0; }
+.friend-thread-header{ flex:0 0 auto; }
+.friend-thread-open .friend-history{ flex:1; min-height:0; overflow-y:auto; }
+.friend-thread-open .friend-dock{ position:static; flex:0 0 auto; display:flex; flex-direction:column; padding:0; }
+.friend-thread-open .friend-dock .friend-tabs{
+  order:2; border:1px solid var(--border); border-radius:var(--radius-full);
+  background:var(--surface-panel);
+}
+.friend-thread-open .friend-tabs .btn{
+  position:relative; min-height:36px; padding:var(--space-1) var(--space-3);
+  border:1px solid var(--border); border-radius:var(--radius-full);
+}
+.friend-thread-open .friend-tabs .btn::after{ content:''; position:absolute; inset:-4px 0; }
+.friend-thread-open .friend-form{ margin-bottom:var(--space-2); }
+.friends-fab{ width:var(--space-7); height:var(--space-7); margin-right:var(--space-2); }
+.device:not(.lang-fa) .friends-fab{ margin-left:auto; margin-right:var(--space-2); }
+
+.friend-add-tabs{ margin-bottom:var(--space-3); }
+.friend-add-tabs::after{ display:none; }
+.friend-add-tabs button[aria-pressed="true"]{ border-bottom:2px solid var(--primary); }
+.friend-group-create{ display:flex; flex-direction:column; gap:var(--space-2); }
+.friend-group-people{ margin-block:var(--space-3); }
+.friend-group-person{ display:flex; align-items:center; gap:var(--space-3); min-height:64px; padding-inline:var(--space-2); border-bottom:1px solid var(--border); cursor:pointer; }
+.friend-group-person .friend-person-info{ flex:1; }
+.friend-group-person input{ appearance:none; flex:0 0 auto; width:24px; height:24px; border:1px solid var(--border); border-radius:var(--radius-full); background:var(--bg); display:grid; place-items:center; }
+.friend-group-person input:checked{ background:var(--primary); color:var(--on-primary); border-color:var(--primary); }
+.friend-group-person input:checked::after{ content:'✓'; font-size:16px; }
+.friend-group-person input:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+.friend-group-submit{ position:sticky; bottom:0; display:flex; justify-content:center; padding:var(--space-2); background:var(--surface-solid); }
+
+#page-menu.friend-add-open{ display:flex; flex-direction:column; overflow:hidden; padding-bottom:var(--space-2); }
+.friend-add-open .menu-panel-content{ display:flex; flex-direction:column; flex:1; min-height:0; overflow-y:auto; }
+.friend-add-open .friend-group-create{ flex:1; min-height:0; }
+.friend-group-create #friend-group-name{ flex:0 0 auto; height:44px; text-align:start; }
+.friend-group-create .friend-group-people{ flex:1; min-height:0; overflow-y:auto; }

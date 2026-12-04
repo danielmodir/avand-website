@@ -370,6 +370,16 @@ function runConnectionAction(btn, fn){
 }
 
 let friendSearchTimer = null;
+let friendSearchVersion = 0;
+let friendInviteBusy = false;
+function friendInviteToken(raw){
+  try{
+    const url = new URL(String(raw).trim());
+    if(url.origin !== location.origin && url.origin !== 'https://toojibee.ir') return '';
+    const token = new URLSearchParams(url.hash.slice(1)).get('invite') || '';
+    return /^[A-Za-z0-9]{6,32}$/.test(token) ? token : '';
+  }catch(error){ return ''; }
+}
 
 /* What people type for a friend: "@name", "TJ-ABCD1234", Persian digits,
    spaces or a pasted "toojibee.ir · TJ-…". Codes use 0-9 and A-Z without
@@ -390,18 +400,33 @@ function refreshFriendList(){
 
 function scheduleFriendSearch(){
   clearTimeout(friendSearchTimer);
+  const version = ++friendSearchVersion;
+  if(friendInviteToken(state.friendSearch)){
+    state.friendSearchResults = []; state.friendSearchBusy = false; refreshFriendList(); return;
+  }
   const q = normalizeFriendQuery(state.friendSearch);
   if(!q){ state.friendSearchResults = []; state.friendSearchBusy = false; refreshFriendList(); return; }
   state.friendSearchBusy = true;
-  friendSearchTimer = setTimeout(async () => {
-    try{ state.friendSearchResults = await Cloud.searchUser(q); }
-    catch(e){ state.friendSearchResults = []; }
-    state.friendSearchBusy = false;
-    if(state.menuSubView === 'friend-add') refreshFriendList();
-  }, 350);
+  state.friendSearchResults = [];
+  friendSearchTimer = setTimeout(() => finishFriendSearch(q, version), 350);
+}
+
+async function finishFriendSearch(query, version){
+  let rows = [];
+  try{
+    rows = REAL_LOGIN_DISABLED
+      ? state.connections.filter(c => [c.username || c.name, c.userId].some(value => normalizeFriendQuery(String(value || '')).replace(/^@+/, '').toLowerCase().includes(query.replace(/^@+/, '').toLowerCase())))
+      : await Cloud.searchUser(query);
+  }catch(error){ rows = []; }
+  if(version !== friendSearchVersion) return;
+  state.friendSearchResults = rows;
+  state.friendSearchBusy = false;
+  if(state.menuSubView === 'friend-add' && friendAddTab === 'people') refreshFriendList();
 }
 
 let friendTab = 'people';
+let friendAddTab = 'people';
+let friendGroupDraft = { name:'', selected:new Set(), busy:false, error:'' };
 let friendThread = null;
 const FRIEND_KIND_LABEL = { message:'friendMessage', task:'task', habit:'habit', event:'event', debt:'friendDebt' };
 
@@ -457,6 +482,45 @@ function renderFriendThread(){
 
 function wireFriendsUI(){
   const panel = document.getElementById('page-menu');
+  panel.querySelectorAll('[data-friend-add-tab]').forEach(button => button.onclick = () => {
+    if(friendGroupDraft.busy) return;
+    friendAddTab = button.dataset.friendAddTab;
+    render();
+  });
+  const groupForm = panel.querySelector('#friend-group-create');
+  if(groupForm){
+    const draft = friendGroupDraft;
+    groupForm.querySelector('#friend-group-name').oninput = e => { draft.name = e.target.value; };
+    groupForm.querySelectorAll('[data-group-friend]').forEach(input => input.onchange = () => {
+      if(input.checked) draft.selected.add(input.dataset.groupFriend);
+      else draft.selected.delete(input.dataset.groupFriend);
+      groupForm.querySelector('[type="submit"]').disabled = !draft.selected.size;
+    });
+    groupForm.onsubmit = async e => {
+      e.preventDefault();
+      if(draft.busy) return;
+      const members = state.connections.filter(c => c.status === 'accepted' && draft.selected.has(String(c.id)));
+      if(!members.length) return;
+      const name = (draft.name.trim() || members.map(c => String(c.username || c.name).replace(/^@+/, '')).join('، ')).slice(0,80);
+      const color = groupColorChoices()[0] || ITEM_COLOR_CHOICES[0];
+      draft.busy = true; draft.error = ''; render();
+      try{
+        if(REAL_LOGIN_DISABLED){
+          const previous = state.groups;
+          state.groups = [...previous, {id:'local-group-' + uid(),name,color,owner:true,admin:true,supergroup:false,token:'',members:[{id:state.profile.userId,name:state.profile.name || t('friendYou'),me:true,admin:true},...members.map(c => ({id:String(c.id),name:c.username || c.name,me:false,admin:false}))]}];
+          if(!saveLocalData()){ state.groups = previous; throw new Error(t('saveFailed')); }
+        }else{
+          await groupCall(() => Cloud.createGroup({name,color,members:members.map(c => String(c.id)),admins:[],group_type:'ordinary'}));
+        }
+        if(friendGroupDraft === draft && state.menuSubView === 'friend-add'){
+          friendTab = 'groups'; state.menuSubView = 'friends';
+          friendGroupDraft = {name:'',selected:new Set(),busy:false,error:''};
+        }
+        showToast(t('groupCreated'));
+      }catch(error){ draft.error = error.message || t('saveFailed'); }
+      finally{ draft.busy = false; render(); }
+    };
+  }
   const more = panel.querySelector('#friend-thread-more');
   if(more) more.onclick = () => {
     if(tjMenuOwner === more){ closeTjMenu(); return; }
@@ -529,30 +593,28 @@ document.addEventListener('friend-activities-changed', () => {
 });
 
 function renderAddFriendPage(){
-  // Personal invite link (backend: GET /social/invite): whoever opens it
-  // becomes a friend right away. Without that API: the site + my code.
-  const inviteHtml = Cloud.inviteToken ? `
-    <div class="invite-card">
-      <div class="lbl">${t('inviteLinkTitle')}</div>
-      <div class="sub">${t(pref('inviteApprove') ? 'inviteLinkSubApprove' : 'inviteLinkSub')}</div>
-      <div class="invite-link-box" dir="ltr">${state.inviteToken ? escapeHtml(inviteUrl(state.inviteToken)) : '…'}</div>
-      <div class="invite-actions">
-        <button type="button" class="btn btn-primary btn-small" data-action="copy-invite-link" ${state.inviteToken ? '' : 'disabled'}>${ICONS.copyIcon}<span>${t('copyLink')}</span></button>
-        ${navigator.share ? `<button type="button" class="btn btn-outline btn-small" data-action="share-invite-link" ${state.inviteToken ? '' : 'disabled'}>${ICONS.linkIcon}<span>${t('shareLink')}</span></button>` : ''}
-        <button type="button" class="btn btn-outline btn-small" data-action="reset-invite-link" ${state.inviteToken ? '' : 'disabled'}>${t('newLink')}</button>
-      </div>
-    </div>
-    ${prefRow('inviteApprove', 'prefInviteApprove', 'prefInviteApproveSub')}` : `
-    <div class="settings-row">
-      <div style="min-width:0;"><div class="lbl">${t('inviteLink')}</div><div class="sub" style="overflow:hidden; text-overflow:ellipsis;" dir="ltr">toojibee.ir · ${escapeHtml(state.profile.userId)}</div></div>
-      <span class="link-btn" data-action="copy-invite-link" aria-label="${t('copyBtn')}">${ICONS.copyIcon}</span>
-    </div>`;
+  const tabs = `<div class="friends-nav friend-add-tabs">${['people','groups'].map(key => `<button type="button" data-friend-add-tab="${key}" aria-pressed="${friendAddTab === key}">${t(key === 'people' ? 'friendPeople' : 'friendGroups')}</button>`).join('')}</div>`;
+  if(friendAddTab === 'groups'){
+    const friends = state.connections.filter(c => c.status === 'accepted');
+    const draft = friendGroupDraft;
+    return `${subHeader(t('connect'))}${tabs}<form id="friend-group-create" class="friend-group-create">
+      <label class="field-label" for="friend-group-name">${t('groupName')}</label>
+      <input class="dt-num" id="friend-group-name" value="${escapeAttr(draft.name)}" maxlength="80" autocomplete="off">
+      <div class="friend-group-people">${friends.map(peer => {
+        const name = String(peer.username || peer.name || '').replace(/^@+/, '');
+        return `<label class="friend-group-person"><span class="menu-avatar" aria-hidden="true">${escapeHtml(initials(name))}</span><span class="friend-person-info"><b dir="auto">${escapeHtml(name)}</b><small dir="ltr">${escapeHtml(peer.userId || '')}</small></span><input type="checkbox" data-group-friend="${escapeAttr(String(peer.id))}" aria-label="${escapeAttr(name)}" ${draft.selected.has(String(peer.id)) ? 'checked' : ''} ${draft.busy ? 'disabled' : ''}></label>`;
+      }).join('')}</div>
+      ${draft.error ? `<p class="finance-error" role="alert">${escapeHtml(draft.error)}</p>` : ''}
+      <div class="friend-group-submit"><button type="submit" class="btn btn-primary" ${!draft.selected.size || draft.busy ? 'disabled' : ''}>${t('groupNew')}</button></div>
+    </form>`;
+  }
   return `
     ${subHeader(t('connect'))}
-    ${inviteHtml}
-    <div class="search-capsule" style="margin-top:16px;">
-      <input type="text" id="friend-search" value="${escapeAttr(state.friendSearch)}" placeholder="${t('friendsSearchPlaceholder')}"
+    ${tabs}
+    <div class="search-capsule">
+      <input type="text" id="friend-search" value="${escapeAttr(state.friendSearch)}" placeholder="${t('friendsSearchPlaceholder')}" aria-label="${t('friendsSearchPlaceholder')}"
         dir="auto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" class="search-capsule-btn friend-invite-copy" data-action="copy-invite-link" aria-label="${t('copyLink')}" title="${t('copyLink')}">${ICONS.linkIcon}</button>
       <button type="button" class="search-capsule-btn" id="friend-search-btn" aria-label="${t('searchResults')}">${ICONS.searchIcon}</button>
     </div>
     <div id="friend-list-area">${friendListHtml()}</div>
@@ -564,6 +626,8 @@ function renderAddFriendPage(){
    (Persian/Gboard composition), dropping or jumping characters. */
 function friendListHtml(search = true){
   const q = search && state.friendSearch.trim();
+  if(search && !q) return '';
+  if(q && (friendInviteToken(q) || (!state.friendSearchBusy && !state.friendSearchResults.length))) return '';
   const incoming = state.connections.filter(c=>c.status==='pending-incoming');
   const accepted = state.connections.filter(c=>c.status==='accepted');
   const outgoing = state.connections.filter(c=>c.status==='pending-outgoing');
@@ -573,7 +637,7 @@ function friendListHtml(search = true){
     ${q ? `
       <div class="section-title">${t('searchResults')}</div>
       ${state.friendSearchBusy ? `<div class="empty-hint">…</div>`
-        : state.friendSearchResults.length ? state.friendSearchResults.map(friendRow).join('') : `<div class="empty-hint">${t('noSearchResults')}</div>`}
+        : state.friendSearchResults.length ? state.friendSearchResults.map(friendRow).join('') : ''}
     ` : `
       ${incoming.length ? `<div class="section-title">${t('incomingRequests')} <span class="count">${dig(incoming.length)}</span></div>${incoming.map(friendRow).join('')}` : ''}
       ${accepted.length ? `${search ? `<div class="section-title">${t('myConnections')} <span class="count">${dig(accepted.length)}</span></div>` : ''}${accepted.map(friendRow).join('')}` : ''}
@@ -1052,12 +1116,22 @@ function wireMenuInteractivity(){
 
 function runFriendSearchNow(){
   clearTimeout(friendSearchTimer);
+  const version = ++friendSearchVersion;
+  const invite = friendInviteToken(state.friendSearch);
+  if(invite){
+    if(friendInviteBusy) return;
+    if(!Cloud.hasSession()){ showToast(t('inviteSignInFirst')); return; }
+    try{ localStorage.setItem(PENDING_INVITE_KEY, invite); }
+    catch(error){ showToast(t('saveFailed')); return; }
+    friendInviteBusy = true;
+    acceptPendingInvite().finally(() => { friendInviteBusy = false; });
+    return;
+  }
   const q = normalizeFriendQuery(state.friendSearch);
   if(!q){ state.friendSearchResults = []; state.friendSearchBusy = false; refreshFriendList(); return; }
   state.friendSearchBusy = true;
   refreshFriendList();
-  Cloud.searchUser(q).then(r => { state.friendSearchResults = r; }).catch(() => { state.friendSearchResults = []; })
-    .finally(() => { state.friendSearchBusy = false; if(state.menuSubView === 'friend-add') refreshFriendList(); });
+  finishFriendSearch(q, version);
 }
 
 /* A small note for the landing page (assets/js/buttons.js): signed in,

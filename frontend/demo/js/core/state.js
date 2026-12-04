@@ -9,6 +9,7 @@ const state = {
   menuPanelOpen: false, // true while the Menu overlay/side-panel is open
   menuMaximized: false, // desktop-only: full-height panel vs the inset card
   popupOpen: false,
+  financeAccountOpen: false,
   popupType: null,
   // Which میزکار desktop pane (occasions/planning/period) is currently
   // shown — persisted so a re-render (which rebuilds the pager's whole

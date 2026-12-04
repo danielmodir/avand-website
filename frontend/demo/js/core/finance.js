@@ -3,6 +3,7 @@
 const FinanceDesk = (function () {
   'use strict';
   let data = null, owner = null, syncing = null, busy = false, error = '';
+  let accountsExpanded = false, selectedAccount = null;
   let debtFriends = [];
   const MAX_AMOUNT = 9000000000000000;
   const PRESETS = [
@@ -19,7 +20,7 @@ const FinanceDesk = (function () {
     if (owner && owner !== currentOwner()) lock(false);
     return currentOwner();
   }
-  function lock(shouldRender) { data = null; owner = null; debtFriends = []; error = ''; FinanceVault.lock(); if (shouldRender !== false) render(); }
+  function lock(shouldRender) { closeAccountDialog(); data = null; owner = null; debtFriends = []; error = ''; selectedAccount = null; accountsExpanded = false; FinanceVault.lock(); if (shouldRender !== false) render(); }
   function amount(value) {
     const raw = String(value || '').replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776))
       .replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[\s,٬]/g, '');
@@ -134,11 +135,67 @@ const FinanceDesk = (function () {
     }
     const clientId = Cloud.uuid(), localId = 'local:' + clientId;
     const body = { client_id: clientId, name: name, kind: kind };
-    data.accounts.push({ id: localId, ...body, color: '', icon: '', archived: false, balance_toman: 0 });
-    if (Cloud.isConfigured()) data.pending.push({ type: 'account', body: body });
-    if (openingAmount) addLocalTransaction('opening', openingAmount, clientId, null, '');
+    const wallet = data, previous = JSON.parse(JSON.stringify(data));
+    let saved = false;
+    busy = true;
+    try{
+      data.accounts.push({ id: localId, ...body, color: '', icon: '', archived: false, balance_toman: 0 });
+      if (Cloud.isConfigured()) data.pending.push({ type: 'account', body: body });
+      if (openingAmount) addLocalTransaction('opening', openingAmount, clientId, null, '');
     error = '';
-    try { await save(); render(); await sync(); } catch (e) { error = 'financeSaveError'; render(); }
+      await save(); saved = true;
+      render(); await sync(); return true;
+    }catch(e){
+      if(!saved && data === wallet) data = previous;
+      error = 'financeSaveError'; render(); return saved;
+    }finally{ busy = false; }
+  }
+  function toggleAccounts(){ accountsExpanded = !accountsExpanded; render(); }
+  function selectAccount(clientId){ selectedAccount = clientId || null; accountsExpanded = false; render(); }
+  function closeAccountDialog(){
+    if(!state.financeAccountOpen) return;
+    state.financeAccountOpen = false;
+    dropGroupOverlay('finance-account-overlay', () => !state.financeAccountOpen);
+    if(typeof syncBackSteps === 'function') syncBackSteps();
+    document.querySelector('.finance-account-add')?.focus();
+  }
+  function openAccountDialog(){
+    if(!data || owner !== currentOwner()) return;
+    state.financeAccountOpen = true;
+    const overlay = groupOverlay('finance-account-overlay', closeAccountDialog);
+    overlay.innerHTML = `<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="finance-account-title" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">
+      <div class="popup-topbar"><span class="popup-topbar-title" id="finance-account-title">${t('financeAddAccount')}</span><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div>
+      <form class="finance-form" id="finance-account-form">
+        <label class="finance-field">${t('financeName')}<input id="finance-account-name" maxlength="100" required autocomplete="off"></label>
+        <label class="finance-field">${t('financeAccountKind')}<select id="finance-account-kind">${['cash','bank','savings','other'].map(k => `<option value="${k}">${t('financeKind'+k)}</option>`).join('')}</select></label>
+        <label class="finance-field">${t('financeOpening')}<input id="finance-opening" type="text" inputmode="numeric" placeholder="0"></label>
+        <p class="finance-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary">${t('add')}</button>
+      </form></div>`;
+    overlay.querySelector('.popup-close').onclick = closeAccountDialog;
+    const form = overlay.querySelector('form');
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const button = form.querySelector('[type="submit"]');
+      if(button.disabled) return;
+      button.disabled = true;
+      const saved = await createAccount(form.querySelector('#finance-account-name').value, form.querySelector('#finance-account-kind').value, form.querySelector('#finance-opening').value);
+      if(saved){ closeAccountDialog(); return; }
+      const message = form.querySelector('.finance-error');
+      message.textContent = t(error || 'financeSaveError'); message.hidden = false;
+      button.disabled = false;
+    };
+    overlay.onkeydown = e => {
+      if(e.key === 'Escape'){ e.stopPropagation(); closeAccountDialog(); }
+      if(e.key === 'Tab'){
+        const fields = [...overlay.querySelectorAll('button:not(:disabled), input, select')];
+        const first = fields[0], last = fields[fields.length - 1];
+        if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+        else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+      }
+    };
+    requestAnimationFrame(() => { overlay.classList.add('show'); form.querySelector('input').focus(); });
+    syncBackSteps();
   }
   async function createCategory(name, kind, parentClientId) {
     if (!data || busy) return;
@@ -530,22 +587,18 @@ const FinanceDesk = (function () {
   function renderDesk() {
     const uid = ensureOwner();
     if (!data) {
-      const showPassphrase = FinanceVault.needsPassphrase(uid);
-      if(!showPassphrase && !error){
+      if(!error){
         if(!busy) queueMicrotask(() => unlock());
         return '<section class="finance-desk" aria-busy="true"><div class="empty-hint">…</div></section>';
       }
       return `<section class="finance-desk">
         <div class="section-title">${t('financeDesktop')}</div>
-        <p class="finance-hint">${t('financePrivateHint')}</p>
-        ${!showPassphrase ? '' : `<label class="finance-field">${t(FinanceVault.hasStored(uid) ? 'financePassphrase' : 'financeNewPassphrase')}
-          <input id="finance-passphrase" type="password" autocomplete="off" minlength="8"></label>
-          <p class="finance-hint">${t('financeRecoveryHint')}</p>`}
         ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
-        <button type="button" class="btn btn-primary" data-action="finance-unlock">${t(FinanceVault.hasStored(uid) ? 'financeUnlock' : 'financeCreateVault')}</button>
+        <button type="button" class="btn btn-primary" data-action="finance-unlock">${t('retryBtn')}</button>
       </section>`;
     }
     const accounts = data.accounts.filter(a => !a.archived);
+    const selected = accounts.find(a => a.client_id === selectedAccount);
     const savingsSummary = FinanceSavings.totals(data);
     const balance = data.accounts.reduce((sum,a) => sum + Number(a.balance_toman || 0), 0);
     const options = accounts.map(a => `<option value="${escapeAttr(a.client_id)}">${escapeHtml(a.name)}</option>`).join('');
@@ -577,24 +630,21 @@ const FinanceDesk = (function () {
       </div>`;
     }).join('') || '';
     return `<section class="finance-desk">
-      <div class="finance-summary"><span>${t('financeWallet')}</span><strong>${money(balance)}</strong>
-        </div>
-      ${data.pending.length ? `<p class="finance-hint">${t('financePending')}: ${dig(data.pending.length)}</p>` : ''}
-      ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
-      <div class="section-title">${t('financeAccounts')}</div>
-      ${accounts.length ? `<div class="finance-account-list">${accounts.map(a => {
+      <div class="finance-wallet"><div class="finance-summary"><div class="finance-summary-copy"><span>${escapeHtml(selected ? selected.name : t('financeWallet'))}</span><strong>${money(selected ? selected.balance_toman : balance)}</strong></div>
+        <button type="button" class="finance-accounts-toggle" data-action="finance-toggle-accounts" aria-label="${t('financeAccounts')}" aria-expanded="${accountsExpanded}" aria-controls="finance-accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+      <div id="finance-accounts" ${accountsExpanded ? '' : 'hidden'}>
+      <button type="button" class="finance-wallet-total finance-account-child" data-action="finance-select-account" data-id="">${t('financeWallet')}</button>
+      ${accounts.map(a => {
         const reserved = savingsSummary.accountTotals.get(FinanceSavings.key(a)) || 0;
         const free = a.balance_toman - reserved;
-        return `<div class="finance-account"><span>${escapeHtml(a.name)}</span><small>${t('financeKind'+a.kind)}</small><b>${money(a.balance_toman)}</b>
+        return `<button type="button" class="finance-account finance-account-child" data-action="finance-select-account" data-id="${escapeAttr(a.client_id)}"><span>${escapeHtml(a.name)}</span><small>${t('financeKind'+a.kind)}</small><b>${money(a.balance_toman)}</b>
           <small>${t('financeSavingsFree')} · ${money(free)}<br>${t('financeSavingsReserved')} · ${money(reserved)}</small>
-          ${reserved > 0 && free < 0 ? `<small class="finance-reservation-warning" role="status">${t('financeSavingsOverspent')}</small>` : ''}</div>`;
-      }).join('')}</div>` : `<div class="empty-hint">${t('financeNoAccounts')}</div>`}
-      <div class="finance-form"><strong>${t('financeAddAccount')}</strong>
-        <label class="finance-field">${t('financeName')}<input id="finance-account-name" maxlength="100"></label>
-        <label class="finance-field">${t('financeAccountKind')}<select id="finance-account-kind">${['cash','bank','savings','other'].map(k => `<option value="${k}">${t('financeKind'+k)}</option>`).join('')}</select></label>
-        <label class="finance-field">${t('financeOpening')}<input id="finance-opening" type="text" inputmode="numeric" placeholder="0"></label>
-        <button type="button" class="btn btn-primary" data-action="finance-add-account">${t('financeAddAccount')}</button>
-      </div>
+          ${reserved > 0 && free < 0 ? `<small class="finance-reservation-warning" role="status">${t('financeSavingsOverspent')}</small>` : ''}</button>`;
+      }).join('')}
+      <div class="finance-account-child finance-account-add-row"><button type="button" class="finance-account-add" data-action="finance-open-account" aria-label="${t('financeAddAccount')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      </div></div>
+      ${data.pending.length ? `<p class="finance-hint">${t('financePending')}: ${dig(data.pending.length)}</p>` : ''}
+      ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
       <div class="section-title">${t('financeCategories')}</div>
       <div class="finance-category-list">${categories.map(c => `<span class="finance-category">${c.parent_id || c.parent_client_id ? '↳ ' : ''}${escapeHtml(categoryName(c))} · ${t('financeType'+c.kind)}</span>`).join('')}</div>
       <div class="finance-form"><strong>${t('financeAddCategory')}</strong>
@@ -646,6 +696,7 @@ const FinanceDesk = (function () {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && data) sync(); });
   window.toojibeeFinanceSmsChanged = function () { if (data) render(); };
   return { renderDesk: renderDesk, unlock: unlock, lock: lock, createAccount: createAccount, createCategory: createCategory, createBudget: createBudget,
+    toggleAccounts, selectAccount, openAccountDialog, closeAccountDialog,
     post: post, sync: sync, amount: amount, smsSetEnabled: smsSetEnabled,
     createDebt, settleDebt, debtReminderSlots, recurrenceAction,
     recurrenceReminderSlots: day => data && owner === currentOwner() ? FinanceRecurrences.reminderSlots(day, data) : [],

@@ -57,7 +57,7 @@ demo/
   from those daily logs in the selected calendar and week-start setting.
 - The Finance pane is rendered by `js/core/finance.js` inside the existing
   workspace. `js/core/finance-vault.js` stores only AES-GCM ciphertext in a
-  separate per-user key. New web wallets keep a generated unlock secret with the sealed payload and open without a password. Legacy password wallets migrate after one successful unlock, while the Android
+  separate per-user key. New web wallets keep a generated unlock secret with the sealed payload and open without a password. Legacy password wallets are retained as per-user archive entries before a fresh password-free wallet opens, while the Android
   bridge uses Keystore. Pending account and transaction writes are sealed
   before sending to `/finance/*` and use idempotency keys on retry. The
   general `local-store.js` and `/sync` document do not contain finance data.

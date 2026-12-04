@@ -31,11 +31,13 @@ function openLayers(){
     if(state.popupSubView) layers.push('popup-sub');
   }
   if(state.authOpen) layers.push('auth');
+  if(state.financeAccountOpen) layers.push('finance-account');
   if(typeof dp !== 'undefined' && dp) layers.push('date-picker');
   return layers;
 }
 
 function closeLayer(layer){
+  if(layer === 'finance-account') return FinanceDesk.closeAccountDialog();
   if(layer === 'date-picker') return closeDatePicker();
   if(layer === 'auth') return closeAuth();
   if(layer === 'popup-sub'){ repeatDraft = null; reminderDraft = null; state.popupSubView = null; renderPopupBody(); return; }

@@ -53,8 +53,7 @@ const FinanceVault = (function () {
   function lock() { generation++; activeUid = null; activeKey = null; activeMode = null; activeSalt = null; activeSecret = null; }
   function hasStored(uid) { return !!localStorage.getItem(keyName(uid)); }
   function needsPassphrase(uid) {
-    try { const sealed = JSON.parse(localStorage.getItem(keyName(uid)) || 'null'); return !!sealed && sealed.m === 'web' && !sealed.k; }
-    catch (e) { return false; }
+    return false;
   }
   async function open(uid, passphrase) {
     if (typeof uid !== 'string' || !uid || uid.length > 100) throw new Error('invalid_owner');
@@ -65,6 +64,11 @@ const FinanceVault = (function () {
     if (raw) {
       try { sealed = JSON.parse(raw); } catch (e) { throw new Error('invalid_finance_data'); }
       if (!sealed || sealed.v !== 1) throw new Error('invalid_finance_data');
+    }
+    // Keep a recoverable original before opening a fresh password-free wallet.
+    if(sealed && sealed.m === 'web' && !sealed.k && !passphrase){
+      localStorage.setItem(keyName(uid) + ':legacy:' + Date.now(), raw);
+      sealed = null;
     }
     const bridge = androidBridge();
     const migrateToAndroid = !!bridge && !!sealed && sealed.m === 'web';

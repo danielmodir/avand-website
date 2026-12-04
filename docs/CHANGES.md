@@ -71,11 +71,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-03.6.
+- Workspace CSS: 2026-12-04.2.
 
-- Workspace and menu scripts: 2026-12-03.6.
+- Workspace and menu scripts: 2026-12-04.2.
 
-- Demo asset version: 2026-12-03.6 for demo assets and HTML partials.
+- Demo asset version: 2026-12-04.2 for demo assets and HTML partials.
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v36
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -85,6 +85,12 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-04 — Place all desk add buttons on the right in both languages. Present wallet accounts and their add button as a connected, inset child list under the balance card, matching the subtask hierarchy; account creation remains a dialog. Simplify Add friend to one capsule with an invite-copy action; remove the invite card and empty-search hint. Accept a pasted first-party invite link only on explicit search submission through the existing invite flow. Verification: 360/1280 px, fa/en, light/dark; right-side add buttons, no horizontal overflow, no external requests or JS errors. Account-save failure/retry creates one account, and Back closes the dialog. Search focus has no square outline; invite typing does not accept until submission.
+
+- 2026-12-04 — Add People/Groups tabs inside Add friend: search first with invitation details below, stale searches discarded, circular friend selection and group creation through existing API or local demo storage. Finance summary is right-aligned with an account picker and a plus-triggered account dialog. Legacy password wallets are archived intact before a fresh password-free wallet opens, per owner approval. Browser checks passed for friend search, local group creation and reload, add-friend alignment, account creation dialog and account selection. Four vault tests passed, including intact legacy archive and archive-write failure protection. Workspace-settings scope awaits the owner's answer. Android emulator validation blocked by incompatible kernel image; no connected physical device.
+
+- 2026-12-04 — Pin friend-thread actions to the panel bottom using flex layout. Slimmer pill buttons retain touch targets and thin outlines; compose form appears above the action row. Match add-friend button to avatar diameter and column. Remove New group buttons from group panes.
 
 - 2026-12-03 — Add a three-dot menu opposite the friend-thread name with Copy unique ID, Remove friend and Block. Reuse themed dropdown and existing connection operations; return to Friends after a successful remove/block.
 

@@ -18,9 +18,10 @@ function scheduleLocalSave(){
 
 function saveLocalData(){
   try{
-    const { tasks, habits, events, profile, settings, period } = state;
-    localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({ v:1, tasks, habits, events, profile, settings, period }));
-  }catch(e){ /* storage full or blocked: keep working in memory */ }
+    const { tasks, habits, events, profile, settings, period, groups } = state;
+    localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({ v:1, tasks, habits, events, profile, settings, period, groups }));
+    return true;
+  }catch(e){ return false; }
 }
 
 function loadLocalData(){
@@ -30,6 +31,7 @@ function loadLocalData(){
   if(Array.isArray(saved.tasks)) state.tasks = saved.tasks;
   if(Array.isArray(saved.habits)) state.habits = saved.habits;
   if(Array.isArray(saved.events)) state.events = saved.events;
+  if(Array.isArray(saved.groups)) state.groups = saved.groups;
   if(saved.profile){
     state.profile = Object.assign({}, state.profile, saved.profile);
     // Older saves had a name-based code (SARA1234): use a random one.

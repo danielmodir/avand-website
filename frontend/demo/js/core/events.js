@@ -124,6 +124,9 @@ document.getElementById('device').addEventListener('click', (e) => {
       document.getElementById('finance-account-kind')?.value,
       document.getElementById('finance-opening')?.value); return;
   }
+  if(action === 'finance-open-account'){ FinanceDesk.openAccountDialog(); return; }
+  if(action === 'finance-toggle-accounts'){ FinanceDesk.toggleAccounts(); return; }
+  if(action === 'finance-select-account'){ FinanceDesk.selectAccount(el.dataset.id); return; }
   if(action === 'finance-add-category'){
     FinanceDesk.createCategory(document.getElementById('finance-category-name')?.value,
       document.getElementById('finance-category-kind')?.value,
@@ -584,6 +587,10 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'menu-nav'){
+    if(el.dataset.sub === 'friend-add'){
+      friendAddTab = friendTab;
+      friendGroupDraft = { name:'', selected:new Set(), busy:false, error:'' };
+    }
     state.menuSubView = el.dataset.sub; render();
     if(state.menuSubView === 'friends') refreshConnections();
     if(state.menuSubView === 'ai-connect') refreshMcpLink();

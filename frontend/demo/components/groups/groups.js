@@ -57,14 +57,13 @@ function goToGroupsDesk(){
 
 /* ---- the desk: square tiles ---- */
 function renderGroupsPane(d){
-  const add = `<button type="button" class="group-new-btn" data-action="group-new">${GROUP_PLUS}<span>${t('groupNew')}</span></button>`;
   if(!state.groups.length){
     return `<div class="groups-empty">
       <div class="groups-empty-icon">${ICONS.peopleIcon}</div>
-      <p>${t('groupsEmpty')}</p>${add}</div>`;
+      <p>${t('groupsEmpty')}</p></div>`;
   }
   const items = itemsForDate(d);
-  return `<div class="groups-head">${add}</div><div class="groups-grid">${state.groups.map(g => groupTile(g, items)).join('')}</div>`;
+  return `<div class="groups-grid">${state.groups.map(g => groupTile(g, items)).join('')}</div>`;
 }
 
 function groupTile(g, items){
