@@ -71,11 +71,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-04.3.
+- Workspace CSS: 2026-12-04.4.
 
-- Workspace and menu scripts: 2026-12-04.3.
+- Workspace and menu scripts: 2026-12-04.4.
 
-- Demo asset version: 2026-12-04.3 for demo assets and HTML partials.
+- Demo asset version: 2026-12-04.4 for demo assets and HTML partials.
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v36
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -85,6 +85,9 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-04 — Simplify the Finance desk to wallet balance, account list/selection and add-account popup only, per owner request. Remove category/budget/debt/savings/recurrence/SMS/transaction sections and savings details on account rows from the desk view; retain stored records and sync logic. Match the toolbar profile circle to the workspace-menu circle on mobile and desktop while keeping the pill size. Demo assets: 2026-12-04.4. Browser verification passed at 360/1280 px in fa/en and light/dark: wallet-only desk, account creation/selection, equal profile/workspace circle sizes, working profile button, no horizontal overflow, external requests or JS errors.
+
 
 - 2026-12-04 — Remove the right-side branch connector from wallet account rows. Use a simple theme-accent plus without a filled background for Add account, retaining its 44px touch target and popup behavior. Demo assets: 2026-12-04.3. Browser checks passed at 360/1280 px in fa/en and light/dark: connector absent, transparent background, 44px touch target, no horizontal overflow; plus opens the account dialog without JS errors.
 

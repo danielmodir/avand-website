@@ -13,10 +13,9 @@
   box-shadow:var(--shadow); overflow:hidden;
 }
 .toolbar-avatar-btn{
-  /* 40 + 5 + 5 = the pill's 50px inside: exactly centered, with an even
-     gap from the pill's edge (it used to sit 4px low against the edge). */
-  position:relative; flex:0 0 auto; width:40px; height:40px; border-radius:50%; border:none;
-  margin:5px;
+  /* Match the workspace circle while retaining the pill's overall size. */
+  position:relative; flex:0 0 auto; width:44px; height:44px; border-radius:50%; border:none;
+  margin:3px;
   background-color:var(--primary); background-size:cover; background-position:center;
   color:var(--on-primary); font-weight:700; font-size:14px; line-height:1;
   display:flex; align-items:center; justify-content:center; cursor:pointer;
@@ -83,7 +82,7 @@
   transform:translateY(-50%); gap:10px;
 }
 .toolbar-pill{ flex-direction:column; }
-.toolbar-avatar-btn{ width:40px; height:40px; }
+.toolbar-avatar-btn{ width:44px; height:44px; }
 .toolbar-admin-btn{ width:44px; height:44px; }
 .fab-add{ width:44px; height:44px; }
 /* The Task/Habit/Event quick-add list opens to #fab-add's left here
@@ -160,7 +159,7 @@
 
 @media (max-width:959px){
   .toolbar, .search-bar{ bottom:calc(env(safe-area-inset-bottom, 0px) + 4px); }
-  .toolbar-avatar-btn{ width:37.06px; height:37.06px; margin:4.65px; }
+  .toolbar-avatar-btn{ width:42.78px; height:42.78px; margin:1.79px; }
   .toolbar-admin-btn{ width:40.92px; height:40.92px; flex:0 0 auto; margin:2.72px; padding:0; }
   .toolbar-admin-btn svg{ width:19px; height:19px; }
   .fab-add{ width:42.78px; height:42.78px; }

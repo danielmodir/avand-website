@@ -585,7 +585,7 @@ const FinanceDesk = (function () {
     return syncing;
   }
   function renderDesk() {
-    const uid = ensureOwner();
+    ensureOwner();
     if (!data) {
       if(!error){
         if(!busy) queueMicrotask(() => unlock());
@@ -599,97 +599,17 @@ const FinanceDesk = (function () {
     }
     const accounts = data.accounts.filter(a => !a.archived);
     const selected = accounts.find(a => a.client_id === selectedAccount);
-    const savingsSummary = FinanceSavings.totals(data);
     const balance = data.accounts.reduce((sum,a) => sum + Number(a.balance_toman || 0), 0);
-    const options = accounts.map(a => `<option value="${escapeAttr(a.client_id)}">${escapeHtml(a.name)}</option>`).join('');
-    const categories = data.categories.filter(c => !c.archived);
-    const categoryOptions = categories.map(c => `<option value="${escapeAttr(c.client_id)}">${c.parent_id || c.parent_client_id ? '↳ ' : ''}${escapeHtml(categoryName(c))}</option>`).join('');
-    const parentOptions = categories.filter(c => !c.parent_id && !c.parent_client_id)
-      .map(c => `<option value="${escapeAttr(c.client_id)}">${escapeHtml(categoryName(c))}</option>`).join('');
-    const expenseOptions = categories.filter(c => c.kind === 'expense')
-      .map(c => `<option value="${escapeAttr(c.client_id)}">${escapeHtml(categoryName(c))}</option>`).join('');
-    const today = FinanceBudgets.today();
-    const budgetRows = data.budgets.map(b => {
-      const period = b.periods ? b.periods[0] : FinanceBudgets.report(b, data.transactions, data.categories, today, 1)[0];
-      const category = b.category_client_id ? categoryByClient(b.category_client_id) : categoryById(b.category_id);
-      return `<div class="finance-budget"><strong>${escapeHtml(b.name)}</strong><small>${category ? escapeHtml(categoryName(category)) : t('financeAllExpenses')} · ${t('financePeriod'+b.period)}</small>
-        <span>${period ? (period.status === 'total_limit' ? t('budget_total_limit') : `${money(period.spent_toman)} / ${money(period.limit_toman)} · ${t('financeBudget'+period.status)}`) : t('financeBudgetNotStarted')}</span></div>`;
-    }).join('');
-    const sms = smsState();
-    const smsRows = sms?.drafts.map(draft => {
-      const raw = Number(draft.amount), unit = draft.unit;
-      const initial = unit === 'TOMAN' ? raw : unit === 'IRR' && raw % 10 === 0 ? raw / 10 : '';
-      return `<div class="finance-sms-draft" data-sms-id="${escapeAttr(draft.id)}">
-        <strong>${t(draft.direction === 'credit' ? 'financeTypeincome' : 'financeTypeexpense')}</strong>
-        <small>${dig(raw.toLocaleString('en-US'))} ${t(unit === 'IRR' ? 'financeRial' : unit === 'TOMAN' ? 'financeToman' : 'financeUnknownUnit')}
-          ${draft.accountLast4 ? ` · ${t('financeSmsAccount')} ${escapeHtml(draft.accountLast4)}` : ''}</small>
-        <label class="finance-field">${t('financeAmount')}<input class="finance-sms-amount" type="text" inputmode="numeric" value="${initial}"></label>
-        <label class="finance-field">${t('financeAccount')}<select class="finance-sms-account">${options}</select></label>
-        <div class="finance-sms-actions"><button type="button" class="btn btn-primary" data-action="finance-sms-confirm">${t('financeSmsConfirm')}</button>
-          <button type="button" class="btn btn-outline" data-action="finance-sms-dismiss">${t('financeSmsDismiss')}</button></div>
-      </div>`;
-    }).join('') || '';
     return `<section class="finance-desk">
       <div class="finance-wallet"><div class="finance-summary"><div class="finance-summary-copy"><span>${escapeHtml(selected ? selected.name : t('financeWallet'))}</span><strong>${money(selected ? selected.balance_toman : balance)}</strong></div>
         <button type="button" class="finance-accounts-toggle" data-action="finance-toggle-accounts" aria-label="${t('financeAccounts')}" aria-expanded="${accountsExpanded}" aria-controls="finance-accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div id="finance-accounts" ${accountsExpanded ? '' : 'hidden'}>
       <button type="button" class="finance-wallet-total finance-account-child" data-action="finance-select-account" data-id="">${t('financeWallet')}</button>
-      ${accounts.map(a => {
-        const reserved = savingsSummary.accountTotals.get(FinanceSavings.key(a)) || 0;
-        const free = a.balance_toman - reserved;
-        return `<button type="button" class="finance-account finance-account-child" data-action="finance-select-account" data-id="${escapeAttr(a.client_id)}"><span>${escapeHtml(a.name)}</span><small>${t('financeKind'+a.kind)}</small><b>${money(a.balance_toman)}</b>
-          <small>${t('financeSavingsFree')} · ${money(free)}<br>${t('financeSavingsReserved')} · ${money(reserved)}</small>
-          ${reserved > 0 && free < 0 ? `<small class="finance-reservation-warning" role="status">${t('financeSavingsOverspent')}</small>` : ''}</button>`;
-      }).join('')}
+      ${accounts.map(a => `<button type="button" class="finance-account finance-account-child" data-action="finance-select-account" data-id="${escapeAttr(a.client_id)}"><span>${escapeHtml(a.name)}</span><small>${t('financeKind'+a.kind)}</small><b>${money(a.balance_toman)}</b></button>`).join('')}
       <div class="finance-account-child finance-account-add-row"><button type="button" class="finance-account-add" data-action="finance-open-account" aria-label="${t('financeAddAccount')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
       </div></div>
       ${data.pending.length ? `<p class="finance-hint">${t('financePending')}: ${dig(data.pending.length)}</p>` : ''}
       ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
-      <div class="section-title">${t('financeCategories')}</div>
-      <div class="finance-category-list">${categories.map(c => `<span class="finance-category">${c.parent_id || c.parent_client_id ? '↳ ' : ''}${escapeHtml(categoryName(c))} · ${t('financeType'+c.kind)}</span>`).join('')}</div>
-      <div class="finance-form"><strong>${t('financeAddCategory')}</strong>
-        <label class="finance-field">${t('financeName')}<input id="finance-category-name" maxlength="100"></label>
-        <label class="finance-field">${t('financeCategoryKind')}<select id="finance-category-kind">${['expense','income'].map(k => `<option value="${k}">${t('financeType'+k)}</option>`).join('')}</select></label>
-        <label class="finance-field">${t('financeParentCategory')}<select id="finance-parent-category"><option value="">${t('financeNoParent')}</option>${parentOptions}</select></label>
-        <button type="button" class="btn btn-primary" data-action="finance-add-category">${t('financeAddCategory')}</button>
-      </div>
-      <div class="section-title">${t('financeBudgets')}</div>
-      ${Cloud.isConfigured() && data.pending.length ? `<p class="finance-hint">${t('financeBudgetPendingHint')}</p>` : ''}
-      ${data.budgets.length ? `<div class="finance-budget-list">${budgetRows}</div>` : `<div class="empty-hint">${t('financeNoBudgets')}</div>`}
-      <div class="finance-form"><strong>${t('financeAddBudget')}</strong>
-        <label class="finance-field">${t('financeName')}<input id="finance-budget-name" maxlength="100"></label>
-        <label class="finance-field">${t('financeAmount')}<input id="finance-budget-amount" type="text" inputmode="numeric"></label>
-        <label class="finance-field">${t('financeCategory')}<select id="finance-budget-category"><option value="">${t('financeAllExpenses')}</option>${expenseOptions}</select></label>
-        <label class="finance-field">${t('financeBudgetPeriod')}<select id="finance-budget-period">${['weekly','monthly','custom'].map(k => `<option value="${k}">${t('financePeriod'+k)}</option>`).join('')}</select></label>
-        <label class="finance-field">${t('financeBudgetStart')}<input id="finance-budget-start" type="date" value="${today}"></label>
-        <label class="finance-field">${t('financeBudgetEnd')}<input id="finance-budget-end" type="date"></label>
-        <label class="finance-field"><input id="finance-budget-rollover" type="checkbox">${t('financeBudgetRollover')}</label>
-        <button type="button" class="btn btn-primary" data-action="finance-add-budget">${t('financeAddBudget')}</button>
-      </div>
-      ${renderDebts(options)}
-      ${data.pending[0]?.type === 'savingsMovement' && data.pending[0].rejected ? `<div class="finance-form">
-        <p class="finance-error" role="alert">${t('financeSavingsSyncConflict')}</p>
-        <button type="button" class="btn btn-outline" data-action="finance-savings-discard">${t('financeSavingsDiscard')}</button>
-      </div>` : ''}
-      ${FinanceSavings.render(data, money, savingsSummary)}
-      ${FinanceRecurrences.renderDesk(data, options, money, scheduleAccount)}
-      ${sms ? `<div class="section-title">${t('financeSmsTitle')}</div>
-        <p class="finance-hint">${t('financeSmsPrivacy')}</p>
-        ${sms.status === 'disabled' || sms.status === 'denied' ? `<button type="button" class="btn btn-outline" data-action="finance-sms-enable">${t('financeSmsEnable')}</button>` : ''}
-        ${sms.status === 'enabled' ? `<button type="button" class="btn btn-outline" data-action="finance-sms-disable">${t('financeSmsDisable')}</button>
-          ${smsRows || `<div class="empty-hint">${t('financeSmsNoDrafts')}</div>`}` : ''}
-        ${sms.status === 'other-account' ? `<p class="finance-hint">${t('financeSmsOtherAccount')}</p>` : ''}` : ''}
-      ${accounts.length ? `<div class="finance-form"><strong>${t('financeAddTransaction')}</strong>
-        <label class="finance-field">${t('financeTransactionKind')}<select id="finance-kind">${['income','expense','transfer'].map(k => `<option value="${k}">${t('financeType'+k)}</option>`).join('')}</select></label>
-        <label class="finance-field">${t('financeAmount')}<input id="finance-amount" type="text" inputmode="numeric"></label>
-        <label class="finance-field">${t('financeAccount')}<select id="finance-source">${options}</select></label>
-        <label class="finance-field">${t('financeDestination')}<select id="finance-destination"><option value="">${t('financeChoose')}</option>${options}</select></label>
-        <label class="finance-field">${t('financeCategory')}<select id="finance-transaction-category"><option value="">${t('financeNoCategory')}</option>${categoryOptions}</select></label>
-        <label class="finance-field">${t('financeNote')}<input id="finance-note" maxlength="2000"></label>
-        <button type="button" class="btn btn-primary" data-action="finance-post">${t('financeSaveTransaction')}</button>
-      </div>` : ''}
-      <div class="section-title">${t('financeTransactions')}</div>
-      ${data.transactions.length ? `<div class="finance-transaction-list">${data.transactions.slice(0,50).map(row => `<div class="finance-transaction"><span>${t('financeType'+row.kind)}${row.category_id || row.category_client_id ? ` · ${escapeHtml(categoryName(row.category_client_id ? categoryByClient(row.category_client_id) : categoryById(row.category_id)))}` : ''}${row.note ? ` · ${escapeHtml(row.note)}` : ''}</span><b>${money(row.amount_toman)}</b><small>${escapeHtml(new Date(row.occurred_at).toLocaleDateString(lang() === 'fa' ? 'fa-IR' : 'en-US'))}</small></div>`).join('')}</div>` : `<div class="empty-hint">${t('financeNoTransactions')}</div>`}
     </section>`;
   }
   window.addEventListener('online', () => { if (data) sync(); });
