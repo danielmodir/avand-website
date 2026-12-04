@@ -71,11 +71,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-04.2.
+- Workspace CSS: 2026-12-04.3.
 
-- Workspace and menu scripts: 2026-12-04.2.
+- Workspace and menu scripts: 2026-12-04.3.
 
-- Demo asset version: 2026-12-04.2 for demo assets and HTML partials.
+- Demo asset version: 2026-12-04.3 for demo assets and HTML partials.
 - Logo cache version: tj7 (transparent mark, site and six app palettes)
 - PHP schema: v36
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -85,6 +85,9 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-04 — Remove the right-side branch connector from wallet account rows. Use a simple theme-accent plus without a filled background for Add account, retaining its 44px touch target and popup behavior. Demo assets: 2026-12-04.3. Browser checks passed at 360/1280 px in fa/en and light/dark: connector absent, transparent background, 44px touch target, no horizontal overflow; plus opens the account dialog without JS errors.
+
 
 - 2026-12-04 — Place all desk add buttons on the right in both languages. Present wallet accounts and their add button as a connected, inset child list under the balance card, matching the subtask hierarchy; account creation remains a dialog. Simplify Add friend to one capsule with an invite-copy action; remove the invite card and empty-search hint. Accept a pasted first-party invite link only on explicit search submission through the existing invite flow. Verification: 360/1280 px, fa/en, light/dark; right-side add buttons, no horizontal overflow, no external requests or JS errors. Account-save failure/retry creates one account, and Back closes the dialog. Search focus has no square outline; invite typing does not accept until submission.
 
