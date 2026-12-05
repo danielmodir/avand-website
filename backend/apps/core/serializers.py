@@ -155,6 +155,15 @@ class SettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"Unknown keys: {', '.join(unknown)}.")
         defaults = UserSettings.PREFERENCE_DEFAULTS
         for k, v in value.items():
+            if k == "occasion_countdowns":
+                if not isinstance(v, dict) or len(v) > 1000:
+                    raise serializers.ValidationError("occasion_countdowns: at most 1000 countdowns.")
+                for rule, title in v.items():
+                    if not isinstance(rule, str) or len(rule) > 1200 or not re.fullmatch(r"(?:jalali|gregorian|hijri):(?:[1-9]|1[0-2]):(?:[1-9]|[12][0-9]|3[01]):[^\s|]{1,1100}", rule):
+                        raise serializers.ValidationError("occasion_countdowns: invalid occasion key.")
+                    if not isinstance(title, str) or not title.strip() or len(title) > 300:
+                        raise serializers.ValidationError("occasion_countdowns: invalid title.")
+                continue
             if k == "occasion_reminders":
                 if not isinstance(v, dict) or len(v) > 1000:
                     raise serializers.ValidationError("occasion_reminders: at most 1000 occasion plans.")

@@ -11,11 +11,8 @@ function renderOccasionsPane(d, events){
   const items = visibleOccasionsForDate(d); // null while still loading
   const occasionsHtml = items === null ? `<div class="empty-hint">…</div>` : (() => {
     return items.length ? items.map(it => {
-      const list = state.settings.prefs?.occasionReminders?.[it.key] || [];
       const open = state.occasionEditorKey === it.key;
-      return `<div class="occasion-row ${it.is_holiday?'holiday':''}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}</span>
-        <button type="button" class="occasion-reminder-open ${list.some(r => r.enabled)?'active':''}" data-action="occasion-reminder-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}" aria-label="${escapeAttr(t('occasionReminder'))}: ${escapeAttr(it.event_name)}">${ICONS.bellIcon}<span>${dig(list.length)}</span></button></div>
-        ${open ? renderOccasionReminderEditor(it.key, list) : ''}`;
+      return `<button type="button" class="occasion-row occasion-open ${it.is_holiday?'holiday':''}" data-action="occasion-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}</span></button>${open ? renderOccasionDetails(it,d) : ''}`;
     }).join('') : '';
   })();
   const dayEvents = pref('occasionsShowEvents') ? (events || []).filter(e => eventVisibleIn(e, 'occasions')) : [];
@@ -23,9 +20,9 @@ function renderOccasionsPane(d, events){
     <div class="section-title">${t('events')} <span class="count">${dig(dayEvents.length)}</span></div>
     <div class="events-scroll">${sortEvents(dayEvents).map(e=>eventCard(e)).join('')}</div>
   ` : '';
-  const share = `<div class="occ-share-row">${shareCardBtn('day', '', 'cardDay')}</div>`;
-  if(!occasionsHtml && !eventsHtml) return `<div class="empty-hint">${t('noOccasionsToday')}</div>` + countdownsHtml() + prayerBlockHtml(d) + share;
-  return occasionsHtml + eventsHtml + countdownsHtml() + prayerBlockHtml(d) + share;
+  const share = `<div class="occ-share-row"><button type="button" class="btn btn-outline occasion-share-icon" data-action="share-card" data-kind="day" data-id="" aria-label="${t('cardDay')}">${ICONS.shareIcon}</button></div>`;
+  if(!occasionsHtml && !eventsHtml) return `<div class="empty-hint">${t('noOccasionsToday')}</div>` + renderOccasionCountdowns() + countdownsHtml() + prayerBlockHtml(d) + share;
+  return occasionsHtml + eventsHtml + renderOccasionCountdowns() + countdownsHtml() + prayerBlockHtml(d) + share;
 }
 
 function renderOccasionReminderEditor(key, list){
@@ -158,7 +155,7 @@ function renderDesktops(d, data){
       ${renderItemSections(shownTasks, [], shownEvents, d)}
     ` };
     }
-    if(key === 'habitsDesktop') return { key, html: renderDeskAddButton('habit') + renderHabitDesk(d, habits) };
+    if(key === 'habitsDesktop') return { key, html: renderHabitSummary(d) + renderDeskAddButton('habit') + renderHabitDesk(d, habits) };
     if(key === 'financeDesktop') return { key, html: FinanceDesk.renderDesk() };
     if(key === 'universityDesktop') return { key, html: UniversityDesk.renderDesk() };
     if(key === 'groupsDesktop') return { key, html: renderGroupsPane(d) };
@@ -211,6 +208,7 @@ function syncDesktopTopbar(i){
   const arrows = document.querySelectorAll('.desktop-nav-arrow');
   if(arrows[0]) arrows[0].classList.toggle('disabled', i <= 0);
   if(arrows[1]) arrows[1].classList.toggle('disabled', i >= dotEls.length - 1);
+  if(typeof updateFloatingDeskAdd === 'function') updateFloatingDeskAdd();
 }
 
 function goToDesktopIndex(i){

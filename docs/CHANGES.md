@@ -32,8 +32,9 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 - Web app core (frontend/demo/js/core/): state.js (app state), render.js,
   events.js, i18n.js (all strings), dates.js / calendars.js (Jalali, Hijri,
   Gregorian), occasions.js (calendar rules and reminder plans), groups.js, trackers.js (habit counter/timer),
-  habit-goals.js (period goals, calendar periods and streaks), finance.js
-  (wallet pane and sealed pending queue), finance-budgets.js (offline budget
+  habit-goals.js (period goals, calendar periods and streaks), habit-summary.js (live daily/weekly reports),
+  occasion-details.js (sourced descriptions, reminder/countdown actions), workspace-floating.js (expanded-calendar create action), finance.js
+  (wallet capsule, account edit/archive, entry forms and sealed pending queue), finance-budgets.js (offline budget
   periods), finance-vault.js (AES-GCM cache), university.js and
   university-gpa.js (academic desk and offline transcript),
   notify.js (reminders/push), android.js (bridge to Kotlin), local-store.js,
@@ -71,12 +72,12 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-04.4.
+- Workspace CSS: 2026-12-05.1.
 
-- Workspace and menu scripts: 2026-12-04.4.
+- Workspace and menu scripts: 2026-12-05.1.
 
-- Demo asset version: 2026-12-04.4 for demo assets and HTML partials.
-- Logo cache version: tj7 (transparent mark, site and six app palettes)
+- Demo asset version: 2026-12-05.1 for demo assets and HTML partials.
+- Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v36
 - Django latest migrations: core 0012, planning 0013, social 0006,
   notifications 0003, calendar_data 0002, period 0001, finance 0010 (ledger report integration pending),
@@ -85,6 +86,11 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-05 — Remove the background circle from the restored rounded Tj road logo, retain theme contrast, regenerate image assets and bump logo cache to tj9. Restore the original profile-circle size and spacing inside the toolbar. Fix financial menu clipping by placing its choices outside the scrolling desk. Refresh two older habit fixtures for the separated summary and target-only goal field, and freeze the habit-summary test clock so future-date checks stay deterministic. Verification: 41 focused Node tests and 23 Django API tests passed.
+
+- 2026-12-04 — Refine Finance capsule: matches mobile calendar width, full-width animated account drawer, subtle inset separators, masked balance eye toggle persisted on-device, spendable total excludes savings and combined total is muted. Keep three-field account creation; support formatted money input, account top-up on row click, three-dot edit/add-balance/soft-delete with five-second Undo. Use owner-scoped PATCH account endpoints in PHP/Django and ordered offline updates; retain ledger on archive. Financial-entry chevron opens Debt/Receivable/Income/Expense forms, with save-failure rollback. Add real habit day/week donut and named current/best streak, refreshed on checkbox/counter/timer changes. Occasion titles open two-line sourced descriptions with More and reminder/countdown toggles; share becomes circular icon. Lazy local bilingual description data covers all 238 rows (231 names), with source links and caveats in docs/occasion-description-sources.md. Countdown preferences round-trip through PHP/Django; JSON preference defaults changed, no database migration. Restore rounded Tj-road badge and circles across generated SVG/PNG/ICO/Android icons, retaining all palette variants; logo cache tj8. Inherit app font in inputs, attach profile circle to toolbar edge, and keep the active desk's create action above the workspace button when the mobile calendar expands. Demo assets 2026-12-05.1. Browser checks passed at 360/1280 px in fa/en and light/dark, including financial entries/edit/archive/Undo, grouped inputs, live habit summary, occasion source/reminder/countdown and all four floating create actions; no JS errors or external runtime requests. Focused Node and Django suites passed. PHP runtime unavailable; PHP lint/harness and native APK build were not run. GitHub Pages publishes the frontend; PHP endpoint changes still require normal host deployment.
+
 
 - 2026-12-04 — Simplify the Finance desk to wallet balance, account list/selection and add-account popup only, per owner request. Remove category/budget/debt/savings/recurrence/SMS/transaction sections and savings details on account rows from the desk view; retain stored records and sync logic. Match the toolbar profile circle to the workspace-menu circle on mobile and desktop while keeping the pill size. Demo assets: 2026-12-04.4. Browser verification passed at 360/1280 px in fa/en and light/dark: wallet-only desk, account creation/selection, equal profile/workspace circle sizes, working profile button, no horizontal overflow, external requests or JS errors.
 

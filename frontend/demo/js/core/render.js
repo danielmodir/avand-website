@@ -72,6 +72,7 @@ function selectDay(d){
     });
   }
   updateNav();
+  if(typeof updateFloatingDeskAdd === 'function') updateFloatingDeskAdd();
   if(periodViews().length){ startPeriodTipsRotator(); attachPeriodWheel(); }
   scheduleLocalSave();
   syncBackSteps();
@@ -184,6 +185,7 @@ function render(){
      whenever a month change also changed the row count. */
   updateNav();
   if(menuChanged) wireMenuInteractivity();
+  if(typeof updateFloatingDeskAdd === 'function') updateFloatingDeskAdd();
   /* #period-tips lives in the میزکار pane (renderDesktops), not
      behind any menu navigation — it exists whenever the pane itself
      does, regardless of which میزکار the pager is currently scrolled

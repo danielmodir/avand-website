@@ -351,6 +351,7 @@
     updateFriendActivity: function (id, body) { return request('PATCH', '/social/friend-activities/' + encodeURIComponent(id) + '/', body); },
     financeState: function () { return request('GET', '/finance/state'); },
     financeCreateAccount: function (body) { return request('POST', '/finance/accounts', body); },
+    financeUpdateAccount: function (id, body) { return request('PATCH', '/finance/accounts/' + encodeURIComponent(id), body); },
     financeCreateCategory: function (body) { return request('POST', '/finance/categories', body); },
     financeBudgets: function () { return request('GET', '/finance/budgets'); },
     financeCreateBudget: function (body) { return request('POST', '/finance/budgets', body); },

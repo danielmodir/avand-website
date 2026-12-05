@@ -30,6 +30,23 @@ function tj_validate_reminder_windows(array $data): void {
     }
 }
 
+/* PHP sync keeps camelCase preferences and empty objects intact. */
+function tj_validate_occasion_countdowns($data): void {
+    $prefs = $data->settings->prefs ?? null;
+    if (!($prefs instanceof stdClass) || !property_exists($prefs, 'occasionCountdowns')) return;
+    $countdowns = $prefs->occasionCountdowns;
+    if (!($countdowns instanceof stdClass) || count(get_object_vars($countdowns)) > 1000) {
+        tj_fail(400, 'validation_error', ['field'=>'occasionCountdowns']);
+    }
+    foreach (get_object_vars($countdowns) as $rule => $title) {
+        if (!is_string($rule) || mb_strlen($rule) > 1200 ||
+            !preg_match('/^(?:jalali|gregorian|hijri):(?:[1-9]|1[0-2]):(?:[1-9]|[12][0-9]|3[01]):[^\s|]{1,1100}$/Du', $rule) ||
+            !is_string($title) || trim($title) === '' || mb_strlen($title) > 300) {
+            tj_fail(400, 'validation_error', ['field'=>'occasionCountdowns']);
+        }
+    }
+}
+
 /* $forApp: decoded as objects, so what goes back to the app keeps an
  * empty {} as {} (as arrays it would turn into [], see tj_sync_put). */
 function tj_sync_read(int $userId, bool $forApp = false): array {
@@ -84,6 +101,7 @@ function tj_sync_put(): void {
     // empty {} (a task's statusByDate, a habit's progress) came back as []
     // and the app's later writes into it were dropped by JSON.stringify.
     $objects = json_decode((string)file_get_contents('php://input'))->data ?? null;
+    tj_validate_occasion_countdowns($objects);
     foreach (array_keys($clean) as $k) if (isset($objects->$k)) $clean[$k] = $objects->$k;
     if (isset($clean['period'])) {
         $clean['period_enc'] = tj_encrypt(json_encode($clean['period'], JSON_UNESCAPED_UNICODE));

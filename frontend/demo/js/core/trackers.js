@@ -151,6 +151,7 @@ const TRACKER_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden=
 
 /* In place, no full render: the value, the play button and the tick. */
 function paintTracker(h, day){
+  if(typeof refreshHabitSummary === 'function') refreshHabitSummary();
   document.querySelectorAll(`.habit-tracker[data-hid="${CSS.escape(h.id)}"][data-day="${day}"]`).forEach(el => {
     const fresh = document.createElement('div');
     fresh.innerHTML = trackerHtml(h, day);

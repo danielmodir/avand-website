@@ -614,6 +614,7 @@
   function prefsToApi(p) {
     var out = {};
     Object.keys(p).forEach(function (k) { out[k.replace(/[A-Z]/g, function (c) { return '_' + c.toLowerCase(); })] = typeof p[k] === 'string' ? p[k] : !!p[k]; }); // prayerCity is text
+    if (p.occasionCountdowns) out.occasion_countdowns = Object.assign({}, p.occasionCountdowns);
     if (p.occasionReminders) {
       out.occasion_reminders = {};
       Object.keys(p.occasionReminders).forEach(function (key) {
@@ -775,6 +776,7 @@
   Object.assign(api, {
     financeState: function () { return request('GET', '/finance/state'); },
     financeCreateAccount: function (body) { return request('POST', '/finance/accounts', body); },
+    financeUpdateAccount: function (id, body) { return request('PATCH', '/finance/accounts/' + encodeURIComponent(id), body); },
     financeCreateCategory: function (body) { return request('POST', '/finance/categories', body); },
     financeBudgets: function () { return request('GET', '/finance/budgets'); },
     financeCreateBudget: function (body) { return request('POST', '/finance/budgets', body); },

@@ -7,6 +7,7 @@ from .recurrences import RecurrenceConfirmView, RecurrencePauseView, Recurrences
 urlpatterns = [
     path("finance/state", views.FinanceStateView.as_view()),
     path("finance/accounts", views.AccountsView.as_view()),
+    path("finance/accounts/<int:account_id>", views.AccountDetailView.as_view()),
     path("finance/categories", views.CategoriesView.as_view()),
     path("finance/budgets", views.BudgetsView.as_view()),
     path("finance/debts", debts.DebtsView.as_view()),

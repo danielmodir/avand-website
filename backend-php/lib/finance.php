@@ -121,6 +121,33 @@ function tj_finance_account_create(): void {
         'archived'=>false,'balance_toman'=>0], 201);
 }
 
+function tj_finance_account_update(int $accountId): void {
+    $me = tj_require_user(); $b = tj_body(); $uid = (int)$me['id'];
+    if (!$b || array_diff(array_keys($b), ['name','kind','archived'])) tj_fail(400, 'validation_error');
+    $fields = [];
+    if (array_key_exists('name', $b)) $fields['name'] = tj_finance_text($b['name'], 100, true);
+    if (array_key_exists('kind', $b)) {
+        if (!in_array($b['kind'], ['bank','cash','savings','other'], true)) tj_fail(400, 'validation_error');
+        $fields['kind'] = $b['kind'];
+    }
+    if (array_key_exists('archived', $b) && !is_bool($b['archived'])) tj_fail(400, 'validation_error');
+    $db = tj_db(); tj_tx_begin($db); tj_finance_lock_user($db, $uid);
+    $q = $db->prepare('SELECT * FROM tj_finance_accounts WHERE user_id=? AND id=?');
+    $q->execute([$uid, $accountId]); $row = $q->fetch();
+    if (!$row) { tj_tx_rollback($db); tj_fail(404, 'account_not_found'); }
+    if (array_key_exists('archived', $b)) {
+        $fields['archived_at'] = $b['archived'] ? ($row['archived_at'] ?? tj_now()) : null;
+    }
+    $set = implode(',', array_map(static fn($field) => "$field=?", array_keys($fields)));
+    $db->prepare("UPDATE tj_finance_accounts SET $set WHERE user_id=? AND id=?")
+        ->execute(array_merge(array_values($fields), [$uid, $accountId]));
+    $row = array_merge($row, $fields);
+    $balance = tj_finance_balance($db, $uid, $accountId);
+    tj_tx_commit($db);
+    tj_json(['id'=>$accountId,'client_id'=>$row['client_id'],'name'=>$row['name'],'kind'=>$row['kind'],
+        'color'=>$row['color'],'icon'=>$row['icon'],'archived'=>$row['archived_at']!==null,'balance_toman'=>$balance]);
+}
+
 function tj_finance_transaction_create(): void {
     $me = tj_require_user(); $b = tj_body(); $uid = (int)$me['id'];
     $requestId = tj_finance_text($b['request_id'] ?? null, 80, true);

@@ -1,0 +1,23 @@
+.habit-summary{margin:calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) var(--space-4);padding:var(--space-4);border:2px solid var(--primary);border-radius:var(--radius-xl);background:var(--bg-soft);color:var(--text);min-width:0}
+.habit-summary-overview{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.habit-summary-copy{min-width:0;display:grid;gap:var(--space-1)}
+.habit-summary-copy>span,.habit-summary-copy>small{color:var(--text-muted);font-size:12px;line-height:1.4}
+.habit-summary-copy>strong{font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+.habit-summary-donut{position:relative;display:grid;place-items:center;flex:0 0 var(--space-8);width:var(--space-8);height:var(--space-8);direction:ltr}
+.habit-summary-donut svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:6}
+.habit-summary-ring{stroke:var(--border)}
+.habit-summary-progress{stroke:var(--primary);stroke-linecap:round}
+.habit-summary-donut>span{font-size:14px;font-weight:700}
+.habit-summary-report{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-4);margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--border)}
+.habit-summary-caption{display:flex;justify-content:space-between;gap:var(--space-1);font-size:11px;color:var(--text-muted)}
+.habit-summary-caption b{color:var(--text);direction:ltr}
+.habit-summary-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1);margin-top:var(--space-2);direction:ltr}
+.habit-summary-day{display:grid;justify-items:center;gap:var(--space-1);font-size:10px;color:var(--text-muted);min-width:0}
+.habit-summary-track{display:flex;align-items:flex-end;width:var(--space-2);height:var(--space-7);border-radius:var(--radius-full);background:var(--border);overflow:hidden}
+.habit-summary-track>span{width:100%;background:var(--primary);border-radius:var(--radius-full)}
+.habit-summary-track.is-empty{opacity:.35}
+.habit-summary-streaks{display:grid;align-content:start;gap:var(--space-1);min-width:0;color:var(--text-muted);font-size:11px}
+.habit-summary-habit{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:12px}
+.habit-summary-streaks>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-1)}
+.habit-summary-streaks b{color:var(--text);font-size:12px}
+.habit-summary-streaks small{font-size:10px;color:var(--text-muted);font-weight:400}

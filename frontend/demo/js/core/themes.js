@@ -268,7 +268,7 @@ function apply(id,appearance){
  if(bridge&&typeof bridge.setBars==='function')bridge.setBars(barColor,darkBarIcons);
  return {id:id,appearance:appearance,mode:mode,background:tokens(id,mode).background};
 }
-function logoUrl(id,mode,kind){return '../assets/icons/logo-'+validId(id)+'-'+(mode==='light'?'light':'dark')+(kind==='banner'?'-banner':'')+'.svg?v=tj7';}
+function logoUrl(id,mode,kind){return '../assets/icons/logo-'+validId(id)+'-'+(mode==='light'?'light':'dark')+(kind==='banner'?'-banner':'')+'.svg?v=tj9';}
 var api={palettes:palettes,defaultId:defaultId,validId:validId,validMode:validMode,tokens:tokens,variables:variables,contrast:contrast,read:read,apply:apply,resolve:resolve,logoUrl:logoUrl};
 global.AppThemes=api;
 if(typeof document!=='undefined'){var saved=read();apply(saved.id,saved.appearance);if(document.addEventListener&&document.querySelectorAll)document.addEventListener('DOMContentLoaded',function(){var choice=read();document.querySelectorAll('[data-theme-logo]').forEach(function(img){img.src=logoUrl(choice.id,resolve(choice.appearance),img.dataset.themeLogo);});});var listener=function(){if(document.documentElement.getAttribute('data-appearance')==='system'){if(typeof global.applyAppearance==='function')global.applyAppearance();else apply(read().id,'system');}};if(media){if(media.addEventListener)media.addEventListener('change',listener);else if(media.addListener)media.addListener(listener);}}

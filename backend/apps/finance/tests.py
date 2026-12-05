@@ -76,6 +76,64 @@ class LedgerTests(TestCase):
         self.assertEqual(account_balance(self.stranger, self.other.id), 900)
 
 
+class AccountUpdateApiTests(ApiTestCase):
+    def setUp(self):
+        self.client = self.register()
+        response = self.client.post('/api/v1/finance/accounts', {
+            'client_id': 'editable', 'name': 'Cash', 'kind': 'cash',
+        }, format='json')
+        self.account_id = response.json()['id']
+        self.url = f'/api/v1/finance/accounts/{self.account_id}'
+
+    def test_partial_rename_and_savings_kind_return_full_account(self):
+        response = self.client.patch(self.url, {'name': '  Savings  ', 'kind': 'savings'}, format='json')
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json(), {
+            'id': self.account_id, 'client_id': 'editable', 'name': 'Savings', 'kind': 'savings',
+            'color': '', 'icon': '', 'archived': False, 'balance_toman': 0,
+        })
+        response = self.client.patch(self.url, {'name': 'Emergency'}, format='json')
+        self.assertEqual(response.json()['kind'], 'savings')
+
+    def test_archive_and_restore_preserve_ledger_and_balance(self):
+        response = self.client.post('/api/v1/finance/transactions', {
+            'request_id': 'opening', 'kind': 'opening', 'amount_toman': 700,
+            'account_id': self.account_id,
+        }, format='json')
+        self.assertEqual(response.status_code, 201, response.content)
+        for archived in (True, True, False, False):
+            response = self.client.patch(self.url, {'archived': archived}, format='json')
+            self.assertEqual(response.status_code, 200, response.content)
+            self.assertEqual(response.json()['archived'], archived)
+            self.assertEqual(response.json()['balance_toman'], 700)
+            self.assertEqual(LedgerEntry.objects.count(), 1)
+            self.assertEqual(MoneyTransaction.objects.count(), 1)
+            if archived:
+                blocked = self.client.post('/api/v1/finance/transactions', {
+                    'request_id': 'blocked', 'kind': 'income', 'amount_toman': 20,
+                    'account_id': self.account_id,
+                }, format='json')
+                self.assertEqual(blocked.status_code, 404, blocked.content)
+
+    def test_owner_isolation_and_missing_account(self):
+        stranger = self.register(email='stranger@example.com')
+        for url in (self.url, '/api/v1/finance/accounts/999999'):
+            response = stranger.patch(url, {'archived': True}, format='json')
+            self.assertEqual(response.status_code, 404, response.content)
+            self.assertEqual(response.json()['error'], 'account_not_found')
+        self.assertIsNone(Account.objects.get(id=self.account_id).archived_at)
+
+    def test_invalid_or_unknown_fields_do_not_mutate_account(self):
+        for body in ({}, [], {'name': ''}, {'name': ' '}, {'name': None}, {'name': 'x' * 101},
+                     {'kind': 'invalid'}, {'kind': None}, {'kind': []}, {'archived': 1},
+                     {'archived': 'false'}, {'archived': None}, {'balance_toman': 9},
+                     {'name': 'Changed', 'color': 'red'}):
+            response = self.client.patch(self.url, body, format='json')
+            self.assertEqual(response.status_code, 400, (body, response.content))
+            self.assertEqual(response.json()['error'], 'validation_error')
+        self.assertEqual(Account.objects.get(id=self.account_id).name, 'Cash')
+
+
 class FinanceApiTests(ApiTestCase):
     def setUp(self):
         self.client = self.register()

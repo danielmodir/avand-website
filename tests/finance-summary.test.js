@@ -1,0 +1,96 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync(require.resolve('../frontend/demo/js/core/finance.js'), 'utf8');
+
+async function fixture(storage = new Map()) {
+  const wallet = { accounts: [
+    {client_id:'bank', name:'Bank', kind:'bank', balance_toman:1000},
+    {client_id:'savings', name:'Savings', kind:'savings', balance_toman:500},
+  ], categories:[{client_id:'food'}], pending:[], transactions:[], debts:[] };
+  const saves = {fail:false, last:null};
+  let sequence = 0;
+  const context = vm.createContext({
+    state:{profile:{userId:'owner'}},
+    window:{addEventListener(){}},
+    document:{addEventListener(){}, querySelector(){return null;}},
+    localStorage:{getItem:key=>storage.get(key)||null, setItem:(key,value)=>storage.set(key,value)},
+    FinanceVault:{open:async()=>wallet, save:async value=>{if(saves.fail) throw Error('storage'); saves.last=JSON.parse(JSON.stringify(value));}, lock(){}},
+    Cloud:{isConfigured:()=>false, hasSession:()=>false, uuid:()=>String(++sequence)},
+    syncAndroidSchedule(){}, syncPushSchedule(){},
+    render(){}, t:key=>key, dig:String, escapeHtml:String, escapeAttr:String,
+    ICONS:{eye:'<svg>eye</svg>',eyeOff:'<svg>eyeOff</svg>'},
+  });
+  vm.runInContext(source + '\nthis.desk = FinanceDesk;', context);
+  await context.desk.unlock();
+  return {desk:context.desk,wallet,storage,saves};
+}
+
+test('main wallet excludes savings and shows the combined total separately', async () => {
+  const {desk,wallet} = await fixture();
+  const before = JSON.stringify(wallet);
+  const html = desk.renderDesk();
+  assert.match(html, /<strong[^>]*>1,000 financeToman<\/strong>/);
+  assert.match(html, /finance-total-with-savings[^>]*>[^<]*1,500 financeToman/);
+  desk.selectAccount('savings');
+  assert.match(desk.renderDesk(), /<strong[^>]*>500 financeToman<\/strong>/);
+  assert.equal(JSON.stringify(wallet), before);
+});
+
+test('income/expense save failures roll back balances before a retry', async () => {
+  const {desk,saves} = await fixture();
+  saves.fail = true;
+  assert.equal(await desk.post('income','200','bank',null,''), false);
+  assert.match(desk.renderDesk(), /<strong[^>]*>1,000 financeToman<\/strong>/);
+  saves.fail = false;
+  assert.equal(await desk.post('income','200','bank',null,''), true);
+  assert.equal(await desk.post('expense','50','bank',null,''), true);
+  assert.equal(saves.last.transactions.length, 2);
+  assert.equal(saves.last.accounts[0].balance_toman, 1150);
+});
+
+test('debt/receivable retries persist once without changing wallet balances', async () => {
+  const {desk,saves} = await fixture();
+  saves.fail = true;
+  assert.equal(await desk.createDebt('debt','Person','Subject','100','',false), false);
+  saves.fail = false;
+  assert.equal(await desk.createDebt('debt','Person','Subject','100','',false), true);
+  assert.equal(await desk.createDebt('receivable','Other','Subject','50','',false), true);
+  assert.equal(saves.last.debts.length, 2);
+  assert.equal(saves.last.accounts[0].balance_toman, 1000);
+});
+
+test('eye masks all displayed balances and survives reopening on this device', async () => {
+  const {desk,storage} = await fixture();
+  desk.toggleAmounts();
+  const hidden = desk.renderDesk();
+  assert.doesNotMatch(hidden, /1,000|1,500|500/);
+  assert.match(hidden, /\*{4}/);
+  assert.match(hidden, /aria-pressed="true"/);
+  const reopened = await fixture(storage);
+  assert.doesNotMatch(reopened.desk.renderDesk(), /1,000|1,500|500/);
+  reopened.desk.toggleAmounts();
+  assert.match(reopened.desk.renderDesk(), /1,000 financeToman/);
+});
+
+test('editing and archiving accounts preserve their ledger and adjust visible totals', async () => {
+  const {desk,saves} = await fixture();
+  assert.equal(await desk.updateAccount('bank',{name:'Renamed',kind:'savings'}),true);
+  assert.match(desk.renderDesk(), /<strong[^>]*>0 financeToman<\/strong>/);
+  assert.equal(saves.last.accounts[0].balance_toman,1000);
+  assert.equal(await desk.updateAccount('savings',{archived:true}),true);
+  assert.match(desk.renderDesk(), /finance-total-with-savings[^>]*>[^<]*1,000 financeToman/);
+  saves.fail=true;
+  assert.equal(await desk.updateAccount('bank',{name:'Failed'}),false);
+  assert.doesNotMatch(desk.renderDesk(),/>Failed</);
+});
+
+test('money input groups digits without coercing a negative or fractional amount', async () => {
+  const {desk} = await fixture();
+  const input={value:'۱۲۳۴۵۶۷',selectionStart:7,setSelectionRange(start){this.caret=start;}};
+  desk.formatMoneyInput(input);
+  assert.equal(input.value,'1,234,567');
+  assert.equal(input.caret,9);
+  for(const raw of ['-100','12.5']){input.value=raw;desk.formatMoneyInput(input);assert.equal(input.value,raw);}
+});

@@ -10,6 +10,7 @@ const state = {
   menuMaximized: false, // desktop-only: full-height panel vs the inset card
   popupOpen: false,
   financeAccountOpen: false,
+  financeEntryOpen: false,
   popupType: null,
   // Which میزکار desktop pane (occasions/planning/period) is currently
   // shown — persisted so a re-render (which rebuilds the pager's whole
@@ -17,6 +18,7 @@ const state = {
   activeDesktopIndex: 0,
   habitDeskSelectedId: null,
   occasionEditorKey: null,
+  occasionMoreKey: null,
   monthDropdownOpen: false,
   yearDropdownOpen: false,
   /* Tapping a *secondary* (non-primary) calendar system's month/year in

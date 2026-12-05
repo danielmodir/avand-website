@@ -413,6 +413,7 @@ function applyQuicksetState(cb, wantDone, markSkipped){
     else if(!isSkipped && si >= 0) habit.skippedDates.splice(si, 1);
     if(habit.groupId) groupMarkHabit(habit, dk); else cloudSync(() => Cloud.saveHabit(habit));
     paintCheckbox(cb, wantDone, isSkipped);
+    if(typeof refreshHabitSummary === 'function') refreshHabitSummary();
   } else return;
   syncAndroidSchedule(false);
   syncPushSchedule(false);
@@ -584,15 +585,20 @@ function requestItemDeletion(type, id){
   if(!item) return;
   const parent = type === 'subtask' ? findTaskOrSub(id).parent : null;
   if(!groupItemEditable(parent || item)){ showToast(t('groupNotYours')); return; }
+  queueUndoDeletion(type, id, type === 'subtask' ? subTitle(item) : item.title, () => {
+    if(type === 'event') deleteEventById(id);
+    else { deleteItem(type, id); render(); }
+  });
+}
+
+function queueUndoDeletion(type, id, title, commit){
   const key = type + ':' + id;
   if(pendingItemDeletes.has(key)) return;
-  const title = type === 'subtask' ? subTitle(item) : item.title;
   const pending = { type, id, title, owner:state.profile.userId, deadline:Date.now() + 5000 };
   pending.timer = setTimeout(() => {
     pendingItemDeletes.delete(key);
     if(pending.owner === state.profile.userId){
-      if(type === 'event') deleteEventById(id);
-      else { deleteItem(type, id); render(); }
+      commit();
     }
     paintItemUndo();
   }, 5000);

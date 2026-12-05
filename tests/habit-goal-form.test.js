@@ -18,7 +18,8 @@ test('habit form saves a period goal on the existing habit record', async () => 
   c.upsert=(kind,item)=>saved.push({kind,item});
   c.closePopup=()=>{};
   vm.runInContext(`formDraft={title:'Exercise',recurrence:{mode:'interval',interval:1},notification:{type:null},reminderQuiet:{mode:'on'},goal:{period:'weekly',target:3},tracker:null,groupId:'',challenge:0}`,c);
-  assert.match(c.habitGoalFields(), /weekly/);
+  assert.match(c.habitGoalFields(), /max="7"/);
+  assert.match(c.habitGoalFields(), /value="3"/);
   await c.submitPopup();
   assert.equal(saved.length,1);
   assert.equal(saved[0].kind,'habits');

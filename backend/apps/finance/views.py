@@ -84,6 +84,36 @@ class AccountsView(APIView):
         return Response(_account_row(row, {}), status=201)
 
 
+class AccountDetailView(APIView):
+    def patch(self, request, account_id):
+        uid = request.user.id
+        body = request.data
+        if not isinstance(body, dict) or not body or set(body) - {"name", "kind", "archived"}:
+            raise ApiError("validation_error")
+        fields = {}
+        if "name" in body:
+            fields["name"] = _text(body["name"], limit=100, required=True)
+        if "kind" in body:
+            if not isinstance(body["kind"], str) or body["kind"] not in {"bank", "cash", "savings", "other"}:
+                raise ApiError("validation_error")
+            fields["kind"] = body["kind"]
+        if "archived" in body and type(body["archived"]) is not bool:
+            raise ApiError("validation_error")
+        with transaction.atomic(using=DB):
+            Wallet.objects.using(DB).get_or_create(user_id=uid)
+            Wallet.objects.using(DB).select_for_update().get(user_id=uid)
+            row = Account.objects.using(DB).select_for_update().filter(id=account_id, user_id=uid).first()
+            if row is None:
+                raise ApiError("account_not_found", 404)
+            if "archived" in body:
+                fields["archived_at"] = (row.archived_at or timezone.now()) if body["archived"] else None
+            for key, value in fields.items():
+                setattr(row, key, value)
+            row.save(using=DB, update_fields=list(fields))
+            result = _account_row(row, {row.id: account_balance(uid, row.id)})
+        return Response(result)
+
+
 class CategoriesView(APIView):
     def post(self, request):
         uid = request.user.id

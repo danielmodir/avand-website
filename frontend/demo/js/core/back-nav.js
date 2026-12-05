@@ -32,11 +32,15 @@ function openLayers(){
   }
   if(state.authOpen) layers.push('auth');
   if(state.financeAccountOpen) layers.push('finance-account');
+  if(document.querySelector('.finance-entry-options.show')) layers.push('finance-entry-menu');
+  if(state.financeEntryOpen) layers.push('finance-entry');
   if(typeof dp !== 'undefined' && dp) layers.push('date-picker');
   return layers;
 }
 
 function closeLayer(layer){
+  if(layer === 'finance-entry-menu') return FinanceDesk.closeEntryMenu();
+  if(layer === 'finance-entry') return FinanceDesk.closeEntryDialog();
   if(layer === 'finance-account') return FinanceDesk.closeAccountDialog();
   if(layer === 'date-picker') return closeDatePicker();
   if(layer === 'auth') return closeAuth();

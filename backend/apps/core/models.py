@@ -344,6 +344,7 @@ class UserSettings(models.Model):
         "occasions_mark_holidays": True,    # holidays in red on the calendar
         "occasions_show_events": True,      # my events under the occasions
         "occasion_reminders": {},            # opt-in per-rule plans, no reminders by default
+        "occasion_countdowns": {},           # opt-in per-rule countdown titles
         "notify_overdue": True,             # a reminder when a task turns "not done"
         "planning_desk_enabled": True,
         "habits_desk_enabled": True,

@@ -80,3 +80,7 @@ previews and accessible component states live in `css/themes.css`. Shared
 spacing/radius tokens come from `../assets/css/tokens.css`. No old palette
 stylesheet or accent override should be reintroduced. See
 `../../docs/theme-system/README.md` for storage migration, contrast and tests.
+
+## Desk refinements (2026-12-04)
+
+Finance keeps account editing/archiving and entry forms in its wallet capsule; archived ledgers are retained. The API account PATCH and occasion countdown preference support must be deployed with the PHP host. Habit reports use recorded completions and shared scheduling helpers. Occasion descriptions load once on first detail view from the local `assets/data/occasion-descriptions.json`; citations are navigation links, never background third-party fetches. See `docs/occasion-description-sources.md` for source limitations.

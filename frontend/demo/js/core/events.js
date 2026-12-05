@@ -3,6 +3,7 @@
    the sign-in popup instead (requireAccount). */
 const GUEST_ACTIONS = new Set([
   'share-day','toggle-workspace-menu',
+  'occasion-open','occasion-more',
   'cal-prev-week','cal-next-week','cal-prev-day','cal-next-day','cal-prev-month','cal-next-month',
   'home-prev-month','home-next-month','home-pick-month','home-pick-year','set-cal-mode',
   'pick-month','pick-year','tap-month','tap-year','tap-sec-month','tap-sec-year','pick-sec-month','pick-sec-year',
@@ -30,6 +31,9 @@ document.getElementById('device').addEventListener('click', (e) => {
 
   // Guests may browse; anything that needs an account opens the sign-in popup.
   if(state.guest && !GUEST_ACTIONS.has(action)){ e.preventDefault(); requireAccount(); return; }
+  if(['occasion-open','occasion-more','occasion-toggle-reminder','occasion-toggle-countdown'].includes(action)){
+    occasionDetailAction(action,el.dataset.key); return;
+  }
 
   if(action === 'occasion-reminder-open'){
     state.occasionEditorKey = state.occasionEditorKey === el.dataset.key ? null : el.dataset.key;
@@ -126,6 +130,11 @@ document.getElementById('device').addEventListener('click', (e) => {
   }
   if(action === 'finance-open-account'){ FinanceDesk.openAccountDialog(); return; }
   if(action === 'finance-toggle-accounts'){ FinanceDesk.toggleAccounts(); return; }
+  if(action === 'finance-toggle-amounts'){ FinanceDesk.toggleAmounts(); return; }
+  if(action === 'finance-new-entry'){ FinanceDesk.newEntry(el); return; }
+  if(action === 'finance-entry-kind'){ FinanceDesk.chooseEntry(el.dataset.kind); return; }
+  if(action === 'finance-top-up'){ FinanceDesk.topUp(el.dataset.id); return; }
+  if(action === 'finance-account-menu'){ FinanceDesk.accountMenu(el.dataset.id); return; }
   if(action === 'finance-select-account'){ FinanceDesk.selectAccount(el.dataset.id); return; }
   if(action === 'finance-add-category'){
     FinanceDesk.createCategory(document.getElementById('finance-category-name')?.value,

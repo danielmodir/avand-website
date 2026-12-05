@@ -4,6 +4,29 @@ const FinanceDesk = (function () {
   'use strict';
   let data = null, owner = null, syncing = null, busy = false, error = '';
   let accountsExpanded = false, selectedAccount = null;
+  let entryMenuOpen = false;
+  const AMOUNTS_KEY = 'toojibee-finance-hide-amounts';
+  let amountsHidden = false;
+  try { amountsHidden = localStorage.getItem(AMOUNTS_KEY) === 'true'; } catch (e) {}
+  function displayMoney(value) { return amountsHidden ? '**** ' + t('financeToman') : money(value); }
+  function formatMoneyInput(input){
+    const raw = input.value;
+    if(/[^0-9۰-۹٠-٩,٬\s]/.test(raw)) return;
+    const before = (raw.slice(0,input.selectionStart ?? raw.length).match(/[0-9۰-۹٠-٩]/g)||[]).length;
+    const digits = raw.replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[,٬\s]/g,'');
+    input.value = dig(digits.replace(/\B(?=(\d{3})+(?!\d))/g,','));
+    let position = 0, count = 0;
+    while(position < input.value.length && count < before){ if(/[0-9۰-۹٠-٩]/.test(input.value[position])) count++; position++; }
+    input.setSelectionRange(position,position);
+  }
+  document.addEventListener('input', e => { if(!e.isComposing && e.target.matches('.finance-money-input')) formatMoneyInput(e.target); });
+  document.addEventListener('compositionend', e => { if(e.target.matches('.finance-money-input')) formatMoneyInput(e.target); });
+  function toggleAmounts() {
+    amountsHidden = !amountsHidden;
+    try { localStorage.setItem(AMOUNTS_KEY, String(amountsHidden)); } catch (e) {}
+    render();
+    document.querySelector('.finance-amount-toggle')?.focus();
+  }
   let debtFriends = [];
   const MAX_AMOUNT = 9000000000000000;
   const PRESETS = [
@@ -20,7 +43,7 @@ const FinanceDesk = (function () {
     if (owner && owner !== currentOwner()) lock(false);
     return currentOwner();
   }
-  function lock(shouldRender) { closeAccountDialog(); data = null; owner = null; debtFriends = []; error = ''; selectedAccount = null; accountsExpanded = false; FinanceVault.lock(); if (shouldRender !== false) render(); }
+  function lock(shouldRender) { closeAccountDialog(); closeEntryDialog(); closeEntryMenu(); data = null; owner = null; debtFriends = []; error = ''; selectedAccount = null; accountsExpanded = false; FinanceVault.lock(); if (shouldRender !== false) render(); }
   function amount(value) {
     const raw = String(value || '').replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776))
       .replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[\s,٬]/g, '');
@@ -150,8 +173,138 @@ const FinanceDesk = (function () {
       error = 'financeSaveError'; render(); return saved;
     }finally{ busy = false; }
   }
-  function toggleAccounts(){ accountsExpanded = !accountsExpanded; render(); }
+  function toggleAccounts(){
+    accountsExpanded = !accountsExpanded;
+    const panel = document.querySelector('#finance-accounts');
+    const button = document.querySelector('.finance-accounts-toggle');
+    if(!panel || !button){ render(); return; }
+    panel.style.height = panel.getBoundingClientRect().height + 'px';
+    panel.setAttribute('aria-hidden', String(!accountsExpanded));
+    panel.inert = !accountsExpanded;
+    panel.querySelectorAll('button').forEach(child => { child.tabIndex = accountsExpanded ? 0 : -1; });
+    button.setAttribute('aria-expanded', String(accountsExpanded));
+    void panel.offsetHeight;
+    panel.style.height = accountsExpanded ? panel.firstElementChild.offsetHeight + 'px' : '0px';
+    panel.ontransitionend = e => { if(e.target === panel && accountsExpanded) panel.style.height = 'auto'; };
+  }
   function selectAccount(clientId){ selectedAccount = clientId || null; accountsExpanded = false; render(); }
+  async function updateAccount(clientId, patch){
+    if(!data || busy) return false;
+    const account = accountByClient(clientId);
+    if(!account) return false;
+    const name = String(patch.name ?? account.name).trim(), kind = patch.kind ?? account.kind;
+    if(!name || name.length>100 || !['bank','cash','savings','other'].includes(kind)) { error='validation_error'; return false; }
+    const wallet=data, previous=JSON.parse(JSON.stringify(data));
+    let saved=false;
+    busy=true;
+    try{
+      Object.assign(account,{name,kind}, 'archived' in patch ? {archived:!!patch.archived} : {});
+      if(Cloud.isConfigured()) data.pending.push({type:'accountUpdate',body:{client_id:clientId,name,kind,archived:!!account.archived}});
+      await save(); saved=true; error=''; render(); await sync(); return true;
+    }catch(e){ if(!saved && data===wallet) data=previous; error='financeSaveError'; render(); return saved; }
+    finally{busy=false;}
+  }
+  function requestAccountDeletion(clientId){
+    const account = data && accountByClient(clientId);
+    if(!account || account.archived) return;
+    queueUndoDeletion('finance-account',clientId,account.name,()=>updateAccount(clientId,{archived:true}));
+  }
+  function accountMenu(clientId){
+    if(!data || owner !== currentOwner()) return;
+    const account = accountByClient(clientId);
+    if(!account || account.archived) return;
+    state.financeEntryOpen=true;
+    const overlay=groupOverlay('finance-entry-overlay',closeEntryDialog);
+    overlay.innerHTML=`<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="finance-account-menu-title" dir="${lang()==='fa'?'rtl':'ltr'}"><div class="popup-topbar"><span class="popup-topbar-title" id="finance-account-menu-title">${escapeHtml(account.name)}</span><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div><div class="finance-account-menu-options"><button type="button" class="btn btn-outline" data-account-option="balance">${t('financeAddBalance')}</button><button type="button" class="btn btn-outline" data-account-option="edit">${t('editBtn')}</button><button type="button" class="btn btn-outline" data-account-option="delete">${t('deleteBtn')}</button></div></div>`;
+    overlay.querySelector('.popup-close').onclick=closeEntryDialog;
+    overlay.querySelectorAll('[data-account-option]').forEach(button=>button.onclick=()=>{
+      const option=button.dataset.accountOption;
+      if(option==='balance') openEntryDialog('income',clientId);
+      else {closeEntryDialog(); if(option==='edit') openAccountDialog(clientId); else requestAccountDeletion(clientId);}
+    });
+    overlay.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeEntryDialog();}};
+    requestAnimationFrame(()=>{overlay.classList.add('show');overlay.querySelector('[data-account-option]')?.focus({preventScroll:true});});
+    syncBackSteps();
+  }
+  function closeEntryMenu(){
+    if(!entryMenuOpen) return;
+    entryMenuOpen = false;
+    const menu = document.querySelector('.finance-entry-options');
+    if(menu){ menu.classList.remove('show','finance-entry-portal'); menu.style.cssText=''; menu.inert = true; menu.setAttribute('aria-hidden','true'); document.querySelector('.finance-entry-actions')?.appendChild(menu); }
+    document.querySelectorAll('[data-action="finance-new-entry"]').forEach(button=>button.setAttribute('aria-expanded','false'));
+    if(typeof syncBackSteps==='function') syncBackSteps();
+  }
+  function newEntry(anchor){
+    if(entryMenuOpen){closeEntryMenu();return;}
+    entryMenuOpen = true;
+    const menu = document.querySelector('.finance-entry-options');
+    if(!menu) return;
+    menu.classList.toggle('show',entryMenuOpen); menu.inert = !entryMenuOpen;
+    menu.setAttribute('aria-hidden',String(!entryMenuOpen));
+    const button=anchor || document.querySelector('#workspace-floating-actions>button') || document.querySelector('[data-action="finance-new-entry"]');
+    document.getElementById('device').appendChild(menu);
+    menu.classList.add('finance-entry-portal');
+    const rect=button.getBoundingClientRect(),height=menu.offsetHeight;
+    menu.style.top=Math.max(8,rect.top-height-8)+'px';
+    menu.style.right=Math.max(8,innerWidth-rect.right)+'px';
+    document.querySelectorAll('[data-action="finance-new-entry"]').forEach(button=>button.setAttribute('aria-expanded',String(entryMenuOpen)));
+    if(typeof syncBackSteps==='function') syncBackSteps();
+  }
+  function chooseEntry(kind){ closeEntryMenu(); openEntryDialog(kind); }
+  document.addEventListener('pointerdown', e => { if(entryMenuOpen && !e.target.closest('.finance-entry-actions, .workspace-floating-actions, .finance-entry-options')) closeEntryMenu(); });
+  document.addEventListener('keydown', e => { if(entryMenuOpen && e.key === 'Escape'){ e.stopPropagation(); closeEntryMenu(); (document.querySelector('#workspace-floating-actions>[data-action="finance-new-entry"]') || document.querySelector('[data-action="finance-new-entry"]'))?.focus(); } });
+  function closeEntryDialog(){
+    if(!state.financeEntryOpen) return;
+    state.financeEntryOpen = false;
+    dropGroupOverlay('finance-entry-overlay', () => !state.financeEntryOpen);
+    syncBackSteps();
+    (document.querySelector('#workspace-floating-actions>[data-action="finance-new-entry"]') || document.querySelector('[data-action="finance-new-entry"]'))?.focus();
+  }
+  function openEntryDialog(kind, accountClientId){
+    if(!data || owner !== currentOwner() || !['choose','debt','receivable','income','expense'].includes(kind)) return;
+    const choosing = kind === 'choose';
+    const debt = kind === 'debt' || kind === 'receivable';
+    const accounts = data.accounts.filter(a => !a.archived && !(typeof isItemPendingDeletion === 'function' && isItemPendingDeletion('finance-account',a.client_id)));
+    state.financeEntryOpen = true;
+    const overlay = groupOverlay('finance-entry-overlay', closeEntryDialog);
+    overlay.innerHTML = `<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="finance-entry-title" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">
+      <div class="popup-topbar"><span class="popup-topbar-title" id="finance-entry-title">${t(choosing ? 'financeAddEntry' : 'financeEntry'+kind)}</span><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div>
+      ${choosing ? `<div class="finance-entry-choices">${['debt','receivable','income','expense'].map(value => `<button type="button" class="btn btn-outline" data-entry-kind="${value}">${t('financeEntry'+value)}</button>`).join('')}</div>` : !debt && !accounts.length ? `<div class="finance-form"><p class="finance-hint">${t('financeNoAccounts')}</p><button type="button" class="btn btn-primary" id="finance-entry-add-account">${t('financeAddAccount')}</button></div>` : `<form class="finance-form" id="finance-entry-form">
+      ${debt ? `<label class="finance-field">${t('financeDebtPerson')}<input id="finance-entry-person" maxlength="100" required></label><label class="finance-field">${t('financeDebtSubject')}<input id="finance-entry-subject" maxlength="160" required></label>` : `<label class="finance-field">${t('financeAccount')}<select id="finance-entry-account" required>${accounts.map(a => `<option value="${escapeAttr(a.client_id)}" ${a.client_id === (accountClientId || selectedAccount) ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}</select></label>`}
+      <label class="finance-field">${t('financeAmount')}<input class="finance-money-input" id="finance-entry-amount" inputmode="numeric" required></label>
+      ${debt ? `<label class="finance-field">${t('financeDebtDue')}<input id="finance-entry-due" type="date"></label>` : `<label class="finance-field">${t('financeNote')}<input id="finance-entry-note" maxlength="2000"></label>`}
+      <p class="finance-error" role="alert" hidden></p><button type="submit" class="btn btn-primary">${t('add')}</button></form>`}</div>`;
+    overlay.querySelector('.popup-close').onclick = closeEntryDialog;
+    overlay.querySelectorAll('[data-entry-kind]').forEach(button => { button.onclick = () => openEntryDialog(button.dataset.entryKind); });
+    overlay.querySelector('#finance-entry-add-account')?.addEventListener('click', () => { closeEntryDialog(); openAccountDialog(); });
+    const form = overlay.querySelector('form');
+    if(form) form.onsubmit = async e => {
+      e.preventDefault();
+      const submit = form.querySelector('[type="submit"]');
+      if(submit.disabled) return;
+      submit.disabled = true;
+      const value = id => form.querySelector('#finance-entry-'+id)?.value || '';
+      const saved = debt
+        ? await createDebt(kind,value('person'),value('subject'),value('amount'),value('due'),false)
+        : await post(kind,value('amount'),value('account'),null,value('note'));
+      if(overlay.querySelector('form') !== form || !state.financeEntryOpen) return;
+      if(saved){ closeEntryDialog(); showToast(t('financeEntrySaved')); return; }
+      const message = form.querySelector('.finance-error');
+      message.textContent = t(error || 'financeSaveError'); message.hidden = false;
+      submit.disabled = false;
+    };
+    overlay.onkeydown = e => {
+      if(e.key === 'Escape'){ e.stopPropagation(); closeEntryDialog(); }
+      if(e.key === 'Tab'){
+        const fields = [...overlay.querySelectorAll('button:not(:disabled), input, select')];
+        const first = fields[0], last = fields[fields.length-1];
+        if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+        else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+      }
+    };
+    requestAnimationFrame(() => { overlay.classList.add('show'); overlay.querySelector('input, select, #finance-entry-add-account, [data-entry-kind]')?.focus({preventScroll:true}); });
+    syncBackSteps();
+  }
   function closeAccountDialog(){
     if(!state.financeAccountOpen) return;
     state.financeAccountOpen = false;
@@ -159,27 +312,32 @@ const FinanceDesk = (function () {
     if(typeof syncBackSteps === 'function') syncBackSteps();
     document.querySelector('.finance-account-add')?.focus();
   }
-  function openAccountDialog(){
+  function openAccountDialog(clientId){
     if(!data || owner !== currentOwner()) return;
+    const editing = clientId ? accountByClient(clientId) : null;
+    if(clientId && !editing) return;
     state.financeAccountOpen = true;
     const overlay = groupOverlay('finance-account-overlay', closeAccountDialog);
     overlay.innerHTML = `<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="finance-account-title" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">
-      <div class="popup-topbar"><span class="popup-topbar-title" id="finance-account-title">${t('financeAddAccount')}</span><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div>
+      <div class="popup-topbar"><span class="popup-topbar-title" id="finance-account-title">${t(editing?'editBtn':'financeAddAccount')}</span><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div>
       <form class="finance-form" id="finance-account-form">
-        <label class="finance-field">${t('financeName')}<input id="finance-account-name" maxlength="100" required autocomplete="off"></label>
+        <label class="finance-field">${t('financeName')}<input id="finance-account-name" value="${escapeAttr(editing?.name || '')}" maxlength="100" required autocomplete="off"></label>
         <label class="finance-field">${t('financeAccountKind')}<select id="finance-account-kind">${['cash','bank','savings','other'].map(k => `<option value="${k}">${t('financeKind'+k)}</option>`).join('')}</select></label>
-        <label class="finance-field">${t('financeOpening')}<input id="finance-opening" type="text" inputmode="numeric" placeholder="0"></label>
+        ${editing?'':`<label class="finance-field">${t('financeOpening')}<input class="finance-money-input" id="finance-opening" type="text" inputmode="numeric" placeholder="0"></label>`}
         <p class="finance-error" role="alert" hidden></p>
-        <button type="submit" class="btn btn-primary">${t('add')}</button>
+        <button type="submit" class="btn btn-primary">${t(editing?'saveChanges':'add')}</button>
       </form></div>`;
     overlay.querySelector('.popup-close').onclick = closeAccountDialog;
     const form = overlay.querySelector('form');
+    if(editing) form.querySelector('#finance-account-kind').value=editing.kind;
     form.onsubmit = async e => {
       e.preventDefault();
       const button = form.querySelector('[type="submit"]');
       if(button.disabled) return;
       button.disabled = true;
-      const saved = await createAccount(form.querySelector('#finance-account-name').value, form.querySelector('#finance-account-kind').value, form.querySelector('#finance-opening').value);
+      const saved = editing
+        ? await updateAccount(editing.client_id,{name:form.querySelector('#finance-account-name').value,kind:form.querySelector('#finance-account-kind').value})
+        : await createAccount(form.querySelector('#finance-account-name').value, form.querySelector('#finance-account-kind').value, form.querySelector('#finance-opening').value);
       if(saved){ closeAccountDialog(); return; }
       const message = form.querySelector('.finance-error');
       message.textContent = t(error || 'financeSaveError'); message.hidden = false;
@@ -247,11 +405,19 @@ const FinanceDesk = (function () {
     if (remind) askNotificationPermission().catch(() => {});
     const body = { client_id: Cloud.uuid(), kind, person, subject, principal_toman: principal,
       due_date: dueDate || null, remind: !!remind, friend_id: friend?.id || null };
-    data.debts.unshift({ id: 'local:' + body.client_id, ...body, remaining_toman: principal, settlements: [] });
-    if (Cloud.isConfigured()) data.pending.push({ type: 'debt', body });
-    error = '';
-    try { await save(); render(); refreshDebtReminders(); await sync(); }
-    catch (e) { error = 'financeSaveError'; render(); }
+    const wallet = data, previous = JSON.parse(JSON.stringify(data));
+    let saved = false;
+    busy = true;
+    try {
+      data.debts.unshift({ id: 'local:' + body.client_id, ...body, remaining_toman: principal, settlements: [] });
+      if (Cloud.isConfigured()) data.pending.push({ type: 'debt', body });
+      error = '';
+      await save(); saved = true;
+      render(); refreshDebtReminders(); await sync(); return true;
+    } catch (e) {
+      if(!saved && data === wallet) data = previous;
+      error = 'financeSaveError'; render(); return saved;
+    } finally { busy = false; }
   }
 
   async function settleDebt(clientId, accountClientId, rawAmount) {
@@ -431,11 +597,17 @@ const FinanceDesk = (function () {
     if (!data || busy) return;
     const value = amount(rawAmount);
     if (!value) { error = 'invalid_amount'; render(); return; }
+    const wallet = data, previous = JSON.parse(JSON.stringify(data));
+    let saved = false;
+    busy = true;
     try {
       addLocalTransaction(kind, value, accountClientId, destinationClientId || null, String(note || '').slice(0, 2000), categoryClientId || null, stableId || null);
       error = '';
-      await save(); render(); await sync(); return true;
-    } catch (e) { error = ['validation_error','balance_limit'].includes(e.message) ? e.message : 'financeSaveError'; render(); return false; }
+      await save(); saved = true; render(); await sync(); return true;
+    } catch (e) {
+      if(!saved && data === wallet) data = previous;
+      error = ['validation_error','balance_limit'].includes(e.message) ? e.message : 'financeSaveError'; render(); return saved;
+    } finally { busy = false; }
   }
   let savingsSaving = false;
   async function changeSavings(type, build) {
@@ -502,6 +674,13 @@ const FinanceDesk = (function () {
             const row = await guarded(() => Cloud.financeCreateAccount(op.body));
             const local = accountByClient(op.body.client_id);
             if (local) Object.assign(local, row);
+          } else if (op.type === 'accountUpdate') {
+            const local = accountByClient(op.body.client_id);
+            if(!local || !Number.isInteger(local.id)) throw new Error('financeAccountPending');
+            const {client_id,...patch} = op.body;
+            const row = await guarded(() => Cloud.financeUpdateAccount(local.id,patch));
+            // Later queued updates keep their optimistic local values until acknowledged.
+            if(!data.pending.slice(1).some(next=>next.type==='accountUpdate' && next.body.client_id===client_id)) Object.assign(local,row);
           } else if (op.type === 'category') {
             const parent = op.body.parent_client_id ? categoryByClient(op.body.parent_client_id) : null;
             if (parent && String(parent.id).startsWith('local:')) throw new Error('financeCategoryPending');
@@ -585,6 +764,7 @@ const FinanceDesk = (function () {
     return syncing;
   }
   function renderDesk() {
+    if(entryMenuOpen) closeEntryMenu();
     ensureOwner();
     if (!data) {
       if(!error){
@@ -597,17 +777,18 @@ const FinanceDesk = (function () {
         <button type="button" class="btn btn-primary" data-action="finance-unlock">${t('retryBtn')}</button>
       </section>`;
     }
-    const accounts = data.accounts.filter(a => !a.archived);
+    const accounts = data.accounts.filter(a => !a.archived && !(typeof isItemPendingDeletion === 'function' && isItemPendingDeletion('finance-account',a.client_id)));
     const selected = accounts.find(a => a.client_id === selectedAccount);
-    const balance = data.accounts.reduce((sum,a) => sum + Number(a.balance_toman || 0), 0);
+    const total = accounts.reduce((sum,a) => sum + Number(a.balance_toman || 0), 0);
+    const balance = accounts.filter(a => a.kind !== 'savings').reduce((sum,a) => sum + Number(a.balance_toman || 0), 0);
     return `<section class="finance-desk">
-      <div class="finance-wallet"><div class="finance-summary"><div class="finance-summary-copy"><span>${escapeHtml(selected ? selected.name : t('financeWallet'))}</span><strong>${money(selected ? selected.balance_toman : balance)}</strong></div>
+      <div class="finance-wallet"><div class="finance-summary"><div class="finance-summary-copy"><span>${escapeHtml(selected ? selected.name : t('financeWallet'))}</span><div class="finance-balance-line"><strong dir="auto">${displayMoney(selected ? selected.balance_toman : balance)}</strong><button type="button" class="finance-amount-toggle" data-action="finance-toggle-amounts" aria-pressed="${amountsHidden}" aria-label="${t(amountsHidden ? 'financeShowAmounts' : 'financeHideAmounts')}">${amountsHidden ? ICONS.eyeOff : ICONS.eye}</button></div><small class="finance-total-with-savings">${t('financeTotalWithSavings')} · ${displayMoney(total)}</small></div>
         <button type="button" class="finance-accounts-toggle" data-action="finance-toggle-accounts" aria-label="${t('financeAccounts')}" aria-expanded="${accountsExpanded}" aria-controls="finance-accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
-      <div id="finance-accounts" ${accountsExpanded ? '' : 'hidden'}>
-      <button type="button" class="finance-wallet-total finance-account-child" data-action="finance-select-account" data-id="">${t('financeWallet')}</button>
-      ${accounts.map(a => `<button type="button" class="finance-account finance-account-child" data-action="finance-select-account" data-id="${escapeAttr(a.client_id)}"><span>${escapeHtml(a.name)}</span><small>${t('financeKind'+a.kind)}</small><b>${money(a.balance_toman)}</b></button>`).join('')}
+      <div id="finance-accounts" class="finance-accounts-panel" style="height:${accountsExpanded ? 'auto' : '0px'}" aria-hidden="${!accountsExpanded}" ${accountsExpanded ? '' : 'inert'}><div class="finance-account-rows">
+      ${accounts.map(a => `<div class="finance-account-child finance-account-row"><button type="button" class="finance-account" data-action="finance-top-up" data-id="${escapeAttr(a.client_id)}"><span>${escapeHtml(a.name)}</span><small>${t('financeKind'+a.kind)}</small><b dir="auto">${displayMoney(a.balance_toman)}</b></button><button type="button" class="finance-account-more" data-action="finance-account-menu" data-id="${escapeAttr(a.client_id)}" aria-label="${t('financeAccountActions')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`).join('')}
       <div class="finance-account-child finance-account-add-row"><button type="button" class="finance-account-add" data-action="finance-open-account" aria-label="${t('financeAddAccount')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-      </div></div>
+      </div></div></div>
+      <div class="planning-actions finance-entry-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="finance-new-entry" aria-label="${t('financeAddEntry')}" aria-expanded="${entryMenuOpen}" aria-controls="finance-entry-options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><div class="finance-entry-options ${entryMenuOpen?'show':''}" id="finance-entry-options" aria-hidden="${!entryMenuOpen}" ${entryMenuOpen?'':'inert'}>${['debt','receivable','income','expense'].map(kind=>`<button type="button" class="btn btn-outline" data-entry-kind="${kind}" data-action="finance-entry-kind" data-kind="${kind}">${t('financeEntry'+kind)}</button>`).join('')}</div></div>
       ${data.pending.length ? `<p class="finance-hint">${t('financePending')}: ${dig(data.pending.length)}</p>` : ''}
       ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
     </section>`;
@@ -616,7 +797,8 @@ const FinanceDesk = (function () {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && data) sync(); });
   window.toojibeeFinanceSmsChanged = function () { if (data) render(); };
   return { renderDesk: renderDesk, unlock: unlock, lock: lock, createAccount: createAccount, createCategory: createCategory, createBudget: createBudget,
-    toggleAccounts, selectAccount, openAccountDialog, closeAccountDialog,
+    toggleAccounts, toggleAmounts, selectAccount, openAccountDialog, closeAccountDialog, newEntry, chooseEntry, closeEntryDialog, closeEntryMenu,
+    updateAccount, requestAccountDeletion, accountMenu, topUp:clientId=>openEntryDialog('income',clientId), formatMoneyInput,
     post: post, sync: sync, amount: amount, smsSetEnabled: smsSetEnabled,
     createDebt, settleDebt, debtReminderSlots, recurrenceAction,
     recurrenceReminderSlots: day => data && owner === currentOwner() ? FinanceRecurrences.reminderSlots(day, data) : [],

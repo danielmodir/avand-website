@@ -8,10 +8,10 @@ const ROOT = path.join(__dirname, '..');
 const ICONS = path.join(ROOT, 'frontend/assets/icons');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const {mark} = require('./make-logo.js');
+const {mark, box} = require('./make-logo.js');
 // The foreground artwork uses the same drawing, scaled inside the Android
 // adaptive icon safe zone; its background comes from Android resources.
-const foregroundSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432"><svg x="65" y="65" width="302" height="302" viewBox="270 270 710 690">${mark('#EB7D00','#2E2910')}</svg></svg>`;
+const foregroundSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432"><svg x="65" y="65" width="302" height="302" viewBox="${box}">${mark('#EB7D00','#2E2910')}</svg></svg>`;
 
 async function main() {
   const port = 9444, profile = fs.mkdtempSync(path.join(os.tmpdir(), 'tj-logo-'));

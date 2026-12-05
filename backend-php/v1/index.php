@@ -235,6 +235,11 @@ if (preg_match('#^/notifications/subscriptions/([a-f0-9]{32})$#', $path, $m)) {
 if (preg_match('#^/mcp/u/([A-Za-z0-9_-]{8,100})$#', $path, $m)) tj_mcp_handle($m[1]);
 if ($path === '/mcp') tj_mcp_handle();
 
+if (preg_match('#^/finance/accounts/([1-9][0-9]*)$#', $path, $m)) {
+    if ($method === 'PATCH') tj_finance_account_update((int)$m[1]);
+    tj_fail(405, 'method_not_allowed');
+}
+
 foreach (TJ_UNIVERSITY_KINDS as $kind) {
     $routes["POST /university/$kind"] = static fn() => tj_university_save($kind);
 }

@@ -16,6 +16,7 @@ test('planning desk omits habits while the habit desk shows the same records', (
     FinanceDesk:{renderDesk:()=>'<finance></finance>'},
     t:key=>key, dig:String,
     renderHomeCalWidget:()=>'',
+    renderHabitSummary:()=>'<habit-summary></habit-summary>',
     dateKey:()=> '2026-11-22',
     itemsForDate:()=>({tasks:[],habits:[habit],events:[]}),
     taskStatusOn:()=>null,

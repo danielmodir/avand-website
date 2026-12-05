@@ -756,7 +756,7 @@ function renderSharePage(){
   return `
     ${subHeader(t('shareToojibee'))}
     <div class="share-hero">
-      <div class="share-app-icon"><img class="brand-mark-img" src="../assets/icons/logo.svg?v=tj7" alt=""></div>
+      <div class="share-app-icon"><img class="brand-mark-img" src="../assets/icons/logo.svg?v=tj9" alt=""></div>
       <div class="share-app-name">${t('appName')}</div>
       <div class="share-app-desc">${t('shareDesc')}</div>
     </div>
@@ -803,7 +803,7 @@ function renderAboutPage(){
   const customText = state.aboutText[lang()];
   return `
     ${subHeader(t('aboutUs'))}
-    <div class="about-logo"><img class="brand-mark-img" src="../assets/icons/logo.svg?v=tj7" alt=""></div>
+    <div class="about-logo"><img class="brand-mark-img" src="../assets/icons/logo.svg?v=tj9" alt=""></div>
     <div class="about-name">${t('appName')}</div>
     <div class="about-tagline">${t('appTagline')}</div>
     <div class="about-version" dir="auto">${escapeHtml(appVersionLabel())}</div>
