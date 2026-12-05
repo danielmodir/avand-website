@@ -1,9 +1,10 @@
 const MENU_PARENT = {
-  'profile': null, 'profile-edit': 'profile', 'ai-connect': 'profile', 'share': 'profile', 'about': 'profile', 'contact': 'profile', 'notices': 'profile', 'articles': 'profile', 'tutorials': 'profile', 'date-tools': 'profile', 'templates': 'profile', 'settings': 'profile', 'friends': null, 'friend-add': 'friends', 'friend-thread': 'friends', 'store': null, 'admin': null,
+  'profile': null, 'profile-edit': 'profile', 'ai-connect': 'settings', 'share': 'settings', 'about': 'settings', 'contact': 'settings', 'notices': 'settings', 'articles': 'settings', 'tutorials': 'settings', 'date-tools': 'settings', 'settings': 'profile', 'friends': null, 'friend-add': 'friends', 'friend-thread': 'friends', 'store': null, 'admin': null,
   'settings-general': 'settings', 'settings-calendar': 'admin', 'settings-backup': 'settings', 'settings-avandmenu': 'settings',
   // Monthly-cycle settings live with the desks in Management (its gear), not in Settings.
   'settings-period': 'admin',
-  'settings-planning': 'admin', 'settings-occasions': 'admin'
+  'settings-planning': 'admin', 'settings-occasions': 'admin',
+  'settings-habits':'admin', 'settings-finance':'admin', 'settings-groups':'admin'
 };
 
 function initials(name){
@@ -37,7 +38,6 @@ function renderMenu(){
   if(sub === 'articles') return renderArticlesPage();
   if(sub === 'tutorials') return renderToursPage();
   if(sub === 'date-tools') return renderDateToolsPage(); // js/core/date-tools.js
-  if(sub === 'templates') return renderTemplatesPage(); // js/core/templates.js
   if(sub === 'settings') return renderSettingsList();
   if(sub === 'settings-general') return renderGeneralSettings();
   if(sub === 'settings-calendar') return renderCalendarSettings();
@@ -45,6 +45,9 @@ function renderMenu(){
   if(sub === 'settings-avandmenu') return renderToojibeeMenuSettings();
   if(sub === 'settings-period') return `<div class="period-themed">${renderPeriodSettings()}</div>`;
   if(sub === 'settings-planning') return renderPlanningSettings();
+  if(sub === 'settings-habits') return subHeader(t('habitsDesktop') + ' · ' + t('settings')) + renderDeskSettings('habits');
+  if(sub === 'settings-finance') return subHeader(t('financeDesktop') + ' · ' + t('settings')) + renderDeskSettings('finance');
+  if(sub === 'settings-groups') return subHeader(t('groupsDesktop') + ' · ' + t('settings')) + renderDeskSettings('groups');
   if(sub === 'settings-occasions') return renderOccasionsSettings();
   /* No button opens the menu panel with no data-sub anymore (the
      hamburger entry point is gone — Profile/Store/Management each have
@@ -66,10 +69,7 @@ function renderProfilePage(){
     <div class="popup-subview-header" style="margin:4px 2px 20px 2px;">
       <div class="popup-back" data-action="menu-back">${ICONS.arrowBack}</div>
       <div class="popup-subview-title" style="font-size:18px;">${t('profile')}</div>
-      <button type="button" class="theme-toggle-btn" data-action="toggle-app-theme" aria-label="${t('toggleTheme')}" aria-pressed="${isLight?'false':'true'}">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-      </button>
+
     </div>
     <div class="profile-header-new">
       <div class="profile-avatar-sm" ${p.photo?`style="background-image:url('${p.photo}')"`:''}>${p.photo?'':initials(p.name)}</div>
@@ -78,13 +78,18 @@ function renderProfilePage(){
           ${displayName
             ? `<span class="profile-username">${escapeHtml(displayName)}</span>`
             : `<span class="profile-username profile-no-name" data-action="menu-nav" data-sub="profile-edit">${t('profileNoName')}</span>`}
-          <button type="button" class="icon-btn-sm" data-action="menu-nav" data-sub="profile-edit" aria-label="${t('editBtn')}">${ICONS.pencilIcon}</button>
         </div>
         <div class="profile-id-row">
           <span class="profile-id-text">${escapeHtml(p.userId)}</span>
           <button type="button" class="icon-btn-sm" data-action="copy-user-id" aria-label="${t('copyBtn')}">${ICONS.copyIcon}</button>
         </div>
       </div>
+      <div class="profile-action-column"><button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="settings" aria-label="${t('settings')}">${ICONS.gearIcon}</button>
+      <button type="button" class="theme-toggle-btn profile-action-circle" data-action="toggle-app-theme" aria-label="${t('toggleTheme')}" aria-pressed="${isLight?'false':'true'}">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="profile-edit" aria-label="${t('editProfile')}">${ICONS.pencilIcon}</button></div>
     </div>
 
     <div class="profile-stats">
@@ -95,51 +100,6 @@ function renderProfilePage(){
 
     <div class="occ-share-row">${shareCardBtn('summary', '', 'cardMyDayShare')}</div>
 
-    <div class="section-title" style="margin-top:22px;">${t('accountInfo')}</div>
-    <div class="menu-list">
-      ${Cloud.supportsSocial === false || !Cloud.isConfigured() ? '' : `<div class="menu-item-row" data-action="menu-nav" data-sub="friends">
-        <div class="menu-item-icon">${ICONS.peopleIcon}</div>
-        <div class="menu-item-label">${t('connections')} <span class="count">${dig(state.connections.filter(c=>c.status==='accepted').length)}</span></div>
-        ${ICONS.chevronRightSmall}
-      </div>`}
-      <div class="menu-item-row" data-action="menu-nav" data-sub="share">
-        <div class="menu-item-icon">${ICONS.shareIcon}</div><div class="menu-item-label">${t('shareApp')}</div>${ICONS.chevronRightSmall}
-      </div>
-      <div class="menu-item-row" data-action="menu-nav" data-sub="templates">
-        <div class="menu-item-icon">${ICONS.book}</div><div class="menu-item-label">${t('tplTitle')}</div>${ICONS.chevronRightSmall}
-      </div>
-      <div class="menu-item-row" data-action="menu-nav" data-sub="date-tools">
-        <div class="menu-item-icon">${ICONS.calendarIcon}</div><div class="menu-item-label">${t('dateTools')}</div>${ICONS.chevronRightSmall}
-      </div>
-      <div class="menu-item-row" data-action="menu-nav" data-sub="about">
-        <div class="menu-item-icon">${ICONS.infoIcon}</div><div class="menu-item-label">${t('aboutUs')}</div>${ICONS.chevronRightSmall}
-      </div>
-      ${featureOn('articles') ? `<div class="menu-item-row" data-action="menu-nav" data-sub="articles">
-        <div class="menu-item-icon">${ICONS.book}</div><div class="menu-item-label">${t('articles')}</div>${ICONS.chevronRightSmall}
-      </div>` : ''}
-      <div class="menu-item-row" data-action="menu-nav" data-sub="tutorials">
-        <div class="menu-item-icon">${ICONS.infoIcon}</div><div class="menu-item-label">${t('tutorials')}</div>${ICONS.chevronRightSmall}
-      </div>
-      ${featureOn('notices') ? `<div class="menu-item-row" data-action="menu-nav" data-sub="notices">
-        <div class="menu-item-icon">${ICONS.mail}</div><div class="menu-item-label">${t('notices')} ${noticeRowBadge()}</div>${ICONS.chevronRightSmall}
-      </div>` : ''}
-      <div class="menu-item-row" data-action="menu-nav" data-sub="contact">
-        <div class="menu-item-icon">${ICONS.mail}</div><div class="menu-item-label">${t('contactUs')} ${contactRowBadge()}</div>${ICONS.chevronRightSmall}
-      </div>
-      <div class="menu-item-row" data-action="menu-nav" data-sub="settings">
-        <div class="menu-item-icon">${ICONS.gearIcon}</div><div class="menu-item-label">${t('settings')}</div>${ICONS.chevronRightSmall}
-      </div>
-      ${/* The store is all locked/upgrade cards: hidden until it has something real (js/core/features.js). */ featureOn('store') ? `<div class="menu-item-row" data-action="menu-nav" data-sub="store">
-        <div class="menu-item-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16l1.5 5a2.5 2.5 0 0 1-4 2 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4-2L4 4zm1 8.9c.7.3 1.4.4 2 .4.9 0 1.7-.2 2.5-.6a5.6 5.6 0 0 0 5 0 5.6 5.6 0 0 0 5 0c.6.4 1.4.6 2.5.6.6 0 1.3-.1 2-.4V20H5v-7.1z"/></svg></div>
-        <div class="menu-item-label">${t('store')}</div>${ICONS.chevronRightSmall}
-      </div>` : ''}
-      ${/* Connect to AI: greyed, last, "coming soon" for now (owner, 2026-10-26; FEATURES.aiConnect). */ featureOn('aiConnect') ? (aiConnectAvailable() ? `<div class="menu-item-row" data-action="menu-nav" data-sub="ai-connect">
-        <div class="menu-item-icon">${ICONS.linkIcon}</div><div class="menu-item-label">${t('aiConnect')}</div>${ICONS.chevronRightSmall}
-      </div>` : '') : `<div class="menu-item-row disabled" aria-disabled="true">
-        <div class="menu-item-icon">${ICONS.linkIcon}</div><div class="menu-item-label">${t('aiConnect')}</div>
-        <span class="soon-badge">${t('comingSoon')}</span>
-      </div>`}
-    </div>
     ${/* No backend = no account: nothing to log out of (it used to wipe
          this device's data). */ REAL_LOGIN_DISABLED ? '' : `
     <button class="btn btn-outline logout-hold-btn" style="margin-top:22px; color:var(--danger); border-color:var(--danger);" data-action="logout-user">
@@ -231,6 +191,7 @@ function dobLabel(p){
    unsaved changes asks first (leaveProfileEditOk, used by every way out). */
 const PROFILE_DRAFT_FIELDS = ['firstName', 'lastName', 'username', 'phone', 'photo', 'dob', 'gender'];
 let profileDraft = null;
+let profileEmailChange = { email:'', sentTo:'', code:'', busy:false, error:'', notice:'' };
 let usernameCheck = { name: '', state: '' }; // state: '', 'checking', 'free', 'taken', 'invalid'
 
 function ensureProfileDraft(){
@@ -238,8 +199,52 @@ function ensureProfileDraft(){
     profileDraft = {};
     PROFILE_DRAFT_FIELDS.forEach(k => { profileDraft[k] = state.profile[k] ?? ''; });
     usernameCheck = { name: profileDraft.username, state: '' };
+    profileEmailChange = { email:state.profile.email || '', sentTo:'', code:'', busy:false, error:'', notice:'' };
   }
   return profileDraft;
+}
+function profileEmailForm(p){
+  const d = profileEmailChange;
+  const available = Cloud.isConfigured() && !state.guest && Cloud.hasSession() && !!Cloud.requestEmailChange;
+  const target = d.email.trim().toLowerCase();
+  const pending = d.sentTo && d.sentTo === target;
+  return `<div class="field"><label for="profile-email">${t('email')}</label>
+    <input type="email" id="profile-email" dir="ltr" autocomplete="email" maxlength="254" value="${escapeAttr(d.email)}" ${d.busy ? 'disabled' : ''}>
+    <div class="profile-hint">${t(available ? 'emailChangeHint' : 'emailChangeOffline')}</div>
+    <button type="button" class="btn btn-outline" id="profile-email-send" ${!available || d.busy || target === (p.email || '').toLowerCase() ? 'disabled' : ''}>${t('emailSendCode')}</button>
+    ${pending ? `<label for="profile-email-code">${t('emailChangeCode')}</label><input id="profile-email-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" value="${escapeAttr(d.code)}" ${d.busy ? 'disabled' : ''}>
+      <button type="button" class="btn btn-primary" id="profile-email-confirm" ${d.busy ? 'disabled' : ''}>${t('emailConfirmChange')}</button>` : ''}
+    ${d.error ? `<p role="alert">${escapeHtml(d.error)}</p>` : ''}
+    ${d.notice ? `<p role="status">${escapeHtml(t(d.notice))}</p>` : ''}</div>`;
+}
+async function sendProfileEmailCode(){
+  const draft = profileEmailChange, owner = state.profile.userId;
+  if(draft.busy || !Cloud.requestEmailChange) return;
+  const email = (document.getElementById('profile-email')?.value || draft.email).trim().toLowerCase();
+  draft.email = email; draft.error = ''; draft.notice = '';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ draft.error = t('emailInvalid'); render(); return; }
+  draft.busy = true; render();
+  try{
+    await Cloud.requestEmailChange(email);
+    if(state.profile.userId !== owner || profileEmailChange !== draft) return;
+    draft.sentTo = email; draft.code = ''; draft.notice = 'emailChangeSent';
+  }catch(err){ if(state.profile.userId === owner && profileEmailChange === draft) draft.error = authErrorMessage(err); }
+  finally{ draft.busy = false; if(state.profile.userId === owner && profileEmailChange === draft) render(); }
+}
+async function confirmProfileEmailCode(){
+  const draft = profileEmailChange, owner = state.profile.userId;
+  if(draft.busy || !draft.sentTo || !Cloud.confirmEmailChange) return;
+  if(draft.email.trim().toLowerCase() !== draft.sentTo){ draft.error = t('emailChangeHint'); render(); return; }
+  draft.code = document.getElementById('profile-email-code')?.value || draft.code;
+  draft.busy = true; draft.error = ''; render();
+  try{
+    const row = await Cloud.confirmEmailChange(draft.sentTo, draft.code);
+    if(state.profile.userId !== owner) return;
+    state.profile.email = row.email;
+    if(profileEmailChange === draft) profileEmailChange = {email:row.email,sentTo:'',code:'',busy:false,error:'',notice:'emailChangeSaved'};
+    if(typeof scheduleLocalSave === 'function') scheduleLocalSave();
+  }catch(err){ if(state.profile.userId === owner && profileEmailChange === draft) draft.error = authErrorMessage(err); }
+  finally{ draft.busy = false; if(state.profile.userId === owner) render(); }
 }
 function profileDirty(){
   return !!profileDraft && PROFILE_DRAFT_FIELDS.some(k => (profileDraft[k] ?? '') !== (state.profile[k] ?? ''));
@@ -277,11 +282,9 @@ function renderProfileEditPage(){
     <div class="field"><input type="text" id="profile-username" dir="ltr" autocapitalize="off" spellcheck="false" value="${escapeAttr(p.username)}" placeholder="${t('username')}">
       <div id="username-status-slot">${uStatus}</div>
       <div class="profile-hint">${t('usernameHint')}</div></div>
-    ${/* Gender and birth date are fixed once saved (sign-up asks for both);
-         an empty one (older account, or no backend) can be filled in once. */''}
+    ${/* Gender stays fixed once saved; birth date remains editable. */''}
     <div class="field">
-      ${state.profile.dob ? `<div class="locked-field"><span>${t('dateOfBirth')}</span><b>${dobLabel(p)}</b></div>`
-        : `<button type="button" class="dob-field-btn" id="profile-dob-btn">${dobLabel(p)}</button><div class="profile-hint">${t('setOnceHint')}</div>`}
+      <button type="button" class="dob-field-btn" id="profile-dob-btn" aria-label="${t('dateOfBirth')}">${dobLabel(p)}</button>
     </div>
     <div class="field">
       ${state.profile.gender === 'female' || state.profile.gender === 'male' ? `<div class="locked-field"><span>${t('gender')}</span><b>${t(state.profile.gender)}</b></div>` : `
@@ -293,7 +296,7 @@ function renderProfileEditPage(){
     </div>
 
     <div class="section-title">${t('contactInfo')}</div>
-    ${p.email ? `<div class="field"><div class="locked-field"><span>${t('email')}</span><b dir="ltr">${escapeHtml(p.email)}</b></div></div>` : ''}
+    ${profileEmailForm(p)}
     <div class="field"><input type="tel" id="profile-phone" value="${escapeAttr(p.phone)}" placeholder="${t('phoneNumber')}"></div>
     <div class="profile-save-bar">
       <button type="button" class="btn btn-primary" id="profile-save" style="width:100%;" ${dirty && u.state !== 'taken' && u.state !== 'invalid' && u.state !== 'checking' ? '' : 'disabled'}>${t('saveChanges')}</button>
@@ -611,12 +614,10 @@ function renderAddFriendPage(){
   return `
     ${subHeader(t('connect'))}
     ${tabs}
-    <div class="search-capsule">
-      <input type="text" id="friend-search" value="${escapeAttr(state.friendSearch)}" placeholder="${t('friendsSearchPlaceholder')}" aria-label="${t('friendsSearchPlaceholder')}"
-        dir="auto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-      <button type="button" class="search-capsule-btn friend-invite-copy" data-action="copy-invite-link" aria-label="${t('copyLink')}" title="${t('copyLink')}">${ICONS.linkIcon}</button>
+    <div class="friend-search-row"><div class="search-capsule">
+      <input type="text" id="friend-search" value="${escapeAttr(state.friendSearch)}" placeholder="${t('friendsSearchPlaceholder')}" aria-label="${t('friendsSearchPlaceholder')}" dir="auto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
       <button type="button" class="search-capsule-btn" id="friend-search-btn" aria-label="${t('searchResults')}">${ICONS.searchIcon}</button>
-    </div>
+    </div><button type="button" class="friend-invite-copy" data-action="copy-invite-link" aria-label="${t('copyLink')}" title="${t('copyLink')}">${ICONS.linkIcon}</button></div>
     <div id="friend-list-area">${friendListHtml()}</div>
   `;
 }
@@ -716,11 +717,13 @@ function renderAdminPanel(){
 <div class="switch ${pref('planningDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="planningDeskEnabled"><div class="knob"></div></div>
     </div>
     <div class="desktop-manage-card">
+      <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-habits" aria-label="${escapeAttr(t('habitsDesktop') + ' · ' + t('settings'))}">${ICONS.gearIcon}</button>
       <div class="desktop-manage-title">${t('habitsDesktop')}</div>
       <div class="desktop-manage-desc">${t('habitsDesktopSub')}</div>
 <div class="switch ${pref('habitsDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="habitsDeskEnabled"><div class="knob"></div></div>
     </div>
     <div class="desktop-manage-card">
+      <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-finance" aria-label="${escapeAttr(t('financeDesktop') + ' · ' + t('settings'))}">${ICONS.gearIcon}</button>
       <div class="desktop-manage-title">${t('financeDesktop')}</div>
       <div class="desktop-manage-desc">${t('financeDesktopSub')}</div>
 <div class="switch ${pref('financeDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="financeDeskEnabled"><div class="knob"></div></div>
@@ -732,6 +735,7 @@ function renderAdminPanel(){
     </div>` : ''}
     ${Cloud.supportsGroups && !REAL_LOGIN_DISABLED ? `
       <div class="desktop-manage-card">
+        <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-groups" aria-label="${escapeAttr(t('groupsDesktop') + ' · ' + t('settings'))}">${ICONS.gearIcon}</button>
         <div class="desktop-manage-title">${t('groupsDesktop')}</div>
         <div class="desktop-manage-desc">${t('groupsDesktopSub')}</div>
         <div class="switch ${pref('groupsEnabled')?'on':''}" data-action="toggle-groups-enabled"><div class="knob"></div></div>
@@ -815,6 +819,47 @@ function renderAboutPage(){
   `;
 }
 
+function settingsUtilityLinks(){return `
+    <div class="menu-list">
+      ${Cloud.supportsSocial === false || !Cloud.isConfigured() ? '' : `<div class="menu-item-row" data-action="menu-nav" data-sub="friends">
+        <div class="menu-item-icon">${ICONS.peopleIcon}</div>
+        <div class="menu-item-label">${t('connections')} <span class="count">${dig(state.connections.filter(c=>c.status==='accepted').length)}</span></div>
+        ${ICONS.chevronRightSmall}
+      </div>`}
+      <div class="menu-item-row" data-action="menu-nav" data-sub="share">
+        <div class="menu-item-icon">${ICONS.shareIcon}</div><div class="menu-item-label">${t('shareApp')}</div>${ICONS.chevronRightSmall}
+      </div>
+      <div class="menu-item-row" data-action="menu-nav" data-sub="date-tools">
+        <div class="menu-item-icon">${ICONS.calendarIcon}</div><div class="menu-item-label">${t('dateTools')}</div>${ICONS.chevronRightSmall}
+      </div>
+      <div class="menu-item-row" data-action="menu-nav" data-sub="about">
+        <div class="menu-item-icon">${ICONS.infoIcon}</div><div class="menu-item-label">${t('aboutUs')}</div>${ICONS.chevronRightSmall}
+      </div>
+      ${featureOn('articles') ? `<div class="menu-item-row" data-action="menu-nav" data-sub="articles">
+        <div class="menu-item-icon">${ICONS.book}</div><div class="menu-item-label">${t('articles')}</div>${ICONS.chevronRightSmall}
+      </div>` : ''}
+      <div class="menu-item-row" data-action="menu-nav" data-sub="tutorials">
+        <div class="menu-item-icon">${ICONS.infoIcon}</div><div class="menu-item-label">${t('tutorials')}</div>${ICONS.chevronRightSmall}
+      </div>
+      ${featureOn('notices') ? `<div class="menu-item-row" data-action="menu-nav" data-sub="notices">
+        <div class="menu-item-icon">${ICONS.mail}</div><div class="menu-item-label">${t('notices')} ${noticeRowBadge()}</div>${ICONS.chevronRightSmall}
+      </div>` : ''}
+      <div class="menu-item-row" data-action="menu-nav" data-sub="contact">
+        <div class="menu-item-icon">${ICONS.mail}</div><div class="menu-item-label">${t('contactUs')} ${contactRowBadge()}</div>${ICONS.chevronRightSmall}
+      </div>
+      ${/* The store is all locked/upgrade cards: hidden until it has something real (js/core/features.js). */ featureOn('store') ? `<div class="menu-item-row" data-action="menu-nav" data-sub="store">
+        <div class="menu-item-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16l1.5 5a2.5 2.5 0 0 1-4 2 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4-2L4 4zm1 8.9c.7.3 1.4.4 2 .4.9 0 1.7-.2 2.5-.6a5.6 5.6 0 0 0 5 0 5.6 5.6 0 0 0 5 0c.6.4 1.4.6 2.5.6.6 0 1.3-.1 2-.4V20H5v-7.1z"/></svg></div>
+        <div class="menu-item-label">${t('store')}</div>${ICONS.chevronRightSmall}
+      </div>` : ''}
+      ${/* Connect to AI: greyed, last, "coming soon" for now (owner, 2026-10-26; FEATURES.aiConnect). */ featureOn('aiConnect') ? (aiConnectAvailable() ? `<div class="menu-item-row" data-action="menu-nav" data-sub="ai-connect">
+        <div class="menu-item-icon">${ICONS.linkIcon}</div><div class="menu-item-label">${t('aiConnect')}</div>${ICONS.chevronRightSmall}
+      </div>` : '') : `<div class="menu-item-row disabled" aria-disabled="true">
+        <div class="menu-item-icon">${ICONS.linkIcon}</div><div class="menu-item-label">${t('aiConnect')}</div>
+        <span class="soon-badge">${t('comingSoon')}</span>
+      </div>`}
+    </div>
+`;}
+
 function renderSettingsList(){
   return `
     ${subHeader(t('settings'))}
@@ -822,6 +867,7 @@ function renderSettingsList(){
       <div class="menu-item-row" data-action="menu-nav" data-sub="settings-general"><div class="menu-item-icon">${ICONS.gearIcon}</div><div class="menu-item-label">${t('generalSettings')}</div>${ICONS.chevronRightSmall}</div>
       <div class="menu-item-row" data-action="menu-nav" data-sub="settings-backup"><div class="menu-item-icon">${ICONS.shareIcon}</div><div class="menu-item-label">${t('backupTitle')}</div>${ICONS.chevronRightSmall}</div>
     </div>
+    ${settingsUtilityLinks()}
   `;
 }
 
@@ -837,8 +883,7 @@ function renderGeneralSettings(){
     </div>
     <div class="section-title">${t('appearance')}</div>
     ${themeSelectorHtml()}
-    ${state.guest ? '' : `<div class="settings-row"><div><div class="lbl">${t('mainDesk')}</div><div class="sub">${t('mainDeskSub')}</div></div>
-      <select class="settings-select" id="main-desk-select" aria-label="${escapeAttr(t('mainDesk'))}">${[['planning', 'planning'], ['habits', 'habitsDesktop'], ['finance', 'financeDesktop'], ['university', 'universityDesktop'], ['occasions', 'occasionsDesktop'], ['groups', 'groupsDesktop'], ['period', 'periodDesktop']].filter(([v]) => v !== 'university' || UNIVERSITY_DESK_AVAILABLE).map(([v, l]) => `<option value="${v}" ${((state.settings.prefs || {}).mainDesk || 'planning') === v ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></div>`}
+
     ${(() => {
       // Reminders (js/core/notify.js): the switch, what the browser allows, and overdue tasks.
       const on = !!state.settings.notifications;
@@ -912,6 +957,7 @@ function prefRow(key, label, sub){
 function renderPlanningSettings(){
   return `
     ${subHeader(t('planningSettings'))}
+    ${renderDeskSettings('planning')}
     <div class="section-title">${t('itemColors')}</div>
     <div class="sub" style="margin:-6px 2px 10px 2px;">${t('itemColorsSub')}</div>
     ${[['task','tasks'], ['habit','habits']].map(([kind, label]) => { // events: a colour per event, in its form
@@ -931,6 +977,7 @@ function renderPlanningSettings(){
 function renderOccasionsSettings(){
   return `
     ${subHeader(t('occasionsSettings'))}
+    <div class="settings-row"><label class="lbl" for="occasion-countdown-limit">${t('occasionCountdownLimit')}</label><select class="settings-select" id="occasion-countdown-limit">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===occasionCountdownLimit()?'selected':''}>${dig(n)}</option>`).join('')}</select></div><p class="occasion-details-date">${t('occasionCountdownLimitHint')}</p>
     <div class="section-title">${t('occasionSources')}</div>
     ${prefRow('occasionsJalali', 'prefOccJalali', 'prefOccJalaliSub')}
     ${prefRow('occasionsHijri', 'prefOccHijri', 'prefOccHijriSub')}
@@ -1011,8 +1058,9 @@ function saveProfileDraft(){
   if(!profileDraft || !profileDirty()) return;
   const d = profileDraft;
   if(d.username !== (state.profile.username || '') && !USERNAME_RE.test(d.username)){ showToast(t('usernameInvalid')); return; }
-  // Gender and birth date can't be changed once saved: say so first.
-  const settingOnce = (d.dob && !state.profile.dob) || (d.gender && !state.profile.gender);
+  // Only gender is immutable once saved, including in offline mode.
+  if(state.profile.gender && d.gender !== state.profile.gender){ showToast(t('saveFailed')); return; }
+  const settingOnce = d.gender && !state.profile.gender;
   if(settingOnce && !confirm(t('setOnceConfirm'))) return;
   const before = {};
   PROFILE_DRAFT_FIELDS.forEach(k => { before[k] = state.profile[k]; });
@@ -1055,6 +1103,16 @@ function wireMenuInteractivity(){
       onPick: v => { profileDraft.dob = v; render(); },
     }));
     document.getElementById('profile-gender-select')?.addEventListener('change', e => { profileDraft.gender = e.target.value; refreshProfileSave(); });
+    document.getElementById('profile-email')?.addEventListener('input', e => {
+      profileEmailChange.email = e.target.value;
+      const send = document.getElementById('profile-email-send');
+      if(send) send.disabled = !Cloud.hasSession() || profileEmailChange.busy || e.target.value.trim().toLowerCase() === (state.profile.email || '').toLowerCase();
+      const confirmEmail = document.getElementById('profile-email-confirm');
+      if(confirmEmail) confirmEmail.disabled = profileEmailChange.busy || e.target.value.trim().toLowerCase() !== profileEmailChange.sentTo;
+    });
+    document.getElementById('profile-email-code')?.addEventListener('input', e => { profileEmailChange.code = e.target.value; });
+    document.getElementById('profile-email-send')?.addEventListener('click', sendProfileEmailCode);
+    document.getElementById('profile-email-confirm')?.addEventListener('click', confirmProfileEmailCode);
     document.getElementById('profile-save')?.addEventListener('click', saveProfileDraft);
   }
   document.getElementById('pw-change')?.addEventListener('click', () => {
@@ -1076,7 +1134,6 @@ function wireMenuInteractivity(){
   });
   wireDateTools();
   wireBackupPage();
-  document.getElementById('main-desk-select')?.addEventListener('change', e => { setPref('mainDesk', e.target.value); state.activeDesktopIndex = 0; render(); });
   document.getElementById('prayer-city-select')?.addEventListener('change', e => { setPref('prayerCity', e.target.value); render(); });
   document.getElementById('week-start-select')?.addEventListener('change', e => { state.settings.weekStartDay = e.target.value; cloudSync(() => Cloud.saveSettings(state.settings)); render(); });
   document.querySelectorAll('[data-weekend]').forEach(input => input.addEventListener('change', () => {

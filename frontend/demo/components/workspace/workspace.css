@@ -96,6 +96,8 @@
 .occasion-sources a{color:var(--primary-text)}
 .occasion-share-icon{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:var(--radius-full)}
 .occasion-share-icon svg{width:18px;height:18px}
+.occ-share-row .occasion-share-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:44px;width:44px;height:44px;min-height:44px;max-width:44px;padding:0;line-height:0}
+.occ-share-row .occasion-share-icon svg{display:block;flex:0 0 auto;width:18px;height:18px;margin:0}
 .occasion-countdown-days{white-space:nowrap;color:var(--primary-text)}
 .occasion-reminder-open{ display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); min-width:44px; min-height:44px; padding:var(--space-2); border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-soft); color:var(--text); font:inherit; cursor:pointer; }
 .occasion-reminder-open.active{ color:var(--primary-text); border-color:var(--primary); background:var(--primary-soft); }
@@ -207,9 +209,5 @@
 .planning-add-task svg{ display:block; width:24px; height:24px; flex:0 0 auto; margin:0; }
 .planning-add-task:focus-visible{ outline:2px solid var(--text); outline-offset:3px; }
 .planning-actions .planning-add-task{ margin-left:auto; margin-right:0; }
-.workspace-floating-actions{position:fixed;right:var(--space-4);bottom:calc(env(safe-area-inset-bottom,0px) + 4px + 42.78px + var(--space-2));z-index:50}
-.workspace-floating-actions>.planning-add-task{width:42.78px;height:42.78px;box-shadow:var(--shadow)}
-.device.has-floating-desk-add .desktop-pane .planning-actions>button{visibility:hidden;pointer-events:none}
-.workspace-floating-actions>.finance-entry-options{right:0}
-.workspace-floating-actions>button[aria-expanded=true] svg{transform:rotate(180deg)}
-.workspace-floating-actions>button svg{transition:transform .35s ease}
+
+.occasion-empty{border:0;background:transparent;}

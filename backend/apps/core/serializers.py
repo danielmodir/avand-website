@@ -112,8 +112,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     def validate_username(self, value):
         return value.lower() if value else None
 
-    # Gender and birth date come from sign-up and are fixed: they can only
-    # be filled in when still empty (accounts made before sign-up asked).
+    # Gender can only be filled in when still empty (older accounts).
     def _set_once(self, field, value):
         current = getattr(self.instance, field, None) if self.instance else None
         if current not in (None, "") and value != current:
@@ -124,7 +123,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         return self._set_once("gender", value)
 
     def validate_birth_date(self, value):
-        return self._set_once("birth_date", value)
+        return RegisterSerializer.validate_birth_date(self, value) if value is not None else None
 
     def validate_phone(self, value):
         return value or None
@@ -155,6 +154,10 @@ class SettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"Unknown keys: {', '.join(unknown)}.")
         defaults = UserSettings.PREFERENCE_DEFAULTS
         for k, v in value.items():
+            if k == "occasion_countdown_limit":
+                if type(v) is not int or not 1 <= v <= 7:
+                    raise serializers.ValidationError("occasion_countdown_limit: an integer from 1 to 7.")
+                continue
             if k == "occasion_countdowns":
                 if not isinstance(v, dict) or len(v) > 1000:
                     raise serializers.ValidationError("occasion_countdowns: at most 1000 countdowns.")

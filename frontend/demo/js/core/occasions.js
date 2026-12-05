@@ -82,23 +82,54 @@ function isHolidayOn(d){
    on every render, and scanning all 238 entries per cell was most of a
    month change's time on a phone. Both are rebuilt when the data or the
    Hijri month starts change. */
-let occIndex = null, occIndexOf = null, occDayCache = {}, occHijriSig = null;
+let occIndex = null, occIndexOf = null, occDayCache = {}, occHijriSig = null, occDynamic = [], occRuleDates = new Map();
+function occasionAnchor(item){
+  const [day,...words]=item.date.date;
+  const maps={shamsi:OCC_SHAMSI_MONTH,gregorian:OCC_GREGORIAN_MONTH,hijri:OCC_HIJRI_MONTH};
+  return {month:(maps[item.date.type]||{})[words.join(' ')],day:Number(day)};
+}
+function occasionCalendarDate(system,year,month,day){
+  if(system==='gregorian') return new Date(year,month-1,day);
+  const g=system==='hijri'?hijriToGregorian(year,month,day):toGregorian(year,month,day);
+  return new Date(g.gy,g.gm-1,g.gd);
+}
+function occasionRuleMatches(item,date){
+  const r=item.recurrence,anchor=occasionAnchor(item),system=item.calendar || ({shamsi:'jalali',gregorian:'gregorian',hijri:'hijri'})[item.date.type];
+  const shifted=addDays(date,-Number(r?.offset || 0)),p=calendarParts(shifted,system);
+  if(!r) return p.m===anchor.month && p.d===anchor.day;
+  const cacheKey=(item.key || occasionRuleKey(system,anchor.month,anchor.day,item.event_name))+'|'+p.y;
+  let candidate=occRuleDates.get(cacheKey);
+  if(candidate===undefined){
+    const first=occasionCalendarDate(system,p.y,anchor.month,1);
+    const next=occasionCalendarDate(system,anchor.month===12?p.y+1:p.y,anchor.month===12?1:anchor.month+1,1);
+    if(r.kind==='nth-weekday') candidate=addDays(first,(r.weekday-first.getDay()+7)%7+(r.nth-1)*7);
+    else if(r.kind==='last-weekday'){const last=addDays(next,-1);candidate=addDays(last,-((last.getDay()-r.weekday+7)%7));}
+    else if(r.kind==='month-end') candidate=addDays(next,-1);
+    else if(r.kind==='nth-day-of-year') candidate=addDays(occasionCalendarDate(system,p.y,1,1),r.nth-1);
+    else if(r.kind==='year-specific'){const value=item.year_dates?.[String(p.y)];candidate=value?occasionCalendarDate(system,p.y,value.month,value.day):null;}
+    else candidate=null;
+    if(candidate && r.kind==='nth-weekday' && calendarParts(candidate,system).m!==anchor.month) candidate=null;
+    occRuleDates.set(cacheKey,candidate);
+  }
+  return !!candidate && dateKey(candidate)===dateKey(shifted);
+}
 function occasionsIndex(){
   if(occIndexOf !== OCCASIONS_DATA){
-    occIndex = {}; occIndexOf = OCCASIONS_DATA; occDayCache = {};
+    occIndex = {}; occIndexOf = OCCASIONS_DATA; occDayCache = {};occDynamic=[];occRuleDates.clear();
     const MONTHS = { shamsi: OCC_SHAMSI_MONTH, gregorian: OCC_GREGORIAN_MONTH, hijri: OCC_HIJRI_MONTH };
     OCCASIONS_DATA.forEach(item => {
       const [dayStr, ...monthWords] = item.date.date;
       const month = (MONTHS[item.date.type] || {})[monthWords.join(' ')];
       if(!month) return;
       item.key = occasionRuleKey(item.calendar, month, dayStr, item.event_name);
+      if(item.recurrence){occDynamic.push(item);return;}
       const k = `${item.date.type}|${month}|${Number(dayStr)}`;
       (occIndex[k] = occIndex[k] || []).push(item);
     });
   }
   // The Hijri dates of every day move when the official month starts do.
   // (setHijriMonthStarts() always assigns a new array.)
-  if(HIJRI_MONTH_STARTS !== occHijriSig){ occHijriSig = HIJRI_MONTH_STARTS; occDayCache = {}; }
+  if(HIJRI_MONTH_STARTS !== occHijriSig){ occHijriSig = HIJRI_MONTH_STARTS; occDayCache = {};occRuleDates.clear(); }
   return occIndex;
 }
 
@@ -113,7 +144,7 @@ function occasionsForDate(d){
   return occDayCache[key] = [].concat(
     idx[`shamsi|${j.jm}|${j.jd}`] || [],
     idx[`gregorian|${d.getMonth()+1}|${d.getDate()}`] || [],
-    idx[`hijri|${h.hm}|${h.hd}`] || []);
+    idx[`hijri|${h.hm}|${h.hd}`] || [],occDynamic.filter(item=>occasionRuleMatches(item,d)));
 }
 
 /* Optional per-occasion plans share the task/event notification pipeline.

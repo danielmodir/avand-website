@@ -93,21 +93,18 @@
   .group-dialog-overlay{ position:fixed; }
 }
 
-/* The desk: square tiles, two to a row. */
-.groups-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
-.group-tile{
-  aspect-ratio:1; min-width:0; display:flex; flex-direction:column; gap:4px; padding:14px; cursor:pointer; user-select:none; -webkit-user-select:none;
-  background:color-mix(in srgb, var(--group-c, var(--primary)) 12%, var(--card)); border:1px solid color-mix(in srgb, var(--group-c, var(--primary)) 35%, transparent);
-  border-radius:20px; transition:transform .15s ease;
-}
-.device.lang-fa .group-tile{ direction:rtl; }
-.group-tile:active{ transform:scale(.97); }
-.group-tile.is-selected{ box-shadow:0 0 0 3px color-mix(in srgb, var(--group-c, var(--primary)) 45%, transparent); }
-.group-tile-dot{ width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:auto;
-  background:var(--group-c, var(--primary)); color:var(--card); }
-.group-tile-dot svg{ width:20px; height:20px; }
-.group-tile-name{ font-size:15px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.group-tile-meta, .group-tile-count{ font-size:11.5px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Same contiguous avatar/name hierarchy as Friends, in both languages. */
+.groups-list{ display:flex; flex-direction:column; min-width:0; }
+.group-person{ display:flex; align-items:center; gap:var(--space-3); min-height:var(--space-8); width:100%; min-width:0; padding:0 var(--space-2); margin:0; border:0; border-bottom:1px solid var(--border); border-radius:0; background:transparent; color:var(--text); box-shadow:none; direction:ltr; text-align:start; font:inherit; cursor:pointer; }
+.group-person-avatar{ display:grid; place-items:center; flex:0 0 var(--space-7); width:var(--space-7); height:var(--space-7); border-radius:var(--radius-full); background:var(--primary); color:var(--on-primary); }
+.group-person-avatar svg{ width:var(--space-5); height:var(--space-5); }
+.group-person-info{ display:block; min-width:0; text-align:start; }
+.device.lang-fa .group-person-info{ direction:rtl; }
+.group-person-info b,.group-person-info small{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.group-person-info b{ font-size:15px; }
+.group-person-info small{ font-size:12px; color:var(--text-muted); }
+.group-person:hover,.group-person.is-selected{ background:var(--bg-soft); }
+.group-person:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; }
 
 /* A group's own page. */
 .group-view .popup-topbar-title{ display:inline-flex; align-items:center; gap:8px; }
@@ -119,6 +116,34 @@
 .group-view-actions .btn svg{ width:16px; height:16px; }
 .group-member.lead{ font-weight:700; background:color-mix(in srgb, var(--group-c, var(--primary)) 20%, transparent); }
 .group-member svg{ width:12px; height:12px; vertical-align:-1px; margin-inline-end:3px; }
+
+/* A real group thread: the banner stays visible, content scrolls above
+   the compact creation dock. Nested editors retain their existing forms. */
+#group-view-overlay{ inset:var(--group-thread-top,0px) 0 0; z-index:74; padding:0; display:block; background:var(--card); }
+#group-view-overlay .group-view{ width:100%; height:100%; max-height:none; border-radius:0; box-shadow:none; transform:none; padding:var(--space-4) var(--space-4) calc(var(--space-2) + env(safe-area-inset-bottom,0px)); }
+.group-thread-header{ flex:0 0 auto; display:flex; align-items:center; gap:var(--space-2); margin-bottom:var(--space-3); }
+.group-thread-back,.group-thread-more{ display:grid; place-items:center; flex:0 0 auto; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-full); background:transparent; color:var(--text); cursor:pointer; }
+.group-thread-back svg,.group-thread-more svg{ width:var(--space-5); height:var(--space-5); }
+.device.lang-fa .group-thread-back svg{ transform:rotate(180deg); }
+.group-thread-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:18px; font-weight:700; }
+.group-thread-back:hover,.group-thread-more:hover{ background:var(--bg-soft); }
+.group-thread-back:focus-visible,.group-thread-more:focus-visible,.group-view-actions .btn:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+#group-view-overlay .group-view-body{ flex:1; min-height:0; padding:0; gap:var(--space-2); overscroll-behavior:contain; }
+.group-thread-members{ padding-bottom:var(--space-3); border-bottom:1px solid var(--border); }
+#group-view-overlay .group-view-day{ margin:0; font-size:12px; font-weight:400; }
+.group-view-actions{ flex:0 0 auto; display:flex; flex-wrap:nowrap; gap:var(--space-2); overflow-x:auto; margin-top:var(--space-2); padding:var(--space-1); border:1px solid var(--border); border-radius:var(--radius-full); background:var(--surface-panel); scrollbar-width:thin; }
+.group-view-actions .btn{ position:relative; flex:0 0 auto; width:auto; min-height:36px; padding:var(--space-1) var(--space-3); border:1px solid var(--border); border-radius:var(--radius-full); font-size:13px; white-space:nowrap; }
+.group-view-actions .btn::after{ content:''; position:absolute; inset:calc(-1 * var(--space-1)) 0; }
+.group-thread-menu .tj-option{ display:flex; align-items:center; gap:var(--space-2); }
+.group-thread-menu .tj-option svg{ width:var(--space-4); height:var(--space-4); }
+.group-thread-open #group-dialog-overlay{ z-index:77; }
+.group-thread-open #popup-overlay{ z-index:80; }
+.group-thread-open #add-popup{ z-index:81; }
+@media(min-width:960px){
+  #group-view-overlay{ position:fixed; top:calc(var(--space-6) + var(--space-2)); bottom:calc(var(--space-6) + var(--space-2)); right:calc(var(--space-3) + var(--space-1)/2); left:auto; width:420px; max-width:90vw; border-radius:var(--radius-lg); box-shadow:var(--shadow); }
+  #group-view-overlay .group-view{ border-radius:inherit; padding:var(--space-5) var(--space-5) var(--space-2); }
+}
+@media(prefers-reduced-motion:reduce){ #group-view-overlay,#group-view-overlay .group-view{ transition:none; } }
 
 /* Who did it (item details): a ring and names. */
 .group-done{ display:flex; align-items:center; gap:16px; padding:12px; border-radius:16px; background:var(--bg-soft); margin-bottom:6px; }

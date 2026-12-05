@@ -25,6 +25,8 @@ class Occasion(models.Model):
     title_fa = models.CharField(max_length=300)
     title_en = models.CharField(max_length=300, blank=True)
     is_holiday = models.BooleanField(default=False, help_text="Official public holiday in Iran.")
+    recurrence = models.JSONField(default=dict, blank=True)
+    year_dates = models.JSONField(default=dict, blank=True)
     source = models.CharField(max_length=10, choices=Source.choices, default=Source.ADMIN)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(default=timezone.now, editable=False)

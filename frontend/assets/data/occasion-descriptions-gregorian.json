@@ -1,0 +1,3379 @@
+{
+  "version": 1,
+  "entries": {
+    "روز جهانی شادی": {
+      "fa": "این روز بر اهمیت شادی و بهزیستی در زندگی مردم تأکید دارد. سازمان ملل آن را فرصتی برای توجه به رفاه همگانی و توسعه فراگیر می‌داند.",
+      "en": "This day highlights happiness and well-being as shared human goals. It encourages development that improves people's lives and includes everyone.",
+      "sources": [
+        {
+          "title": "International Day of Happiness",
+          "url": "https://www.un.org/en/observances/happiness-day"
+        }
+      ]
+    },
+    "روز جهانی نوروز": {
+      "fa": "روز جهانی نوروز به میراث مشترک مردمانی می‌پردازد که آغاز بهار را جشن می‌گیرند. صلح، همبستگی و نوزایی از پیام‌های این مناسبت هستند.",
+      "en": "International Nowruz Day celebrates a shared cultural heritage of welcoming spring. Its themes include peace, solidarity and renewal.",
+      "sources": [
+        {
+          "title": "International Nowruz Day | United Nations",
+          "url": "https://www.un.org/en/observances/international-nowruz-day"
+        },
+        {
+          "title": "UNESCO — International Day of Nowruz",
+          "url": "https://www.unesco.org/international-day-nowruz"
+        }
+      ]
+    },
+    "روز جهانی هواشناسی": {
+      "fa": "روز جهانی هواشناسی نقش خدمات هواشناسی و آب‌شناسی را در ایمنی و رفاه مردم یادآوری می‌کند. این مناسبت سالگرد اجرایی‌شدن پیمان تأسیس سازمان جهانی هواشناسی است.",
+      "en": "World Meteorological Day recognizes weather and water services in public safety and well-being. It marks the anniversary of the convention establishing the World Meteorological Organization taking effect.",
+      "sources": [
+        {
+          "title": "World Meteorological Organization — World Meteorological Day",
+          "url": "https://wmo.int/events-and-meetings/world-met-day"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "United Nations — World Meteorological Day",
+          "url": "https://wmo.int/about-wmo/world-meteorological-day"
+        }
+      ]
+    },
+    "روز جهانی تئاتر": {
+      "fa": "روز جهانی تئاتر به ارزش هنر نمایش و نقش آن در زندگی فرهنگی می‌پردازد. اجرای برنامه‌ها و انتشار پیام هنرمندان از راه‌های گرامی‌داشت آن است.",
+      "en": "World Theatre Day celebrates theatre's cultural value. Performances and messages from theatre practitioners help draw attention to the performing arts.",
+      "sources": [
+        {
+          "title": "World Theatre Day - International Theatre Institute ITI",
+          "url": "https://www.world-theatre-day.org/"
+        }
+      ]
+    },
+    "روز جهانی بهداشت": {
+      "fa": "روز جهانی بهداشت توجه عمومی را به مسائل مهم سلامت جلب می‌کند. سازمان جهانی بهداشت هر سال موضوعی را برای گفت‌وگو و اقدام مشترک برجسته می‌کند.",
+      "en": "World Health Day draws attention to major health issues. The World Health Organization highlights a topic each year to encourage awareness and collective action.",
+      "sources": [
+        {
+          "title": "World Health Day",
+          "url": "https://www.who.int/campaigns/world-health-day"
+        }
+      ]
+    },
+    "جشن گیاه آوری؛ روز زمین": {
+      "fa": "این عنوان گیاه‌آوری و روز زمین را کنار هم قرار می‌دهد. پیام مشترک آن‌ها توجه به طبیعت و مسئولیت انسان در نگهداری از محیط زندگی است.",
+      "en": "This calendar label brings together a plant-related celebration and Earth Day. It invites attention to nature and our responsibility to care for the environment.",
+      "sources": [
+        {
+          "title": "International Mother Earth Day",
+          "url": "https://www.un.org/en/observances/earth-day"
+        }
+      ]
+    },
+    "روز جهانی طراحی و گرافیک": {
+      "fa": "روز جهانی طراحی به تأثیر طراحی در زندگی فردی و اجتماعی می‌پردازد. این مناسبت با سالروز تأسیس شورای بین‌المللی طراحی پیوند دارد.",
+      "en": "International Design Day considers how design affects individual and shared life. It commemorates the founding of the International Council of Design.",
+      "sources": [
+        {
+          "title": "International Design Day",
+          "url": "https://www.theicod.org/activities/international-design-day"
+        }
+      ]
+    },
+    "روزجهانی  کارگر": {
+      "fa": "روز جهانی کارگر به نقش کارگران و مطالبه حقوق و شرایط مناسب کار می‌پردازد. پیشینه آن با جنبش‌های کارگری و خواست روز کاری کوتاه‌تر پیوند دارد.",
+      "en": "International Workers' Day recognizes workers and their rights. Its history is linked to labor movements and campaigns for shorter working hours.",
+      "sources": [
+        {
+          "title": "روز جهانی کارگر چگونه به وجود آمد؟",
+          "url": "https://www.entekhab.ir/fa/news/108904/%D8%B1%D9%88%D8%B2-%D8%AC%D9%87%D8%A7%D9%86%DB%8C-%DA%A9%D8%A7%D8%B1%DA%AF%D8%B1-%DA%86%DA%AF%D9%88%D9%86%D9%87-%D8%A8%D9%87-%D9%88%D8%AC%D9%88%D8%AF-%D8%A2%D9%85%D8%AF"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی ماما": {
+      "fa": "روز جهانی ماما به نقش ماماها در مراقبت از زنان، مادران و نوزادان می‌پردازد. این مناسبت فرصتی برای قدردانی از آنان و توجه به دسترسی به خدمات مامایی است.",
+      "en": "International Day of the Midwife recognizes midwives' care for women, mothers and newborns. It encourages appreciation of the profession and access to midwifery services.",
+      "sources": [
+        {
+          "title": "The Theme for International Day of the Midwife 2026: One Million More ...",
+          "url": "https://internationalmidwives.org/theme-idm-2026-one-million-more-midwives/"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی صلیب سرخ و هلال احمر": {
+      "fa": "این روز تلاش کارکنان و داوطلبان صلیب سرخ و هلال احمر را گرامی می‌دارد. کمک انسانی به مردم در بحران‌ها محور این مناسبت است.",
+      "en": "This day honors Red Cross and Red Crescent staff and volunteers. Humanitarian assistance to people facing crises is central to the observance.",
+      "sources": [
+        {
+          "title": "World Red Cross and Red Crescent Day",
+          "url": "https://www.ifrc.org/world-red-cross-and-red-crescent-day"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی پرستار": {
+      "fa": "روز جهانی پرستار نقش پرستاران را در مراقبت و سلامت مردم گرامی می‌دارد. تاریخ آن با زادروز فلورانس نایتینگل پیوند دارد.",
+      "en": "International Nurses Day recognizes nurses' contribution to care and health. Its date marks Florence Nightingale's birthday.",
+      "sources": [
+        {
+          "title": "International Nurses Day | ICN",
+          "url": "https://www.icn.ch/how-we-do-it/campaigns/international-nurses-day"
+        }
+      ]
+    },
+    "روز جهانی موزه و میراث فرهنگی": {
+      "fa": "روز جهانی موزه به نقش موزه‌ها در شناخت میراث و تبادل فرهنگی می‌پردازد. موزه‌ها می‌توانند زمینه گفت‌وگو و درک متقابل میان مردم را فراهم کنند.",
+      "en": "International Museum Day highlights museums as places of heritage and cultural exchange. It recognizes their contribution to dialogue and mutual understanding.",
+      "sources": [
+        {
+          "title": "International Museum Day",
+          "url": "https://icom.museum/en/international-museum-day-2/"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی بدون دخانیات": {
+      "fa": "روز جهانی بدون دخانیات توجه را به آسیب‌های مصرف دخانیات جلب می‌کند. این مناسبت از آگاهی‌رسانی و اقدام برای کاهش مصرف و مواجهه با دود حمایت می‌کند.",
+      "en": "World No Tobacco Day draws attention to the harms of tobacco. It supports awareness and action to reduce tobacco use and exposure to smoke.",
+      "sources": [
+        {
+          "title": "World No Tobacco Day",
+          "url": "https://www.who.int/campaigns/world-no-tobacco-day"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی محیط زیست": {
+      "fa": "روز جهانی محیط زیست مردم و نهادها را به توجه و اقدام برای حفاظت از طبیعت دعوت می‌کند. موضوع‌های سالانه آن مسائل گوناگون محیط زیستی را برجسته می‌کنند.",
+      "en": "World Environment Day encourages people and institutions to protect the natural environment. Its annual themes highlight different environmental challenges.",
+      "sources": [
+        {
+          "title": "World Environment Day | United Nations",
+          "url": "https://www.un.org/en/observances/environment-day"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "UNESCO — World Environment Day",
+          "url": "https://www.unesco.org/days/environment"
+        }
+      ]
+    },
+    "روز جهانی صنایع دستی": {
+      "fa": "روز صنایع دستی به هنرها و مهارت‌های استادکاران و میراث فرهنگی آن‌ها می‌پردازد. نمایشگاه‌ها و برنامه‌های قدردانی از هنرمندان از راه‌های گرامی‌داشت آن هستند.",
+      "en": "Crafts Day recognizes artisans’ skills and cultural heritage. Exhibitions and events honoring craftspeople are among the ways it is celebrated.",
+      "sources": [
+        {
+          "title": "World Crafts Council — Iran World Handicraft Week celebrations",
+          "url": "https://www.wccinternational.org/post/iran-world-handicraft-week-celebrations-june-9-10-2024"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با کار کودکان": {
+      "fa": "این روز به پایان دادن به کار کودک، به‌ویژه کارهای زیان‌آور، اختصاص دارد. دسترسی کودکان به آموزش و حمایت اجتماعی از موضوع‌های اصلی آن است.",
+      "en": "World Day Against Child Labour calls for an end to child labor, especially hazardous work. Education and social protection are central to its message.",
+      "sources": [
+        {
+          "title": "World Day Against Child Labour",
+          "url": "https://www.un.org/en/observances/world-day-against-child-labour"
+        }
+      ]
+    },
+    "روز جهانی اهدای خون": {
+      "fa": "روز جهانی اهدای خون از اهداکنندگان خون قدردانی می‌کند. این روز اهمیت دسترسی به خون ایمن و اهدای داوطلبانه را یادآوری می‌کند.",
+      "en": "World Blood Donor Day thanks blood donors. It highlights the importance of safe blood supplies and voluntary donation.",
+      "sources": [
+        {
+          "title": "World Blood Donor Day",
+          "url": "https://www.who.int/campaigns/world-blood-donor-day"
+        }
+      ]
+    },
+    "روز جهانی پدر": {
+      "fa": "روز پدر به قدردانی از پدران و نقش آنان در خانواده اختصاص دارد. تاریخ برگزاری آن در کشورهای مختلف یکسان نیست.",
+      "en": "Father's Day expresses appreciation for fathers and their role in family life. Countries observe it on different dates.",
+      "sources": [
+        {
+          "title": "Father's Day | 2026, Definition, History, Traditions, Celebration, & Facts",
+          "url": "https://www.britannica.com/topic/Fathers-Day"
+        }
+      ]
+    },
+    "روز جهانی بیابان زدایی": {
+      "fa": "این روز به مقابله با تخریب زمین، بیابان‌زایی و خشکسالی می‌پردازد. حفاظت و احیای زمین و استفاده پایدار از منابع از پیام‌های آن هستند.",
+      "en": "This day draws attention to land degradation, desertification and drought. It promotes protecting and restoring land and using resources sustainably.",
+      "sources": [
+        {
+          "title": "World Day to Combat Desertification and Drought",
+          "url": "https://www.un.org/en/observances/desertification-day"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با مواد مخدر": {
+      "fa": "این روز آگاهی درباره آسیب‌های مصرف مواد و قاچاق آن‌ها را افزایش می‌دهد. پیشگیری، درمان و حمایت از افراد درگیر از محورهای این مناسبت هستند.",
+      "en": "This day raises awareness of drug use and illicit trafficking. Prevention, treatment and support for affected people are central themes.",
+      "sources": [
+        {
+          "title": "Resources - World Drug Day",
+          "url": "https://www.un.org/en/observances/end-drug-abuse-day/resources"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "United Nations — International Day against Drug Abuse and Illicit Trafficking",
+          "url": "https://www.un.org/en/observances/end-drug-abuse-day"
+        }
+      ]
+    },
+    "آغاز هفته جهانی شیردهی": {
+      "fa": "هفته جهانی شیردهی بر حمایت از مادران و خانواده‌ها برای تغذیه شیرخوار تأکید دارد. آگاهی‌رسانی و فراهم‌کردن محیط‌های حامی از محورهای آن هستند.",
+      "en": "World Breastfeeding Week emphasizes support for mothers and families in feeding infants. Awareness and supportive environments are central to the campaign.",
+      "sources": [
+        {
+          "title": "World Breastfeeding Week",
+          "url": "https://www.who.int/campaigns/world-breastfeeding-week"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی چپ دست ها": {
+      "fa": "روز چپ‌دست‌ها به تجربه‌ها و نیازهای افراد چپ‌دست توجه می‌دهد. طراحی ابزار و محیط‌های قابل‌استفاده برای آنان از موضوع‌های این مناسبت است.",
+      "en": "Left-Handers Day draws attention to left-handed people's experiences and needs. It encourages consideration of tools and environments that work for them.",
+      "sources": [
+        {
+          "title": "About - Left Handers Day",
+          "url": "https://lefthandersday.com/about"
+        }
+      ]
+    },
+    "روز جهانی عکاسی": {
+      "fa": "روز جهانی عکاسی هنر و مهارت ثبت تصویر را گرامی می‌دارد. نمایش عکس، برنامه‌های آموزشی و گردهمایی عکاسان از شیوه‌های برگزاری آن هستند.",
+      "en": "World Photography Day celebrates the art and practice of photography. Exhibitions, workshops and gatherings of photographers are among its activities.",
+      "sources": [
+        {
+          "title": "About World Photography Day",
+          "url": "https://www.worldphotographyday.com/about.html"
+        }
+      ]
+    },
+    "روز جهانی پیشگیری از خودکشی": {
+      "fa": "این روز به افزایش آگاهی درباره پیشگیری از خودکشی اختصاص دارد. گفت‌وگوی مسئولانه، کاهش انگ و دسترسی به حمایت از پیام‌های اصلی آن هستند.",
+      "en": "World Suicide Prevention Day promotes awareness of suicide prevention. Responsible conversation, reducing stigma and access to support are central messages.",
+      "sources": [
+        {
+          "title": "World Suicide Prevention Day",
+          "url": "https://www.who.int/campaigns/world-suicide-prevention-day"
+        }
+      ]
+    },
+    "حمله به برج‌های دوقلوی مرکز تجارت جهانی": {
+      "fa": "این سالگرد به یاد قربانیان حملات ۱۱ سپتامبر در آمریکا اختصاص دارد. دو هواپیمای ربوده‌شده به برج‌های مرکز تجارت جهانی در نیویورک برخورد کردند.",
+      "en": "This anniversary remembers the victims of the September 11 attacks in the United States. Two hijacked aircraft struck the World Trade Center towers in New York.",
+      "sources": [
+        {
+          "title": "حملات ۱۱ سپتامبر - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AD%D9%85%D9%84%D8%A7%D8%AA_%DB%B1%DB%B1_%D8%B3%D9%BE%D8%AA%D8%A7%D9%85%D8%A8%D8%B1"
+        }
+      ]
+    },
+    "روز گرامیداشت برنامه نویسان": {
+      "fa": "روز برنامه‌نویس به قدردانی از سازندگان نرم‌افزار اختصاص دارد. این مناسبت با روز ۲۵۶ام سال میلادی و نقش عددهای دودویی در رایانش پیوند دارد.",
+      "en": "Programmer's Day recognizes software creators. It is associated with the 256th day of the Gregorian year and the role of binary numbers in computing.",
+      "sources": [
+        {
+          "title": "Programmer's Day",
+          "url": "https://en.wikipedia.org/wiki/Programmer%27s_Day"
+        }
+      ]
+    },
+    "روز جهانی صلح": {
+      "fa": "روز جهانی صلح بر پرهیز از خشونت و آتش‌بس تأکید دارد. این مناسبت فرصتی برای تقویت گفت‌وگو، همزیستی و تلاش برای حل مسالمت‌آمیز اختلاف‌هاست.",
+      "en": "The International Day of Peace calls for nonviolence and ceasefires. It encourages dialogue, coexistence and peaceful ways of resolving conflict.",
+      "sources": [
+        {
+          "title": "International Day of Peace | United Nations",
+          "url": "https://www.un.org/en/observances/international-day-peace"
+        }
+      ]
+    },
+    "روز جهانی جهانگردی": {
+      "fa": "روز جهانی گردشگری به نقش سفر در ارتباط فرهنگ‌ها و زندگی مردم می‌پردازد. توسعه گردشگری فراگیر و پایدار از موضوع‌های آن است.",
+      "en": "World Tourism Day recognizes travel's role in connecting cultures and enriching lives. Inclusive and sustainable tourism is among its concerns.",
+      "sources": [
+        {
+          "title": "World Tourism Day 2026",
+          "url": "https://www.untourism.int/world-tourism-day-2026"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی ناشنوایان": {
+      "fa": "این مناسبت به حقوق، فرهنگ و هویت افراد ناشنوا توجه می‌دهد. دسترسی به زبان اشاره و مشارکت برابر در جامعه از پیام‌های آن است.",
+      "en": "This observance recognizes Deaf people's rights, culture and identity. Access to sign languages and equal participation in society are central themes.",
+      "sources": [
+        {
+          "title": "International Week of Deaf People 2026",
+          "url": "https://wfdeaf.org/international-week-of-deaf-people-2026/"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی ترجمه و مترجم": {
+      "fa": "روز جهانی ترجمه نقش مترجمان و دیگر متخصصان زبان را گرامی می‌دارد. کار آن‌ها به تبادل دانش، گفت‌وگو و ارتباط میان فرهنگ‌ها کمک می‌کند.",
+      "en": "International Translation Day recognizes translators and other language professionals. Their work supports knowledge exchange, dialogue and communication across cultures.",
+      "sources": [
+        {
+          "title": "International Translation Day | United Nations",
+          "url": "https://www.un.org/en/observances/international-translation-day"
+        }
+      ]
+    },
+    "روز جهانی سالمندان": {
+      "fa": "روز جهانی سالمندان به کرامت، حقوق و مشارکت افراد سالمند می‌پردازد. فراهم‌کردن شرایط زندگی سالم و برابر در دوران سالمندی از موضوع‌های آن است.",
+      "en": "The International Day of Older Persons recognizes older people's dignity, rights and participation. It calls attention to healthy and equitable lives in later years.",
+      "sources": [
+        {
+          "title": "International Day of Older Persons",
+          "url": "https://www.un.org/en/observances/older-persons-day"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "آغاز هفته جهانی فضا": {
+      "fa": "هفته جهانی فضا سهم علوم و فناوری فضایی را در بهبود زندگی انسان گرامی می‌دارد. برنامه‌های آموزشی و آشنایی عمومی با فضا از فعالیت‌های آن هستند.",
+      "en": "World Space Week celebrates the contribution of space science and technology to human well-being. Educational activities help people learn about space.",
+      "sources": [
+        {
+          "title": "World Space Week | United Nations",
+          "url": "https://www.un.org/en/observances/world-space-week"
+        }
+      ]
+    },
+    "روز جهانی معلم": {
+      "fa": "روز جهانی معلم به جایگاه آموزگاران در یادگیری و آینده جامعه می‌پردازد. این مناسبت توجه را به حمایت از معلمان و شرایط حرفه‌ای آن‌ها جلب می‌کند.",
+      "en": "World Teachers' Day recognizes educators' role in learning and society's future. It draws attention to supporting teachers and their professional conditions.",
+      "sources": [
+        {
+          "title": "World Teachers' Day",
+          "url": "https://www.unesco.org/en/days/teachers"
+        },
+        {
+          "title": "UNESCO — World Teachers' Day",
+          "url": "https://www.unesco.org/days/teachers"
+        }
+      ]
+    },
+    "روز جهانی پست": {
+      "fa": "روز جهانی پست به نقش خدمات پستی در ارتباط مردم و جابه‌جایی مرسولات می‌پردازد. تاریخ آن با تأسیس اتحادیه جهانی پست پیوند دارد.",
+      "en": "World Post Day recognizes postal services in connecting people and delivering mail and parcels. Its date marks the establishment of the Universal Postal Union.",
+      "sources": [
+        {
+          "title": "World Post Day",
+          "url": "https://www.upu.int/en/universal-postal-union/outreach-campaigns/world-post-day"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "United Nations — World Post Day",
+          "url": "https://www.un.org/en/observances/world-post-day"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با حکم اعدام": {
+      "fa": "روز جهانی مبارزه با مجازات اعدام به جنبش لغو این مجازات اختصاص دارد. گروه‌های برگزارکننده درباره حقوق بشر و پیامدهای اجرای حکم اعدام آگاهی‌رسانی می‌کنند.",
+      "en": "World Day Against the Death Penalty supports the movement to abolish capital punishment. Organizers raise awareness of human rights and the consequences of executions.",
+      "sources": [
+        {
+          "title": "بیستمین سالگرد روز جهانی مبارزه با مجازات اعدام مجازات اعدام: جاده ای سنگ فرش شده با شکنجه",
+          "url": "https://worldcoalition.org/fa/campagne/%D8%A8%DB%8C%D8%B3%D8%AA%D9%85%DB%8C%D9%86-%D8%B3%D8%A7%D9%84%DA%AF%D8%B1%D8%AF-%D8%B1%D9%88%D8%B2-%D8%AC%D9%87%D8%A7%D9%86%DB%8C-%D9%85%D8%A8%D8%A7%D8%B1%D8%B2%D9%87-%D8%A8%D8%A7-%D9%85%D8%AC%D8%A7/"
+        }
+      ]
+    },
+    "روز جهانی دختر": {
+      "fa": "روز جهانی دختر به حقوق دختران و موانعی که در زندگی با آن روبه‌رو هستند می‌پردازد. فرصت برابر برای آموزش، امنیت و مشارکت از محورهای آن است.",
+      "en": "International Day of the Girl focuses on girls' rights and the barriers they face. Equal opportunities for education, safety and participation are central concerns.",
+      "sources": [
+        {
+          "title": "International Day of the Girl Child",
+          "url": "https://www.un.org/en/observances/girl-child-day"
+        },
+        {
+          "title": "UNESCO — International Day of the Girl",
+          "url": "https://www.unesco.org/days/girl-child"
+        }
+      ]
+    },
+    "روز جهانی استاندارد": {
+      "fa": "روز جهانی استاندارد از همکاری متخصصانی قدردانی می‌کند که استانداردهای فنی را تدوین می‌کنند. این توافق‌ها به هماهنگی، کیفیت و اعتماد در کالاها و خدمات کمک می‌کنند.",
+      "en": "World Standards Day honors experts who develop technical standards. These shared agreements support compatibility, quality and trust in products and services.",
+      "sources": [
+        {
+          "title": "World Standards Day",
+          "url": "https://www.iso.org/world-standards-day.html"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی عصای سفید": {
+      "fa": "روز عصای سفید به استقلال و حقوق افراد نابینا توجه می‌دهد. عصای سفید ابزاری برای رفت‌وآمد و نشانه‌ای برای آگاهی دیگران از حضور فرد نابیناست.",
+      "en": "White Cane Day recognizes blind people's independence and rights. The white cane is a mobility tool and a sign that helps others recognize a blind traveler.",
+      "sources": [
+        {
+          "title": "White Cane Awareness Day",
+          "url": "https://nfb.org/programs-services/blind-equality-achievement-month/white-cane-awareness-day"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی غذا": {
+      "fa": "روز جهانی غذا توجه را به گرسنگی، دسترسی به غذا و تغذیه سالم جلب می‌کند. این مناسبت با فعالیت سازمان خواربار و کشاورزی ملل متحد پیوند دارد.",
+      "en": "World Food Day draws attention to hunger, food access and healthy nutrition. It is associated with the work of the UN Food and Agriculture Organization.",
+      "sources": [
+        {
+          "title": "Home | World Food Day",
+          "url": "https://www.fao.org/world-food-day/en"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "Calendar observance resolution — food and healthy nutrition",
+          "url": "https://iqna.ir/fa/news/4393276"
+        },
+        {
+          "title": "United Nations — World Food Day",
+          "url": "https://www.fao.org/world-food-day"
+        }
+      ]
+    },
+    "روز جهانی ریشه کنی فقر": {
+      "fa": "روز جهانی ریشه‌کنی فقر به رابطه فقر با حقوق و کرامت انسان می‌پردازد. این مناسبت خواستار اقدام مشترک و شنیدن تجربه افرادی است که با فقر زندگی می‌کنند.",
+      "en": "The International Day for the Eradication of Poverty connects poverty with human rights and dignity. It calls for shared action and attention to people experiencing poverty.",
+      "sources": [
+        {
+          "title": "International Day for the Eradication of Poverty",
+          "url": "https://www.un.org/en/observances/day-for-eradicating-poverty"
+        },
+        {
+          "title": "UNESCO — International Day for the Eradication of Poverty",
+          "url": "https://www.unesco.org/days/poverty-eradication"
+        }
+      ]
+    },
+    "روز جهانی دیابت": {
+      "fa": "روز جهانی دیابت آگاهی درباره این بیماری و زندگی افراد مبتلا را افزایش می‌دهد. دسترسی به مراقبت و آموزش از موضوع‌های مهم این مناسبت است.",
+      "en": "World Diabetes Day raises awareness of diabetes and the lives of people affected by it. Access to care and education are important themes.",
+      "sources": [
+        {
+          "title": "World Diabetes Day",
+          "url": "https://www.who.int/campaigns/world-diabetes-day"
+        },
+        {
+          "title": "United Nations — World Diabetes Day",
+          "url": "https://www.un.org/en/observances/diabetes-day"
+        }
+      ]
+    },
+    "روز جهانی آقایان": {
+      "fa": "روز جهانی مرد به موضوع‌های مربوط به زندگی مردان و پسران می‌پردازد. سلامت، روابط و نقش‌های مثبت آنان در خانواده و جامعه از محورهای آن است.",
+      "en": "International Men's Day addresses the lives of men and boys. Its themes include health, relationships and positive contributions to families and communities.",
+      "sources": [
+        {
+          "title": "روز جهانی مرد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D8%AC%D9%87%D8%A7%D9%86%DB%8C_%D9%85%D8%B1%D8%AF"
+        }
+      ]
+    },
+    "روز جهانی کودک": {
+      "fa": "روز جهانی کودک با تصویب پیمان‌نامه حقوق کودک پیوند دارد. این روز بر حق کودکان برای امنیت، یادگیری و شنیده‌شدن صدایشان تأکید می‌کند.",
+      "en": "World Children's Day marks the adoption of the Convention on the Rights of the Child. It emphasizes children's rights to safety, learning and having their voices heard.",
+      "sources": [
+        {
+          "title": "World Children's Day | United Nations",
+          "url": "https://www.un.org/en/observances/world-childrens-day"
+        }
+      ]
+    },
+    "روز جهانی فلسفه": {
+      "fa": "روز جهانی فلسفه ارزش پرسشگری و اندیشیدن درباره زندگی و جامعه را گرامی می‌دارد. گفت‌وگوی فلسفی و آشنایی عمومی با فلسفه از موضوع‌های آن است.",
+      "en": "World Philosophy Day celebrates questioning and reflection on life and society. It encourages philosophical dialogue and broader engagement with philosophy.",
+      "sources": [
+        {
+          "title": "World Philosophy Day",
+          "url": "https://www.unesco.org/en/days/philosophy"
+        },
+        {
+          "title": "UNESCO — World Philosophy Day",
+          "url": "https://www.unesco.org/days/philosophy"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با خشونت علیه زنان": {
+      "fa": "این روز خواستار پایان خشونت علیه زنان و دختران است. حمایت از آسیب‌دیدگان، دسترسی به عدالت و پیشگیری از خشونت از محورهای آن هستند.",
+      "en": "This day calls for an end to violence against women and girls. Supporting survivors, access to justice and prevention are central concerns.",
+      "sources": [
+        {
+          "title": "International Day for the Elimination of Violence against Women",
+          "url": "https://www.un.org/en/observances/ending-violence-against-women-day"
+        },
+        {
+          "title": "UNESCO — International Day for the Elimination of Violence against Women",
+          "url": "https://www.unesco.org/days/elimination-violence-against-women"
+        }
+      ]
+    },
+    "روز جهانی ایدز": {
+      "fa": "روز جهانی ایدز به آگاهی درباره اچ‌آی‌وی و حمایت از افراد درگیر اختصاص دارد. دسترسی به خدمات و مقابله با تبعیض از پیام‌های مهم آن است.",
+      "en": "World AIDS Day raises awareness of HIV and supports affected people. Access to services and opposing discrimination are key messages.",
+      "sources": [
+        {
+          "title": "World AIDS Day 2026",
+          "url": "https://www.who.int/campaigns/world-aids-day/2026"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "United Nations — World AIDS Day",
+          "url": "https://www.un.org/en/observances/world-aids-day"
+        },
+        {
+          "title": "UNESCO — World AIDS Day",
+          "url": "https://www.unesco.org/days/world-aids"
+        }
+      ]
+    },
+    "روز جهانی معلولان": {
+      "fa": "این روز بر حقوق و مشارکت برابر افراد دارای معلولیت تأکید دارد. دسترس‌پذیری و حضور آنان در تصمیم‌گیری‌ها از موضوع‌های اصلی این مناسبت است.",
+      "en": "This day emphasizes the rights and equal participation of persons with disabilities. Accessibility and inclusion in decision-making are central concerns.",
+      "sources": [
+        {
+          "title": "International Day of Persons with Disabilities",
+          "url": "https://www.un.org/en/observances/day-of-persons-with-disabilities"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "UNESCO — International Day of Persons with Disabilities",
+          "url": "https://www.unesco.org/days/international-day-persons-disabilities"
+        }
+      ]
+    },
+    "روز جهانی حقوق بشر": {
+      "fa": "روز حقوق بشر سالروز تصویب اعلامیه جهانی حقوق بشر است. این اعلامیه بر حقوق بنیادین و کرامت برابر همه انسان‌ها تأکید دارد.",
+      "en": "Human Rights Day marks the adoption of the Universal Declaration of Human Rights. The declaration affirms fundamental rights and equal human dignity.",
+      "sources": [
+        {
+          "title": "Human Rights Day",
+          "url": "https://www.un.org/en/observances/human-rights-day"
+        },
+        {
+          "title": "UNESCO — Human Rights Day",
+          "url": "https://www.unesco.org/days/human-rights"
+        }
+      ]
+    },
+    "روز جهانی کوهستان": {
+      "fa": "روز جهانی کوهستان به اهمیت کوه‌ها برای طبیعت و زندگی جوامع می‌پردازد. حفاظت از منابع کوهستانی و توجه به ساکنان این مناطق از موضوع‌های آن است.",
+      "en": "International Mountain Day recognizes mountains' importance for nature and communities. Protecting mountain resources and supporting their inhabitants are key themes.",
+      "sources": [
+        {
+          "title": "International Mountain Day l 11 December",
+          "url": "https://www.un.org/en/observances/mountain-day"
+        }
+      ]
+    },
+    "جشن کریسمس": {
+      "fa": "کریسمس در سنت مسیحی جشن زادروز عیسی است. گردهمایی خانواده، آیین‌های کلیسایی و هدیه‌دادن از رسم‌های رایج آن در بسیاری از جوامع‌اند.",
+      "en": "Christmas is the Christian celebration of Jesus's birth. Family gatherings, church services and gift-giving are common traditions in many communities.",
+      "sources": [
+        {
+          "title": "کریسمس - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%DA%A9%D8%B1%DB%8C%D8%B3%D9%85%D8%B3"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "جشن آغاز سال نو میلادی": {
+      "fa": "این جشن آغاز سال در تقویم میلادی را گرامی می‌دارد. در بسیاری از کشورها با دورهمی، آرزوهای سال نو و برنامه‌های عمومی همراه است.",
+      "en": "This celebration marks the beginning of the Gregorian year. Gatherings, good wishes and public festivities take place in many countries.",
+      "sources": [
+        {
+          "title": "New Year festival | Definition, History, Traditions, & Facts",
+          "url": "https://www.britannica.com/topic/New-Year-festival"
+        },
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "حمله به سفارت روسیه و قتل گریبایدوف سفیر روسیه تزاری در ایران": {
+      "fa": "این یادبود به حمله به سفارت روسیه در تهران در دوره قاجار اشاره دارد. الکساندر گریبایدوف و شماری از کارکنان و پناه‌گرفتگان سفارت در آن کشته شدند.",
+      "en": "This anniversary recalls the attack on Russia's embassy in Tehran during the Qajar era. Alexander Griboyedov, embassy staff and people sheltering there were killed.",
+      "sources": [
+        {
+          "title": "حمله به سفارت روسیه در تهران",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AD%D9%85%D9%84%D9%87_%D8%A8%D9%87_%D8%B3%D9%81%D8%A7%D8%B1%D8%AA_%D8%B1%D9%88%D8%B3%DB%8C%D9%87_%D8%AF%D8%B1_%D8%AA%D9%87%D8%B1%D8%A7%D9%86"
+        }
+      ]
+    },
+    "جشن ولنتاین": {
+      "fa": "ولنتاین در بسیاری از کشورها مناسبتی برای ابراز محبت است. هدیه‌دادن، فرستادن کارت و پیام‌های دوستانه یا عاشقانه از رسم‌های آن هستند.",
+      "en": "Valentine's Day is an occasion to express affection in many countries. Gifts, cards and messages of friendship or romantic love are common traditions.",
+      "sources": [
+        {
+          "title": "روز ولنتاین - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D9%88%D9%84%D9%86%D8%AA%D8%A7%DB%8C%D9%86"
+        }
+      ]
+    },
+    "روزجهانی زنان": {
+      "fa": "روز جهانی زنان دستاوردهای زنان را گرامی می‌دارد و بر برابری حقوق و فرصت‌ها تأکید دارد. این مناسبت به موانع مشارکت برابر زنان در جامعه می‌پردازد.",
+      "en": "International Women's Day celebrates women's achievements and calls for equal rights and opportunities. It draws attention to barriers to equal participation.",
+      "sources": [
+        {
+          "title": "روز جهانی زنان - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D8%AC%D9%87%D8%A7%D9%86%DB%8C_%D8%B2%D9%86%D8%A7%D9%86"
+        },
+        {
+          "title": "United Nations — International Women's Day",
+          "url": "https://www.un.org/en/observances/womens-day"
+        },
+        {
+          "title": "UNESCO — International Women's Day",
+          "url": "https://www.unesco.org/days/women"
+        }
+      ]
+    },
+    "روز جهانی عدد پی  π": {
+      "fa": "روز پی به عدد π، نسبت محیط دایره به قطر آن، اختصاص دارد. تاریخ ۱۴ مارس با رقم‌های آغازین این عدد، ۳٫۱۴، پیوند دارد.",
+      "en": "Pi Day celebrates π, the ratio of a circle's circumference to its diameter. March 14 corresponds to its opening digits, 3.14.",
+      "sources": [
+        {
+          "title": "Mathematics for a Better World, UNESCO marks International Day of",
+          "url": "https://www.unesco.org/en/articles/mathematics-better-world-unesco-marks-international-day-mathematics-14-march"
+        }
+      ]
+    },
+    "روز بزرگداشت دوستی": {
+      "fa": "این عنوان در برخی تقویم‌های فرهنگی برای گرامی‌داشت دوستی آمده است. خاستگاه تاریخی این نام‌گذاری در منابع بررسی‌شده روشن نیست.",
+      "en": "Some cultural calendars include this label to celebrate friendship. Its historical origin is not established by the sources reviewed.",
+      "sources": [
+        {
+          "title": "Tabdil — calendar label for friendship remembrance",
+          "url": "https://tabdil.app/time/calendar/dey/4-%D8%AF%DB%8C/"
+        }
+      ]
+    },
+    "روز جهانی گمرک": {
+      "fa": "در تقویم رسمی ایران، این مناسبت برای «روز جهانی گمرک» ثبت شده است.",
+      "en": "Iran's official calendar marks this occasion: Customs services and their work.",
+      "sources": [
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی آب": {
+      "fa": "در تقویم رسمی ایران، این مناسبت برای «روز جهانی آب» ثبت شده است.",
+      "en": "Iran's official calendar marks this occasion: World Water Day.",
+      "sources": [
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "United Nations — World Water Day",
+          "url": "https://www.un.org/en/observances/water-day"
+        },
+        {
+          "title": "UNESCO — World Water Day",
+          "url": "https://www.unesco.org/days/world-water"
+        }
+      ]
+    },
+    "روز جهانی کودک فلسطینی": {
+      "fa": "در تقویم رسمی ایران، این مناسبت برای «روز جهانی کودک فلسطینی» ثبت شده است.",
+      "en": "Iran's official calendar marks this occasion: Palestinian Children's Day.",
+      "sources": [
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی والدین": {
+      "fa": "در تقویم رسمی ایران، این مناسبت برای «روز جهانی والدین» ثبت شده است.",
+      "en": "Iran's official calendar marks this occasion: Parents and their role in family life.",
+      "sources": [
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "United Nations — Global Day of Parents",
+          "url": "https://www.un.org/en/observances/parents-day"
+        }
+      ]
+    },
+    "انفجار بمب اتمی آمریکا در هیروشیما با بیش از ۱۶۰هزار کشته و مجروح (۱۹۴۵ میلادی)": {
+      "fa": "در تقویم رسمی ایران، این مناسبت برای «انفجار بمب اتمی آمریکا در هیروشیما با بیش از ۱۶۰هزار کشته و مجروح» ثبت شده است.",
+      "en": "Iran's official calendar marks this occasion: Remembering the atomic bombing of Hiroshima.",
+      "sources": [
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی مسجد": {
+      "fa": "در تقویم رسمی ایران، این مناسبت برای «روز جهانی مسجد» ثبت شده است.",
+      "en": "Iran's official calendar marks this occasion: Mosques and their role in Muslim communities.",
+      "sources": [
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی دریانوردی": {
+      "fa": "در تقویم رسمی ایران، این مناسبت برای «روز جهانی دریانوردی» ثبت شده است.",
+      "en": "Iran's official calendar marks this occasion: Maritime services and their contribution.",
+      "sources": [
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "United Nations — World Maritime Day",
+          "url": "https://www.un.org/en/observances/maritime-day"
+        }
+      ]
+    },
+    "روز جهانی علم در خدمت صلح و توسعه": {
+      "fa": "در تقویم رسمی ایران، این مناسبت برای «روز جهانی علم در خدمت صلح و توسعه» ثبت شده است.",
+      "en": "Iran's official calendar marks this occasion: Science for peace and development.",
+      "sources": [
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        },
+        {
+          "title": "United Nations — World Science Day for Peace and Development",
+          "url": "https://www.un.org/en/observances/world-science-day"
+        },
+        {
+          "title": "UNESCO — World Science Day for Peace and Development",
+          "url": "https://www.unesco.org/days/science-peace-development"
+        }
+      ]
+    },
+    "روز جهانی هواپیمایی": {
+      "fa": "در تقویم رسمی ایران، این مناسبت برای «روز جهانی هواپیمایی» ثبت شده است.",
+      "en": "Iran's official calendar marks this occasion: Civil aviation and its contribution.",
+      "sources": [
+        {
+          "title": "Iranian calendar 1405 — CC0 transcription",
+          "url": "https://github.com/persian-calendar/events/blob/503bb203ac50a0ca79f36840ef74e1eee7eabb1d/events.json"
+        }
+      ]
+    },
+    "روز جهانی خط بریل": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی خط بریل» آمده است.",
+      "en": "This officially listed observance focuses on: World Braille Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Braille Day",
+          "url": "https://www.un.org/en/observances/braille-day"
+        }
+      ]
+    },
+    "روز جهانی آموزش": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آموزش» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Education.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Education",
+          "url": "https://www.un.org/en/observances/education-day"
+        },
+        {
+          "title": "UNESCO — International Day of Education",
+          "url": "https://www.unesco.org/days/education"
+        }
+      ]
+    },
+    "روز جهانی انرژی پاک": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی انرژی پاک» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Clean Energy.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Clean Energy",
+          "url": "https://www.un.org/en/observances/clean-energy-day"
+        }
+      ]
+    },
+    "روز جهانی یادبود قربانیان هولوکاست": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یادبود قربانیان هولوکاست» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Commemoration in Memory of the Victims of the Holocaust.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Commemoration in Memory of the Victims of the Holocaust",
+          "url": "https://www.un.org/en/observances/commemoration-holocaust-victims-day"
+        },
+        {
+          "title": "UNESCO — International Day of Commemoration in Memory of the Victims of the Holocaust",
+          "url": "https://www.unesco.org/days/holocaust-remembrance"
+        }
+      ]
+    },
+    "روز جهانی همزیستی مسالمت‌آمیز": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی همزیستی مسالمت‌آمیز» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Peaceful Coexistence.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Peaceful Coexistence",
+          "url": "https://www.un.org/en/observances/peaceful-coexistence-day"
+        }
+      ]
+    },
+    "آغاز هفته جهانی هماهنگی میان ادیان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «آغاز هفته جهانی هماهنگی میان ادیان» آمده است.",
+      "en": "This officially listed observance focuses on: World Interfaith Harmony Week, 1-7 February.",
+      "sources": [
+        {
+          "title": "United Nations — World Interfaith Harmony Week, 1-7 February",
+          "url": "https://www.un.org/en/observances/interfaith-harmony-week"
+        }
+      ]
+    },
+    "روز جهانی تالاب‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی تالاب‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: World Wetlands Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Wetlands Day",
+          "url": "https://www.un.org/en/observances/world-wetlands-day"
+        }
+      ]
+    },
+    "روز جهانی برادری انسانی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی برادری انسانی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Human Fraternity.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Human Fraternity",
+          "url": "https://www.un.org/en/observances/human-fraternity"
+        }
+      ]
+    },
+    "روز جهانی منع ناقص‌سازی اندام تناسلی زنان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی منع ناقص‌سازی اندام تناسلی زنان» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Zero Tolerance to Female Genital Mutilation.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Zero Tolerance to Female Genital Mutilation",
+          "url": "https://www.un.org/en/observances/female-genital-mutilation-day"
+        }
+      ]
+    },
+    "روز جهانی حبوبات": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی حبوبات» آمده است.",
+      "en": "This officially listed observance focuses on: World Pulses Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Pulses Day",
+          "url": "https://www.fao.org/world-pulses-day/en"
+        }
+      ]
+    },
+    "روز جهانی پلنگ عربی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پلنگ عربی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of the Arabian Leopard.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of the Arabian Leopard",
+          "url": "https://www.un.org/en/observances/arabian-leopard-day"
+        }
+      ]
+    },
+    "روز جهانی زنان و دختران در علم": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زنان و دختران در علم» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Women and Girls in Science.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Women and Girls in Science",
+          "url": "https://www.un.org/en/observances/women-and-girls-in-science-day/"
+        },
+        {
+          "title": "UNESCO — International Day of Women and Girls in Science",
+          "url": "https://www.unesco.org/days/women-girls-science"
+        }
+      ]
+    },
+    "روز جهانی پیشگیری از افراط‌گرایی خشونت‌آمیز منجر به تروریسم": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پیشگیری از افراط‌گرایی خشونت‌آمیز منجر به تروریسم» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Prevention of Violent Extremism as and when Conducive to Terrorism.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Prevention of Violent Extremism as and when Conducive to Terrorism",
+          "url": "https://www.un.org/en/observances/prevention-extremism-when-conducive-terrorism-day"
+        }
+      ]
+    },
+    "روز جهانی رادیو": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی رادیو» آمده است.",
+      "en": "This officially listed observance focuses on: World Radio Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Radio Day",
+          "url": "https://www.un.org/en/observances/radio-day"
+        },
+        {
+          "title": "UNESCO — World Radio Day",
+          "url": "https://www.unesco.org/days/world-radio"
+        }
+      ]
+    },
+    "روز جهانی تاب‌آوری گردشگری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی تاب‌آوری گردشگری» آمده است.",
+      "en": "This officially listed observance focuses on: Global Tourism Resilience Day.",
+      "sources": [
+        {
+          "title": "United Nations — Global Tourism Resilience Day",
+          "url": "https://www.un.org/en/observances/tourism-resilience-day"
+        }
+      ]
+    },
+    "روز جهانی عدالت اجتماعی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی عدالت اجتماعی» آمده است.",
+      "en": "This officially listed observance focuses on: World Day of Social Justice.",
+      "sources": [
+        {
+          "title": "United Nations — World Day of Social Justice",
+          "url": "https://www.un.org/en/observances/social-justice-day"
+        }
+      ]
+    },
+    "روز جهانی زبان مادری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زبان مادری» آمده است.",
+      "en": "This officially listed observance focuses on: International Mother Language Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Mother Language Day",
+          "url": "https://www.un.org/en/observances/mother-language-day"
+        },
+        {
+          "title": "UNESCO — International Mother Language Day",
+          "url": "https://www.unesco.org/days/mother-language"
+        }
+      ]
+    },
+    "روز جهانی رفع تبعیض": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی رفع تبعیض» آمده است.",
+      "en": "This officially listed observance focuses on: Zero Discrimination Day.",
+      "sources": [
+        {
+          "title": "United Nations — Zero Discrimination Day",
+          "url": "https://www.unaids.org/en/zero-discrimination-day"
+        }
+      ]
+    },
+    "روز جهانی علفزارهای دریایی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی علفزارهای دریایی» آمده است.",
+      "en": "This officially listed observance focuses on: World Seagrass Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Seagrass Day",
+          "url": "https://www.un.org/en/observances/seagrass-day"
+        }
+      ]
+    },
+    "روز جهانی حیات وحش": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی حیات وحش» آمده است.",
+      "en": "This officially listed observance focuses on: World Wildlife Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Wildlife Day",
+          "url": "https://www.un.org/en/observances/world-wildlife-day"
+        }
+      ]
+    },
+    "روز جهانی آگاهی از خلع سلاح و منع گسترش تسلیحات": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آگاهی از خلع سلاح و منع گسترش تسلیحات» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Disarmament and Non-Proliferation Awareness.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Disarmament and Non-Proliferation Awareness",
+          "url": "https://www.un.org/en/observances/disarmament-non-proliferation-awareness-day"
+        }
+      ]
+    },
+    "روز جهانی زنان قاضی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زنان قاضی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Women Judges.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Women Judges",
+          "url": "https://www.un.org/en/observances/women-judges-day"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با اسلام‌هراسی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مبارزه با اسلام‌هراسی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day to Combat Islamophobia.",
+      "sources": [
+        {
+          "title": "United Nations — International Day to Combat Islamophobia",
+          "url": "https://www.un.org/en/observances/anti-islamophobia-day"
+        }
+      ]
+    },
+    "روز زبان فرانسوی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز زبان فرانسوی» آمده است.",
+      "en": "This officially listed observance focuses on: French Language Day.",
+      "sources": [
+        {
+          "title": "United Nations — French Language Day",
+          "url": "https://www.un.org/fr/observances/french-language-day/"
+        }
+      ]
+    },
+    "روز جهانی رفع تبعیض نژادی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی رفع تبعیض نژادی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Elimination of Racial Discrimination.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Elimination of Racial Discrimination",
+          "url": "https://www.un.org/en/observances/end-racism-day"
+        },
+        {
+          "title": "UNESCO — International Day for the Elimination of Racial Discrimination",
+          "url": "https://www.unesco.org/days/racial-discrimination-elimination"
+        }
+      ]
+    },
+    "روز جهانی شعر": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی شعر» آمده است.",
+      "en": "This officially listed observance focuses on: World Poetry Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Poetry Day",
+          "url": "https://www.unesco.org/en/days/poetry"
+        },
+        {
+          "title": "UNESCO — World Poetry Day",
+          "url": "https://www.unesco.org/days/poetry"
+        }
+      ]
+    },
+    "روز جهانی سندرم داون": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی سندرم داون» آمده است.",
+      "en": "This officially listed observance focuses on: World Down Syndrome Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Down Syndrome Day",
+          "url": "https://www.un.org/en/observances/down-syndrome-day"
+        }
+      ]
+    },
+    "آغاز هفته همبستگی با ملت‌های مبارز با نژادپرستی و تبعیض نژادی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «آغاز هفته همبستگی با ملت‌های مبارز با نژادپرستی و تبعیض نژادی» آمده است.",
+      "en": "This officially listed observance focuses on: Week of Solidarity with the Peoples Struggling against Racism and Racial Discrimination, 21-27 March.",
+      "sources": [
+        {
+          "title": "United Nations — Week of Solidarity with the Peoples Struggling against Racism and Racial Discrimination, 21-27 March",
+          "url": "https://www.un.org/en/observances/list-days-weeks"
+        }
+      ]
+    },
+    "روز جهانی یخچال‌های طبیعی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یخچال‌های طبیعی» آمده است.",
+      "en": "This officially listed observance focuses on: World Day for Glaciers.",
+      "sources": [
+        {
+          "title": "United Nations — World Day for Glaciers",
+          "url": "https://www.un.org/en/observances/world-glaciers-day"
+        },
+        {
+          "title": "UNESCO — World Day for Glaciers",
+          "url": "https://www.unesco.org/days/world-glaciers"
+        }
+      ]
+    },
+    "روز جهانی جنگل‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی جنگل‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Forests.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Forests",
+          "url": "https://www.fao.org/international-day-of-forests/en"
+        }
+      ]
+    },
+    "روز جهانی سل": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی سل» آمده است.",
+      "en": "This officially listed observance focuses on: World Tuberculosis Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Tuberculosis Day",
+          "url": "https://www.who.int/campaigns/world-tb-day/"
+        }
+      ]
+    },
+    "روز جهانی حق دانستن حقیقت درباره نقض فاحش حقوق بشر و کرامت قربانیان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی حق دانستن حقیقت درباره نقض فاحش حقوق بشر و کرامت قربانیان» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Right to the Truth concerning Gross Human Rights Violations and for the Dignity of Victims.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Right to the Truth concerning Gross Human Rights Violations and for the Dignity of Victims",
+          "url": "https://www.un.org/en/observances/right-to-truth-day"
+        }
+      ]
+    },
+    "روز جهانی یادبود قربانیان برده‌داری و تجارت برده در اقیانوس اطلس": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یادبود قربانیان برده‌داری و تجارت برده در اقیانوس اطلس» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Remembrance of the Victims of Slavery and the Transatlantic Slave Trade.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Remembrance of the Victims of Slavery and the Transatlantic Slave Trade",
+          "url": "https://www.un.org/en/observances/transatlantic-slave-trade"
+        }
+      ]
+    },
+    "روز جهانی همبستگی با کارکنان بازداشت‌شده و ناپدیدشده": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی همبستگی با کارکنان بازداشت‌شده و ناپدیدشده» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Solidarity with Detained and Missing Staff Members.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Solidarity with Detained and Missing Staff Members",
+          "url": "https://www.un.org/en/observances/detained-staff-day"
+        }
+      ]
+    },
+    "روز جهانی پسماند صفر": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پسماند صفر» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Zero Waste.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Zero Waste",
+          "url": "https://www.un.org/en/observances/zero-waste-day"
+        }
+      ]
+    },
+    "روز جهانی آگاهی از اوتیسم": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آگاهی از اوتیسم» آمده است.",
+      "en": "This officially listed observance focuses on: World Autism Awareness Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Autism Awareness Day",
+          "url": "https://www.un.org/en/observances/autism-day"
+        }
+      ]
+    },
+    "روز جهانی آگاهی از مین و کمک به اقدام علیه مین": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آگاهی از مین و کمک به اقدام علیه مین» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Mine Awareness and Assistance in Mine Action.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Mine Awareness and Assistance in Mine Action",
+          "url": "https://www.un.org/en/observances/mine-awareness-day"
+        }
+      ]
+    },
+    "روز جهانی وجدان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی وجدان» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Conscience.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Conscience",
+          "url": "https://www.un.org/en/observances/conscience-day"
+        },
+        {
+          "title": "UNESCO — International Day of Conscience",
+          "url": "https://www.unesco.org/days/conscience-day"
+        }
+      ]
+    },
+    "روز جهانی ورزش برای توسعه و صلح": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی ورزش برای توسعه و صلح» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Sport for Development and Peace.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Sport for Development and Peace",
+          "url": "https://www.un.org/en/observances/sport-day"
+        },
+        {
+          "title": "UNESCO — International Day of Sport for Development and Peace",
+          "url": "https://www.unesco.org/days/sport-development-and-peace"
+        }
+      ]
+    },
+    "روز جهانی تأمل درباره نسل‌کشی توتسی‌ها در رواندا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی تأمل درباره نسل‌کشی توتسی‌ها در رواندا» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Reflection on the 1994 Genocide against the Tutsi in Rwanda.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Reflection on the 1994 Genocide against the Tutsi in Rwanda",
+          "url": "https://www.un.org/en/preventgenocide/rwanda/commemoration/annualcommemoration.shtml"
+        },
+        {
+          "title": "UNESCO — International Day of Reflection on the 1994 Genocide against the Tutsi in Rwanda",
+          "url": "https://www.unesco.org/days/tutsi-genocide"
+        }
+      ]
+    },
+    "روز جهانی پرواز فضایی انسان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پرواز فضایی انسان» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Human Space Flight.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Human Space Flight",
+          "url": "https://www.un.org/en/observances/human-spaceflight-day"
+        }
+      ]
+    },
+    "روز جهانی بیماری شاگاس": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی بیماری شاگاس» آمده است.",
+      "en": "This officially listed observance focuses on: World Chagas Disease Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Chagas Disease Day",
+          "url": "https://www.who.int/campaigns/world-chagas-disease-day"
+        }
+      ]
+    },
+    "روز جهانی بهزیستی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی بهزیستی» آمده است.",
+      "en": "This officially listed observance focuses on: International Wellness Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Wellness Day",
+          "url": "https://www.un.org/en/observances/wellness-day"
+        }
+      ]
+    },
+    "روز زبان چینی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز زبان چینی» آمده است.",
+      "en": "This officially listed observance focuses on: Chinese Language Day.",
+      "sources": [
+        {
+          "title": "United Nations — Chinese Language Day",
+          "url": "https://www.un.org/zh/observances/chinese-language-day"
+        }
+      ]
+    },
+    "روز جهانی خلاقیت و نوآوری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی خلاقیت و نوآوری» آمده است.",
+      "en": "This officially listed observance focuses on: World Creativity and Innovation Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Creativity and Innovation Day",
+          "url": "https://www.un.org/en/observances/creativity-and-innovation-day"
+        }
+      ]
+    },
+    "روز جهانی زمین مادر": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زمین مادر» آمده است.",
+      "en": "This officially listed observance focuses on: International Mother Earth Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Mother Earth Day",
+          "url": "https://www.un.org/en/observances/earth-day"
+        }
+      ]
+    },
+    "روز جهانی سبزسازی زمین": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی سبزسازی زمین» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Greening the Planet.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Greening the Planet",
+          "url": "https://www.un.org/en/observances/list-days-weeks"
+        }
+      ]
+    },
+    "روز جهانی دختران در فناوری اطلاعات و ارتباطات": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی دختران در فناوری اطلاعات و ارتباطات» آمده است.",
+      "en": "This officially listed observance focuses on: International Girls in ICT Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Girls in ICT Day",
+          "url": "https://www.itu.int/women-and-girls/girls-in-ict/"
+        }
+      ]
+    },
+    "روز جهانی کتاب و حق مؤلف": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی کتاب و حق مؤلف» آمده است.",
+      "en": "This officially listed observance focuses on: World Book and Copyright Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Book and Copyright Day",
+          "url": "https://www.unesco.org/en/days/world-book-and-copyright"
+        },
+        {
+          "title": "UNESCO — World Book and Copyright Day",
+          "url": "https://www.unesco.org/days/world-book-and-copyright"
+        }
+      ]
+    },
+    "روز زبان انگلیسی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز زبان انگلیسی» آمده است.",
+      "en": "This officially listed observance focuses on: English Language Day.",
+      "sources": [
+        {
+          "title": "United Nations — English Language Day",
+          "url": "https://www.un.org/en/observances/english-language-day"
+        }
+      ]
+    },
+    "روز زبان اسپانیایی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز زبان اسپانیایی» آمده است.",
+      "en": "This officially listed observance focuses on: Spanish Language Day.",
+      "sources": [
+        {
+          "title": "United Nations — Spanish Language Day",
+          "url": "https://www.un.org/es/observances/spanish-language-day"
+        }
+      ]
+    },
+    "روز جهانی چندجانبه‌گرایی و دیپلماسی برای صلح": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی چندجانبه‌گرایی و دیپلماسی برای صلح» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Multilateralism and Diplomacy for Peace.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Multilateralism and Diplomacy for Peace",
+          "url": "https://www.un.org/en/observances/Multilateralism-for-Peace-day"
+        }
+      ]
+    },
+    "آغاز هفته جهانی ایمن‌سازی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «آغاز هفته جهانی ایمن‌سازی» آمده است.",
+      "en": "This officially listed observance focuses on: World Immunization Week, 24-30 April.",
+      "sources": [
+        {
+          "title": "United Nations — World Immunization Week, 24-30 April",
+          "url": "https://www.who.int/campaigns/world-immunization-week/"
+        }
+      ]
+    },
+    "روز جهانی نمایندگان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی نمایندگان» آمده است.",
+      "en": "This officially listed observance focuses on: International Delegate’s Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Delegate’s Day",
+          "url": "https://www.un.org/en/observances/delegates-day"
+        }
+      ]
+    },
+    "روز جهانی مالاریا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مالاریا» آمده است.",
+      "en": "This officially listed observance focuses on: World Malaria Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Malaria Day",
+          "url": "https://www.who.int/campaigns/world-malaria-day/world-malaria-day-2021"
+        }
+      ]
+    },
+    "روز جهانی یادبود فاجعه چرنوبیل": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یادبود فاجعه چرنوبیل» آمده است.",
+      "en": "This officially listed observance focuses on: International Chernobyl Disaster Remembrance Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Chernobyl Disaster Remembrance Day",
+          "url": "https://www.un.org/en/observances/chernobyl-remembrance-day"
+        }
+      ]
+    },
+    "روز جهانی مالکیت فکری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مالکیت فکری» آمده است.",
+      "en": "This officially listed observance focuses on: World Intellectual Property Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Intellectual Property Day",
+          "url": "https://www.wipo.int/ip-outreach/en/ipday/"
+        }
+      ]
+    },
+    "روز جهانی ایمنی و سلامت در کار": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی ایمنی و سلامت در کار» آمده است.",
+      "en": "This officially listed observance focuses on: World Day for Safety and Health at Work.",
+      "sources": [
+        {
+          "title": "United Nations — World Day for Safety and Health at Work",
+          "url": "https://www.un.org/en/observances/work-safety-day"
+        }
+      ]
+    },
+    "روز جهانی یادبود قربانیان زمین‌لرزه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یادبود قربانیان زمین‌لرزه» آمده است.",
+      "en": "This officially listed observance focuses on: International Day in Memory of the Victims of Earthquakes.",
+      "sources": [
+        {
+          "title": "United Nations — International Day in Memory of the Victims of Earthquakes",
+          "url": "https://www.un.org/en/observances/earthquake-victims-day"
+        }
+      ]
+    },
+    "روز جهانی موسیقی جاز": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی موسیقی جاز» آمده است.",
+      "en": "This officially listed observance focuses on: International Jazz Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Jazz Day",
+          "url": "https://www.un.org/en/observances/jazz-day"
+        },
+        {
+          "title": "UNESCO — International Jazz Day",
+          "url": "https://www.unesco.org/international-jazz-day"
+        }
+      ]
+    },
+    "روز وساک؛ جشن ماه کامل در سنت بودایی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز وساک؛ جشن ماه کامل در سنت بودایی» آمده است.",
+      "en": "This officially listed observance focuses on: Vesak, the Day of the Full Moon.",
+      "sources": [
+        {
+          "title": "United Nations — Vesak, the Day of the Full Moon",
+          "url": "https://www.un.org/en/observances/vesak-day"
+        }
+      ]
+    },
+    "روز جهانی ماهی تن": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی ماهی تن» آمده است.",
+      "en": "This officially listed observance focuses on: World Tuna Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Tuna Day",
+          "url": "https://www.un.org/en/observances/tuna-day"
+        }
+      ]
+    },
+    "روز جهانی آزادی مطبوعات": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آزادی مطبوعات» آمده است.",
+      "en": "This officially listed observance focuses on: World Press Freedom Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Press Freedom Day",
+          "url": "https://www.un.org/en/observances/press-freedom-day"
+        },
+        {
+          "title": "UNESCO — World Press Freedom Day",
+          "url": "https://www.unesco.org/days/press-freedom"
+        }
+      ]
+    },
+    "روز جهانی زبان پرتغالی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زبان پرتغالی» آمده است.",
+      "en": "This officially listed observance focuses on: World Portuguese Language Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Portuguese Language Day",
+          "url": "https://www.unesco.org/en/days/portuguese-language"
+        },
+        {
+          "title": "UNESCO — World Portuguese Language Day",
+          "url": "https://www.unesco.org/days/portuguese-language"
+        }
+      ]
+    },
+    "روزهای یادبود و آشتی برای جان‌باختگان جنگ جهانی دوم": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روزهای یادبود و آشتی برای جان‌باختگان جنگ جهانی دوم» آمده است.",
+      "en": "This officially listed observance focuses on: Time of Remembrance and Reconciliation for Those Who Lost Their Lives During the Second World War.",
+      "sources": [
+        {
+          "title": "United Nations — Time of Remembrance and Reconciliation for Those Who Lost Their Lives During the Second World War",
+          "url": "https://www.un.org/en/observances/second-world-war-remembrance-days"
+        }
+      ]
+    },
+    "روز جهانی پرندگان مهاجر": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پرندگان مهاجر» آمده است.",
+      "en": "This officially listed observance focuses on: World Migratory Bird Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Migratory Bird Day",
+          "url": "https://www.worldmigratorybirdday.org/"
+        }
+      ]
+    },
+    "روز جهانی درخت آرگان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی درخت آرگان» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Argania.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Argania",
+          "url": "https://www.un.org/en/observances/argania-day"
+        }
+      ]
+    },
+    "روز جهانی سلامت گیاهان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی سلامت گیاهان» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Plant Health.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Plant Health",
+          "url": "https://www.fao.org/plant-health-day/en"
+        }
+      ]
+    },
+    "روز جهانی خانواده": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی خانواده» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Families.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Families",
+          "url": "https://www.un.org/en/observances/international-day-of-families"
+        }
+      ]
+    },
+    "روز جهانی زندگی در صلح": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زندگی در صلح» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Living Together in Peace.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Living Together in Peace",
+          "url": "https://www.un.org/en/observances/living-in-peace-day"
+        },
+        {
+          "title": "UNESCO — International Day of Living Together in Peace",
+          "url": "https://www.unesco.org/days/living-together-peace"
+        }
+      ]
+    },
+    "روز جهانی نور": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی نور» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Light.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Light",
+          "url": "https://www.unesco.org/en/days/light"
+        },
+        {
+          "title": "UNESCO — International Day of Light",
+          "url": "https://www.unesco.org/days/light"
+        }
+      ]
+    },
+    "روز جهانی ارتباطات و جامعه اطلاعاتی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی ارتباطات و جامعه اطلاعاتی» آمده است.",
+      "en": "This officially listed observance focuses on: World Telecommunication and Information Society Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Telecommunication and Information Society Day",
+          "url": "https://www.un.org/en/observances/telecommunication-day"
+        }
+      ]
+    },
+    "روز جهانی بازی جوانمردانه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی بازی جوانمردانه» آمده است.",
+      "en": "This officially listed observance focuses on: World Fair Play Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Fair Play Day",
+          "url": "https://www.un.org/en/observances/fair-play-day"
+        }
+      ]
+    },
+    "روز جهانی زنبور عسل": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زنبور عسل» آمده است.",
+      "en": "This officially listed observance focuses on: World Bee Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Bee Day",
+          "url": "https://www.fao.org/world-bee-day/en"
+        }
+      ]
+    },
+    "روز جهانی چای": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی چای» آمده است.",
+      "en": "This officially listed observance focuses on: International Tea Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Tea Day",
+          "url": "https://www.fao.org/international-tea-day/en"
+        }
+      ]
+    },
+    "روز جهانی تنوع فرهنگی برای گفت‌وگو و توسعه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی تنوع فرهنگی برای گفت‌وگو و توسعه» آمده است.",
+      "en": "This officially listed observance focuses on: World Day for Cultural Diversity for Dialogue and Development.",
+      "sources": [
+        {
+          "title": "United Nations — World Day for Cultural Diversity for Dialogue and Development",
+          "url": "https://www.un.org/en/observances/cultural-diversity-day"
+        },
+        {
+          "title": "UNESCO — World Day for Cultural Diversity for Dialogue and Development",
+          "url": "https://www.unesco.org/days/cultural-diversity-dialogue-development"
+        }
+      ]
+    },
+    "روز جهانی تنوع زیستی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی تنوع زیستی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Biological Diversity.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Biological Diversity",
+          "url": "https://www.un.org/en/observances/biological-diversity-day"
+        },
+        {
+          "title": "UNESCO — International Day for Biological Diversity",
+          "url": "https://www.unesco.org/days/biological-diversity"
+        }
+      ]
+    },
+    "روز جهانی پایان دادن به فیستول زایمانی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پایان دادن به فیستول زایمانی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day to End Obstetric Fistula.",
+      "sources": [
+        {
+          "title": "United Nations — International Day to End Obstetric Fistula",
+          "url": "https://www.un.org/en/observances/end-fistula-day"
+        }
+      ]
+    },
+    "روز جهانی مارخور": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مارخور» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of the Markhor.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of the Markhor",
+          "url": "https://www.un.org/en/observances/markhor-day"
+        }
+      ]
+    },
+    "آغاز هفته همبستگی با مردم سرزمین‌های غیرخودگردان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «آغاز هفته همبستگی با مردم سرزمین‌های غیرخودگردان» آمده است.",
+      "en": "This officially listed observance focuses on: Week of Solidarity with the Peoples of Non-Self-Governing Territories, 25-31 May.",
+      "sources": [
+        {
+          "title": "United Nations — Week of Solidarity with the Peoples of Non-Self-Governing Territories, 25-31 May",
+          "url": "https://www.un.org/en/observances/non-self-governing-week"
+        }
+      ]
+    },
+    "روز جهانی فوتبال": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی فوتبال» آمده است.",
+      "en": "This officially listed observance focuses on: World Football Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Football Day",
+          "url": "https://www.un.org/en/observances/football-day"
+        }
+      ]
+    },
+    "روز جهانی صلح‌بانان سازمان ملل": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی صلح‌بانان سازمان ملل» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of UN Peacekeepers.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of UN Peacekeepers",
+          "url": "https://www.un.org/en/observances/peacekeepers-day"
+        }
+      ]
+    },
+    "روز جهانی سیب‌زمینی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی سیب‌زمینی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Potato.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Potato",
+          "url": "https://www.fao.org/international-potato-day/en"
+        }
+      ]
+    },
+    "روز جهانی دوچرخه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی دوچرخه» آمده است.",
+      "en": "This officially listed observance focuses on: World Bicycle Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Bicycle Day",
+          "url": "https://www.un.org/en/observances/bicycle-day"
+        }
+      ]
+    },
+    "روز جهانی کودکان بی‌گناه قربانی تجاوز": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی کودکان بی‌گناه قربانی تجاوز» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Innocent Children Victims of Aggression.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Innocent Children Victims of Aggression",
+          "url": "https://www.un.org/en/observances/child-victim-day"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با صید غیرقانونی، گزارش‌نشده و غیرمجاز": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مبارزه با صید غیرقانونی، گزارش‌نشده و غیرمجاز» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Fight against Illegal, Unreported and Unregulated Fishing.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Fight against Illegal, Unreported and Unregulated Fishing",
+          "url": "https://www.un.org/en/observances/end-illegal-fishing-day"
+        }
+      ]
+    },
+    "روز زبان روسی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز زبان روسی» آمده است.",
+      "en": "This officially listed observance focuses on: Russian Language Day.",
+      "sources": [
+        {
+          "title": "United Nations — Russian Language Day",
+          "url": "https://www.un.org/en/observances/russian-language-day"
+        }
+      ]
+    },
+    "روز جهانی ایمنی غذا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی ایمنی غذا» آمده است.",
+      "en": "This officially listed observance focuses on: World Food Safety Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Food Safety Day",
+          "url": "https://www.un.org/en/observances/food-safety-day"
+        }
+      ]
+    },
+    "روز جهانی اقیانوس‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی اقیانوس‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: World Oceans Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Oceans Day",
+          "url": "https://www.un.org/en/observances/oceans-day"
+        },
+        {
+          "title": "UNESCO — World Oceans Day",
+          "url": "https://www.unesco.org/days/oceans"
+        }
+      ]
+    },
+    "روز جهانی گفت‌وگوی تمدن‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی گفت‌وگوی تمدن‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Dialogue among Civilizations.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Dialogue among Civilizations",
+          "url": "https://www.un.org/en/observances/international-day-for-dialogue-among-civilizations"
+        }
+      ]
+    },
+    "روز جهانی بازی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی بازی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Play.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Play",
+          "url": "https://www.un.org/en/observances/international-day-of-play"
+        }
+      ]
+    },
+    "روز جهانی آگاهی از آلبینیسم": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آگاهی از آلبینیسم» آمده است.",
+      "en": "This officially listed observance focuses on: International Albinism Awareness Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Albinism Awareness Day",
+          "url": "https://www.un.org/en/observances/albinism-day"
+        }
+      ]
+    },
+    "روز جهانی آگاهی از سالمندآزاری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آگاهی از سالمندآزاری» آمده است.",
+      "en": "This officially listed observance focuses on: World Elder Abuse Awareness Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Elder Abuse Awareness Day",
+          "url": "https://www.un.org/en/observances/elder-abuse-awareness-day"
+        }
+      ]
+    },
+    "روز جهانی حواله‌های خانوادگی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی حواله‌های خانوادگی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Family Remittances.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Family Remittances",
+          "url": "https://www.un.org/en/observances/remittances-day"
+        }
+      ]
+    },
+    "روز جهانی خوراک‌شناسی پایدار": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی خوراک‌شناسی پایدار» آمده است.",
+      "en": "This officially listed observance focuses on: Sustainable Gastronomy Day.",
+      "sources": [
+        {
+          "title": "United Nations — Sustainable Gastronomy Day",
+          "url": "https://www.fao.org/sustainable-gastronomy-day/en"
+        }
+      ]
+    },
+    "روز جهانی مقابله با نفرت‌پراکنی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مقابله با نفرت‌پراکنی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Countering Hate Speech.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Countering Hate Speech",
+          "url": "https://www.un.org/en/observances/countering-hate-speech"
+        }
+      ]
+    },
+    "روز جهانی رفع خشونت جنسی در منازعات": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی رفع خشونت جنسی در منازعات» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Elimination of Sexual Violence in Conflict.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Elimination of Sexual Violence in Conflict",
+          "url": "https://www.un.org/en/observances/end-sexual-violence-in-conflict-day"
+        }
+      ]
+    },
+    "روز جهانی پناهندگان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پناهندگان» آمده است.",
+      "en": "This officially listed observance focuses on: World Refugee Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Refugee Day",
+          "url": "https://www.un.org/en/observances/refugee-day"
+        }
+      ]
+    },
+    "روز جهانی یوگا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یوگا» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Yoga.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Yoga",
+          "url": "https://www.un.org/en/observances/yoga-day"
+        }
+      ]
+    },
+    "روز جهانی گرامی‌داشت انقلاب تابستانی و زمستانی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی گرامی‌داشت انقلاب تابستانی و زمستانی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of the Celebration of the Solstice.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of the Celebration of the Solstice",
+          "url": "https://www.un.org/en/observances/solstice-day"
+        }
+      ]
+    },
+    "روز خدمات عمومی سازمان ملل": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز خدمات عمومی سازمان ملل» آمده است.",
+      "en": "This officially listed observance focuses on: United Nations Public Service Day.",
+      "sources": [
+        {
+          "title": "United Nations — United Nations Public Service Day",
+          "url": "https://www.un.org/en/observances/public-service-day"
+        }
+      ]
+    },
+    "روز جهانی زنان بیوه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زنان بیوه» آمده است.",
+      "en": "This officially listed observance focuses on: International Widows' Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Widows' Day",
+          "url": "https://www.un.org/en/observances/widows-day"
+        }
+      ]
+    },
+    "روز جهانی زنان در دیپلماسی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زنان در دیپلماسی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Women in Diplomacy.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Women in Diplomacy",
+          "url": "https://www.un.org/en/observances/women-in-diplomacy-day"
+        }
+      ]
+    },
+    "روز جهانی دریانورد": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی دریانورد» آمده است.",
+      "en": "This officially listed observance focuses on: Day of the Seafarer.",
+      "sources": [
+        {
+          "title": "United Nations — Day of the Seafarer",
+          "url": "https://www.imo.org/en/About/Events/Pages/Day-of-the-Seafarer-2025.aspx"
+        }
+      ]
+    },
+    "روز جهانی حمایت از قربانیان شکنجه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی حمایت از قربانیان شکنجه» آمده است.",
+      "en": "This officially listed observance focuses on: United Nations International Day in Support of Victims of Torture.",
+      "sources": [
+        {
+          "title": "United Nations — United Nations International Day in Support of Victims of Torture",
+          "url": "https://www.un.org/en/observances/torture-victims-day"
+        }
+      ]
+    },
+    "روز بنگاه‌های خرد، کوچک و متوسط": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز بنگاه‌های خرد، کوچک و متوسط» آمده است.",
+      "en": "This officially listed observance focuses on: Micro-, Small and Medium-sized Enterprises Day.",
+      "sources": [
+        {
+          "title": "United Nations — Micro-, Small and Medium-sized Enterprises Day",
+          "url": "https://www.un.org/en/observances/micro-small-medium-businesses-day"
+        }
+      ]
+    },
+    "روز جهانی نابینایی و ناشنوایی هم‌زمان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی نابینایی و ناشنوایی هم‌زمان» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Deafblindness.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Deafblindness",
+          "url": "https://www.un.org/en/observances/deafblindness-day"
+        }
+      ]
+    },
+    "روز جهانی مناطق گرمسیری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مناطق گرمسیری» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of the Tropics.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of the Tropics",
+          "url": "https://www.un.org/en/observances/tropics-day"
+        }
+      ]
+    },
+    "روز جهانی سیارک‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی سیارک‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: International Asteroid Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Asteroid Day",
+          "url": "https://www.un.org/en/observances/asteroid-day"
+        }
+      ]
+    },
+    "روز جهانی پارلمان‌گرایی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پارلمان‌گرایی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Parliamentarism.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Parliamentarism",
+          "url": "https://www.un.org/en/observances/parliamentarism-day"
+        }
+      ]
+    },
+    "روز جهانی تعاونی‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی تعاونی‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Cooperatives.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Cooperatives",
+          "url": "https://www.un.org/en/observances/cooperatives-day"
+        }
+      ]
+    },
+    "روز جهانی توسعه روستایی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی توسعه روستایی» آمده است.",
+      "en": "This officially listed observance focuses on: World Rural Development Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Rural Development Day",
+          "url": "https://www.un.org/en/observances/rural-development-day"
+        }
+      ]
+    },
+    "روز جهانی زبان سواحیلی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زبان سواحیلی» آمده است.",
+      "en": "This officially listed observance focuses on: World Kiswahili Language Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Kiswahili Language Day",
+          "url": "https://www.un.org/en/observances/kiswahili-day"
+        },
+        {
+          "title": "UNESCO — Kiswahili Language Day",
+          "url": "https://www.unesco.org/days/kiswahili-language"
+        }
+      ]
+    },
+    "روز جهانی جمعیت": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی جمعیت» آمده است.",
+      "en": "This officially listed observance focuses on: World Population Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Population Day",
+          "url": "https://www.un.org/en/observances/world-population-day"
+        }
+      ]
+    },
+    "روز جهانی تأمل و یادبود نسل‌کشی سربرنیتسا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی تأمل و یادبود نسل‌کشی سربرنیتسا» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Reflection and Commemoration of the 1995 Genocide in Srebrenica.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Reflection and Commemoration of the 1995 Genocide in Srebrenica",
+          "url": "https://www.un.org/en/observances/srebrenica-genocide-commemoration-day"
+        }
+      ]
+    },
+    "روز جهانی اسب": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی اسب» آمده است.",
+      "en": "This officially listed observance focuses on: World Horse Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Horse Day",
+          "url": "https://www.un.org/en/observances/horse-day"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با توفان‌های ماسه و گردوغبار": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مبارزه با توفان‌های ماسه و گردوغبار» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Combating Sand and Dust Storms.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Combating Sand and Dust Storms",
+          "url": "https://www.un.org/en/observances/day-of-combating-sand-and-dust-storms"
+        }
+      ]
+    },
+    "روز جهانی امید": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی امید» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Hope.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Hope",
+          "url": "https://www.un.org/en/observances/hope-day"
+        }
+      ]
+    },
+    "روز جهانی مهارت‌های جوانان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مهارت‌های جوانان» آمده است.",
+      "en": "This officially listed observance focuses on: World Youth Skills Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Youth Skills Day",
+          "url": "https://www.un.org/en/observances/world-youth-skills-day"
+        }
+      ]
+    },
+    "روز جهانی نلسون ماندلا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی نلسون ماندلا» آمده است.",
+      "en": "This officially listed observance focuses on: Nelson Mandela International Day.",
+      "sources": [
+        {
+          "title": "United Nations — Nelson Mandela International Day",
+          "url": "https://www.un.org/en/events/mandeladay/"
+        },
+        {
+          "title": "UNESCO — Nelson Mandela International Day",
+          "url": "https://www.unesco.org/days/nelson-mandela"
+        }
+      ]
+    },
+    "روز جهانی شطرنج": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی شطرنج» آمده است.",
+      "en": "This officially listed observance focuses on: World Chess Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Chess Day",
+          "url": "https://www.un.org/en/observances/world-chess-day"
+        }
+      ]
+    },
+    "روز جهانی ماه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی ماه» آمده است.",
+      "en": "This officially listed observance focuses on: International Moon Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Moon Day",
+          "url": "https://www.un.org/en/observances/moon-day"
+        }
+      ]
+    },
+    "روز جهانی پیشگیری از غرق‌شدگی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پیشگیری از غرق‌شدگی» آمده است.",
+      "en": "This officially listed observance focuses on: World Drowning Prevention Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Drowning Prevention Day",
+          "url": "https://www.un.org/en/observances/drowning-prevention-day"
+        }
+      ]
+    },
+    "روز جهانی زنان و دختران آفریقایی‌تبار": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زنان و دختران آفریقایی‌تبار» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Women and Girls of African Descent.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Women and Girls of African Descent",
+          "url": "https://www.un.org/en/observances/women-girls-african-descent"
+        }
+      ]
+    },
+    "روز جهانی بهزیستی قضایی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی بهزیستی قضایی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Judicial Well-being.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Judicial Well-being",
+          "url": "https://www.un.org/en/observances/judicial-well-being-day"
+        }
+      ]
+    },
+    "روز جهانی هپاتیت": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی هپاتیت» آمده است.",
+      "en": "This officially listed observance focuses on: World Hepatitis Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Hepatitis Day",
+          "url": "https://www.who.int/campaigns/world-hepatitis-day"
+        }
+      ]
+    },
+    "روز جهانی دوستی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی دوستی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Friendship.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Friendship",
+          "url": "https://www.un.org/en/observances/friendship-day"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با قاچاق انسان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مبارزه با قاچاق انسان» آمده است.",
+      "en": "This officially listed observance focuses on: World Day against Trafficking in Persons.",
+      "sources": [
+        {
+          "title": "United Nations — World Day against Trafficking in Persons",
+          "url": "https://www.un.org/en/observances/end-human-trafficking-day"
+        }
+      ]
+    },
+    "روز جهانی آگاهی از نیازها و چالش‌های کشورهای درحال‌توسعه محصور در خشکی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آگاهی از نیازها و چالش‌های کشورهای درحال‌توسعه محصور در خشکی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Awareness of the Special Development Needs and Challenges of Landlocked Developing Countries.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Awareness of the Special Development Needs and Challenges of Landlocked Developing Countries",
+          "url": "https://www.un.org/en/observances/landlocked-developing-countries-day"
+        }
+      ]
+    },
+    "روز جهانی مردمان بومی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مردمان بومی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of the World's Indigenous Peoples.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of the World's Indigenous Peoples",
+          "url": "https://www.un.org/en/observances/indigenous-day"
+        },
+        {
+          "title": "UNESCO — International Day of the World's Indigenous Peoples",
+          "url": "https://www.unesco.org/international-day-worlds-indigenous-peoples"
+        }
+      ]
+    },
+    "روز جهانی ساز استیل‌پن": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی ساز استیل‌پن» آمده است.",
+      "en": "This officially listed observance focuses on: World Steelpan Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Steelpan Day",
+          "url": "https://www.un.org/en/observances/steelpan-day"
+        }
+      ]
+    },
+    "روز جهانی جوانان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی جوانان» آمده است.",
+      "en": "This officially listed observance focuses on: International Youth Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Youth Day",
+          "url": "https://www.un.org/en/observances/youth-day"
+        },
+        {
+          "title": "UNESCO — International Youth Day",
+          "url": "https://www.unesco.org/days/youth"
+        }
+      ]
+    },
+    "روز جهانی بشردوستی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی بشردوستی» آمده است.",
+      "en": "This officially listed observance focuses on: World Humanitarian Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Humanitarian Day",
+          "url": "https://www.un.org/en/observances/humanitarian-day"
+        }
+      ]
+    },
+    "روز جهانی یادبود و ادای احترام به قربانیان تروریسم": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یادبود و ادای احترام به قربانیان تروریسم» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Remembrance and Tribute to the Victims of Terrorism.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Remembrance and Tribute to the Victims of Terrorism",
+          "url": "https://www.un.org/en/observances/terrorism-victims-day"
+        }
+      ]
+    },
+    "روز جهانی یادبود قربانیان خشونت مبتنی بر دین یا باور": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یادبود قربانیان خشونت مبتنی بر دین یا باور» آمده است.",
+      "en": "This officially listed observance focuses on: International Day Commemorating the Victims of Acts of Violence Based on Religion or Belief.",
+      "sources": [
+        {
+          "title": "United Nations — International Day Commemorating the Victims of Acts of Violence Based on Religion or Belief",
+          "url": "https://www.un.org/en/observances/religious-based-violence-victims-day"
+        }
+      ]
+    },
+    "روز جهانی یادبود تجارت برده و لغو آن": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یادبود تجارت برده و لغو آن» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Remembrance of the Slave Trade and Its Abolition.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Remembrance of the Slave Trade and Its Abolition",
+          "url": "https://www.unesco.org/en/days/slave-trade-remembrance"
+        },
+        {
+          "title": "UNESCO — International Day for the Remembrance of the Slave Trade and its Abolition",
+          "url": "https://www.unesco.org/days/slave-trade-remembrance"
+        }
+      ]
+    },
+    "روز جهانی دریاچه‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی دریاچه‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: World Lake Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Lake Day",
+          "url": "https://www.un.org/en/observances/world-lake-day"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با آزمایش‌های هسته‌ای": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مبارزه با آزمایش‌های هسته‌ای» آمده است.",
+      "en": "This officially listed observance focuses on: International Day against Nuclear Tests.",
+      "sources": [
+        {
+          "title": "United Nations — International Day against Nuclear Tests",
+          "url": "https://www.un.org/en/observances/end-nuclear-tests-day"
+        }
+      ]
+    },
+    "روز جهانی قربانیان ناپدیدسازی قهری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی قربانیان ناپدیدسازی قهری» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of the Victims of Enforced Disappearances.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of the Victims of Enforced Disappearances",
+          "url": "https://www.un.org/en/observances/victims-enforced-disappearance"
+        }
+      ]
+    },
+    "روز جهانی آفریقایی‌تباران": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آفریقایی‌تباران» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for People of African Descent.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for People of African Descent",
+          "url": "https://www.un.org/en/observances/african-descent-day"
+        }
+      ]
+    },
+    "روز جهانی هوش مصنوعی ایمن، امن و قابل‌اعتماد": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی هوش مصنوعی ایمن، امن و قابل‌اعتماد» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Safe, Secure and Trustworthy Artificial Intelligence.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Safe, Secure and Trustworthy Artificial Intelligence",
+          "url": "https://www.un.org/en/observances/list-days-weeks"
+        }
+      ]
+    },
+    "روز جهانی کار خیر": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی کار خیر» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Charity.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Charity",
+          "url": "https://www.un.org/en/observances/charity-day"
+        }
+      ]
+    },
+    "روز جهانی زنان و دختران بومی جهان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زنان و دختران بومی جهان» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of the World’s Indigenous Women and Girls.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of the World’s Indigenous Women and Girls",
+          "url": "https://www.un.org/en/observances/indigenous-women-day"
+        }
+      ]
+    },
+    "روز جهانی هوای پاک برای آسمان آبی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی هوای پاک برای آسمان آبی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Clean Air for Blue Skies.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Clean Air for Blue Skies",
+          "url": "https://www.cleanairblueskies.org/"
+        }
+      ]
+    },
+    "روز جهانی همکاری پلیس": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی همکاری پلیس» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Police Cooperation.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Police Cooperation",
+          "url": "https://www.un.org/en/observances/police-cooperation-day"
+        }
+      ]
+    },
+    "روز جهانی آگاهی از بیماری دوشن": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آگاهی از بیماری دوشن» آمده است.",
+      "en": "This officially listed observance focuses on: World Duchenne Awareness Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Duchenne Awareness Day",
+          "url": "https://www.un.org/en/observances/duchenne-awareness-day"
+        }
+      ]
+    },
+    "روز جهانی سوادآموزی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی سوادآموزی» آمده است.",
+      "en": "This officially listed observance focuses on: International Literacy Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Literacy Day",
+          "url": "https://www.unesco.org/en/days/literacy"
+        },
+        {
+          "title": "UNESCO — International Literacy Day",
+          "url": "https://www.unesco.org/days/literacy"
+        }
+      ]
+    },
+    "روز جهانی حفاظت از آموزش در برابر حمله": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی حفاظت از آموزش در برابر حمله» آمده است.",
+      "en": "This officially listed observance focuses on: International Day to Protect Education from Attack.",
+      "sources": [
+        {
+          "title": "United Nations — International Day to Protect Education from Attack",
+          "url": "https://www.un.org/en/observances/protect-education-day"
+        }
+      ]
+    },
+    "روز همکاری جنوب‌جنوب سازمان ملل": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز همکاری جنوب‌جنوب سازمان ملل» آمده است.",
+      "en": "This officially listed observance focuses on: United Nations Day for South-South Cooperation.",
+      "sources": [
+        {
+          "title": "United Nations — United Nations Day for South-South Cooperation",
+          "url": "https://www.un.org/en/observances/south-south-cooperation-day"
+        }
+      ]
+    },
+    "روز جهانی دموکراسی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی دموکراسی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Democracy.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Democracy",
+          "url": "https://www.un.org/en/observances/democracy-day"
+        }
+      ]
+    },
+    "روز جهانی حفاظت از لایه اوزون": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی حفاظت از لایه اوزون» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Preservation of the Ozone Layer.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Preservation of the Ozone Layer",
+          "url": "https://www.un.org/en/observances/ozone-day"
+        }
+      ]
+    },
+    "روز جهانی قلب‌شناسی مداخله‌ای": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی قلب‌شناسی مداخله‌ای» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Interventional Cardiology.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Interventional Cardiology",
+          "url": "https://www.un.org/en/observances/interventional-cardiology-day"
+        }
+      ]
+    },
+    "روز جهانی علم، فناوری و نوآوری برای جنوب": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی علم، فناوری و نوآوری برای جنوب» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Science, Technology and Innovation for the South.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Science, Technology and Innovation for the South",
+          "url": "https://www.un.org/en/observances/science-technology-and-innovation-for-south-day"
+        }
+      ]
+    },
+    "روز جهانی ایمنی بیمار": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی ایمنی بیمار» آمده است.",
+      "en": "This officially listed observance focuses on: World Patient Safety Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Patient Safety Day",
+          "url": "https://www.who.int/campaigns/world-patient-safety-day/"
+        }
+      ]
+    },
+    "روز جهانی دستمزد برابر": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی دستمزد برابر» آمده است.",
+      "en": "This officially listed observance focuses on: International Equal Pay Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Equal Pay Day",
+          "url": "https://www.un.org/en/observances/equal-pay-day"
+        }
+      ]
+    },
+    "روز جهانی پاک‌سازی زمین": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پاک‌سازی زمین» آمده است.",
+      "en": "This officially listed observance focuses on: World Cleanup Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Cleanup Day",
+          "url": "https://www.un.org/en/observances/cleanup-day"
+        }
+      ]
+    },
+    "روز جهانی زبان‌های اشاره": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زبان‌های اشاره» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Sign Languages.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Sign Languages",
+          "url": "https://www.un.org/en/observances/sign-languages-day"
+        }
+      ]
+    },
+    "روز جهانی محو کامل سلاح‌های هسته‌ای": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی محو کامل سلاح‌های هسته‌ای» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Total Elimination of Nuclear Weapons.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Total Elimination of Nuclear Weapons",
+          "url": "https://www.un.org/en/observances/nuclear-weapons-elimination-day"
+        }
+      ]
+    },
+    "روز جهانی دسترسی همگانی به اطلاعات": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی دسترسی همگانی به اطلاعات» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Universal Access to Information.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Universal Access to Information",
+          "url": "https://www.un.org/en/observances/information-access-day"
+        }
+      ]
+    },
+    "روز جهانی آگاهی از اتلاف و ضایعات غذا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آگاهی از اتلاف و ضایعات غذا» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Awareness of Food Loss and Waste.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Awareness of Food Loss and Waste",
+          "url": "https://www.fao.org/platform-food-loss-waste/flw-events/international-day-food-loss-and-waste/en"
+        }
+      ]
+    },
+    "روز جهانی قهوه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی قهوه» آمده است.",
+      "en": "This officially listed observance focuses on: International Coffee Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Coffee Day",
+          "url": "https://www.un.org/en/observances/coffee-day"
+        }
+      ]
+    },
+    "روز جهانی پرهیز از خشونت": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پرهیز از خشونت» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Non-Violence.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Non-Violence",
+          "url": "https://www.un.org/en/observances/non-violence-day"
+        }
+      ]
+    },
+    "روز جهانی اسکان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی اسکان» آمده است.",
+      "en": "This officially listed observance focuses on: World Habitat Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Habitat Day",
+          "url": "https://www.un.org/en/observances/habitat-day"
+        }
+      ]
+    },
+    "روز جهانی پنبه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پنبه» آمده است.",
+      "en": "This officially listed observance focuses on: World Cotton Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Cotton Day",
+          "url": "https://www.un.org/en/observances/cotton-day"
+        }
+      ]
+    },
+    "روز جهانی سلامت روان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی سلامت روان» آمده است.",
+      "en": "This officially listed observance focuses on: World Mental Health Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Mental Health Day",
+          "url": "https://www.who.int/mental_health/world-mental-health-day/en/"
+        }
+      ]
+    },
+    "روز جهانی کاهش خطر بلایا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی کاهش خطر بلایا» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Disaster Risk Reduction.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Disaster Risk Reduction",
+          "url": "https://www.un.org/en/observances/disaster-reduction-day"
+        },
+        {
+          "title": "UNESCO — International Day for Disaster Risk Reduction",
+          "url": "https://www.unesco.org/days/disaster-risk-reduction"
+        }
+      ]
+    },
+    "روز جهانی زنان روستایی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زنان روستایی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Rural Women.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Rural Women",
+          "url": "https://www.un.org/en/observances/rural-women-day"
+        }
+      ]
+    },
+    "روز جهانی پلنگ برفی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پلنگ برفی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of the Snow Leopard.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of the Snow Leopard",
+          "url": "https://www.un.org/en/observances/snow-leopard-day"
+        }
+      ]
+    },
+    "روز سازمان ملل متحد": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز سازمان ملل متحد» آمده است.",
+      "en": "This officially listed observance focuses on: United Nations Day.",
+      "sources": [
+        {
+          "title": "United Nations — United Nations Day",
+          "url": "https://www.un.org/en/observances/un-day"
+        }
+      ]
+    },
+    "روز جهانی اطلاعات توسعه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی اطلاعات توسعه» آمده است.",
+      "en": "This officially listed observance focuses on: World Development Information Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Development Information Day",
+          "url": "https://www.un.org/en/observances/development-information-day"
+        }
+      ]
+    },
+    "آغاز هفته خلع سلاح": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «آغاز هفته خلع سلاح» آمده است.",
+      "en": "This officially listed observance focuses on: Disarmament Week, 24-30 October.",
+      "sources": [
+        {
+          "title": "United Nations — Disarmament Week, 24-30 October",
+          "url": "https://www.un.org/en/observances/disarmament-week"
+        }
+      ]
+    },
+    "آغاز هفته جهانی سواد رسانه‌ای و اطلاعاتی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «آغاز هفته جهانی سواد رسانه‌ای و اطلاعاتی» آمده است.",
+      "en": "This officially listed observance focuses on: Global Media and Information Literacy Week, 24-31 October.",
+      "sources": [
+        {
+          "title": "United Nations — Global Media and Information Literacy Week, 24-31 October",
+          "url": "https://www.un.org/en/observances/media-information-literacy-week"
+        }
+      ]
+    },
+    "روز جهانی میراث دیداری و شنیداری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی میراث دیداری و شنیداری» آمده است.",
+      "en": "This officially listed observance focuses on: World Day for Audiovisual Heritage.",
+      "sources": [
+        {
+          "title": "United Nations — World Day for Audiovisual Heritage",
+          "url": "https://www.unesco.org/en/days/audiovisual-heritage"
+        },
+        {
+          "title": "UNESCO — World Day for Audiovisual Heritage",
+          "url": "https://www.unesco.org/days/audiovisual-heritage"
+        }
+      ]
+    },
+    "روز جهانی مراقبت و حمایت": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مراقبت و حمایت» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Care and Support.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Care and Support",
+          "url": "https://www.un.org/en/observances/care-and-support-day"
+        }
+      ]
+    },
+    "روز جهانی شهرها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی شهرها» آمده است.",
+      "en": "This officially listed observance focuses on: World Cities Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Cities Day",
+          "url": "https://www.un.org/en/observances/cities-day"
+        }
+      ]
+    },
+    "روز جهانی پایان دادن به مصونیت از مجازات جرایم علیه خبرنگاران": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پایان دادن به مصونیت از مجازات جرایم علیه خبرنگاران» آمده است.",
+      "en": "This officially listed observance focuses on: International Day to End Impunity for Crimes against Journalists.",
+      "sources": [
+        {
+          "title": "United Nations — International Day to End Impunity for Crimes against Journalists",
+          "url": "https://www.un.org/en/observances/end-impunity-crimes-against-journalists"
+        },
+        {
+          "title": "UNESCO — International Day to End Impunity for Crimes against Journalists",
+          "url": "https://www.unesco.org/days/end-impunity"
+        }
+      ]
+    },
+    "روز جهانی آگاهی از سونامی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آگاهی از سونامی» آمده است.",
+      "en": "This officially listed observance focuses on: World Tsunami Awareness Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Tsunami Awareness Day",
+          "url": "https://www.un.org/en/observances/tsunami-awareness-day"
+        },
+        {
+          "title": "UNESCO — World Tsunami Awareness Day",
+          "url": "https://www.unesco.org/days/tsunami-awareness"
+        }
+      ]
+    },
+    "روز جهانی جلوگیری از بهره‌کشی از محیط زیست در جنگ و منازعات مسلحانه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی جلوگیری از بهره‌کشی از محیط زیست در جنگ و منازعات مسلحانه» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Preventing the Exploitation of the Environment in War and Armed Conflict.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Preventing the Exploitation of the Environment in War and Armed Conflict",
+          "url": "https://www.un.org/en/observances/environment-in-war-protection-day"
+        }
+      ]
+    },
+    "آغاز هفته جهانی علم و صلح": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «آغاز هفته جهانی علم و صلح» آمده است.",
+      "en": "This officially listed observance focuses on: International Week of Science and Peace, 9-15 November.",
+      "sources": [
+        {
+          "title": "United Nations — International Week of Science and Peace, 9-15 November",
+          "url": "https://www.un.org/en/observances/world-science-day/week"
+        }
+      ]
+    },
+    "روز جهانی یادبود قربانیان سوانح رانندگی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یادبود قربانیان سوانح رانندگی» آمده است.",
+      "en": "This officially listed observance focuses on: World Day of Remembrance for Road Traffic Victims.",
+      "sources": [
+        {
+          "title": "United Nations — World Day of Remembrance for Road Traffic Victims",
+          "url": "https://www.un.org/en/observances/road-traffic-victims-day"
+        }
+      ]
+    },
+    "روز جهانی پیشگیری و مبارزه با جرایم سازمان‌یافته فراملی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پیشگیری و مبارزه با جرایم سازمان‌یافته فراملی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Prevention of and Fight against All Forms of Transnational Organized Crime.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Prevention of and Fight against All Forms of Transnational Organized Crime",
+          "url": "https://www.un.org/en/observances/fight-against-transnational-crime-day"
+        }
+      ]
+    },
+    "روز جهانی مدارا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مدارا» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Tolerance.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for Tolerance",
+          "url": "https://www.unesco.org/en/days/tolerance"
+        },
+        {
+          "title": "UNESCO — International Day for Tolerance",
+          "url": "https://www.unesco.org/days/tolerance"
+        }
+      ]
+    },
+    "روز جهانی رژیم غذایی مدیترانه‌ای": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی رژیم غذایی مدیترانه‌ای» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of the Mediterranean Diet.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of the Mediterranean Diet",
+          "url": "https://www.un.org/en/observances/mediterranean-diet-day"
+        }
+      ]
+    },
+    "آغاز هفته جهانی آگاهی از مقاومت ضدمیکروبی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «آغاز هفته جهانی آگاهی از مقاومت ضدمیکروبی» آمده است.",
+      "en": "This officially listed observance focuses on: World Antimicrobial Resistance Awareness Week, 18-24 November.",
+      "sources": [
+        {
+          "title": "United Nations — World Antimicrobial Resistance Awareness Week, 18-24 November",
+          "url": "https://www.who.int/campaigns/world-antimicrobial-awareness-week"
+        }
+      ]
+    },
+    "روز جهانی پیشگیری و التیام بهره‌کشی، آزار و خشونت جنسی علیه کودکان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پیشگیری و التیام بهره‌کشی، آزار و خشونت جنسی علیه کودکان» آمده است.",
+      "en": "This officially listed observance focuses on: World Day for the Prevention of and Healing from Child Sexual Exploitation, Abuse and Violence.",
+      "sources": [
+        {
+          "title": "United Nations — World Day for the Prevention of and Healing from Child Sexual Exploitation, Abuse and Violence",
+          "url": "https://www.un.org/en/observances/child-sexual-exploitation-prevention-and-healing-day"
+        }
+      ]
+    },
+    "روز جهانی توالت": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی توالت» آمده است.",
+      "en": "This officially listed observance focuses on: World Toilet Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Toilet Day",
+          "url": "https://www.un.org/en/observances/toilet-day"
+        }
+      ]
+    },
+    "روز صنعتی‌شدن آفریقا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز صنعتی‌شدن آفریقا» آمده است.",
+      "en": "This officially listed observance focuses on: Africa Industrialization Day.",
+      "sources": [
+        {
+          "title": "United Nations — Africa Industrialization Day",
+          "url": "https://www.un.org/en/observances/africa-industrialization-day"
+        }
+      ]
+    },
+    "روز جهانی تلویزیون": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی تلویزیون» آمده است.",
+      "en": "This officially listed observance focuses on: World Television Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Television Day",
+          "url": "https://www.un.org/en/observances/world-television-day"
+        }
+      ]
+    },
+    "روز جهانی دوقلوهای به‌هم‌پیوسته": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی دوقلوهای به‌هم‌پیوسته» آمده است.",
+      "en": "This officially listed observance focuses on: World Conjoined Twins Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Conjoined Twins Day",
+          "url": "https://www.un.org/en/observances/conjoined-twins-day"
+        }
+      ]
+    },
+    "روز جهانی حمل‌ونقل پایدار": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی حمل‌ونقل پایدار» آمده است.",
+      "en": "This officially listed observance focuses on: World Sustainable Transport Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Sustainable Transport Day",
+          "url": "https://www.un.org/en/observances/sustainable-transport-day"
+        }
+      ]
+    },
+    "روز جهانی محو ازدواج کودکان، زودهنگام و اجباری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی محو ازدواج کودکان، زودهنگام و اجباری» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Elimination of Child, Early and Forced Marriage.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Elimination of Child, Early and Forced Marriage",
+          "url": "https://www.un.org/en/elimination-of-child-and-forced-marriage-day"
+        }
+      ]
+    },
+    "روز جهانی همبستگی با مردم فلسطین": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی همبستگی با مردم فلسطین» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Solidarity with the Palestinian People.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Solidarity with the Palestinian People",
+          "url": "https://www.un.org/en/observances/international-day-of-solidarity-with-the-palestinian-people"
+        },
+        {
+          "title": "UNESCO — International Day of Solidarity with the Palestinian People.",
+          "url": "https://www.unesco.org/days/international-day-solidarity-palestinian-people"
+        }
+      ]
+    },
+    "روز یادبود همه قربانیان جنگ‌افزارهای شیمیایی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز یادبود همه قربانیان جنگ‌افزارهای شیمیایی» آمده است.",
+      "en": "This officially listed observance focuses on: Day of Remembrance for all Victims of Chemical Warfare.",
+      "sources": [
+        {
+          "title": "United Nations — Day of Remembrance for all Victims of Chemical Warfare",
+          "url": "https://www.un.org/en/observances/chemical-warfare-victims-day"
+        }
+      ]
+    },
+    "روز جهانی لغو برده‌داری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی لغو برده‌داری» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Abolition of Slavery.",
+      "sources": [
+        {
+          "title": "United Nations — International Day for the Abolition of Slavery",
+          "url": "https://www.un.org/en/observances/slavery-abolition-day"
+        }
+      ]
+    },
+    "روز جهانی بانک‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی بانک‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Banks.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Banks",
+          "url": "https://www.un.org/en/observances/international-day-of-banks"
+        }
+      ]
+    },
+    "روز جهانی مقابله با اقدامات قهری یک‌جانبه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مقابله با اقدامات قهری یک‌جانبه» آمده است.",
+      "en": "This officially listed observance focuses on: International Day Against Unilateral Coercive Measures.",
+      "sources": [
+        {
+          "title": "United Nations — International Day Against Unilateral Coercive Measures",
+          "url": "https://www.un.org/en/observances/day-against-unilateral-coercive-measures"
+        }
+      ]
+    },
+    "روز جهانی داوطلب برای توسعه اقتصادی و اجتماعی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی داوطلب برای توسعه اقتصادی و اجتماعی» آمده است.",
+      "en": "This officially listed observance focuses on: International Volunteer Day for Economic and Social Development.",
+      "sources": [
+        {
+          "title": "United Nations — International Volunteer Day for Economic and Social Development",
+          "url": "https://www.un.org/en/observances/volunteer-day"
+        }
+      ]
+    },
+    "روز جهانی خاک": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی خاک» آمده است.",
+      "en": "This officially listed observance focuses on: World Soil Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Soil Day",
+          "url": "https://www.un.org/en/observances/world-soil-day"
+        }
+      ]
+    },
+    "روز جهانی هوانوردی غیرنظامی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی هوانوردی غیرنظامی» آمده است.",
+      "en": "This officially listed observance focuses on: International Civil Aviation Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Civil Aviation Day",
+          "url": "https://www.un.org/en/observances/civil-aviation-day"
+        }
+      ]
+    },
+    "روز جهانی یادبود و کرامت قربانیان نسل‌کشی و پیشگیری از این جنایت": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یادبود و کرامت قربانیان نسل‌کشی و پیشگیری از این جنایت» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Commemoration and Dignity of the Victims of the Crime of Genocide and of the Prevention of this Crime.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Commemoration and Dignity of the Victims of the Crime of Genocide and of the Prevention of this Crime",
+          "url": "https://www.un.org/en/observances/genocide-prevention-day"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با فساد": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مبارزه با فساد» آمده است.",
+      "en": "This officially listed observance focuses on: International Anti-Corruption Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Anti-Corruption Day",
+          "url": "https://www.un.org/en/observances/anti-corruption-day"
+        }
+      ]
+    },
+    "روز جهانی بی‌طرفی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی بی‌طرفی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Neutrality.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Neutrality",
+          "url": "https://www.un.org/en/observances/neutrality-day"
+        }
+      ]
+    },
+    "روز جهانی پوشش همگانی سلامت": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی پوشش همگانی سلامت» آمده است.",
+      "en": "This officially listed observance focuses on: International Universal Health Coverage Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Universal Health Coverage Day",
+          "url": "https://www.un.org/en/observances/universal-health-coverage-day"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با استعمار در همه شکل‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مبارزه با استعمار در همه شکل‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: International Day against Colonialism in All its Forms and Manifestations.",
+      "sources": [
+        {
+          "title": "United Nations — International Day against Colonialism in All its Forms and Manifestations",
+          "url": "https://www.un.org/en/observances/anti-colonialism-day"
+        }
+      ]
+    },
+    "روز جهانی خانواده زبان‌های ترکی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی خانواده زبان‌های ترکی» آمده است.",
+      "en": "This officially listed observance focuses on: World Turkic Language Family Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Turkic Language Family Day",
+          "url": "https://www.un.org/en/observances/list-days-weeks"
+        }
+      ]
+    },
+    "روز جهانی مهاجران": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مهاجران» آمده است.",
+      "en": "This officially listed observance focuses on: International Migrants Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Migrants Day",
+          "url": "https://www.un.org/en/observances/migrants-day"
+        },
+        {
+          "title": "UNESCO — International Migrants Day",
+          "url": "https://www.unesco.org/days/international-migrants"
+        }
+      ]
+    },
+    "روز زبان عربی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز زبان عربی» آمده است.",
+      "en": "This officially listed observance focuses on: Arabic Language Day.",
+      "sources": [
+        {
+          "title": "United Nations — Arabic Language Day",
+          "url": "https://www.un.org/en/observances/arabiclanguageday"
+        },
+        {
+          "title": "UNESCO — World Arabic Language Day",
+          "url": "https://www.unesco.org/world-arabic-language-day"
+        }
+      ]
+    },
+    "روز جهانی قدردانی از زنان جست‌وجوگر ناپدیدشدگان": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی قدردانی از زنان جست‌وجوگر ناپدیدشدگان» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Recognition for Women Searchers of Missing Persons.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Recognition for Women Searchers of Missing Persons",
+          "url": "https://www.un.org/en/observances/list-days-weeks"
+        }
+      ]
+    },
+    "روز جهانی همبستگی انسانی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی همبستگی انسانی» آمده است.",
+      "en": "This officially listed observance focuses on: International Human Solidarity Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Human Solidarity Day",
+          "url": "https://www.un.org/en/observances/human-solidarity-day"
+        }
+      ]
+    },
+    "روز جهانی بسکتبال": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی بسکتبال» آمده است.",
+      "en": "This officially listed observance focuses on: World Basketball Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Basketball Day",
+          "url": "https://www.un.org/en/observances/world-basketball-day"
+        }
+      ]
+    },
+    "روز جهانی مراقبه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مراقبه» آمده است.",
+      "en": "This officially listed observance focuses on: World Meditation Day.",
+      "sources": [
+        {
+          "title": "United Nations — World Meditation Day",
+          "url": "https://www.un.org/en/observances/meditation-day"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با جرایم سایبری": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مبارزه با جرایم سایبری» آمده است.",
+      "en": "This officially listed observance focuses on: International Anti-Cybercrime Day.",
+      "sources": [
+        {
+          "title": "United Nations — International Anti-Cybercrime Day",
+          "url": "https://www.unodc.org/unodc/en/cybercrime/day.html"
+        }
+      ]
+    },
+    "روز جهانی آمادگی در برابر همه‌گیری‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آمادگی در برابر همه‌گیری‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Epidemic Preparedness.",
+      "sources": [
+        {
+          "title": "United Nations — International Day of Epidemic Preparedness",
+          "url": "https://www.un.org/en/observances/epidemic-preparedness-day"
+        }
+      ]
+    },
+    "روز جهانی منطق": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی منطق» آمده است.",
+      "en": "This officially listed observance focuses on: World Logic Day.",
+      "sources": [
+        {
+          "title": "UNESCO — World Logic Day",
+          "url": "https://www.unesco.org/days/world-logic"
+        }
+      ]
+    },
+    "روز جهانی فرهنگ آفریقایی و آفریقایی‌تبار": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی فرهنگ آفریقایی و آفریقایی‌تبار» آمده است.",
+      "en": "This officially listed observance focuses on: World Day for African and Afrodescendant Culture.",
+      "sources": [
+        {
+          "title": "UNESCO — World Day for African and Afrodescendant Culture",
+          "url": "https://www.unesco.org/days/african-culture"
+        }
+      ]
+    },
+    "روز جهانی زنان در چندجانبه‌گرایی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زنان در چندجانبه‌گرایی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Women in Multilateralism.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day of Women in Multilateralism",
+          "url": "https://www.unesco.org/days/women-multilateralism"
+        }
+      ]
+    },
+    "روز جهانی مهندسی برای توسعه پایدار": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مهندسی برای توسعه پایدار» آمده است.",
+      "en": "This officially listed observance focuses on: World Engineering Day for Sustainable Development.",
+      "sources": [
+        {
+          "title": "UNESCO — World Engineering Day for Sustainable Development",
+          "url": "https://www.unesco.org/days/engineering-sustainable-development"
+        }
+      ]
+    },
+    "روز جهانی ریاضیات": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی ریاضیات» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Mathematics.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day of Mathematics",
+          "url": "https://www.unesco.org/days/mathematics"
+        }
+      ]
+    },
+    "روز جهانی یادگیری دیجیتال": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی یادگیری دیجیتال» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Digital Learning.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day for Digital Learning",
+          "url": "https://www.unesco.org/days/digital-learning"
+        }
+      ]
+    },
+    "روز جهانی فرانکوفونی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی فرانکوفونی» آمده است.",
+      "en": "This officially listed observance focuses on: International Francophonie Day.",
+      "sources": [
+        {
+          "title": "UNESCO — International Francophonie Day",
+          "url": "https://www.unesco.org/days/francophonie"
+        }
+      ]
+    },
+    "روز جهانی هنر": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی هنر» آمده است.",
+      "en": "This officially listed observance focuses on: World Art Day.",
+      "sources": [
+        {
+          "title": "UNESCO — World Art Day",
+          "url": "https://www.unesco.org/days/world-art"
+        }
+      ]
+    },
+    "روز جهانی کشورهای جزیره‌ای کوچک درحال‌توسعه": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی کشورهای جزیره‌ای کوچک درحال‌توسعه» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Small Island Developing States.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day for Small Island Developing States",
+          "url": "https://www.unesco.org/days/sids"
+        }
+      ]
+    },
+    "روز میراث جهانی آفریقا": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز میراث جهانی آفریقا» آمده است.",
+      "en": "This officially listed observance focuses on: African World Heritage Day.",
+      "sources": [
+        {
+          "title": "UNESCO — African World Heritage Day",
+          "url": "https://www.unesco.org/days/african-world-heritage"
+        }
+      ]
+    },
+    "روز جهانی اندازه‌شناسی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی اندازه‌شناسی» آمده است.",
+      "en": "This officially listed observance focuses on: World Metrology Day.",
+      "sources": [
+        {
+          "title": "UNESCO — World Metrology Day",
+          "url": "https://www.unesco.org/days/metrology"
+        }
+      ]
+    },
+    "روز جهانی حفاظت از زیست‌بوم مانگرو": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی حفاظت از زیست‌بوم مانگرو» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for the Conservation of the Mangrove Ecosystem.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day for the Conservation of the Mangrove Ecosystem",
+          "url": "https://www.unesco.org/days/mangrove-ecosystem-conservation"
+        }
+      ]
+    },
+    "روز جهانی میراث فرهنگی زیر آب": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی میراث فرهنگی زیر آب» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Underwater Cultural Heritage.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day for Underwater Cultural Heritage",
+          "url": "https://www.unesco.org/days/underwater-cultural-heritage"
+        }
+      ]
+    },
+    "روز جهانی تنوع زمین‌شناختی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی تنوع زمین‌شناختی» آمده است.",
+      "en": "This officially listed observance focuses on: International Geodiversity Day.",
+      "sources": [
+        {
+          "title": "UNESCO — International Geodiversity Day",
+          "url": "https://www.unesco.org/days/geodiversity"
+        }
+      ]
+    },
+    "روز جهانی میراث فرهنگی ناملموس": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی میراث فرهنگی ناملموس» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of the Intangible Cultural Heritage.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day of the Intangible Cultural Heritage",
+          "url": "https://www.unesco.org/days/intangible-heritage"
+        }
+      ]
+    },
+    "روز جهانی کدنویسی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی کدنویسی» آمده است.",
+      "en": "This officially listed observance focuses on: World Coding Day.",
+      "sources": [
+        {
+          "title": "UNESCO — World Coding Day",
+          "url": "https://www.unesco.org/days/coding"
+        }
+      ]
+    },
+    "روز جهانی ذخیره‌گاه‌های زیست‌کره": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی ذخیره‌گاه‌های زیست‌کره» آمده است.",
+      "en": "This officially listed observance focuses on: International Day for Biosphere Reserves.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day for Biosphere Reserves",
+          "url": "https://www.unesco.org/days/biosphere-reserves"
+        }
+      ]
+    },
+    "روز جهانی زبان رومانی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی زبان رومانی» آمده است.",
+      "en": "This officially listed observance focuses on: World Day of Romani Language.",
+      "sources": [
+        {
+          "title": "UNESCO — World Day of Romani Language",
+          "url": "https://www.unesco.org/days/romani-language"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با خشونت و قلدری در مدرسه و فضای مجازی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مبارزه با خشونت و قلدری در مدرسه و فضای مجازی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day against Violence and Bullying at School, including Cyberbullying.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day against Violence and Bullying at School, including Cyberbullying",
+          "url": "https://www.unesco.org/days/against-school-violence-and-bullying"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با قاچاق اموال فرهنگی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مبارزه با قاچاق اموال فرهنگی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day against Illicit Trafficking in Cultural Property.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day against Illicit Trafficking in Cultural Property",
+          "url": "https://www.unesco.org/days/against-illicit-trafficking"
+        }
+      ]
+    },
+    "روز جهانی هنر اسلامی": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی هنر اسلامی» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Islamic Art.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day of Islamic Art",
+          "url": "https://www.unesco.org/international-day-islamic-art"
+        }
+      ]
+    },
+    "روز جهانی درخت زیتون": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی درخت زیتون» آمده است.",
+      "en": "This officially listed observance focuses on: World Olive Tree Day.",
+      "sources": [
+        {
+          "title": "UNESCO — World Olive Tree Day",
+          "url": "https://www.unesco.org/days/world-olive-tree"
+        }
+      ]
+    },
+    "روز جهانی مشارکت علمی برای توسعه پایدار": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی مشارکت علمی برای توسعه پایدار» آمده است.",
+      "en": "This officially listed observance focuses on: International Day of Engagement in Science for Sustainable Development.",
+      "sources": [
+        {
+          "title": "UNESCO — International Day of Engagement in Science for Sustainable Development",
+          "url": "https://www.unesco.org/days/engagement-science-sustainable-development"
+        }
+      ]
+    },
+    "روز جهانی آینده‌ها": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی آینده‌ها» آمده است.",
+      "en": "This officially listed observance focuses on: World Futures Day.",
+      "sources": [
+        {
+          "title": "UNESCO — World Futures Day",
+          "url": "https://www.unesco.org/days/world-futures"
+        }
+      ]
+    },
+    "روز جهانی بیماری‌های گرمسیری نادیده‌گرفته‌شده": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی بیماری‌های گرمسیری نادیده‌گرفته‌شده» آمده است.",
+      "en": "This officially listed observance focuses on: World Neglected Tropical Diseases Day.",
+      "sources": [
+        {
+          "title": "WHO — World Neglected Tropical Diseases Day",
+          "url": "https://www.who.int/campaigns/world-ntd-day"
+        }
+      ]
+    },
+    "روز جهانی نوزادان نارس": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی نوزادان نارس» آمده است.",
+      "en": "This officially listed observance focuses on: World Prematurity Day.",
+      "sources": [
+        {
+          "title": "WHO — World Prematurity Day",
+          "url": "https://www.who.int/campaigns/world-prematurity-day"
+        }
+      ]
+    },
+    "روز جهانی حذف سرطان دهانه رحم": {
+      "fa": "این مناسبت در فهرست رسمی مناسبت‌ها با موضوع «روز جهانی حذف سرطان دهانه رحم» آمده است.",
+      "en": "This officially listed observance focuses on: World Cervical Cancer Elimination Day.",
+      "sources": [
+        {
+          "title": "WHO — World Cervical Cancer Elimination Day",
+          "url": "https://www.who.int/campaigns/world-cervical-cancer-elimination-day"
+        }
+      ]
+    }
+  }
+}

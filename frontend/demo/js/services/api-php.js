@@ -271,15 +271,15 @@
   var server = { username: '', gender: '', dob: '' };
 
   /* Profile: the document as usual, plus the account fields that changed
-   * (username; gender/birth date only fill an empty value, the server
-   * refuses anything else). Rejects with the server's error, e.g.
+   * (name, username and birth date; gender only fills an empty value).
+   * Rejects with the server's error, e.g.
    * username_taken, so the screen can put the old value back. */
   function saveProfile(p) {
     schedulePush();
-    var body = {};
+    var body = { first_name: p.firstName || '', last_name: p.lastName || '' };
     if ((p.username || '') !== server.username) body.username = p.username || '';
     if (p.gender && !server.gender) body.gender = p.gender;
-    if (p.dob && !server.dob) body.birth_date = p.dob;
+    if (p.dob && p.dob !== server.dob) body.birth_date = p.dob;
     if (!Object.keys(body).length || !hasSession()) return Promise.resolve();
     return request('PATCH', '/me', body).then(function (me) {
       lastMe = Object.assign({}, lastMe, me);
@@ -459,6 +459,11 @@
     pushUnsubscribe: function (id) { return request('DELETE', '/notifications/subscriptions/' + id); },
     pushSchedule: function (items) { return request('PUT', '/notifications/schedule', { items: items }); },
     calendarYear: unsupported,
+    requestEmailChange: function (email) { return request('POST', '/me/email/request', { email: email }); },
+    confirmEmailChange: function (email, code) { var who = loadSession()?.user_id; return request('POST', '/me/email/confirm', { email: email, code: code }).then(function (row) {
+      if(loadSession()?.user_id !== who) throw ApiError(401, { error: 'session_changed' });
+      lastMe = Object.assign({}, lastMe, row); saveCache(dirty); return row;
+    }); },
     // Connect to AI (backend-php/lib/mcp.php): the personal MCP link.
     mcpLink: function () { return request('GET', '/me/mcp'); },
     makeMcpLink: function () { return request('POST', '/me/mcp'); },

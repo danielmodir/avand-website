@@ -30,10 +30,27 @@ function tj_validate_reminder_windows(array $data): void {
     }
 }
 
+/* Known display toggles remain booleans in the owner document. */
+function tj_validate_desk_preferences($data): void {
+    $prefs = $data->settings->prefs ?? null;
+    if (!($prefs instanceof stdClass)) return;
+    foreach (['planningShowCompleted','planningSortByTitle','habitsShowCompleted','habitsShowReport',
+        'financeShowCombinedSavings','financeSortAccountsByName','groupsSortByName','groupsShowMemberCount'] as $key) {
+        if (property_exists($prefs, $key) && !is_bool($prefs->$key)) tj_fail(400, 'validation_error', ['field'=>$key]);
+    }
+}
+
 /* PHP sync keeps camelCase preferences and empty objects intact. */
 function tj_validate_occasion_countdowns($data): void {
     $prefs = $data->settings->prefs ?? null;
-    if (!($prefs instanceof stdClass) || !property_exists($prefs, 'occasionCountdowns')) return;
+    if (!($prefs instanceof stdClass)) return;
+    if (property_exists($prefs, 'occasionCountdownLimit')) {
+        $limit = $prefs->occasionCountdownLimit;
+        if (!is_int($limit) || $limit < 1 || $limit > 7) {
+            tj_fail(400, 'validation_error', ['field'=>'occasionCountdownLimit']);
+        }
+    }
+    if (!property_exists($prefs, 'occasionCountdowns')) return;
     $countdowns = $prefs->occasionCountdowns;
     if (!($countdowns instanceof stdClass) || count(get_object_vars($countdowns)) > 1000) {
         tj_fail(400, 'validation_error', ['field'=>'occasionCountdowns']);
@@ -102,6 +119,7 @@ function tj_sync_put(): void {
     // and the app's later writes into it were dropped by JSON.stringify.
     $objects = json_decode((string)file_get_contents('php://input'))->data ?? null;
     tj_validate_occasion_countdowns($objects);
+    tj_validate_desk_preferences($objects);
     foreach (array_keys($clean) as $k) if (isset($objects->$k)) $clean[$k] = $objects->$k;
     if (isset($clean['period'])) {
         $clean['period_enc'] = tj_encrypt(json_encode($clean['period'], JSON_UNESCAPED_UNICODE));

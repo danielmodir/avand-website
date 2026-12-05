@@ -1,0 +1,1745 @@
+[
+  {
+    "i": 0,
+    "month": "January",
+    "day": 4,
+    "title": "World Braille Day",
+    "url": "https://www.un.org/en/observances/braille-day"
+  },
+  {
+    "i": 1,
+    "month": "January",
+    "day": 24,
+    "title": "International Day of Education",
+    "url": "https://www.un.org/en/observances/education-day"
+  },
+  {
+    "i": 2,
+    "month": "January",
+    "day": 26,
+    "title": "International Day of Clean Energy",
+    "url": "https://www.un.org/en/observances/clean-energy-day"
+  },
+  {
+    "i": 3,
+    "month": "January",
+    "day": 27,
+    "title": "International Day of Commemoration in Memory of the Victims of the Holocaust",
+    "url": "https://www.un.org/en/observances/commemoration-holocaust-victims-day"
+  },
+  {
+    "i": 4,
+    "month": "January",
+    "day": 28,
+    "title": "International Day of Peaceful Coexistence",
+    "url": "https://www.un.org/en/observances/peaceful-coexistence-day"
+  },
+  {
+    "i": 5,
+    "month": "February",
+    "day": 1,
+    "title": "World Interfaith Harmony Week, 1-7 February",
+    "url": "https://www.un.org/en/observances/interfaith-harmony-week"
+  },
+  {
+    "i": 6,
+    "month": "February",
+    "day": 2,
+    "title": "World Wetlands Day",
+    "url": "https://www.un.org/en/observances/world-wetlands-day"
+  },
+  {
+    "i": 7,
+    "month": "February",
+    "day": 4,
+    "title": "International Day of Human Fraternity",
+    "url": "https://www.un.org/en/observances/human-fraternity"
+  },
+  {
+    "i": 8,
+    "month": "February",
+    "day": 6,
+    "title": "International Day of Zero Tolerance to Female Genital Mutilation",
+    "url": "https://www.un.org/en/observances/female-genital-mutilation-day"
+  },
+  {
+    "i": 9,
+    "month": "February",
+    "day": 10,
+    "title": "World Pulses Day",
+    "url": "https://www.fao.org/world-pulses-day/en"
+  },
+  {
+    "i": 10,
+    "month": "February",
+    "day": 10,
+    "title": "International Day of the Arabian Leopard",
+    "url": "https://www.un.org/en/observances/arabian-leopard-day"
+  },
+  {
+    "i": 11,
+    "month": "February",
+    "day": 11,
+    "title": "International Day of Women and Girls in Science",
+    "url": "https://www.un.org/en/observances/women-and-girls-in-science-day/"
+  },
+  {
+    "i": 12,
+    "month": "February",
+    "day": 12,
+    "title": "International Day for the Prevention of Violent Extremism as and when Conducive to Terrorism",
+    "url": "https://www.un.org/en/observances/prevention-extremism-when-conducive-terrorism-day"
+  },
+  {
+    "i": 13,
+    "month": "February",
+    "day": 13,
+    "title": "World Radio Day",
+    "url": "https://www.un.org/en/observances/radio-day"
+  },
+  {
+    "i": 14,
+    "month": "February",
+    "day": 17,
+    "title": "Global Tourism Resilience Day",
+    "url": "https://www.un.org/en/observances/tourism-resilience-day"
+  },
+  {
+    "i": 15,
+    "month": "February",
+    "day": 20,
+    "title": "World Day of Social Justice",
+    "url": "https://www.un.org/en/observances/social-justice-day"
+  },
+  {
+    "i": 16,
+    "month": "February",
+    "day": 21,
+    "title": "International Mother Language Day",
+    "url": "https://www.un.org/en/observances/mother-language-day"
+  },
+  {
+    "i": 17,
+    "month": "March",
+    "day": 1,
+    "title": "Zero Discrimination Day",
+    "url": "https://www.unaids.org/en/zero-discrimination-day"
+  },
+  {
+    "i": 18,
+    "month": "March",
+    "day": 1,
+    "title": "World Seagrass Day",
+    "url": "https://www.un.org/en/observances/seagrass-day"
+  },
+  {
+    "i": 19,
+    "month": "March",
+    "day": 3,
+    "title": "World Wildlife Day",
+    "url": "https://www.un.org/en/observances/world-wildlife-day"
+  },
+  {
+    "i": 20,
+    "month": "March",
+    "day": 5,
+    "title": "International Day for Disarmament and Non-Proliferation Awareness",
+    "url": "https://www.un.org/en/observances/disarmament-non-proliferation-awareness-day"
+  },
+  {
+    "i": 21,
+    "month": "March",
+    "day": 8,
+    "title": "International Women's Day",
+    "url": "https://www.un.org/en/observances/womens-day"
+  },
+  {
+    "i": 22,
+    "month": "March",
+    "day": 10,
+    "title": "International Day of Women Judges",
+    "url": "https://www.un.org/en/observances/women-judges-day"
+  },
+  {
+    "i": 23,
+    "month": "March",
+    "day": 15,
+    "title": "International Day to Combat Islamophobia",
+    "url": "https://www.un.org/en/observances/anti-islamophobia-day"
+  },
+  {
+    "i": 24,
+    "month": "March",
+    "day": 20,
+    "title": "International Day of Happiness",
+    "url": "https://www.un.org/en/observances/happiness-day"
+  },
+  {
+    "i": 25,
+    "month": "March",
+    "day": 20,
+    "title": "French Language Day",
+    "url": "https://www.un.org/fr/observances/french-language-day/"
+  },
+  {
+    "i": 26,
+    "month": "March",
+    "day": 21,
+    "title": "International Day for the Elimination of Racial Discrimination",
+    "url": "https://www.un.org/en/observances/end-racism-day"
+  },
+  {
+    "i": 27,
+    "month": "March",
+    "day": 21,
+    "title": "World Poetry Day",
+    "url": "https://www.unesco.org/en/days/poetry"
+  },
+  {
+    "i": 28,
+    "month": "March",
+    "day": 21,
+    "title": "International Day of Nowruz",
+    "url": "https://www.un.org/en/observances/international-nowruz-day"
+  },
+  {
+    "i": 29,
+    "month": "March",
+    "day": 21,
+    "title": "World Down Syndrome Day",
+    "url": "https://www.un.org/en/observances/down-syndrome-day"
+  },
+  {
+    "i": 30,
+    "month": "March",
+    "day": 21,
+    "title": "Week of Solidarity with the Peoples Struggling against Racism and Racial Discrimination, 21-27 March",
+    "url": "https://www.un.org/en/observances/list-days-weeks"
+  },
+  {
+    "i": 31,
+    "month": "March",
+    "day": 21,
+    "title": "World Day for Glaciers",
+    "url": "https://www.un.org/en/observances/world-glaciers-day"
+  },
+  {
+    "i": 32,
+    "month": "March",
+    "day": 21,
+    "title": "International Day of Forests",
+    "url": "https://www.fao.org/international-day-of-forests/en"
+  },
+  {
+    "i": 33,
+    "month": "March",
+    "day": 22,
+    "title": "World Water Day",
+    "url": "https://www.un.org/en/observances/water-day"
+  },
+  {
+    "i": 34,
+    "month": "March",
+    "day": 23,
+    "title": "World Meteorological Day",
+    "url": "https://wmo.int/about-wmo/world-meteorological-day"
+  },
+  {
+    "i": 35,
+    "month": "March",
+    "day": 24,
+    "title": "World Tuberculosis Day",
+    "url": "https://www.who.int/campaigns/world-tb-day/"
+  },
+  {
+    "i": 36,
+    "month": "March",
+    "day": 24,
+    "title": "International Day for the Right to the Truth concerning Gross Human Rights Violations and for the Dignity of Victims",
+    "url": "https://www.un.org/en/observances/right-to-truth-day"
+  },
+  {
+    "i": 37,
+    "month": "March",
+    "day": 25,
+    "title": "International Day of Remembrance of the Victims of Slavery and the Transatlantic Slave Trade",
+    "url": "https://www.un.org/en/observances/transatlantic-slave-trade"
+  },
+  {
+    "i": 38,
+    "month": "March",
+    "day": 25,
+    "title": "International Day of Solidarity with Detained and Missing Staff Members",
+    "url": "https://www.un.org/en/observances/detained-staff-day"
+  },
+  {
+    "i": 39,
+    "month": "March",
+    "day": 30,
+    "title": "International Day of Zero Waste",
+    "url": "https://www.un.org/en/observances/zero-waste-day"
+  },
+  {
+    "i": 40,
+    "month": "April",
+    "day": 2,
+    "title": "World Autism Awareness Day",
+    "url": "https://www.un.org/en/observances/autism-day"
+  },
+  {
+    "i": 41,
+    "month": "April",
+    "day": 4,
+    "title": "International Day for Mine Awareness and Assistance in Mine Action",
+    "url": "https://www.un.org/en/observances/mine-awareness-day"
+  },
+  {
+    "i": 42,
+    "month": "April",
+    "day": 5,
+    "title": "International Day of Conscience",
+    "url": "https://www.un.org/en/observances/conscience-day"
+  },
+  {
+    "i": 43,
+    "month": "April",
+    "day": 6,
+    "title": "International Day of Sport for Development and Peace",
+    "url": "https://www.un.org/en/observances/sport-day"
+  },
+  {
+    "i": 44,
+    "month": "April",
+    "day": 7,
+    "title": "International Day of Reflection on the 1994 Genocide against the Tutsi in Rwanda",
+    "url": "http://www.un.org/en/preventgenocide/rwanda/commemoration/annualcommemoration.shtml"
+  },
+  {
+    "i": 45,
+    "month": "April",
+    "day": 7,
+    "title": "World Health Day",
+    "url": "https://www.who.int/campaigns/world-health-day"
+  },
+  {
+    "i": 46,
+    "month": "April",
+    "day": 12,
+    "title": "International Day of Human Space Flight",
+    "url": "https://www.un.org/en/observances/human-spaceflight-day"
+  },
+  {
+    "i": 47,
+    "month": "April",
+    "day": 14,
+    "title": "World Chagas Disease Day",
+    "url": "https://www.who.int/campaigns/world-chagas-disease-day"
+  },
+  {
+    "i": 48,
+    "month": "April",
+    "day": 15,
+    "title": "International Wellness Day",
+    "url": "https://www.un.org/en/observances/wellness-day"
+  },
+  {
+    "i": 49,
+    "month": "April",
+    "day": 20,
+    "title": "Chinese Language Day",
+    "url": "https://www.un.org/zh/observances/chinese-language-day"
+  },
+  {
+    "i": 50,
+    "month": "April",
+    "day": 21,
+    "title": "World Creativity and Innovation Day",
+    "url": "https://www.un.org/en/observances/creativity-and-innovation-day"
+  },
+  {
+    "i": 51,
+    "month": "April",
+    "day": 22,
+    "title": "International Mother Earth Day",
+    "url": "https://www.un.org/en/observances/earth-day"
+  },
+  {
+    "i": 52,
+    "month": "April",
+    "day": 22,
+    "title": "International Day of Greening the Planet",
+    "url": "https://www.un.org/en/observances/list-days-weeks"
+  },
+  {
+    "i": 53,
+    "month": "April",
+    "day": 23,
+    "title": "International Girls in ICT Day",
+    "url": "https://www.itu.int/women-and-girls/girls-in-ict/"
+  },
+  {
+    "i": 54,
+    "month": "April",
+    "day": 23,
+    "title": "World Book and Copyright Day",
+    "url": "https://www.unesco.org/en/days/world-book-and-copyright"
+  },
+  {
+    "i": 55,
+    "month": "April",
+    "day": 23,
+    "title": "English Language Day",
+    "url": "https://www.un.org/en/observances/english-language-day"
+  },
+  {
+    "i": 56,
+    "month": "April",
+    "day": 23,
+    "title": "Spanish Language Day",
+    "url": "https://www.un.org/es/observances/spanish-language-day"
+  },
+  {
+    "i": 57,
+    "month": "April",
+    "day": 24,
+    "title": "International Day of Multilateralism and Diplomacy for Peace",
+    "url": "https://www.un.org/en/observances/Multilateralism-for-Peace-day"
+  },
+  {
+    "i": 58,
+    "month": "April",
+    "day": 24,
+    "title": "World Immunization Week, 24-30 April",
+    "url": "https://www.who.int/campaigns/world-immunization-week/"
+  },
+  {
+    "i": 59,
+    "month": "April",
+    "day": 25,
+    "title": "International Delegate’s Day",
+    "url": "https://www.un.org/en/observances/delegates-day"
+  },
+  {
+    "i": 60,
+    "month": "April",
+    "day": 25,
+    "title": "World Malaria Day",
+    "url": "https://www.who.int/campaigns/world-malaria-day/world-malaria-day-2021"
+  },
+  {
+    "i": 61,
+    "month": "April",
+    "day": 26,
+    "title": "International Chernobyl Disaster Remembrance Day",
+    "url": "https://www.un.org/en/observances/chernobyl-remembrance-day"
+  },
+  {
+    "i": 62,
+    "month": "April",
+    "day": 26,
+    "title": "World Intellectual Property Day",
+    "url": "http://www.wipo.int/ip-outreach/en/ipday/"
+  },
+  {
+    "i": 63,
+    "month": "April",
+    "day": 28,
+    "title": "World Day for Safety and Health at Work",
+    "url": "https://www.un.org/en/observances/work-safety-day"
+  },
+  {
+    "i": 64,
+    "month": "April",
+    "day": 29,
+    "title": "International Day in Memory of the Victims of Earthquakes",
+    "url": "https://www.un.org/en/observances/earthquake-victims-day"
+  },
+  {
+    "i": 65,
+    "month": "April",
+    "day": 30,
+    "title": "International Jazz Day",
+    "url": "https://www.un.org/en/observances/jazz-day"
+  },
+  {
+    "i": 66,
+    "month": "May",
+    "day": 1,
+    "title": "Vesak, the Day of the Full Moon",
+    "url": "https://www.un.org/en/observances/vesak-day"
+  },
+  {
+    "i": 67,
+    "month": "May",
+    "day": 2,
+    "title": "World Tuna Day",
+    "url": "https://www.un.org/en/observances/tuna-day"
+  },
+  {
+    "i": 68,
+    "month": "May",
+    "day": 3,
+    "title": "World Press Freedom Day",
+    "url": "https://www.un.org/en/observances/press-freedom-day"
+  },
+  {
+    "i": 69,
+    "month": "May",
+    "day": 5,
+    "title": "World Portuguese Language Day",
+    "url": "https://www.unesco.org/en/days/portuguese-language"
+  },
+  {
+    "i": 70,
+    "month": "May",
+    "day": 8,
+    "title": "Time of Remembrance and Reconciliation for Those Who Lost Their Lives During the Second World War",
+    "url": "https://www.un.org/en/observances/second-world-war-remembrance-days"
+  },
+  {
+    "i": 71,
+    "month": "May",
+    "day": 9,
+    "title": "World Migratory Bird Day",
+    "url": "http://www.worldmigratorybirdday.org/"
+  },
+  {
+    "i": 72,
+    "month": "May",
+    "day": 10,
+    "title": "International Day of Argania",
+    "url": "https://www.un.org/en/observances/argania-day"
+  },
+  {
+    "i": 73,
+    "month": "May",
+    "day": 12,
+    "title": "International Day of Plant Health",
+    "url": "https://www.fao.org/plant-health-day/en"
+  },
+  {
+    "i": 74,
+    "month": "May",
+    "day": 15,
+    "title": "International Day of Families",
+    "url": "https://www.un.org/en/observances/international-day-of-families"
+  },
+  {
+    "i": 75,
+    "month": "May",
+    "day": 16,
+    "title": "International Day of Living Together in Peace",
+    "url": "https://www.un.org/en/observances/living-in-peace-day"
+  },
+  {
+    "i": 76,
+    "month": "May",
+    "day": 16,
+    "title": "International Day of Light",
+    "url": "https://www.unesco.org/en/days/light"
+  },
+  {
+    "i": 77,
+    "month": "May",
+    "day": 17,
+    "title": "World Telecommunication and Information Society Day",
+    "url": "https://www.un.org/en/observances/telecommunication-day"
+  },
+  {
+    "i": 78,
+    "month": "May",
+    "day": 19,
+    "title": "World Fair Play Day",
+    "url": "https://www.un.org/en/observances/fair-play-day"
+  },
+  {
+    "i": 79,
+    "month": "May",
+    "day": 20,
+    "title": "World Bee Day",
+    "url": "https://www.fao.org/world-bee-day/en"
+  },
+  {
+    "i": 80,
+    "month": "May",
+    "day": 21,
+    "title": "International Tea Day",
+    "url": "https://www.fao.org/international-tea-day/en"
+  },
+  {
+    "i": 81,
+    "month": "May",
+    "day": 21,
+    "title": "World Day for Cultural Diversity for Dialogue and Development",
+    "url": "https://www.un.org/en/observances/cultural-diversity-day"
+  },
+  {
+    "i": 82,
+    "month": "May",
+    "day": 22,
+    "title": "International Day for Biological Diversity",
+    "url": "https://www.un.org/en/observances/biological-diversity-day"
+  },
+  {
+    "i": 83,
+    "month": "May",
+    "day": 23,
+    "title": "International Day to End Obstetric Fistula",
+    "url": "https://www.un.org/en/observances/end-fistula-day"
+  },
+  {
+    "i": 84,
+    "month": "May",
+    "day": 24,
+    "title": "International Day of the Markhor",
+    "url": "https://www.un.org/en/observances/markhor-day"
+  },
+  {
+    "i": 85,
+    "month": "May",
+    "day": 25,
+    "title": "Week of Solidarity with the Peoples of Non-Self-Governing Territories, 25-31 May",
+    "url": "https://www.un.org/en/observances/non-self-governing-week"
+  },
+  {
+    "i": 86,
+    "month": "May",
+    "day": 25,
+    "title": "World Football Day",
+    "url": "https://www.un.org/en/observances/football-day"
+  },
+  {
+    "i": 87,
+    "month": "May",
+    "day": 29,
+    "title": "International Day of UN Peacekeepers",
+    "url": "https://www.un.org/en/observances/peacekeepers-day"
+  },
+  {
+    "i": 88,
+    "month": "May",
+    "day": 30,
+    "title": "International Day of Potato",
+    "url": "https://www.fao.org/international-potato-day/en"
+  },
+  {
+    "i": 89,
+    "month": "May",
+    "day": 31,
+    "title": "World No-Tobacco Day",
+    "url": "https://www.who.int/campaigns/world-no-tobacco-day"
+  },
+  {
+    "i": 90,
+    "month": "June",
+    "day": 1,
+    "title": "Global Day of Parents",
+    "url": "https://www.un.org/en/observances/parents-day"
+  },
+  {
+    "i": 91,
+    "month": "June",
+    "day": 3,
+    "title": "World Bicycle Day",
+    "url": "https://www.un.org/en/observances/bicycle-day"
+  },
+  {
+    "i": 92,
+    "month": "June",
+    "day": 4,
+    "title": "International Day of Innocent Children Victims of Aggression",
+    "url": "https://www.un.org/en/observances/child-victim-day"
+  },
+  {
+    "i": 93,
+    "month": "June",
+    "day": 5,
+    "title": "World Environment Day",
+    "url": "https://www.un.org/en/observances/environment-day"
+  },
+  {
+    "i": 94,
+    "month": "June",
+    "day": 5,
+    "title": "International Day for the Fight against Illegal, Unreported and Unregulated Fishing",
+    "url": "https://www.un.org/en/observances/end-illegal-fishing-day"
+  },
+  {
+    "i": 95,
+    "month": "June",
+    "day": 6,
+    "title": "Russian Language Day",
+    "url": "https://www.un.org/en/observances/russian-language-day"
+  },
+  {
+    "i": 96,
+    "month": "June",
+    "day": 7,
+    "title": "World Food Safety Day",
+    "url": "https://www.un.org/en/observances/food-safety-day"
+  },
+  {
+    "i": 97,
+    "month": "June",
+    "day": 8,
+    "title": "World Oceans Day",
+    "url": "https://www.un.org/en/observances/oceans-day"
+  },
+  {
+    "i": 98,
+    "month": "June",
+    "day": 10,
+    "title": "International Day for Dialogue among Civilizations",
+    "url": "https://www.un.org/en/observances/international-day-for-dialogue-among-civilizations"
+  },
+  {
+    "i": 99,
+    "month": "June",
+    "day": 11,
+    "title": "International Day of Play",
+    "url": "https://www.un.org/en/observances/international-day-of-play"
+  },
+  {
+    "i": 100,
+    "month": "June",
+    "day": 12,
+    "title": "World Day Against Child Labour",
+    "url": "https://www.un.org/en/observances/world-day-against-child-labour"
+  },
+  {
+    "i": 101,
+    "month": "June",
+    "day": 13,
+    "title": "International Albinism Awareness Day",
+    "url": "https://www.un.org/en/observances/albinism-day"
+  },
+  {
+    "i": 102,
+    "month": "June",
+    "day": 14,
+    "title": "World Blood Donor Day",
+    "url": "https://www.who.int/campaigns/world-blood-donor-day"
+  },
+  {
+    "i": 103,
+    "month": "June",
+    "day": 15,
+    "title": "World Elder Abuse Awareness Day",
+    "url": "https://www.un.org/en/observances/elder-abuse-awareness-day"
+  },
+  {
+    "i": 104,
+    "month": "June",
+    "day": 16,
+    "title": "International Day of Family Remittances",
+    "url": "https://www.un.org/en/observances/remittances-day"
+  },
+  {
+    "i": 105,
+    "month": "June",
+    "day": 17,
+    "title": "World Day to Combat Desertification and Drought",
+    "url": "https://www.un.org/en/observances/desertification-day"
+  },
+  {
+    "i": 106,
+    "month": "June",
+    "day": 18,
+    "title": "Sustainable Gastronomy Day",
+    "url": "https://www.fao.org/sustainable-gastronomy-day/en"
+  },
+  {
+    "i": 107,
+    "month": "June",
+    "day": 18,
+    "title": "International Day for Countering Hate Speech",
+    "url": "https://www.un.org/en/observances/countering-hate-speech"
+  },
+  {
+    "i": 108,
+    "month": "June",
+    "day": 19,
+    "title": "International Day for the Elimination of Sexual Violence in Conflict",
+    "url": "https://www.un.org/en/observances/end-sexual-violence-in-conflict-day"
+  },
+  {
+    "i": 109,
+    "month": "June",
+    "day": 20,
+    "title": "World Refugee Day",
+    "url": "https://www.un.org/en/observances/refugee-day"
+  },
+  {
+    "i": 110,
+    "month": "June",
+    "day": 21,
+    "title": "International Day of Yoga",
+    "url": "https://www.un.org/en/observances/yoga-day"
+  },
+  {
+    "i": 111,
+    "month": "June",
+    "day": 21,
+    "title": "International Day of the Celebration of the Solstice",
+    "url": "https://www.un.org/en/observances/solstice-day"
+  },
+  {
+    "i": 112,
+    "month": "June",
+    "day": 23,
+    "title": "United Nations Public Service Day",
+    "url": "https://www.un.org/en/observances/public-service-day"
+  },
+  {
+    "i": 113,
+    "month": "June",
+    "day": 23,
+    "title": "International Widows' Day",
+    "url": "https://www.un.org/en/observances/widows-day"
+  },
+  {
+    "i": 114,
+    "month": "June",
+    "day": 24,
+    "title": "International Day of Women in Diplomacy",
+    "url": "https://www.un.org/en/observances/women-in-diplomacy-day"
+  },
+  {
+    "i": 115,
+    "month": "June",
+    "day": 25,
+    "title": "Day of the Seafarer",
+    "url": "https://www.imo.org/en/About/Events/Pages/Day-of-the-Seafarer-2025.aspx"
+  },
+  {
+    "i": 116,
+    "month": "June",
+    "day": 26,
+    "title": "International Day against Drug Abuse and Illicit Trafficking",
+    "url": "https://www.un.org/en/observances/end-drug-abuse-day"
+  },
+  {
+    "i": 117,
+    "month": "June",
+    "day": 26,
+    "title": "United Nations International Day in Support of Victims of Torture",
+    "url": "https://www.un.org/en/observances/torture-victims-day"
+  },
+  {
+    "i": 118,
+    "month": "June",
+    "day": 27,
+    "title": "Micro-, Small and Medium-sized Enterprises Day",
+    "url": "https://www.un.org/en/observances/micro-small-medium-businesses-day"
+  },
+  {
+    "i": 119,
+    "month": "June",
+    "day": 27,
+    "title": "International Day of Deafblindness",
+    "url": "https://www.un.org/en/observances/deafblindness-day"
+  },
+  {
+    "i": 120,
+    "month": "June",
+    "day": 29,
+    "title": "International Day of the Tropics",
+    "url": "https://www.un.org/en/observances/tropics-day"
+  },
+  {
+    "i": 121,
+    "month": "June",
+    "day": 30,
+    "title": "International Asteroid Day",
+    "url": "https://www.un.org/en/observances/asteroid-day"
+  },
+  {
+    "i": 122,
+    "month": "June",
+    "day": 30,
+    "title": "International Day of Parliamentarism",
+    "url": "https://www.un.org/en/observances/parliamentarism-day"
+  },
+  {
+    "i": 123,
+    "month": "July",
+    "day": 5,
+    "title": "International Day of Cooperatives",
+    "url": "https://www.un.org/en/observances/cooperatives-day"
+  },
+  {
+    "i": 124,
+    "month": "July",
+    "day": 6,
+    "title": "World Rural Development Day",
+    "url": "https://www.un.org/en/observances/rural-development-day"
+  },
+  {
+    "i": 125,
+    "month": "July",
+    "day": 7,
+    "title": "World Kiswahili Language Day",
+    "url": "https://www.un.org/en/observances/kiswahili-day"
+  },
+  {
+    "i": 126,
+    "month": "July",
+    "day": 11,
+    "title": "World Population Day",
+    "url": "https://www.un.org/en/observances/world-population-day"
+  },
+  {
+    "i": 127,
+    "month": "July",
+    "day": 11,
+    "title": "International Day of Reflection and Commemoration of the 1995 Genocide in Srebrenica",
+    "url": "https://www.un.org/en/observances/srebrenica-genocide-commemoration-day"
+  },
+  {
+    "i": 128,
+    "month": "July",
+    "day": 11,
+    "title": "World Horse Day",
+    "url": "https://www.un.org/en/observances/horse-day"
+  },
+  {
+    "i": 129,
+    "month": "July",
+    "day": 12,
+    "title": "International Day of Combating Sand and Dust Storms",
+    "url": "https://www.un.org/en/observances/day-of-combating-sand-and-dust-storms"
+  },
+  {
+    "i": 130,
+    "month": "July",
+    "day": 12,
+    "title": "International Day of Hope",
+    "url": "https://www.un.org/en/observances/hope-day"
+  },
+  {
+    "i": 131,
+    "month": "July",
+    "day": 15,
+    "title": "World Youth Skills Day",
+    "url": "https://www.un.org/en/observances/world-youth-skills-day"
+  },
+  {
+    "i": 132,
+    "month": "July",
+    "day": 18,
+    "title": "Nelson Mandela International Day",
+    "url": "http://www.un.org/en/events/mandeladay/"
+  },
+  {
+    "i": 133,
+    "month": "July",
+    "day": 20,
+    "title": "World Chess Day",
+    "url": "https://www.un.org/en/observances/world-chess-day"
+  },
+  {
+    "i": 134,
+    "month": "July",
+    "day": 20,
+    "title": "International Moon Day",
+    "url": "https://www.un.org/en/observances/moon-day"
+  },
+  {
+    "i": 135,
+    "month": "July",
+    "day": 25,
+    "title": "World Drowning Prevention Day",
+    "url": "https://www.un.org/en/observances/drowning-prevention-day"
+  },
+  {
+    "i": 136,
+    "month": "July",
+    "day": 25,
+    "title": "International Day of Women and Girls of African Descent",
+    "url": "https://www.un.org/en/observances/women-girls-african-descent"
+  },
+  {
+    "i": 137,
+    "month": "July",
+    "day": 25,
+    "title": "International Day for Judicial Well-being",
+    "url": "https://www.un.org/en/observances/judicial-well-being-day"
+  },
+  {
+    "i": 138,
+    "month": "July",
+    "day": 28,
+    "title": "World Hepatitis Day",
+    "url": "https://www.who.int/campaigns/world-hepatitis-day"
+  },
+  {
+    "i": 139,
+    "month": "July",
+    "day": 30,
+    "title": "International Day of Friendship",
+    "url": "https://www.un.org/en/observances/friendship-day"
+  },
+  {
+    "i": 140,
+    "month": "July",
+    "day": 30,
+    "title": "World Day against Trafficking in Persons",
+    "url": "https://www.un.org/en/observances/end-human-trafficking-day"
+  },
+  {
+    "i": 141,
+    "month": "August",
+    "day": 1,
+    "title": "World Breastfeeding Week, 1-7 August",
+    "url": "https://www.who.int/campaigns/world-breastfeeding-week"
+  },
+  {
+    "i": 142,
+    "month": "August",
+    "day": 6,
+    "title": "International Day of Awareness of the Special Development Needs and Challenges of Landlocked Developing Countries",
+    "url": "https://www.un.org/en/observances/landlocked-developing-countries-day"
+  },
+  {
+    "i": 143,
+    "month": "August",
+    "day": 9,
+    "title": "International Day of the World's Indigenous Peoples",
+    "url": "https://www.un.org/en/observances/indigenous-day"
+  },
+  {
+    "i": 144,
+    "month": "August",
+    "day": 11,
+    "title": "World Steelpan Day",
+    "url": "https://www.un.org/en/observances/steelpan-day"
+  },
+  {
+    "i": 145,
+    "month": "August",
+    "day": 12,
+    "title": "International Youth Day",
+    "url": "https://www.un.org/en/observances/youth-day"
+  },
+  {
+    "i": 146,
+    "month": "August",
+    "day": 19,
+    "title": "World Humanitarian Day",
+    "url": "https://www.un.org/en/observances/humanitarian-day"
+  },
+  {
+    "i": 147,
+    "month": "August",
+    "day": 21,
+    "title": "International Day of Remembrance and Tribute to the Victims of Terrorism",
+    "url": "https://www.un.org/en/observances/terrorism-victims-day"
+  },
+  {
+    "i": 148,
+    "month": "August",
+    "day": 22,
+    "title": "International Day Commemorating the Victims of Acts of Violence Based on Religion or Belief",
+    "url": "https://www.un.org/en/observances/religious-based-violence-victims-day"
+  },
+  {
+    "i": 149,
+    "month": "August",
+    "day": 23,
+    "title": "International Day for the Remembrance of the Slave Trade and Its Abolition",
+    "url": "https://www.unesco.org/en/days/slave-trade-remembrance"
+  },
+  {
+    "i": 150,
+    "month": "August",
+    "day": 27,
+    "title": "World Lake Day",
+    "url": "https://www.un.org/en/observances/world-lake-day"
+  },
+  {
+    "i": 151,
+    "month": "August",
+    "day": 29,
+    "title": "International Day against Nuclear Tests",
+    "url": "https://www.un.org/en/observances/end-nuclear-tests-day"
+  },
+  {
+    "i": 152,
+    "month": "August",
+    "day": 30,
+    "title": "International Day of the Victims of Enforced Disappearances",
+    "url": "https://www.un.org/en/observances/victims-enforced-disappearance"
+  },
+  {
+    "i": 153,
+    "month": "August",
+    "day": 31,
+    "title": "International Day for People of African Descent",
+    "url": "https://www.un.org/en/observances/african-descent-day"
+  },
+  {
+    "i": 154,
+    "month": "August",
+    "day": 31,
+    "title": "International Day of Safe, Secure and Trustworthy Artificial Intelligence",
+    "url": "https://www.un.org/en/observances/list-days-weeks"
+  },
+  {
+    "i": 155,
+    "month": "September",
+    "day": 5,
+    "title": "International Day of Charity",
+    "url": "https://www.un.org/en/observances/charity-day"
+  },
+  {
+    "i": 156,
+    "month": "September",
+    "day": 5,
+    "title": "International Day of the World’s Indigenous Women and Girls",
+    "url": "https://www.un.org/en/observances/indigenous-women-day"
+  },
+  {
+    "i": 157,
+    "month": "September",
+    "day": 7,
+    "title": "International Day of Clean Air for Blue Skies",
+    "url": "https://www.cleanairblueskies.org/"
+  },
+  {
+    "i": 158,
+    "month": "September",
+    "day": 7,
+    "title": "International Day of Police Cooperation",
+    "url": "https://www.un.org/en/observances/police-cooperation-day"
+  },
+  {
+    "i": 159,
+    "month": "September",
+    "day": 7,
+    "title": "World Duchenne Awareness Day",
+    "url": "https://www.un.org/en/observances/duchenne-awareness-day"
+  },
+  {
+    "i": 160,
+    "month": "September",
+    "day": 8,
+    "title": "International Literacy Day",
+    "url": "https://www.unesco.org/en/days/literacy"
+  },
+  {
+    "i": 161,
+    "month": "September",
+    "day": 9,
+    "title": "International Day to Protect Education from Attack",
+    "url": "https://www.un.org/en/observances/protect-education-day"
+  },
+  {
+    "i": 162,
+    "month": "September",
+    "day": 12,
+    "title": "United Nations Day for South-South Cooperation",
+    "url": "https://www.un.org/en/observances/south-south-cooperation-day"
+  },
+  {
+    "i": 163,
+    "month": "September",
+    "day": 15,
+    "title": "International Day of Democracy",
+    "url": "https://www.un.org/en/observances/democracy-day"
+  },
+  {
+    "i": 164,
+    "month": "September",
+    "day": 16,
+    "title": "International Day for the Preservation of the Ozone Layer",
+    "url": "https://www.un.org/en/observances/ozone-day"
+  },
+  {
+    "i": 165,
+    "month": "September",
+    "day": 16,
+    "title": "International Day for Interventional Cardiology",
+    "url": "https://www.un.org/en/observances/interventional-cardiology-day"
+  },
+  {
+    "i": 166,
+    "month": "September",
+    "day": 16,
+    "title": "International Day of Science, Technology and Innovation for the South",
+    "url": "https://www.un.org/en/observances/science-technology-and-innovation-for-south-day"
+  },
+  {
+    "i": 167,
+    "month": "September",
+    "day": 17,
+    "title": "World Patient Safety Day",
+    "url": "https://www.who.int/campaigns/world-patient-safety-day/"
+  },
+  {
+    "i": 168,
+    "month": "September",
+    "day": 18,
+    "title": "International Equal Pay Day",
+    "url": "https://www.un.org/en/observances/equal-pay-day"
+  },
+  {
+    "i": 169,
+    "month": "September",
+    "day": 20,
+    "title": "World Cleanup Day",
+    "url": "https://www.un.org/en/observances/cleanup-day"
+  },
+  {
+    "i": 170,
+    "month": "September",
+    "day": 21,
+    "title": "International Day of Peace",
+    "url": "https://www.un.org/en/observances/international-day-peace"
+  },
+  {
+    "i": 171,
+    "month": "September",
+    "day": 23,
+    "title": "International Day of Sign Languages",
+    "url": "https://www.un.org/en/observances/sign-languages-day"
+  },
+  {
+    "i": 172,
+    "month": "September",
+    "day": 24,
+    "title": "World Maritime Day",
+    "url": "https://www.un.org/en/observances/maritime-day"
+  },
+  {
+    "i": 173,
+    "month": "September",
+    "day": 26,
+    "title": "International Day for the Total Elimination of Nuclear Weapons",
+    "url": "https://www.un.org/en/observances/nuclear-weapons-elimination-day"
+  },
+  {
+    "i": 174,
+    "month": "September",
+    "day": 27,
+    "title": "World Tourism Day",
+    "url": "https://www.untourism.int/world-tourism-day-2026"
+  },
+  {
+    "i": 175,
+    "month": "September",
+    "day": 28,
+    "title": "International Day for Universal Access to Information",
+    "url": "https://www.un.org/en/observances/information-access-day"
+  },
+  {
+    "i": 176,
+    "month": "September",
+    "day": 29,
+    "title": "International Day of Awareness of Food Loss and Waste",
+    "url": "https://www.fao.org/platform-food-loss-waste/flw-events/international-day-food-loss-and-waste/en"
+  },
+  {
+    "i": 177,
+    "month": "September",
+    "day": 30,
+    "title": "International Translation Day",
+    "url": "https://www.un.org/en/observances/international-translation-day"
+  },
+  {
+    "i": 178,
+    "month": "October",
+    "day": 1,
+    "title": "International Day of Older Persons",
+    "url": "https://www.un.org/en/observances/older-persons-day"
+  },
+  {
+    "i": 179,
+    "month": "October",
+    "day": 1,
+    "title": "International Coffee Day",
+    "url": "https://www.un.org/en/observances/coffee-day"
+  },
+  {
+    "i": 180,
+    "month": "October",
+    "day": 2,
+    "title": "International Day of Non-Violence",
+    "url": "https://www.un.org/en/observances/non-violence-day"
+  },
+  {
+    "i": 181,
+    "month": "October",
+    "day": 4,
+    "title": "World Space Week, 4-10 October",
+    "url": "https://www.un.org/en/observances/world-space-week"
+  },
+  {
+    "i": 182,
+    "month": "October",
+    "day": 6,
+    "title": "World Habitat Day",
+    "url": "https://www.un.org/en/observances/habitat-day"
+  },
+  {
+    "i": 183,
+    "month": "October",
+    "day": 5,
+    "title": "World Teachers’ Day",
+    "url": "https://www.unesco.org/en/days/teachers"
+  },
+  {
+    "i": 184,
+    "month": "October",
+    "day": 7,
+    "title": "World Cotton Day",
+    "url": "https://www.un.org/en/observances/cotton-day"
+  },
+  {
+    "i": 185,
+    "month": "October",
+    "day": 9,
+    "title": "World Post Day",
+    "url": "https://www.un.org/en/observances/world-post-day"
+  },
+  {
+    "i": 186,
+    "month": "October",
+    "day": 9,
+    "title": "World Migratory Bird Day",
+    "url": "http://www.worldmigratorybirdday.org/"
+  },
+  {
+    "i": 187,
+    "month": "October",
+    "day": 9,
+    "title": "World Migratory Bird Day",
+    "url": "http://www.worldmigratorybirdday.org/"
+  },
+  {
+    "i": 188,
+    "month": "October",
+    "day": 10,
+    "title": "World Mental Health Day",
+    "url": "http://www.who.int/mental_health/world-mental-health-day/en/"
+  },
+  {
+    "i": 189,
+    "month": "October",
+    "day": 11,
+    "title": "International Day of the Girl Child",
+    "url": "https://www.un.org/en/observances/girl-child-day"
+  },
+  {
+    "i": 190,
+    "month": "October",
+    "day": 13,
+    "title": "International Day for Disaster Risk Reduction",
+    "url": "https://www.un.org/en/observances/disaster-reduction-day"
+  },
+  {
+    "i": 191,
+    "month": "October",
+    "day": 15,
+    "title": "International Day of Rural Women",
+    "url": "https://www.un.org/en/observances/rural-women-day"
+  },
+  {
+    "i": 192,
+    "month": "October",
+    "day": 16,
+    "title": "World Food Day",
+    "url": "http://www.fao.org/world-food-day"
+  },
+  {
+    "i": 193,
+    "month": "October",
+    "day": 17,
+    "title": "International Day for the Eradication of Poverty",
+    "url": "https://www.un.org/en/observances/day-for-eradicating-poverty"
+  },
+  {
+    "i": 194,
+    "month": "October",
+    "day": 23,
+    "title": "International Day of the Snow Leopard",
+    "url": "https://www.un.org/en/observances/snow-leopard-day"
+  },
+  {
+    "i": 195,
+    "month": "October",
+    "day": 24,
+    "title": "United Nations Day",
+    "url": "https://www.un.org/en/observances/un-day"
+  },
+  {
+    "i": 196,
+    "month": "October",
+    "day": 24,
+    "title": "World Development Information Day",
+    "url": "https://www.un.org/en/observances/development-information-day"
+  },
+  {
+    "i": 197,
+    "month": "October",
+    "day": 24,
+    "title": "Disarmament Week, 24-30 October",
+    "url": "https://www.un.org/en/observances/disarmament-week"
+  },
+  {
+    "i": 198,
+    "month": "October",
+    "day": 24,
+    "title": "Global Media and Information Literacy Week, 24-31 October",
+    "url": "https://www.un.org/en/observances/media-information-literacy-week"
+  },
+  {
+    "i": 199,
+    "month": "October",
+    "day": 27,
+    "title": "World Day for Audiovisual Heritage",
+    "url": "https://www.unesco.org/en/days/audiovisual-heritage"
+  },
+  {
+    "i": 200,
+    "month": "October",
+    "day": 29,
+    "title": "International Day of Care and Support",
+    "url": "https://www.un.org/en/observances/care-and-support-day"
+  },
+  {
+    "i": 201,
+    "month": "October",
+    "day": 31,
+    "title": "World Cities Day",
+    "url": "https://www.un.org/en/observances/cities-day"
+  },
+  {
+    "i": 202,
+    "month": "November",
+    "day": 2,
+    "title": "International Day to End Impunity for Crimes against Journalists",
+    "url": "https://www.un.org/en/observances/end-impunity-crimes-against-journalists"
+  },
+  {
+    "i": 203,
+    "month": "November",
+    "day": 5,
+    "title": "World Tsunami Awareness Day",
+    "url": "https://www.un.org/en/observances/tsunami-awareness-day"
+  },
+  {
+    "i": 204,
+    "month": "November",
+    "day": 6,
+    "title": "International Day for Preventing the Exploitation of the Environment in War and Armed Conflict",
+    "url": "https://www.un.org/en/observances/environment-in-war-protection-day"
+  },
+  {
+    "i": 205,
+    "month": "November",
+    "day": 9,
+    "title": "International Week of Science and Peace, 9-15 November",
+    "url": "https://www.un.org/en/observances/world-science-day/week"
+  },
+  {
+    "i": 206,
+    "month": "November",
+    "day": 10,
+    "title": "World Science Day for Peace and Development",
+    "url": "https://www.un.org/en/observances/world-science-day"
+  },
+  {
+    "i": 207,
+    "month": "November",
+    "day": 14,
+    "title": "World Diabetes Day",
+    "url": "https://www.un.org/en/observances/diabetes-day"
+  },
+  {
+    "i": 208,
+    "month": "November",
+    "day": 17,
+    "title": "World Day of Remembrance for Road Traffic Victims",
+    "url": "https://www.un.org/en/observances/road-traffic-victims-day"
+  },
+  {
+    "i": 209,
+    "month": "November",
+    "day": 15,
+    "title": "International Day for the Prevention of and Fight against All Forms of Transnational Organized Crime",
+    "url": "https://www.un.org/en/observances/fight-against-transnational-crime-day"
+  },
+  {
+    "i": 210,
+    "month": "November",
+    "day": 16,
+    "title": "International Day for Tolerance",
+    "url": "https://www.unesco.org/en/days/tolerance"
+  },
+  {
+    "i": 211,
+    "month": "November",
+    "day": 16,
+    "title": "International Day of the Mediterranean Diet",
+    "url": "https://www.un.org/en/observances/mediterranean-diet-day"
+  },
+  {
+    "i": 212,
+    "month": "November",
+    "day": 18,
+    "title": "World Antimicrobial Resistance Awareness Week, 18-24 November",
+    "url": "https://www.who.int/campaigns/world-antimicrobial-awareness-week"
+  },
+  {
+    "i": 213,
+    "month": "November",
+    "day": 18,
+    "title": "World Day for the Prevention of and Healing from Child Sexual Exploitation, Abuse and Violence",
+    "url": "https://www.un.org/en/observances/child-sexual-exploitation-prevention-and-healing-day"
+  },
+  {
+    "i": 214,
+    "month": "November",
+    "day": 21,
+    "title": "World Philosophy Day",
+    "url": "https://www.unesco.org/en/days/philosophy"
+  },
+  {
+    "i": 215,
+    "month": "November",
+    "day": 19,
+    "title": "World Toilet Day",
+    "url": "https://www.un.org/en/observances/toilet-day"
+  },
+  {
+    "i": 216,
+    "month": "November",
+    "day": 20,
+    "title": "Africa Industrialization Day",
+    "url": "https://www.un.org/en/observances/africa-industrialization-day"
+  },
+  {
+    "i": 217,
+    "month": "November",
+    "day": 20,
+    "title": "World Children's Day",
+    "url": "https://www.un.org/en/observances/world-childrens-day"
+  },
+  {
+    "i": 218,
+    "month": "November",
+    "day": 21,
+    "title": "World Television Day",
+    "url": "https://www.un.org/en/observances/world-television-day"
+  },
+  {
+    "i": 219,
+    "month": "November",
+    "day": 24,
+    "title": "World Conjoined Twins Day",
+    "url": "https://www.un.org/en/observances/conjoined-twins-day"
+  },
+  {
+    "i": 220,
+    "month": "November",
+    "day": 25,
+    "title": "International Day for the Elimination of Violence against Women",
+    "url": "https://www.un.org/en/observances/ending-violence-against-women-day"
+  },
+  {
+    "i": 221,
+    "month": "November",
+    "day": 26,
+    "title": "World Sustainable Transport Day",
+    "url": "https://www.un.org/en/observances/sustainable-transport-day"
+  },
+  {
+    "i": 222,
+    "month": "November",
+    "day": 27,
+    "title": "International Day for the Elimination of Child, Early and Forced Marriage",
+    "url": "https://www.un.org/en/elimination-of-child-and-forced-marriage-day"
+  },
+  {
+    "i": 223,
+    "month": "November",
+    "day": 29,
+    "title": "International Day of Solidarity with the Palestinian People",
+    "url": "https://www.un.org/en/observances/international-day-of-solidarity-with-the-palestinian-people"
+  },
+  {
+    "i": 224,
+    "month": "November",
+    "day": 30,
+    "title": "Day of Remembrance for all Victims of Chemical Warfare",
+    "url": "https://www.un.org/en/observances/chemical-warfare-victims-day"
+  },
+  {
+    "i": 225,
+    "month": "December",
+    "day": 1,
+    "title": "World AIDS Day",
+    "url": "https://www.un.org/en/observances/world-aids-day"
+  },
+  {
+    "i": 226,
+    "month": "December",
+    "day": 2,
+    "title": "International Day for the Abolition of Slavery",
+    "url": "https://www.un.org/en/observances/slavery-abolition-day"
+  },
+  {
+    "i": 227,
+    "month": "December",
+    "day": 3,
+    "title": "International Day of Persons with Disabilities",
+    "url": "https://www.un.org/en/observances/day-of-persons-with-disabilities"
+  },
+  {
+    "i": 228,
+    "month": "December",
+    "day": 4,
+    "title": "International Day of Banks",
+    "url": "https://www.un.org/en/observances/international-day-of-banks"
+  },
+  {
+    "i": 229,
+    "month": "December",
+    "day": 4,
+    "title": "International Day Against Unilateral Coercive Measures",
+    "url": "https://www.un.org/en/observances/day-against-unilateral-coercive-measures"
+  },
+  {
+    "i": 230,
+    "month": "December",
+    "day": 5,
+    "title": "International Volunteer Day for Economic and Social Development",
+    "url": "https://www.un.org/en/observances/volunteer-day"
+  },
+  {
+    "i": 231,
+    "month": "December",
+    "day": 5,
+    "title": "World Soil Day",
+    "url": "https://www.un.org/en/observances/world-soil-day"
+  },
+  {
+    "i": 232,
+    "month": "December",
+    "day": 7,
+    "title": "International Civil Aviation Day",
+    "url": "https://www.un.org/en/observances/civil-aviation-day"
+  },
+  {
+    "i": 233,
+    "month": "December",
+    "day": 9,
+    "title": "International Day of Commemoration and Dignity of the Victims of the Crime of Genocide and of the Prevention of this Crime",
+    "url": "https://www.un.org/en/observances/genocide-prevention-day"
+  },
+  {
+    "i": 234,
+    "month": "December",
+    "day": 9,
+    "title": "International Anti-Corruption Day",
+    "url": "https://www.un.org/en/observances/anti-corruption-day"
+  },
+  {
+    "i": 235,
+    "month": "December",
+    "day": 10,
+    "title": "Human Rights Day",
+    "url": "https://www.un.org/en/observances/human-rights-day"
+  },
+  {
+    "i": 236,
+    "month": "December",
+    "day": 11,
+    "title": "International Mountain Day",
+    "url": "https://www.un.org/en/observances/mountain-day"
+  },
+  {
+    "i": 237,
+    "month": "December",
+    "day": 12,
+    "title": "International Day of Neutrality",
+    "url": "https://www.un.org/en/observances/neutrality-day"
+  },
+  {
+    "i": 238,
+    "month": "December",
+    "day": 12,
+    "title": "International Universal Health Coverage Day",
+    "url": "https://www.un.org/en/observances/universal-health-coverage-day"
+  },
+  {
+    "i": 239,
+    "month": "December",
+    "day": 14,
+    "title": "International Day against Colonialism in All its Forms and Manifestations",
+    "url": "https://www.un.org/en/observances/anti-colonialism-day"
+  },
+  {
+    "i": 240,
+    "month": "December",
+    "day": 15,
+    "title": "World Turkic Language Family Day",
+    "url": "https://www.un.org/en/observances/list-days-weeks"
+  },
+  {
+    "i": 241,
+    "month": "December",
+    "day": 18,
+    "title": "International Migrants Day",
+    "url": "https://www.un.org/en/observances/migrants-day"
+  },
+  {
+    "i": 242,
+    "month": "December",
+    "day": 18,
+    "title": "Arabic Language Day",
+    "url": "https://www.un.org/en/observances/arabiclanguageday"
+  },
+  {
+    "i": 243,
+    "month": "December",
+    "day": 19,
+    "title": "International Day of Recognition for Women Searchers of Missing Persons",
+    "url": "https://www.un.org/en/observances/list-days-weeks"
+  },
+  {
+    "i": 244,
+    "month": "December",
+    "day": 20,
+    "title": "International Human Solidarity Day",
+    "url": "https://www.un.org/en/observances/human-solidarity-day"
+  },
+  {
+    "i": 245,
+    "month": "December",
+    "day": 21,
+    "title": "World Basketball Day",
+    "url": "https://www.un.org/en/observances/world-basketball-day"
+  },
+  {
+    "i": 246,
+    "month": "December",
+    "day": 21,
+    "title": "World Meditation Day",
+    "url": "https://www.un.org/en/observances/meditation-day"
+  },
+  {
+    "i": 247,
+    "month": "December",
+    "day": 24,
+    "title": "International Anti-Cybercrime Day",
+    "url": "https://www.unodc.org/unodc/en/cybercrime/day.html"
+  },
+  {
+    "i": 248,
+    "month": "December",
+    "day": 27,
+    "title": "International Day of Epidemic Preparedness",
+    "url": "https://www.un.org/en/observances/epidemic-preparedness-day"
+  }
+]

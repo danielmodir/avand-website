@@ -28,6 +28,7 @@ test('planning desk omits habits while the habit desk shows the same records', (
     ICONS:{chevronLeft:'',chevronRight:''},
     syncPeriodDeskOnCalendar:()=>{}
   });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/demo/js/core/desk-settings.js'),'utf8'),context);
   vm.runInContext(source, context);
   const html = context.renderDesktops(new Date(2026,10,22), {tasks:[],habits:[habit],events:[]});
   assert.match(html, /<planning-habits><\/planning-habits>/);
@@ -40,13 +41,14 @@ test('habit desk shows only the selected day without All habits or progress-cale
   const todayHabit = {id:'today',title:'Today'};
   const otherHabit = {id:'other',title:'Other'};
   const context = vm.createContext({
-    state:{habits:[todayHabit, otherHabit],settings:{prefs:{}}},
+    state:{habits:[todayHabit, otherHabit],settings:{prefs:{}}},pref:()=>true,
     itemsForDate:()=>({habits:[todayHabit]}),
     dateKey:()=> '2026-11-22', t:key=>key, dig:String,
     habitRow:(h,d)=>{assert.ok(d instanceof Date); return `<habit-row>${h.id}</habit-row>`;},
     habitGoalStats:()=>({currentStreak:2,bestStreak:4,successRate:0.75,totalDone:8,current:{done:2,target:3}}),habitTracker:()=>null,
     escapeAttr:String, escapeHtml:String,
   });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/demo/js/core/desk-settings.js'),'utf8'),context);
   vm.runInContext(source, context);
   const html = context.renderHabitDesk(new Date(2026,10,22), [todayHabit]);
   assert.match(html, /<habit-row>today<\/habit-row>/);

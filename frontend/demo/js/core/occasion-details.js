@@ -1,17 +1,19 @@
-let occasionDescriptions = null, occasionDescriptionLoad = null;
-function loadOccasionDescriptions(){
-  if(occasionDescriptionLoad) return occasionDescriptionLoad;
-  occasionDescriptionLoad = fetch('../assets/data/occasion-descriptions.json?v='+ASSET_VERSION)
+let occasionDescriptions = null;
+const occasionDescriptionLoads=new Map(), occasionDescriptionReady=new Set();
+function loadOccasionDescriptions(calendar){
+  if(!['jalali','hijri','gregorian'].includes(calendar)) return;
+  if(occasionDescriptionLoads.has(calendar)) return occasionDescriptionLoads.get(calendar);
+  const request = fetch('../assets/data/occasion-descriptions-'+calendar+'.json?v='+ASSET_VERSION)
     .then(r=>{if(!r.ok) throw Error('occasion descriptions');return r.json();})
-    .then(data=>{occasionDescriptions=data.entries || {};render();})
-    .catch(()=>{occasionDescriptions={};occasionDescriptionLoad=null;render();});
-  return occasionDescriptionLoad;
+    .then(data=>{occasionDescriptions={...(occasionDescriptions||{}),...(data.entries||{})};occasionDescriptionReady.add(calendar);render();})
+    .catch(()=>{occasionDescriptions=occasionDescriptions||{};occasionDescriptionReady.add(calendar);occasionDescriptionLoads.delete(calendar);render();});
+  occasionDescriptionLoads.set(calendar,request);return request;
 }
 function renderOccasionDetails(item,d){
-  if(!occasionDescriptions && !occasionDescriptionLoad) queueMicrotask(loadOccasionDescriptions);
+  if(!occasionDescriptionReady.has(item.calendar) && !occasionDescriptionLoads.has(item.calendar)) queueMicrotask(()=>loadOccasionDescriptions(item.calendar));
   const entry=occasionDescriptions?.[item.event_name];
   const more=state.occasionMoreKey===item.key;
-  const text=entry?.[lang()] || (occasionDescriptions ? item.event_name+' · '+dayLabel(d) : '…');
+  const text=entry?.[lang()] || (occasionDescriptionReady.has(item.calendar) ? item.event_name+' · '+dayLabel(d) : '…');
   const reminders=state.settings.prefs?.occasionReminders?.[item.key] || [];
   const reminding=reminders.some(r=>r.enabled);
   const counting=Object.prototype.hasOwnProperty.call(state.settings.prefs?.occasionCountdowns || {},item.key);
@@ -47,22 +49,23 @@ function occasionCountdownRows(){
   const prefs=state.settings.prefs?.occasionCountdowns || {};
   const signature=dateKey(today)+JSON.stringify(prefs);
   if(occasionCountdownCache?.signature===signature && occasionCountdownCache.hijri===HIJRI_MONTH_STARTS) return occasionCountdownCache.rows;
-  const wanted=new Map(Object.keys(prefs).map(key=>[key,{key,title:prefs[key],rule:key.split(':').slice(0,3).join(':')}]));
-  const byRule=new Map();
-  wanted.forEach(row=>{if(!byRule.has(row.rule)) byRule.set(row.rule,[]);byRule.get(row.rule).push(row);});
-  const systems=new Set([...wanted.values()].map(row=>row.rule.split(':')[0]));
-  const rows=[];
-  // Leap-day observances may be several years away (eight across a Gregorian century).
-  for(let n=0;n<8*366 && wanted.size;n++){
+  const wanted=new Set(Object.keys(prefs)),rows=[];
+  for(let n=0;n<=7 && wanted.size;n++){
     const day=addDays(today,n);
-    systems.forEach(system=>{
-      const p=calendarParts(day,system),rule=system+':'+p.m+':'+p.d;
-      (byRule.get(rule)||[]).forEach(row=>{if(wanted.delete(row.key)) rows.push({...row,days:n,date:dateKey(day)});});
-    });
+    (occasionsForDate(day)||[]).forEach(item=>{if(wanted.delete(item.key)) rows.push({key:item.key,title:prefs[item.key],days:n,date:dateKey(day)});});
   }
   occasionCountdownCache={signature,hijri:HIJRI_MONTH_STARTS,rows};return rows;
 }
+function occasionCountdownLimit(){
+  const value=Number(state.settings.prefs?.occasionCountdownLimit ?? 5);
+  return Number.isInteger(value) && value>=1 && value<=7?value:5;
+}
+function visibleCountdownEntries(){
+  const own=occasionCountdownRows().map(row=>({...row,kind:'occasion'}));
+  const events=(state.events||[]).filter(e=>e.kind && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion('event',e.id))).map(e=>({kind:'event',id:e.id,title:e.title,days:eventDaysLeft(e)})).filter(row=>row.days!=null && row.days>=0 && row.days<=7);
+  return [...own,...events].sort((a,b)=>a.days-b.days || a.title.localeCompare(b.title)).slice(0,occasionCountdownLimit());
+}
 function renderOccasionCountdowns(){
-  const rows=occasionCountdownRows();
-  return rows.length?`<div class="section-title">${t('countdowns')}</div>${rows.map(row=>`<div class="occasion-row"><span class="occasion-name">${escapeHtml(row.title)}</span><b class="occasion-countdown-days">${t('daysLeft').replace('{n}',dig(row.days))}</b></div>`).join('')}`:'';
+  const rows=visibleCountdownEntries();
+  return rows.length?`<div class="section-title">${t('countdowns')}</div>${rows.map(row=>`<div class="occasion-row" ${row.kind==='event'?`data-action="view-item" data-type="event" data-id="${escapeAttr(row.id)}"`:''}><span class="occasion-name">${escapeHtml(row.title)}</span><b class="occasion-countdown-days">${t('daysLeft').replace('{n}',dig(row.days))}</b></div>`).join('')}`:'';
 }

@@ -21,8 +21,8 @@ function renderOccasionsPane(d, events){
     <div class="events-scroll">${sortEvents(dayEvents).map(e=>eventCard(e)).join('')}</div>
   ` : '';
   const share = `<div class="occ-share-row"><button type="button" class="btn btn-outline occasion-share-icon" data-action="share-card" data-kind="day" data-id="" aria-label="${t('cardDay')}">${ICONS.shareIcon}</button></div>`;
-  if(!occasionsHtml && !eventsHtml) return `<div class="empty-hint">${t('noOccasionsToday')}</div>` + renderOccasionCountdowns() + countdownsHtml() + prayerBlockHtml(d) + share;
-  return occasionsHtml + eventsHtml + renderOccasionCountdowns() + countdownsHtml() + prayerBlockHtml(d) + share;
+  if(!occasionsHtml && !eventsHtml) return `<div class="empty-hint occasion-empty">${t('noOccasionsToday')}</div>` + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
+  return occasionsHtml + eventsHtml + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
 }
 
 function renderOccasionReminderEditor(key, list){
@@ -112,20 +112,19 @@ function renderArticleStrip(place){
 function deskKeys(){
   const keys = [];
   // Only enabled desks appear. Guests browse the calendar and occasions.
+  if(pref('occasionsEnabled')) keys.push('occasionsDesktop');
   if(!state.guest && pref('planningDeskEnabled')) keys.push('planning');
   if(!state.guest && pref('habitsDeskEnabled')) keys.push('habitsDesktop');
   if(!state.guest && pref('financeDeskEnabled')) keys.push('financeDesktop');
   if(UNIVERSITY_DESK_AVAILABLE && !state.guest && pref('universityDeskEnabled') && typeof UniversityDesk !== 'undefined') keys.push('universityDesktop');
-  if(pref('occasionsEnabled')) keys.push('occasionsDesktop');
   if(pref('groupsEnabled') && groupsAvailable()) keys.push('groupsDesktop'); // needs our API and an account
   if(pref('periodDeskEnabled') && periodViews().length) keys.push('periodDesktop');
-  // The main desk (Settings > General) comes first, so the app opens on it.
-  const main = MAIN_DESKS[(state.settings.prefs || {}).mainDesk];
-  if(main && keys.includes(main)){ keys.splice(keys.indexOf(main), 1); keys.unshift(main); }
   return keys;
 }
 
 function renderHabitDesk(d, todayHabits){
+  if(!todayHabits.length) return '';
+  todayHabits = deskHabitItems(todayHabits,d);
   if(!todayHabits.length) return '';
   return `<section class="habit-desk">
     <div class="section-title">${t('habitsToday')} <span class="count">${dig(todayHabits.length)}</span></div>
@@ -133,7 +132,6 @@ function renderHabitDesk(d, todayHabits){
   </section>`;
 }
 const UNIVERSITY_DESK_AVAILABLE = false;
-const MAIN_DESKS = { planning: 'planning', habits: 'habitsDesktop', finance: 'financeDesktop', university: 'universityDesktop', occasions: 'occasionsDesktop', groups: 'groupsDesktop', period: 'periodDesktop' };
 
 function renderDeskAddButton(type){
   const label = t('new' + type[0].toUpperCase() + type.slice(1));
@@ -152,10 +150,10 @@ function renderDesktops(d, data){
       return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
       ${renderDeskAddButton('task')}
-      ${renderItemSections(shownTasks, [], shownEvents, d)}
+      ${renderItemSections(deskPlanningTasks(shownTasks,d), [], shownEvents, d)}
     ` };
     }
-    if(key === 'habitsDesktop') return { key, html: renderHabitSummary(d) + renderDeskAddButton('habit') + renderHabitDesk(d, habits) };
+    if(key === 'habitsDesktop') return { key, html: (pref('habitsShowReport') ? renderHabitSummary(d) : '') + renderDeskAddButton('habit') + renderHabitDesk(d, habits) };
     if(key === 'financeDesktop') return { key, html: FinanceDesk.renderDesk() };
     if(key === 'universityDesktop') return { key, html: UniversityDesk.renderDesk() };
     if(key === 'groupsDesktop') return { key, html: renderGroupsPane(d) };
@@ -208,7 +206,6 @@ function syncDesktopTopbar(i){
   const arrows = document.querySelectorAll('.desktop-nav-arrow');
   if(arrows[0]) arrows[0].classList.toggle('disabled', i <= 0);
   if(arrows[1]) arrows[1].classList.toggle('disabled', i >= dotEls.length - 1);
-  if(typeof updateFloatingDeskAdd === 'function') updateFloatingDeskAdd();
 }
 
 function goToDesktopIndex(i){

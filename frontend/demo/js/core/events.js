@@ -34,6 +34,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(['occasion-open','occasion-more','occasion-toggle-reminder','occasion-toggle-countdown'].includes(action)){
     occasionDetailAction(action,el.dataset.key); return;
   }
+  if(action==='toggle-habit-summary'){toggleHabitSummary();return;}
 
   if(action === 'occasion-reminder-open'){
     state.occasionEditorKey = state.occasionEditorKey === el.dataset.key ? null : el.dataset.key;
@@ -525,7 +526,6 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'share-item-link'){ shareItemLink(el.dataset.kind, el.dataset.id); return; } // components/items
   if(action === 'start-quickstart'){ state.menuPanelOpen = false; render(); startQuickStart(true); return; } // js/core/onboarding.js
   // Ready-made plans and the focus timer (js/core/templates.js)
-  if(action === 'apply-template'){ applyTemplate(el.dataset.key); return; }
   if(action === 'focus-toggle'){ focusToggle(); return; }
   if(action === 'focus-reset'){ focusReset(); return; }
   if(action === 'challenge-nudge'){ challengeNudge(el.dataset.name, el.dataset.title); return; } // js/core/challenge.js
@@ -688,3 +688,5 @@ document.getElementById('device').addEventListener('keydown', (e) => {
   e.preventDefault();
   cb.click();
 });
+
+document.addEventListener('change',e=>{if(e.target.id==='occasion-countdown-limit'){const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=7){setPref('occasionCountdownLimit',n);render();}}});

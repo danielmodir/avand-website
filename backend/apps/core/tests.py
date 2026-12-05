@@ -98,17 +98,35 @@ class AuthFlowTests(ApiTestCase):
         taken = attempt(email="d@example.com", username="SARA_95")
         self.assertEqual((taken.status_code, taken.json()["error"]), (409, "username_taken"))
 
-    def test_gender_and_birth_date_are_fixed_after_sign_up(self):
+    def test_birth_date_and_name_are_editable_but_gender_remains_fixed(self):
         client = self.register()
         version = client.get("/api/v1/me/profile").json()["version"]
         changed = client.patch("/api/v1/me/profile", {"gender": "female", "version": version}, format="json")
         self.assertEqual(changed.status_code, 400)
         changed = client.patch("/api/v1/me/profile", {"birth_date": "2001-01-01", "version": version}, format="json")
-        self.assertEqual(changed.status_code, 400)
-        same = client.patch("/api/v1/me/profile", {"gender": "male", "birth_date": "1995-05-20", "first_name": "Sam", "version": version}, format="json")
+        self.assertEqual(changed.status_code, 200, changed.content)
+        self.assertEqual(changed.json()["birth_date"], "2001-01-01")
+        same = client.patch("/api/v1/me/profile", {"gender": "male", "birth_date": "1995-05-20", "first_name": "Sam", "version": changed.json()["version"]}, format="json")
         self.assertEqual(same.status_code, 200, same.content)
         bad_username = client.patch("/api/v1/me/profile", {"username": "with space", "version": same.json()["version"]}, format="json")
         self.assertEqual(bad_username.status_code, 400)
+
+    def test_profile_birth_date_validation_email_identity_and_owner_isolation(self):
+        client = self.register()
+        other = self.register(email="other@example.com")
+        url = "/api/v1/me/profile"
+        current = client.get(url).json()
+        for value in ("invalid", "2000-02-30", "2999-01-01", "1800-01-01"):
+            invalid = client.patch(url, {"birth_date": value, "version": current["version"]}, format="json")
+            self.assertEqual(invalid.status_code, 400, invalid.content)
+        response = client.patch(url, {"birth_date": "1992-02-29", "first_name": "Updated", "last_name": "Name",
+                                      "email": "hijacked@example.com", "version": current["version"]}, format="json")
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["first_name"], "Updated")
+        self.assertEqual(response.json()["birth_date"], "1992-02-29")
+        self.assertEqual(response.json()["email"], "user@example.com")
+        self.assertTrue(response.json()["email_verified"])
+        self.assertEqual(other.get(url).json()["birth_date"], "1995-05-20")
 
     def test_login_failure_does_not_reveal_whether_the_email_exists(self):
         self.register()

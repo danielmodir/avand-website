@@ -335,6 +335,14 @@ class UserSettings(models.Model):
         "planning_calendar_dots": True,     # dot under days that have plans
         "planning_show_events": True,
         "planning_show_habits": True,
+        "planning_show_completed": True,
+        "planning_sort_by_title": False,
+        "habits_show_completed": True,
+        "habits_show_report": True,
+        "finance_show_combined_savings": True,
+        "finance_sort_accounts_by_name": False,
+        "groups_sort_by_name": False,
+        "groups_show_member_count": True,
         "habit_desk_view": "daily",
         "occasions_enabled": True,          # the Occasions desktop itself
         "occasions_jalali": True,           # Iranian (solar) occasions
@@ -345,6 +353,7 @@ class UserSettings(models.Model):
         "occasions_show_events": True,      # my events under the occasions
         "occasion_reminders": {},            # opt-in per-rule plans, no reminders by default
         "occasion_countdowns": {},           # opt-in per-rule countdown titles
+        "occasion_countdown_limit": 5,        # visible occasion countdown cards, 1..7
         "notify_overdue": True,             # a reminder when a task turns "not done"
         "planning_desk_enabled": True,
         "habits_desk_enabled": True,

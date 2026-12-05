@@ -57,7 +57,7 @@
 .finance-entry-options{ position:absolute; right:var(--space-1); bottom:calc(100% + var(--space-2)); z-index:5; display:grid; gap:var(--space-2); opacity:0; transform:translateY(var(--space-2)) scale(.95); transform-origin:bottom right; pointer-events:none; visibility:hidden; transition:opacity .25s ease, transform .35s cubic-bezier(.22,1,.36,1), visibility .35s; }
 .finance-entry-options.show{ visibility:visible; opacity:1; transform:none; pointer-events:auto; }
 .finance-entry-options.finance-entry-portal{position:fixed;bottom:auto;z-index:60}
-.finance-entry-options .btn{ border-radius:var(--radius-full); background:var(--card); white-space:nowrap; min-height:44px; }
+.finance-entry-options .btn{ display:flex;align-items:center;justify-content:center; border:1px solid var(--border);border-radius:var(--radius-full);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:var(--space-1) var(--space-4);white-space:nowrap;min-height:0; }
 .finance-entry-choices{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); padding:var(--space-4); }
 .finance-account-child{ position:relative; min-width:0; min-height:44px; margin:0; padding:var(--space-2) var(--space-6) var(--space-2) var(--space-3); border:0; border-radius:0; background:transparent; color:var(--text); font:inherit; text-align:right; }
 .finance-account-child::before{ content:''; position:absolute; top:0; left:var(--space-4); right:var(--space-4); height:.5px; background:var(--border); opacity:.35; pointer-events:none; }
@@ -72,6 +72,7 @@
 .finance-account-more svg{ width:20px;height:20px; }
 .finance-account-more:focus-visible{ outline:2px solid var(--primary); }
 .finance-account-menu-options{ display:grid;gap:var(--space-2);padding:var(--space-4); }
+.finance-search-detail{padding:var(--space-4);overflow-wrap:anywhere;color:var(--text-muted)}
 .finance-wallet-total:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; }
 @media(hover:hover){ .finance-wallet-total:hover, .finance-account:hover{ background:var(--primary-soft); } }
 @media(prefers-reduced-motion:reduce){ #finance-accounts{ transition:none; } }

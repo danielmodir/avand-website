@@ -43,17 +43,23 @@
 
 .item-delete-snackbar{
   position:fixed; z-index:90; left:50%; bottom:calc(80px + env(safe-area-inset-bottom, 0px));
-  transform:translateX(-50%); display:flex; align-items:center; gap:var(--space-3);
-  width:max-content; max-width:calc(100vw - 32px); padding:var(--space-2) var(--space-3);
+  transform:none; display:flex; align-items:center; gap:var(--space-2);box-sizing:border-box;
+  width:320px;left:calc(50% - 160px); max-width:calc(100vw - 32px); padding:var(--space-1) var(--space-2);
   background:var(--surface-solid); color:var(--text); border:1px solid var(--border);
-  border-radius:var(--radius-md); box-shadow:var(--shadow-soft-lg); font-size:13px;
+  border-radius:var(--radius-full); box-shadow:var(--shadow-soft-lg); font-size:12px;
 }
 .item-delete-snackbar[hidden]{ display:none; }
-.item-undo-message{ min-width:0; overflow-wrap:anywhere; }
+.item-undo-message{ min-width:0; flex:1; white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.item-undo-timer{position:relative;display:grid;place-items:center;flex:0 0 auto;width:var(--space-5);height:var(--space-5)}
+.item-undo-timer svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:2}
+.item-undo-track{stroke:var(--text-muted);opacity:.25}
+.item-undo-ring{stroke:var(--primary);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
 .item-undo-seconds{ color:var(--text-muted); font-variant-numeric:tabular-nums; }
 .item-delete-snackbar button{
-  flex:0 0 auto; min-height:44px; padding:var(--space-2) var(--space-3);
-  background:var(--primary); color:var(--on-primary); border:0;
+  position:relative;flex:0 0 auto; min-height:var(--space-5); padding:0 var(--space-1);
+  background:transparent; color:var(--primary-text); border:0;
   border-radius:var(--radius-full); font:inherit; cursor:pointer;
 }
+.item-delete-snackbar button::after{content:'';position:absolute;inset:calc(-1 * var(--space-2)) 0}
+@media(prefers-reduced-motion:reduce){.item-undo-ring{transition:none}}
 .item-delete-snackbar button:focus-visible{ outline:2px solid var(--text); outline-offset:2px; }

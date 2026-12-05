@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import mcp
+from .email_change import EmailChangeConfirmView, EmailChangeRequestView
 from . import views as v
 
 urlpatterns = [
@@ -29,6 +30,8 @@ urlpatterns = [
     path("auth/account/deletion", v.AccountDeletionView.as_view()),
     # me
     path("me", v.MeView.as_view()),
+    path("me/email/request", EmailChangeRequestView.as_view()),
+    path("me/email/confirm", EmailChangeConfirmView.as_view()),
     path("me/profile", v.ProfileView.as_view()),
     path("me/profile/username-available", v.UsernameAvailableView.as_view()),
     path("me/avatar", v.AvatarView.as_view()),

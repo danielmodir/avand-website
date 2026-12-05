@@ -615,6 +615,7 @@
     var out = {};
     Object.keys(p).forEach(function (k) { out[k.replace(/[A-Z]/g, function (c) { return '_' + c.toLowerCase(); })] = typeof p[k] === 'string' ? p[k] : !!p[k]; }); // prayerCity is text
     if (p.occasionCountdowns) out.occasion_countdowns = Object.assign({}, p.occasionCountdowns);
+    if (Object.prototype.hasOwnProperty.call(p, 'occasionCountdownLimit')) out.occasion_countdown_limit = p.occasionCountdownLimit;
     if (p.occasionReminders) {
       out.occasion_reminders = {};
       Object.keys(p.occasionReminders).forEach(function (key) {
@@ -799,6 +800,8 @@
     sendSupportMessage: sendSupportMessage, supportMessages: supportMessages, supportUnread: supportUnread, notices: notices, noticesSeen: noticesSeen, savePeriod: savePeriod,
     pushKey: pushKey, pushSubscribe: pushSubscribe, pushUnsubscribe: pushUnsubscribe, pushSchedule: pushSchedule,
     changePassword: changePassword, deleteAccount: deleteAccount, usernameAvailable: usernameAvailable,
+    requestEmailChange: function (email) { return request('POST', '/me/email/request', { email: email }); },
+    confirmEmailChange: function (email, code) { return request('POST', '/me/email/confirm', { email: email, code: code }); },
     uuid: uuid, isConfigured: isConfigured, hasSession: hasSession, sessionStore: sessionStore,
     signUp: signUp, signIn: signIn, signInWithGoogle: signInWithGoogle, consumeOAuthRedirect: consumeOAuthRedirect, signOut: signOut,
     authProviders: authProviders, forgotPassword: forgotPassword, resetPassword: resetPassword, verifyEmail: verifyEmail, takeEmailLink: takeEmailLink,

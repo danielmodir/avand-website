@@ -33,7 +33,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
   events.js, i18n.js (all strings), dates.js / calendars.js (Jalali, Hijri,
   Gregorian), occasions.js (calendar rules and reminder plans), groups.js, trackers.js (habit counter/timer),
   habit-goals.js (period goals, calendar periods and streaks), habit-summary.js (live daily/weekly reports),
-  occasion-details.js (sourced descriptions, reminder/countdown actions), workspace-floating.js (expanded-calendar create action), finance.js
+  occasion-details.js (sourced descriptions, reminder/countdown actions), desk-settings.js (per-desk view preferences), finance.js
   (wallet capsule, account edit/archive, entry forms and sealed pending queue), finance-budgets.js (offline budget
   periods), finance-vault.js (AES-GCM cache), university.js and
   university-gpa.js (academic desk and offline transcript),
@@ -72,20 +72,22 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-05.1.
+- Workspace CSS: 2026-12-05.2.
 
-- Workspace and menu scripts: 2026-12-05.1.
+- Workspace and menu scripts: 2026-12-05.2.
 
-- Demo asset version: 2026-12-05.1 for demo assets and HTML partials.
+- Demo asset version: 2026-12-05.2 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
-- PHP schema: v36
+- PHP schema: v37
 - Django latest migrations: core 0012, planning 0013, social 0006,
-  notifications 0003, calendar_data 0002, period 0001, finance 0010 (ledger report integration pending),
+  notifications 0003, calendar_data 0003, period 0001, finance 0010 (ledger report integration pending),
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-05 — Complete the pending UI batch (demo assets 2026-12-05.2): default-collapsed animated habit details; compact header marks; higher Add friend header, pill group-name input, transparent search icon and invite-copy outside search; friend-style group list/thread with Back and existing permission-aware actions. Move profile utilities to Settings, remove ready-made-plan entry, and add vertical Settings/theme/edit circles. Search across local tasks/subtasks, habits, events, occasions, groups/friends and unlocked owner-scoped finance records, with left-side type labels and masked finance amounts; rebuild open results on privacy/session changes to clear stale private data. Add separate persistent settings for every available desk; order occasions, tasks, habits then remaining desks. Countdown limit defaults to 5 (1–7), nearest selected events/occasions within 7 days only. Use slim toolbar-width 6-second Undo with animated ring; restore inline desk create buttons even with expanded calendar. Match finance chooser pills to desk chooser; remove occasion empty-state border. Allow DOB/name edits while keeping saved gender immutable; authenticated email changes require owner/target-bound verification code, expiry/throttles and uniqueness recheck (PHP schema37). Expand calendar to 785 sourced rules, moving-date metadata and lazy bilingual description chunks; Django calendar migration0003 and bundled import source; static web app continues offline with zero external requests. Verification: 130 Node tests, 138 Django tests, mobile/desktop fa/en light/dark browser checks passed. PHP runtime unavailable; PHP harness and native APK not run. Owner explicitly deferred primary-host publication: GitHub Pages test release only.
 
 - 2026-12-05 — Remove the background circle from the restored rounded Tj road logo, retain theme contrast, regenerate image assets and bump logo cache to tj9. Restore the original profile-circle size and spacing inside the toolbar. Fix financial menu clipping by placing its choices outside the scrolling desk. Refresh two older habit fixtures for the separated summary and target-only goal field, and freeze the habit-summary test clock so future-date checks stay deterministic. Verification: 41 focused Node tests and 23 Django API tests passed.
 

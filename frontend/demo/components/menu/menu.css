@@ -132,6 +132,13 @@
 .profile-header-new{ display:flex; align-items:center; gap:14px; }
 .profile-avatar-sm{ flex:0 0 auto; width:56px; height:56px; border-radius:50%; background:var(--primary); color:var(--on-primary); font-weight:700; font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; background-size:cover; background-position:center; }
 .profile-header-text{ min-width:0; flex:1; }
+.profile-action-column{display:flex;flex-direction:column;gap:var(--space-2);flex:0 0 auto}
+.profile-action-column .profile-action-circle{display:grid;place-items:center;position:relative;width:44px;height:44px;min-width:44px;padding:0;margin:0;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--bg-soft);color:var(--text);cursor:pointer}
+.profile-action-column .profile-action-circle svg{width:20px;height:20px;display:block}
+.profile-action-column .profile-action-circle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.profile-action-column .theme-toggle-btn .icon-sun{display:none}
+:root[data-theme=light] .profile-action-column .theme-toggle-btn .icon-sun{display:block}
+:root[data-theme=light] .profile-action-column .theme-toggle-btn .icon-moon{display:none}
 .profile-username-row{ display:flex; align-items:center; gap:8px; }
 .profile-username{ font-size:16px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .profile-id-row{ display:flex; align-items:center; gap:6px; margin-top:4px; }
@@ -431,7 +438,17 @@
 .friend-group-submit{ position:sticky; bottom:0; display:flex; justify-content:center; padding:var(--space-2); background:var(--surface-solid); }
 
 #page-menu.friend-add-open{ display:flex; flex-direction:column; overflow:hidden; padding-bottom:var(--space-2); }
+#page-menu.friend-add-open{ padding-top:var(--space-4); }
+.friend-group-create #friend-group-name{ border-radius:var(--radius-full); }
+.friend-search-row{display:flex;align-items:center;gap:var(--space-2)}
+.friend-search-row .search-capsule{flex:1;min-width:0}
+.friend-search-row .search-capsule-btn{background:transparent;color:var(--text-muted)}
+.friend-search-row>.friend-invite-copy{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:var(--radius-full);background:transparent;color:var(--primary-text);cursor:pointer}
+.friend-search-row>.friend-invite-copy svg{width:18px;height:18px;display:block}
 .friend-add-open .menu-panel-content{ display:flex; flex-direction:column; flex:1; min-height:0; overflow-y:auto; }
 .friend-add-open .friend-group-create{ flex:1; min-height:0; }
 .friend-group-create #friend-group-name{ flex:0 0 auto; height:44px; text-align:start; }
 .friend-group-create .friend-group-people{ flex:1; min-height:0; overflow-y:auto; }
+
+.profile-action-column .theme-toggle-btn svg{position:static;transform:none;opacity:1;}
+:root[data-theme=light] .profile-action-column .theme-toggle-btn svg{transform:none;opacity:1;}

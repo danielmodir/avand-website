@@ -12,7 +12,7 @@ async function fixture(storage = new Map()) {
   const saves = {fail:false, last:null};
   let sequence = 0;
   const context = vm.createContext({
-    state:{profile:{userId:'owner'}},
+    state:{profile:{userId:'owner'},settings:{prefs:{}}}, lang:()=> 'en',
     window:{addEventListener(){}},
     document:{addEventListener(){}, querySelector(){return null;}},
     localStorage:{getItem:key=>storage.get(key)||null, setItem:(key,value)=>storage.set(key,value)},
@@ -22,9 +22,12 @@ async function fixture(storage = new Map()) {
     render(){}, t:key=>key, dig:String, escapeHtml:String, escapeAttr:String,
     ICONS:{eye:'<svg>eye</svg>',eyeOff:'<svg>eyeOff</svg>'},
   });
+  const util=fs.readFileSync(require.resolve('../frontend/demo/js/core/util.js'),'utf8');
+  vm.runInContext(util.slice(util.indexOf('const DEFAULT_PREFS'),util.indexOf('function setPref')),context);
+  vm.runInContext(fs.readFileSync(require.resolve('../frontend/demo/js/core/desk-settings.js'),'utf8'),context);
   vm.runInContext(source + '\nthis.desk = FinanceDesk;', context);
   await context.desk.unlock();
-  return {desk:context.desk,wallet,storage,saves};
+  return {desk:context.desk,wallet,storage,saves,context};
 }
 
 test('main wallet excludes savings and shows the combined total separately', async () => {
@@ -36,6 +39,18 @@ test('main wallet excludes savings and shows the combined total separately', asy
   desk.selectAccount('savings');
   assert.match(desk.renderDesk(), /<strong[^>]*>500 financeToman<\/strong>/);
   assert.equal(JSON.stringify(wallet), before);
+});
+
+test('wallet preferences hide only the combined line and sort account names without mutation',async()=>{
+  const {desk,wallet,context}=await fixture();
+  wallet.accounts.push({client_id:'cash',name:'AAA Cash',kind:'cash',balance_toman:200});
+  context.state.settings.prefs.financeShowCombinedSavings=false;
+  context.state.settings.prefs.financeSortAccountsByName=true;
+  const before=JSON.stringify(wallet);
+  const html=desk.renderDesk();
+  assert.doesNotMatch(html,/finance-total-with-savings/);
+  assert.ok(html.indexOf('<span>AAA Cash</span>')<html.indexOf('<span>Bank</span>'));
+  assert.equal(JSON.stringify(wallet),before);
 });
 
 test('income/expense save failures roll back balances before a retry', async () => {

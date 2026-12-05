@@ -1,13 +1,26 @@
 # Occasion description sources
 
-Access/review date: 2026-12-04.
+Initial description review: 2026-12-04. Calendar expansion review: 2026-12-05.
 
 ## Coverage and format
 
-`frontend/assets/data/occasion-descriptions.json` contains 231 exact `event_name`
-keys covering every one of the 238 rows in `occasions.json`. Seven repeated
-rows reuse descriptions through the same key. The source occasion names, dates,
-holiday flags and calendar-conversion rules have not been edited.
+The three published `occasion-descriptions-jalali.json`,
+`occasion-descriptions-hijri.json` and `occasion-descriptions-gregorian.json`
+files have version 1 and together contain 779 exact `event_name` keys,
+covering every one of the 785 rules in `occasions.json`.
+The full tooling source is `deploy/occasion-descriptions-full.json` version 2;
+the original published monolith has been removed.
+Repeated names reuse the same description. The 231 original names and their
+reminder anchors remain available; four exact duplicate rows were removed.
+Movable-date corrections and the expanded source scope are documented in
+[occasion-calendar-coverage.md](occasion-calendar-coverage.md).
+
+The original descriptions explain their individual topics. New descriptions
+are deliberately brief bilingual explanations of what the source calendar
+commemorates. They do not invent historical narratives where a source supplies
+only an observance name and date. Iranian calendar titles can contain the
+issuer's political or religious wording; the descriptions attribute those
+observances to Iran's calendar and use neutral English summaries.
 
 Each record contains original, short Persian and English prose and a
 `sources: [{title, url}]` array. The prose is a paraphrase; it is not an extract
@@ -60,9 +73,9 @@ better primary documentation is available.
   (for example Persian Gulf Day/fortieth day of Nowruz and Shiraz Day/mid-spring).
   The description focuses on the part supported by the linked evidence.
   It does not invent a shared historical origin for the combined label.
-- Programmer's Day and other movable observances retain the original date
-  rules in `occasions.json`. Descriptions are contextual content, not a calendar
-  correction. Any upstream date audit is a separate task.
+- Programmer's Day and other movable observances now carry explicit recurrence
+  metadata. Original title/month/day anchors remain unchanged for reminder
+  identity, and must not be interpreted as fixed dates for these records.
 - Insurance Day explains the Iranian insurance occasion without treating it
   as a worldwide UN observance or repeating conflicting origin dates.
 - The year-end description makes no numerical leap-year claim.
@@ -81,9 +94,11 @@ Insurance Day also cites [Bimeh.com’s industry background article](https://bim
 for context about insurance. This commercial secondary source is used only
 for the general industry context, not its conflicting historical claims.
 
-The complete per-record source mapping is in the JSON file. The following
-registry groups repeated references and identifies the calendar labels they
-support. Titles are source labels, not quotations used in the descriptions.
+The complete current per-record citation mapping is in the JSON file.
+[The expansion audit](occasion-calendar-audit.json) maps every imported source
+title to its displayed record. The registry below records the original
+description research; it is retained as provenance for those 231 names.
+Titles are source labels, not quotations used in the descriptions.
 
 - [Nawrouz, Novruz, Nowrouz, Nowrouz, Nawrouz, Nauryz, Nooruz, Nowruz ...](https://ich.unesco.org/en/RL/nawrouz-novruz-nowrouz-nowrouz-nawrouz-nauryz-nooruz-nowruz-navruz-nevruz-nowruz-navruz-02097): جشن نوروز/جشن سال نو؛ عیدنوروز؛ آخرین روز سال.
 - [International Day of Happiness](https://www.un.org/en/observances/happiness-day): روز جهانی شادی.

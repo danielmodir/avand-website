@@ -8,7 +8,9 @@ from datetime import date
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
-OCCASIONS_FILE = DATA_DIR / "occasions_basemax.json"
+OCCASIONS_FILE = Path(__file__).resolve().parents[3] / "frontend" / "assets" / "data" / "occasions.json"
+if not OCCASIONS_FILE.is_file():
+    OCCASIONS_FILE = DATA_DIR / "occasions.json"  # standalone backend deployments
 HIJRI_FILE = DATA_DIR / "hijri_months_iran.json"
 
 # Month spellings used by the BaseMax/persian-holidays-api dataset.
@@ -44,13 +46,23 @@ def parse_dataset_entry(entry):
 def load_occasions(Occasion, path=OCCASIONS_FILE):
     entries = json.loads(Path(path).read_text(encoding="utf-8"))
     count = 0
+    imported = []
+    fields = {field.name for field in Occasion._meta.get_fields()}
     for entry in entries:
         calendar, month, day, title, holiday = parse_dataset_entry(entry)
-        Occasion.objects.update_or_create(
+        defaults = {"is_holiday": holiday, "source": "dataset", "is_active": True}
+        # Migration 0002 calls this loader with its pre-metadata model.
+        for field in ("recurrence", "year_dates"):
+            if field in fields:
+                defaults[field] = entry.get(field, {})
+        row, _ = Occasion.objects.update_or_create(
             calendar=calendar, month=month, day=day, title_fa=title,
-            defaults={"is_holiday": holiday, "source": "dataset"},
+            defaults=defaults,
         )
+        imported.append(row.pk)
         count += 1
+    # Keep retired reference rows for history without displaying stale rules.
+    Occasion.objects.filter(source="dataset").exclude(pk__in=imported).update(is_active=False)
     return count
 
 

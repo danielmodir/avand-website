@@ -777,12 +777,12 @@ const FinanceDesk = (function () {
         <button type="button" class="btn btn-primary" data-action="finance-unlock">${t('retryBtn')}</button>
       </section>`;
     }
-    const accounts = data.accounts.filter(a => !a.archived && !(typeof isItemPendingDeletion === 'function' && isItemPendingDeletion('finance-account',a.client_id)));
+    const accounts = deskFinanceAccounts(data.accounts.filter(a => !a.archived && !(typeof isItemPendingDeletion === 'function' && isItemPendingDeletion('finance-account',a.client_id))));
     const selected = accounts.find(a => a.client_id === selectedAccount);
     const total = accounts.reduce((sum,a) => sum + Number(a.balance_toman || 0), 0);
     const balance = accounts.filter(a => a.kind !== 'savings').reduce((sum,a) => sum + Number(a.balance_toman || 0), 0);
     return `<section class="finance-desk">
-      <div class="finance-wallet"><div class="finance-summary"><div class="finance-summary-copy"><span>${escapeHtml(selected ? selected.name : t('financeWallet'))}</span><div class="finance-balance-line"><strong dir="auto">${displayMoney(selected ? selected.balance_toman : balance)}</strong><button type="button" class="finance-amount-toggle" data-action="finance-toggle-amounts" aria-pressed="${amountsHidden}" aria-label="${t(amountsHidden ? 'financeShowAmounts' : 'financeHideAmounts')}">${amountsHidden ? ICONS.eyeOff : ICONS.eye}</button></div><small class="finance-total-with-savings">${t('financeTotalWithSavings')} · ${displayMoney(total)}</small></div>
+      <div class="finance-wallet"><div class="finance-summary"><div class="finance-summary-copy"><span>${escapeHtml(selected ? selected.name : t('financeWallet'))}</span><div class="finance-balance-line"><strong dir="auto">${displayMoney(selected ? selected.balance_toman : balance)}</strong><button type="button" class="finance-amount-toggle" data-action="finance-toggle-amounts" aria-pressed="${amountsHidden}" aria-label="${t(amountsHidden ? 'financeShowAmounts' : 'financeHideAmounts')}">${amountsHidden ? ICONS.eyeOff : ICONS.eye}</button></div>${pref('financeShowCombinedSavings') ? `<small class="finance-total-with-savings">${t('financeTotalWithSavings')} · ${displayMoney(total)}</small>` : ''}</div>
         <button type="button" class="finance-accounts-toggle" data-action="finance-toggle-accounts" aria-label="${t('financeAccounts')}" aria-expanded="${accountsExpanded}" aria-controls="finance-accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div id="finance-accounts" class="finance-accounts-panel" style="height:${accountsExpanded ? 'auto' : '0px'}" aria-hidden="${!accountsExpanded}" ${accountsExpanded ? '' : 'inert'}><div class="finance-account-rows">
       ${accounts.map(a => `<div class="finance-account-child finance-account-row"><button type="button" class="finance-account" data-action="finance-top-up" data-id="${escapeAttr(a.client_id)}"><span>${escapeHtml(a.name)}</span><small>${t('financeKind'+a.kind)}</small><b dir="auto">${displayMoney(a.balance_toman)}</b></button><button type="button" class="finance-account-more" data-action="finance-account-menu" data-id="${escapeAttr(a.client_id)}" aria-label="${t('financeAccountActions')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`).join('')}
@@ -793,10 +793,35 @@ const FinanceDesk = (function () {
       ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
     </section>`;
   }
+  function searchEntries(){
+    if(!data || !owner || owner!==currentOwner()) return [];
+    const safe=value=>amountsHidden?String(value||'').replace(/[0-9۰-۹٠-٩][0-9۰-۹٠-٩,٬.]*/g,'****'):String(value||'');
+    const rows=data.accounts.filter(a=>!a.archived && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion('finance-account',a.client_id))).map(a=>({kind:'account',id:a.client_id,owner,title:safe(a.name),meta:t('financeKind'+a.kind)+' · '+displayMoney(a.balance_toman)}));
+    (data.transactions||[]).forEach(row=>{
+      const when=new Date(row.occurred_at),date=Number.isFinite(when.getTime())?dateKey(when):null;
+      const account=accountName(row.entries?.[0]||row);
+      rows.push({kind:'transaction',id:row.request_id||String(row.id),owner,transactionKind:row.kind,title:safe(row.note||t('financeType'+row.kind)),meta:safe(account)+' · '+displayMoney(row.amount_toman),date});
+    });
+    (data.debts||[]).forEach(row=>rows.push({kind:'debt',debtKind:row.kind,id:row.client_id,owner,title:safe(row.subject||row.person),meta:safe(row.person)+' · '+displayMoney(row.remaining_toman),date:row.due_date||null}));
+    return rows;
+  }
+  function openSearchResult(result){
+    if(!data || owner!==currentOwner() || result.owner!==owner) return;
+    if(result.kind==='account'){const account=accountByClient(result.id);if(account && !account.archived) openEntryDialog('income',account.client_id);return;}
+    const entry=searchEntries().find(row=>row.kind===result.kind && row.id===result.id);
+    if(!entry) return;
+    state.financeEntryOpen=true;
+    const overlay=groupOverlay('finance-entry-overlay',closeEntryDialog);
+    overlay.innerHTML=`<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="finance-search-title" dir="${lang()==='fa'?'rtl':'ltr'}"><div class="popup-topbar"><span class="popup-topbar-title" id="finance-search-title">${escapeHtml(entry.title)}</span><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div><div class="finance-search-detail"><p dir="auto">${escapeHtml(entry.meta)}</p>${entry.date?`<p>${escapeHtml(formatDateLabel(entry.date))}</p>`:''}</div></div>`;
+    const close=overlay.querySelector('.popup-close');close.onclick=closeEntryDialog;
+    overlay.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeEntryDialog();}if(e.key==='Tab'){e.preventDefault();close.focus();}};
+    requestAnimationFrame(()=>{overlay.classList.add('show');close.focus({preventScroll:true});});syncBackSteps();
+  }
   window.addEventListener('online', () => { if (data) sync(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && data) sync(); });
   window.toojibeeFinanceSmsChanged = function () { if (data) render(); };
   return { renderDesk: renderDesk, unlock: unlock, lock: lock, createAccount: createAccount, createCategory: createCategory, createBudget: createBudget,
+    searchEntries,openSearchResult,
     toggleAccounts, toggleAmounts, selectAccount, openAccountDialog, closeAccountDialog, newEntry, chooseEntry, closeEntryDialog, closeEntryMenu,
     updateAccount, requestAccountDeletion, accountMenu, topUp:clientId=>openEntryDialog('income',clientId), formatMoneyInput,
     post: post, sync: sync, amount: amount, smsSetEnabled: smsSetEnabled,

@@ -27,4 +27,15 @@ foreach ([null, [], true, (object)['bad|key'=>'Title'], (object)['jalali:13:1:x'
     }
     throw new RuntimeException('Invalid occasion countdown accepted');
 }
+foreach ([1, 5, 7] as $limit) {
+    tj_validate_occasion_countdowns((object)['settings'=>(object)['prefs'=>(object)['occasionCountdownLimit'=>$limit]]]);
+}
+foreach ([null, true, false, '5', 1.5, 0, -1, 8, [], new stdClass()] as $limit) {
+    try { tj_validate_occasion_countdowns((object)['settings'=>(object)['prefs'=>(object)['occasionCountdownLimit'=>$limit]]]); }
+    catch (RuntimeException $e) {
+        if ($e->getMessage() === '400:validation_error') continue;
+        throw $e;
+    }
+    throw new RuntimeException('Invalid occasion countdown limit accepted');
+}
 echo "Occasion countdowns: PASS\n";

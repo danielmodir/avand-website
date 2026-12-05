@@ -672,6 +672,14 @@ function tj_migrate(PDO $db): void {
         )$tail");
         $db->exec('INSERT INTO tj_schema (version) VALUES (36)');
     }
+    if ($v < 37) {
+        // A pending change-email OTP belongs to both its owner and destination.
+        try { $db->exec("ALTER TABLE tj_tokens ADD COLUMN new_email VARCHAR(254) NOT NULL DEFAULT ''"); }
+        catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? null) !== 1060 && strpos(strtolower($e->getMessage()), 'duplicate column') === false) throw $e;
+        }
+        $db->exec('INSERT INTO tj_schema (version) VALUES (37)');
+    }
 }
 
 /* data/articles/*.md: a front matter block (lang, slug, title, summary,

@@ -8,6 +8,7 @@
  * - occasions from the bundled dataset (assets/data/occasions.json).
  * Used by today.php (the "today's date" page). */
 declare(strict_types=1);
+require_once __DIR__ . '/calendar-recurrence.php';
 
 const TJ_JALALI_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
 const TJ_JALALI_MONTHS_EN = ['Farvardin', 'Ordibehesht', 'Khordad', 'Tir', 'Mordad', 'Shahrivar', 'Mehr', 'Aban', 'Azar', 'Dey', 'Bahman', 'Esfand'];
@@ -96,11 +97,47 @@ function tj_hijri_shift(array $t, bool $after): int {
     return $row[0] - tj_hijri_month_start_tabular($row[1], $row[2]);
 }
 
-/* Occasions of a Gregorian date: [['title' => …, 'holiday' => bool, 'calendar' => …], …]. */
+/* Complete nearby calendar years, reused by every day on server year pages.
+ * Official Hijri month boundaries use the same converter as fixed occasions. */
+function tj_occasion_calendar_years(int $gy): array {
+    static $cache = [];
+    if (isset($cache[$gy])) return $cache[$gy];
+    $years = [];
+    $end = tj_g2jdn($gy + 1, 12, 31);
+    for ($jdn = tj_g2jdn($gy - 1, 1, 1); $jdn <= $end; $jdn++) {
+        [$y, $m, $d] = tj_jdn2g($jdn);
+        $years['gregorian'][$y][] = [$jdn, $m, $d];
+        [$jy, $jm, $jd] = tj_jalali($y, $m, $d);
+        $years['shamsi'][$jy][] = [$jdn, $jm, $jd];
+        [$hy, $hm, $hd] = tj_hijri($y, $m, $d);
+        $years['hijri'][$hy][] = [$jdn, $hm, $hd];
+    }
+    return $cache[$gy] = $years;
+}
+
+function tj_occasion_recurrence_on(array $occasion, int $month, int $targetJdn): bool {
+    $rule = $occasion['recurrence'] ?? null;
+    if (!is_array($rule)) return false;
+    $offset = $rule['offset'] ?? 0;
+    if (!is_int($offset)) return false;
+    $base = $targetJdn - $offset;
+    [$gy, $gm, $gd] = tj_jdn2g($base);
+    if ($gy < 1 || $gy > 9998) return false;
+    $type = $occasion['date']['type'] ?? '';
+    $year = $gy;
+    if ($type === 'shamsi') [$year] = tj_jalali($gy, $gm, $gd);
+    elseif ($type === 'hijri') [$year] = tj_hijri($gy, $gm, $gd);
+    elseif ($type !== 'gregorian') return false;
+    $days = tj_occasion_calendar_years($gy)[$type][$year] ?? [];
+    return tj_occasion_resolve_recurrence($rule, $occasion['year_dates'] ?? [], $year, $month, $days) === $base;
+}
+
+/* Occasions of a Gregorian date, with unchanged anchor fields for rule identity. */
 function tj_occasions_on(int $gy, int $gm, int $gd): array {
     static $data = null;
     if ($data === null) {
         $file = dirname(__DIR__, 2) . '/assets/data/occasions.json';
+        if (!is_file($file)) $file = dirname(__DIR__, 2) . '/frontend/assets/data/occasions.json';
         $data = is_file($file) ? (json_decode((string)file_get_contents($file), true) ?: []) : [];
     }
     $sh = array_flip(TJ_JALALI_MONTHS); $sh['اَمرداد'] = 4;
@@ -109,15 +146,21 @@ function tj_occasions_on(int $gy, int $gm, int $gd): array {
     [, $jm, $jd] = tj_jalali($gy, $gm, $gd);
     [, $hm, $hd] = tj_hijri($gy, $gm, $gd);
     $out = [];
+    $jdn = tj_g2jdn($gy, $gm, $gd);
     foreach ($data as $o) {
         $parts = $o['date']['date'] ?? [];
         $day = (int)array_shift($parts);
         $month = implode(' ', $parts);
         $type = $o['date']['type'] ?? '';
+        $ruleMonth = $type === 'shamsi' ? (isset($sh[$month]) ? $sh[$month] + 1 : 0) :
+            ($type === 'gregorian' ? ($gr[$month] ?? 0) : ($hi[$month] ?? 0));
         $hit = ($type === 'shamsi' && isset($sh[$month]) && $sh[$month] + 1 === $jm && $day === $jd)
             || ($type === 'gregorian' && ($gr[$month] ?? 0) === $gm && $day === $gd)
             || ($type === 'hijri' && ($hi[$month] ?? 0) === $hm && $day === $hd);
-        if ($hit) $out[] = ['title' => (string)$o['event_name'], 'holiday' => !empty($o['is_holiday']), 'calendar' => $type];
+        // A movable rule must never also match its old fixed anchor.
+        if (!empty($o['recurrence'])) $hit = $ruleMonth > 0 && tj_occasion_recurrence_on($o, $ruleMonth, $jdn);
+        if ($hit) $out[] = ['title' => (string)$o['event_name'], 'holiday' => !empty($o['is_holiday']), 'calendar' => $type,
+            'rule_month' => $ruleMonth, 'rule_day' => $day];
     }
     return $out;
 }

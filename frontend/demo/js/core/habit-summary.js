@@ -1,6 +1,19 @@
 /* Read-only reporting over the same scheduled rows and recorded ticks as the desk.
    A partial counter/timer and a skipped day are not successful completions. */
 const habitSummaryStreakCache = new Map();
+let habitSummaryExpanded = false;
+function toggleHabitSummary(){
+  habitSummaryExpanded=!habitSummaryExpanded;
+  const panel=document.querySelector('.habit-summary-reveal'), button=document.querySelector('.habit-summary-toggle');
+  if(!panel || !button) return;
+  panel.style.height=panel.getBoundingClientRect().height+'px';
+  panel.inert=!habitSummaryExpanded;panel.setAttribute('aria-hidden',String(!habitSummaryExpanded));
+  button.setAttribute('aria-expanded',String(habitSummaryExpanded));
+  void panel.offsetHeight;
+  const inner=panel.firstElementChild;
+  panel.style.height=habitSummaryExpanded?(inner.offsetHeight+(parseFloat(getComputedStyle(inner).marginTop)||0))+'px':'0px';
+  panel.ontransitionend=e=>{if(e.target===panel && habitSummaryExpanded) panel.style.height='auto';};
+}
 
 function habitSummaryDay(d, todayKey){
   const key = dateKey(d), habits = itemsForDate(d).habits;
@@ -54,11 +67,11 @@ function renderHabitSummary(d){
   const streak = data.streak;
   const unit = streak ? t('habitSummaryUnit' + streak.period) : '';
   return `<section class="habit-summary" data-summary-date="${day.key}" aria-label="${escapeAttr(t('habitSummaryTitle'))}">
-    <div class="habit-summary-overview"><div class="habit-summary-copy"><span>${t('habitSummaryTitle')}</span><strong>${escapeHtml(headline)}</strong><small>${escapeHtml(t('habitSummaryRecorded'))}</small></div>
+    <div class="habit-summary-overview"><button type="button" class="habit-summary-toggle" data-action="toggle-habit-summary" aria-label="${t('habitSummaryDetails')}" aria-expanded="${habitSummaryExpanded}" aria-controls="habit-summary-details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="habit-summary-copy"><span>${t('habitSummaryTitle')}</span><strong>${escapeHtml(headline)}</strong><small>${escapeHtml(t('habitSummaryRecorded'))}</small></div>
       <div class="habit-summary-donut" role="img" aria-label="${escapeAttr(headline + ' · ' + percent)}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="habit-summary-ring" cx="32" cy="32" r="27"/><circle class="habit-summary-progress" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="${day.percent || 0} 100"/></svg><span aria-hidden="true">${percent}</span></div></div>
-    <div class="habit-summary-report"><div class="habit-summary-week"><div class="habit-summary-caption"><span>${t('habitSummaryWeek')}</span><b>${data.weekPercent === null ? '—' : dig(data.weekPercent) + '%'}</b></div><div class="habit-summary-chart" role="group" aria-label="${escapeAttr(t('habitSummaryWeek'))}">${bars}</div></div>
+    <div class="habit-summary-reveal" id="habit-summary-details" style="height:${habitSummaryExpanded?'auto':'0px'}" aria-hidden="${!habitSummaryExpanded}" ${habitSummaryExpanded?'':'inert'}><div class="habit-summary-report"><div class="habit-summary-week"><div class="habit-summary-caption"><span>${t('habitSummaryWeek')}</span><b>${data.weekPercent === null ? '—' : dig(data.weekPercent) + '%'}</b></div><div class="habit-summary-chart" role="group" aria-label="${escapeAttr(t('habitSummaryWeek'))}">${bars}</div></div>
     <div class="habit-summary-streaks">${streak ? `<span class="habit-summary-habit">${escapeHtml(streak.title)}</span><div><span>${t('habitCurrentStreak')}</span><b>${dig(streak.current)} <small>${unit}</small></b></div><div><span>${t('habitBestStreak')}</span><b>${dig(streak.best)} <small>${unit}</small></b></div>` : `<span>${t('habitSummaryEmpty')}</span>`}</div></div>
-  </section>`;
+    </div></section>`;
 }
 
 /* Checkbox/counter paths patch rows in place; preserve the desk's scroll. */

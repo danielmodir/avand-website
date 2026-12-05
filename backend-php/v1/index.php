@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/auth.php';
+require __DIR__ . '/../lib/auth-email.php';
 require __DIR__ . '/../lib/google_oauth.php';
 require __DIR__ . '/../lib/sync.php';
 require __DIR__ . '/../lib/task-shares.php';
@@ -60,6 +61,8 @@ $routes = [
     'POST /auth/email/code/resend' => 'tj_email_code_resend',
     'GET /me'                   => 'tj_me',
     'PATCH /me'                 => 'tj_update_me',
+    'POST /me/email/request'     => 'tj_change_email_request',
+    'POST /me/email/confirm'     => 'tj_change_email_confirm',
     'POST /me/delete'           => 'tj_delete_me',
     'POST /me/heartbeat'        => 'tj_heartbeat',
     'POST /me/password'         => 'tj_change_password',

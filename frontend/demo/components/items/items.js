@@ -417,6 +417,7 @@ function applyQuicksetState(cb, wantDone, markSkipped){
   } else return;
   syncAndroidSchedule(false);
   syncPushSchedule(false);
+  if(typeof refreshDeskCompletionVisibility === 'function') refreshDeskCompletionVisibility(action === 'toggle-habit' ? 'habit' : 'task');
 }
 
 function toggleSubtask(taskId, subId){
@@ -541,6 +542,7 @@ function runItemMenuAction(el, action){
 }
 
 const pendingItemDeletes = new Map();
+const ITEM_UNDO_MS = 6000;
 let itemUndoTicker = null;
 
 function isItemPendingDeletion(type, id){
@@ -560,7 +562,7 @@ function paintItemUndo(){
     bar = document.createElement('div');
     bar.id = 'item-delete-snackbar';
     bar.className = 'item-delete-snackbar';
-    bar.innerHTML = '<span class="item-undo-message" role="status" aria-live="polite"></span><span class="item-undo-seconds" aria-hidden="true"></span><button type="button"></button>';
+    bar.innerHTML = '<span class="item-undo-message" role="status" aria-live="polite"></span><span class="item-undo-timer" aria-hidden="true"><svg viewBox="0 0 28 28"><circle class="item-undo-track" cx="14" cy="14" r="11"/><circle class="item-undo-ring" cx="14" cy="14" r="11" pathLength="100" stroke-dasharray="100"/></svg><span class="item-undo-seconds"></span></span><button type="button"></button>';
     bar.querySelector('button').addEventListener('click', () => {
       for(const [key, item] of pendingItemDeletes){
         if(item.owner !== state.profile.userId) continue;
@@ -573,11 +575,16 @@ function paintItemUndo(){
     document.getElementById('device').appendChild(bar);
   }
   bar.hidden = false;
-  const message = pending.length === 1 ? t('itemRemoved').replace('{title}', () => pending[0].title) : t('itemsRemoved').replace('{n}', dig(pending.length));
+  const message = pending.length === 1 ? t('itemRemovedShort') : t('itemsRemovedShort').replace('{n}',dig(pending.length));
   const label = bar.querySelector('.item-undo-message');
   if(label.textContent !== message) label.textContent = message;
   bar.querySelector('button').textContent = t('itemUndo');
-  bar.querySelector('.item-undo-seconds').textContent = dig(Math.max(0, Math.ceil((Math.min(...pending.map(item => item.deadline)) - Date.now()) / 1000)));
+  const remaining=Math.max(0,Math.min(...pending.map(item=>item.deadline))-Date.now());
+  bar.querySelector('.item-undo-seconds').textContent=dig(Math.ceil(remaining/1000));
+  bar.querySelector('.item-undo-ring').style.strokeDashoffset=String(100*(1-remaining/ITEM_UNDO_MS));
+  const toolbar=document.getElementById('toolbar-pill')?.getBoundingClientRect();
+  if(toolbar && innerWidth<960){bar.style.width=toolbar.width+'px';bar.style.left=toolbar.left+'px';bar.style.bottom=(innerHeight-toolbar.top+8)+'px';}
+  else{bar.style.width='';bar.style.left='';bar.style.bottom='';}
 }
 
 function requestItemDeletion(type, id){
@@ -594,14 +601,14 @@ function requestItemDeletion(type, id){
 function queueUndoDeletion(type, id, title, commit){
   const key = type + ':' + id;
   if(pendingItemDeletes.has(key)) return;
-  const pending = { type, id, title, owner:state.profile.userId, deadline:Date.now() + 5000 };
+  const pending = { type, id, title, owner:state.profile.userId, deadline:Date.now() + ITEM_UNDO_MS };
   pending.timer = setTimeout(() => {
     pendingItemDeletes.delete(key);
     if(pending.owner === state.profile.userId){
       commit();
     }
     paintItemUndo();
-  }, 5000);
+  }, ITEM_UNDO_MS);
   pendingItemDeletes.set(key, pending);
   if(!itemUndoTicker) itemUndoTicker = setInterval(paintItemUndo, 250);
   clearSelection();

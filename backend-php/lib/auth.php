@@ -381,8 +381,8 @@ function tj_me(): void {
 
 /* PATCH /me: only the fields sent change.
  * - username: same rules as sign-up, and unique.
- * - gender, birth_date: can be set once (accounts made before sign-up
- *   asked for them); after that they're fixed and changes are refused.
+ * - gender: can be filled once, then stays fixed.
+ * - birth_date: editable, with the same valid-date/age rules as sign-up.
  * - first_name, last_name: free. Email can't be changed here. */
 function tj_update_me(): void {
     $u = tj_require_user();
@@ -406,7 +406,6 @@ function tj_update_me(): void {
     }
     if (array_key_exists('birth_date', $b)) {
         $d = tj_str($b, 'birth_date', 10);
-        if ($u['birth_date'] !== null && $u['birth_date'] !== '' && $d !== $u['birth_date']) tj_fail(409, 'locked', ['field' => 'birth_date']);
         if (!tj_valid_birth_date($d)) tj_fail(400, 'validation_error', ['fields' => ['birth_date' => ['invalid']]]);
         $set['birth_date'] = $d;
     }

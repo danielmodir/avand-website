@@ -44,12 +44,12 @@ test('each desk renders only its visible events while retaining the same records
     eventVisibleIn: context.eventVisibleIn, pref: key => ['planningDeskEnabled', 'habitsDeskEnabled', 'financeDeskEnabled', 'occasionsEnabled', 'occasionsShowEvents'].includes(key), visibleOccasionsForDate: () => [], periodViews: () => [], featureOn: () => false,
     sortEvents: x => x, eventCard: e => `<event id="${e.id}"></event>`,
     renderItemSections: (_tasks, _habits, events) => events.map(e => `<plan id="${e.id}"></plan>`).join(''),
-    renderDayStatsCard: () => '', renderHomeCalWidget: () => '', countdownsHtml: () => '', prayerBlockHtml: () => '', shareCardBtn: () => '',
+    renderDayStatsCard: () => '', renderHomeCalWidget: () => '', countdownsHtml: () => '', renderOccasionCountdowns: () => '', deskPlanningTasks: x=>x, deskHabitItems:x=>x, prayerBlockHtml: () => '', shareCardBtn: () => '',
     syncPeriodDeskOnCalendar(){}, t: key => key, dig: String, escapeAttr: String, ICONS: {chevronLeft:'',chevronRight:''} });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../frontend/demo/components/workspace/workspace.js'), 'utf8'), c);
   const events = [{id:'both'}, {id:'planning-only',showInOccasions:false}, {id:'occasions-only',showInPlanning:false}];
   const html = c.renderDesktops(new Date(2026,10,17), {tasks:[],habits:[],events});
-  const [planning, , , occasions] = html.split('class="desktop-pane ').slice(1);
+  const [occasions, planning] = html.split('class="desktop-pane ').slice(1);
   assert.match(planning, /plan id="both"/);
   assert.match(planning, /plan id="planning-only"/);
   assert.doesNotMatch(planning, /plan id="occasions-only"/);

@@ -28,8 +28,8 @@ BODIES = {
         "en": "Hi! Enter this code in Toojibee to choose a new password:\n\n{code}\n\nIt works once, for 10 minutes. If you didn't ask for this, ignore this email.",
     },
     "change_email": {
-        "fa": "برای تأیید ایمیل جدیدت روی این لینک بزن:\n{link}",
-        "en": "Confirm your new email address with this link:\n{link}",
+        "fa": "برای تأیید ایمیل جدیدت این کد رو تو توجیبی وارد کن:\n\n{code}\n\nاین کد یک بار و تا ۱۰ دقیقه کار می‌کنه.",
+        "en": "Enter this code in Toojibee to confirm your new email:\n\n{code}\n\nIt works once, for 10 minutes.",
     },
     "account_deletion_scheduled": {
         "fa": "حسابت در تاریخ {purge_on} برای همیشه حذف می‌شه. تا اون روز با ورود دوباره می‌تونی منصرف بشی.",
@@ -48,8 +48,8 @@ BODIES = {
 MAX_ATTEMPTS = 6
 
 
-def queue_email(user, template, lang, payload=None):
-    item = EmailOutbox.objects.create(user=user, to_email=user.email, template=template, lang=lang, payload=payload or {})
+def queue_email(user, template, lang, payload=None, *, to_email=None):
+    item = EmailOutbox.objects.create(user=user, to_email=to_email or user.email, template=template, lang=lang, payload=payload or {})
     if getattr(settings, "EMAIL_SEND_ON_QUEUE", False):
         # Local mode: deliver right away (printed to the console) instead
         # of waiting for the send_emails job.

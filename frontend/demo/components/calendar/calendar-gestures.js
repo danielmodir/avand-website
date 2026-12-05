@@ -522,7 +522,6 @@ function setCalDensity(density){
   if(scopeEl) scopeEl.setAttribute('data-density', density);
   if(!widget){ render(); return; }
   positionHomeCalGrid();
-  if(typeof updateFloatingDeskAdd === 'function') updateFloatingDeskAdd();
 }
 
 /* Sizes/positions the merged widget's month grid so only a window of

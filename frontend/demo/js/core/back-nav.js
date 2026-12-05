@@ -26,10 +26,12 @@ function openLayers(){
   if(state.daySheetOpen) layers.push('daysheet');
   if(state.navExpanded) layers.push('fab');
   if(document.getElementById('period-quiz-sheet')?.classList.contains('show')) layers.push('quiz');
+  if(typeof groupViewId!=='undefined' && groupViewId) layers.push('group-view');
   if(state.popupOpen){
     layers.push('popup');
     if(state.popupSubView) layers.push('popup-sub');
   }
+  if(typeof groupDraft!=='undefined' && groupDraft) layers.push('group-dialog');
   if(state.authOpen) layers.push('auth');
   if(state.financeAccountOpen) layers.push('finance-account');
   if(document.querySelector('.finance-entry-options.show')) layers.push('finance-entry-menu');
@@ -39,6 +41,8 @@ function openLayers(){
 }
 
 function closeLayer(layer){
+  if(layer==='group-view') return closeGroupView();
+  if(layer==='group-dialog') return closeGroupDialog();
   if(layer === 'finance-entry-menu') return FinanceDesk.closeEntryMenu();
   if(layer === 'finance-entry') return FinanceDesk.closeEntryDialog();
   if(layer === 'finance-account') return FinanceDesk.closeAccountDialog();

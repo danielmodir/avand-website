@@ -135,15 +135,15 @@
 }
 .search-results.show{ opacity:1; transform:none; pointer-events:auto; }
 .search-result{
-  display:flex; align-items:center; gap:10px; width:100%; border:none; background:transparent; color:var(--text);
+  display:grid; grid-template-columns:minmax(45px, auto) minmax(0, 1fr); direction:ltr; align-items:center; gap:10px; width:100%; border:none; background:transparent; color:var(--text);
   font:inherit; text-align:start; padding:10px 12px; border-radius:14px; cursor:pointer;
 }
 .search-result:hover, .search-result:focus-visible{ background:var(--bg-soft); outline:none; }
-.search-kind{ width:9px; height:9px; border-radius:50%; flex:0 0 auto; background:var(--text-muted); }
+.search-kind{ grid-column:1; font-size:11px; font-weight:700; color:var(--text-muted); max-width:90px; overflow-wrap:anywhere; text-align:center; }
 .search-kind-event{ background:var(--event-color, var(--primary)); }
 .search-kind-occasion{ background:var(--primary); }
-.search-result.holiday .search-kind{ background:var(--danger); }
-.search-result-main{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.search-result.holiday .search-kind{ color:var(--danger); }
+.search-result-main{ grid-column:2; display:flex; flex-direction:column; gap:2px; min-width:0; }
 .search-result-title{ font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .search-result.holiday .search-result-title{ color:var(--danger); }
 .search-result-meta{ font-size:11.5px; color:var(--text-muted); }

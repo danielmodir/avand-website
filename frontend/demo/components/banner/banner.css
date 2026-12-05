@@ -30,7 +30,7 @@
 /* A picture set in the admin panel: keep the title readable on any photo. */
 .app-banner.has-image .app-banner-title{ text-shadow:0 1px 3px rgba(0,0,0,.55), 0 0 12px rgba(0,0,0,.35); }
 .app-banner-mark{
-  position:relative; flex:0 0 auto; width:46px; height:46px;
+  position:relative; flex:0 0 auto; width:calc(var(--space-7) - var(--space-2)); height:calc(var(--space-7) - var(--space-2));
   display:flex; align-items:center; justify-content:center;
   cursor:pointer;
 }

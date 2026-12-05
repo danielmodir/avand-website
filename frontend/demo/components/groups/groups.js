@@ -1,8 +1,7 @@
 /* ============ GROUP PLANNING (desk + dialogs) ============
-   The "Group planning" desk: a square tile per group (two to a row) with
-   its color, name and members; "+" at the top makes a new group. Tapping a
-   tile opens the group: its members, and the picked day's tasks, habits
-   and events (only there, not on the desk). Press and hold a tile (or
+   Groups share the friends list's contiguous avatar/name rows. Tapping a
+   row opens a conversation-style page with the picked day's tasks, habits
+   and events. Press and hold a row (or
    right-click) for Edit / Group link / Delete (owner) or Leave (others).
    Roles: the owner does everything; admins also add tasks, habits and
    events; members tick. Data: js/core/groups.js. */
@@ -55,43 +54,62 @@ function goToGroupsDesk(){
   if(i >= 0){ state.activeDesktopIndex = i; }
 }
 
-/* ---- the desk: square tiles ---- */
+/* ---- the desk and Friends tab: contiguous group rows ---- */
 function renderGroupsPane(d){
   if(!state.groups.length){
     return `<div class="groups-empty">
       <div class="groups-empty-icon">${ICONS.peopleIcon}</div>
       <p>${t('groupsEmpty')}</p></div>`;
   }
-  const items = itemsForDate(d);
-  return `<div class="groups-grid">${state.groups.map(g => groupTile(g, items)).join('')}</div>`;
+  return `<div class="groups-list">${deskGroupItems(state.groups).map(g => groupTile(g)).join('')}</div>`;
 }
 
-function groupTile(g, items){
-  const n = items.tasks.concat(items.habits, items.events).filter(x => x.groupId === g.id).length;
+function groupTile(g){
   const role = g.owner ? t('groupOwnerBadge') : g.admin ? t('groupAdmin') : '';
-  return `<div class="group-tile" style="--group-c:${g.color}" data-select-type="group" data-select-id="${escapeAttr(g.id)}"
-      data-action="group-view" data-id="${escapeAttr(g.id)}" role="button" tabindex="0">
-    <span class="group-tile-dot" aria-hidden="true">${ICONS.peopleIcon}</span>
-    <span class="group-tile-name">${escapeHtml(g.name)}</span>
-    <span class="group-tile-meta">${g.supergroup ? t('supergroup') + ' · ' : ''}${t('groupMembersN').replace('{n}', dig(g.members.length || 1))}${role ? ` · ${role}` : ''}</span>
-    <span class="group-tile-count">${n ? t('groupTodayN').replace('{n}', dig(n)) : t('groupNothingToday')}</span>
-  </div>`;
+  const meta = [g.supergroup ? t('supergroup') : '',pref('groupsShowMemberCount') ? t('groupMembersN').replace('{n}',dig(g.members.length || 1)) : '',role].filter(Boolean).join(' · ');
+  return `<button type="button" class="group-person" style="--group-c:${escapeAttr(g.color)}" data-select-type="group" data-select-id="${escapeAttr(g.id)}"
+      data-action="group-view" data-id="${escapeAttr(g.id)}">
+    <span class="group-person-avatar" aria-hidden="true">${ICONS.peopleIcon}</span>
+    <span class="group-person-info"><b>${escapeHtml(g.name)}</b>
+    ${meta ? `<small>${meta}</small>` : ''}</span>
+  </button>`;
 }
 
 /* ---- the group's own page (tap a tile) ---- */
 let groupViewId = null;
+let groupViewMembers = false;
+let groupViewOpener = null;
 
 function openGroupView(id){
   if(!groupById(id)) return;
+  groupViewOpener = document.activeElement;
   groupViewId = id;
+  groupViewMembers = false;
+  document.getElementById('device').classList.add('group-thread-open');
   const el = groupOverlay('group-view-overlay', closeGroupView);
+  placeGroupThread();
   renderGroupView();
-  requestAnimationFrame(() => el.classList.add('show'));
+  requestAnimationFrame(() => { el.classList.add('show'); el.querySelector('[data-gv="close"]')?.focus(); });
+  if(typeof queueBackSync === 'function') queueBackSync();
 }
 function closeGroupView(){
+  const previousId = groupViewId;
   groupViewId = null;
+  document.getElementById('device').classList.remove('group-thread-open');
+  if(typeof closeTjMenu === 'function') closeTjMenu();
   dropGroupOverlay('group-view-overlay', () => !groupViewId);
+  if(groupViewOpener?.isConnected) groupViewOpener.focus();
+  else if(previousId) document.querySelector(`.group-person[data-id="${CSS.escape(String(previousId))}"]`)?.focus();
+  if(typeof queueBackSync === 'function') queueBackSync();
 }
+function placeGroupThread(){
+  const el = document.getElementById('group-view-overlay');
+  const banner = document.getElementById('app-banner');
+  if(!el || !banner) return;
+  const device = document.getElementById('device').getBoundingClientRect();
+  el.style.setProperty('--group-thread-top', Math.max(0,banner.getBoundingClientRect().bottom - device.top) + 'px');
+}
+window.addEventListener('resize',placeGroupThread);
 /* render() calls this: the open page follows ticks, edits and new items. */
 function refreshGroupView(){ if(groupViewId) renderGroupView(); }
 
@@ -100,36 +118,70 @@ function renderGroupView(){
   const g = groupViewId ? groupById(groupViewId) : null;
   if(!el) return;
   if(!g){ closeGroupView(); return; }
-  const d = state.homeDate || today, key = dateKey(d);
+  const scroll = el.querySelector('.group-view-body')?.scrollTop || 0;
+  const active = el.contains(document.activeElement) ? document.activeElement?.dataset.gv : null;
+  el.innerHTML = groupThreadMarkup(g,state.homeDate || today);
+  el.querySelector('.group-view-body').scrollTop = scroll;
+  if(active) el.querySelector(`[data-gv="${active}"]`)?.focus({preventScroll:true});
+  el.querySelector('.group-dialog').addEventListener('click', e => {
+    const b = e.target.closest('[data-gv],[data-gv-kind]');
+    if(!b) return;
+    if(b.dataset.gv === 'close') closeGroupView();
+    else if(b.dataset.gv === 'more') openGroupThreadMenu(b,g);
+    else if(b.dataset.gvKind) openGroupItem(b.dataset.gvKind,b,g.id);
+  });
+}
+
+function groupThreadMarkup(g,d){
+  const key = dateKey(d);
   const items = itemsForDate(d), of = x => x.groupId === g.id;
   const events = sortEvents(items.events.filter(of)), tasks = items.tasks.filter(of), habits = items.habits.filter(of);
   const body = (events.length ? `<div class="section-title">${t('events')}</div><div class="events-scroll">${events.map(e => eventCard(e)).join('')}</div>` : '')
     + (tasks.length ? `<div class="section-title">${t('tasks')}</div>${tasks.map(x => taskRow(x, key)).join('')}` : '')
     + (habits.length ? `<div class="section-title">${t('habits')}</div>${habits.map(h => habitRow(h, d)).join('')}` : '');
-  const scroll = el.querySelector('.group-view-body')?.scrollTop || 0;
-  el.innerHTML = `<div class="group-dialog group-view" role="dialog" aria-modal="true" aria-labelledby="group-view-title" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}" style="--group-c:${g.color}">
-    <div class="popup-topbar">
-      <span class="popup-topbar-title" id="group-view-title"><span class="group-dot" aria-hidden="true"></span>${escapeHtml(g.name)}</span>
-      <button type="button" class="popup-close" data-gv="close" aria-label="${t('closeBtn')}">${ICONS.close}</button>
+  return `<div class="group-dialog group-view" role="dialog" aria-modal="true" aria-labelledby="group-view-title" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}" style="--group-c:${escapeAttr(g.color)}">
+    <div class="group-thread-header">
+      <button type="button" class="group-thread-back" data-gv="close" aria-label="${escapeAttr(t('groupBack'))}">${ICONS.arrowBack}</button>
+      <span class="group-thread-name" id="group-view-title">${escapeHtml(g.name)}</span>
+      <button type="button" class="group-thread-more" data-gv="more" aria-label="${escapeAttr(t('groupManage'))}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </div>
     <div class="group-dialog-body group-view-body">
-      <div class="group-member-list">${g.members.map(m => groupMemberChip(m)).join('')}</div>
+      ${groupViewMembers ? `<section class="group-thread-members" aria-label="${escapeAttr(t('groupMembers'))}"><div class="section-title">${t('groupMembers')}</div><div class="group-member-list">${g.members.map(m => groupMemberChip(m)).join('')}</div></section>` : ''}
       <div class="group-view-day">${formatDateLabel(key)}</div>
       ${body || `<div class="empty-hint">${t('groupNothingToday')}</div>`}
     </div>
-    <div class="group-dialog-actions group-view-actions">
-      ${groupCanAdd(g) ? `<button type="button" class="btn btn-primary" data-gv="add">${GROUP_PLUS}<span>${t('add')}</span></button>` : ''}
-      <button type="button" class="btn btn-outline" data-gv="edit">${ICONS.pencilIcon}<span>${t(g.owner ? 'groupEdit' : 'groupMyColor')}</span></button>
-    </div>
+    ${groupCanAdd(g) ? `<div class="group-view-actions" aria-label="${escapeAttr(t('groupAddItem'))}">${['task','habit','event'].map(kind => `<button type="button" class="btn btn-primary" data-gv-kind="${kind}">${t(kind)}</button>`).join('')}</div>` : ''}
   </div>`;
-  el.querySelector('.group-view-body').scrollTop = scroll;
-  el.querySelector('.group-dialog').addEventListener('click', e => {
-    const b = e.target.closest('[data-gv]');
-    if(!b) return;
-    if(b.dataset.gv === 'close') closeGroupView();
-    else if(b.dataset.gv === 'edit') openGroupDialog(g.id);
-    else if(b.dataset.gv === 'add') openGroupAddMenu(b, g.id);
+}
+
+function openGroupThreadMenu(anchor,g){
+  if(tjMenuOwner === anchor){ closeTjMenu(); return; }
+  const entries = [{icon:ICONS.peopleIcon,label:t('groupMembers'),run:() => {
+    groupViewMembers = !groupViewMembers; renderGroupView();
+    document.querySelector('#group-view-overlay [data-gv="more"]')?.focus();
+  }}].concat(groupMenuEntries(g.id));
+  const menu = tjMenu(anchor,entries.map((entry,i) => `<button type="button" role="menuitem" class="tj-option${entry.danger ? ' tj-danger' : ''}" data-group-option="${i}">${entry.icon || ''}${escapeHtml(entry.label)}</button>`).join(''),'group-thread-menu');
+  menu.setAttribute('role','menu');
+  menu.addEventListener('click',e => {
+    const button = e.target.closest('[data-group-option]');
+    if(!button) return;
+    closeTjMenu(); entries[Number(button.dataset.groupOption)].run();
   });
+  menu.addEventListener('keydown',e => {
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    const buttons = Array.from(menu.querySelectorAll('button'));
+    const current = buttons.indexOf(document.activeElement);
+    const index = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : (current + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[index]?.focus();
+  });
+  menu.querySelector('button')?.focus();
+}
+
+function openGroupItem(kind,btn,id){
+  if(!['task','habit','event'].includes(kind) || !groupCanAdd(groupById(id))) return;
+  popupPresetGroup = id;
+  openPopup(kind,btn,null);
 }
 
 const GROUP_PROGRESS_LABELS = { not_started: 'groupNotStarted', in_progress: 'groupInProgress', done: 'groupFinished' };
@@ -171,8 +223,7 @@ function groupMemberChip(m){
 /* "+": task, habit or event, already in that group. */
 function openGroupAddMenu(btn, id){
   showMiniMenu(btn, ['task', 'habit', 'event'].map(k => ({ label: t(k), run: () => {
-    closeGroupView(); // the form opens on its own; the group page comes back after
-    popupPresetGroup = id; openPopup(k, btn, null);
+    openGroupItem(k,btn,id);
   } })));
 }
 
@@ -207,8 +258,8 @@ function groupMenuEntries(id){
   const g = groupById(id);
   if(!g) return [];
   return [
-    { icon: ICONS.pencilIcon, label: t('editBtn'), run: () => openGroupDialog(id) },
-    { icon: ICONS.linkIcon, label: t('groupLink'), run: () => shareGroupLink(g) },
+    { icon: ICONS.pencilIcon, label: t(g.owner ? 'groupEdit' : 'groupMyColor'), run: () => openGroupDialog(id) },
+    ...(g.token ? [{ icon: ICONS.linkIcon, label: t('groupLink'), run: () => shareGroupLink(g) }] : []),
     g.owner
       ? { icon: ICONS.trash, label: t('groupDelete'), danger: true, run: () => deleteGroupAsk(g) }
       : { icon: GROUP_EXIT, label: t('groupLeave'), danger: true, run: () => leaveGroupAsk(g) },
@@ -299,7 +350,7 @@ function openGroupDialog(id){
   };
   const el = groupOverlay('group-dialog-overlay', closeGroupDialog);
   renderGroupDialog();
-  requestAnimationFrame(() => el.classList.add('show'));
+  requestAnimationFrame(() => { el.classList.add('show'); if(g) el.querySelector('[data-gd="close"]')?.focus(); });
   if(!state.connections.length) refreshConnections().then(() => { if(groupDraft) renderGroupDialog(); });
   if(!g) setTimeout(() => document.getElementById('group-name')?.focus(), 150);
 }
@@ -307,6 +358,8 @@ function openGroupDialog(id){
 function closeGroupDialog(){
   groupDraft = null;
   dropGroupOverlay('group-dialog-overlay', () => !groupDraft);
+  document.querySelector('#group-view-overlay [data-gv="more"]')?.focus();
+  if(typeof queueBackSync === 'function') queueBackSync();
 }
 
 function groupFriendsList(){
@@ -478,6 +531,20 @@ function groupDoneHtml(item, type, day){
 }
 
 document.addEventListener('keydown', e => {
-  if(e.key !== 'Escape' || document.getElementById('app-confirm-overlay')) return;
-  if(groupDraft) closeGroupDialog(); else if(groupViewId) closeGroupView();
-});
+  if((!groupDraft && !groupViewId) || document.getElementById('app-confirm-overlay')) return;
+  if((typeof dp !== 'undefined' && dp) || (typeof tjMenuEl !== 'undefined' && tjMenuEl)) return;
+  if(e.key === 'Escape'){
+    e.preventDefault(); e.stopImmediatePropagation();
+    if(groupDraft) closeGroupDialog();
+    else if(state.popupOpen){ closePopup(); document.querySelector('#group-view-overlay [data-gv-kind]')?.focus(); }
+    else closeGroupView();
+    return;
+  }
+  if(e.key !== 'Tab' || state.popupOpen) return;
+  const layer = document.getElementById(groupDraft ? 'group-dialog-overlay' : 'group-view-overlay');
+  const controls = Array.from(layer?.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]') || []).filter(node => node.offsetParent !== null);
+  const first = controls[0], last = controls[controls.length - 1];
+  if(!first) return;
+  if(e.shiftKey && (document.activeElement === first || !layer.contains(document.activeElement))){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && (document.activeElement === last || !layer.contains(document.activeElement))){ e.preventDefault(); first.focus(); }
+},true);
