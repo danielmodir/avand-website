@@ -73,11 +73,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-10.1.
+- Workspace CSS: 2026-12-10.2.
 
-- Workspace and menu scripts: 2026-12-10.1.
+- Workspace and menu scripts: 2026-12-10.2.
 
-- Demo asset version: 2026-12-10.1 for demo assets and HTML partials.
+- Demo asset version: 2026-12-10.2 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v37
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -87,6 +87,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-10 — Match collapsed Habit and Finance summary footprints using a shared 96px token; enlarge wallet capsule, reduce habit donut/typography. Habit outline is white until all scheduled habits are actually done, then theme orange. Animate donut fill and weekly bars with reduced-motion support. Keep other in-progress dashboard/API changes out of this release. Demo assets 2026-12-10.2.
 
 - 2026-12-10 — Publish pending browser-comment corrections first (71c361f). Add Main dashboard below profile details with configurable workspace widgets, move-up ordering, account-scoped device-local selection, task completion, daily/weekly habit ring, occasions, unlocked/masked account summaries and available group/period desk counts. Widget titles open their workspace. Never fetch private finance data just for dashboard. Demo assets 2026-12-10.1; no API/schema changes. Native APK and primary-host deployment remain deferred.
 

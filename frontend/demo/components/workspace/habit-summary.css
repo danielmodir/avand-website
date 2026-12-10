@@ -28,3 +28,20 @@
 .habit-summary-streaks>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-1)}
 .habit-summary-streaks b{color:var(--text);font-size:12px}
 .habit-summary-streaks small{font-size:10px;color:var(--text-muted);font-weight:400}
+
+/* Same collapsed footprint as the wallet capsule; details grow underneath. */
+.habit-summary{padding:var(--space-3);border-color:var(--habit-summary-outline);transition:border-color .4s ease;}
+.habit-summary.is-complete{border-color:var(--primary);}
+.habit-summary-overview{min-height:calc(var(--desk-summary-height) - 4px - 2 * var(--space-3));gap:var(--space-2);}
+.habit-summary-copy{gap:var(--space-1);}
+.habit-summary-copy>span{font-size:11px;line-height:1.2;}
+.habit-summary-copy>small{font-size:10px;line-height:1.2;}
+.habit-summary-copy>strong{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.habit-summary-donut{flex-basis:var(--space-7);width:var(--space-7);height:var(--space-7);}
+.habit-summary-donut>span{font-size:12px;}
+.habit-summary-progress{animation:habit-ring-fill .85s cubic-bezier(.22,1,.36,1) both;}
+.habit-summary-track>span{transform-origin:bottom;animation:habit-bar-grow .7s cubic-bezier(.22,1,.36,1) both;}
+.habit-summary-reveal[aria-hidden=true] .habit-summary-track>span{animation-play-state:paused;}
+@keyframes habit-ring-fill{from{stroke-dashoffset:100;}to{stroke-dashoffset:var(--habit-gap);}}
+@keyframes habit-bar-grow{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+@media(prefers-reduced-motion:reduce){.habit-summary-progress,.habit-summary-track>span{animation:none;}.habit-summary{transition:none;}}
