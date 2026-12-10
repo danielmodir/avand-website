@@ -2,6 +2,7 @@ function lang(){ return state.settings.language; }
 
 const STRINGS = {
   en: {
+    profileMainDashboard:'Main dashboard',profileCustomize:'Customize widgets',profileWidgetsLocal:'Widget choices are saved on this device for your account.',profileWidgetMoveUp:'Move widget up',profileWidgetFinanceEmpty:'Open Finance to view your accounts here.',
     searchWorkspace:'Workspace',
     habitWeeklyGoalSessions:'Successful days per week',
     emailChangeHint:"Verify the new email with a code before changing it.",
@@ -566,6 +567,7 @@ const STRINGS = {
     tgrAddT:'Plan together', tgrAddX:'Add a task, habit or event to the group: everyone in it sees it, in the group\'s color.'
   },
   fa: {
+    profileMainDashboard:'میزکار اصلی',profileCustomize:'شخصی‌سازی ویجت‌ها',profileWidgetsLocal:'انتخاب ویجت‌ها برای حساب شما روی این دستگاه ذخیره می‌شود.',profileWidgetMoveUp:'انتقال ویجت به بالا',profileWidgetFinanceEmpty:'برای نمایش حساب‌ها، میزکار مالی را باز کن.',
     searchWorkspace:'میزکار',
     habitWeeklyGoalSessions:'روزهای موفق در هفته',
     emailChangeHint:"برای تغییر ایمیل، نشانی جدید را با کد تأیید کن.",

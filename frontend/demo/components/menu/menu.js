@@ -92,11 +92,7 @@ function renderProfilePage(){
       <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="profile-edit" aria-label="${t('editProfile')}">${ICONS.pencilIcon}</button></div>
     </div>
 
-    <div class="profile-stats">
-      <div class="profile-stat"><div class="num">${dig(completedTasks)}</div><div class="lbl">${t('tasksDoneToday')}</div></div>
-      <div class="profile-stat"><div class="num">${dig(habitsDone)}/${dig(todays.habits.length)}</div><div class="lbl">${t('habitsToday')}</div></div>
-      <div class="profile-stat"><div class="num">${dig(remainingTasks)}</div><div class="lbl">${t('tasksLeftToday')}</div></div>
-    </div>
+    ${renderProfileDashboard()}
 
     <div class="occ-share-row">${shareCardBtn('summary', '', 'cardMyDayShare')}</div>
 

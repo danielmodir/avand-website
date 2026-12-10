@@ -38,7 +38,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
   periods), finance-vault.js (AES-GCM cache), university.js and
   university-gpa.js (academic desk and offline transcript),
   notify.js (reminders/push), android.js (bridge to Kotlin), local-store.js,
-  search.js, include.js (loads component partials), compat.js (old WebViews).
+  search.js, profile-dashboard.js (device-local configurable profile widgets), include.js (loads component partials), compat.js (old WebViews).
 - App themes: frontend/demo/js/core/themes.js (6 palettes × 2 appearances,
   semantic tokens and pre-paint storage); css/themes.css (states/selector);
   docs/theme-system/ (color audit and verification); tests/themes.test.js and
@@ -73,11 +73,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-06.1.
+- Workspace CSS: 2026-12-10.1.
 
-- Workspace and menu scripts: 2026-12-06.1.
+- Workspace and menu scripts: 2026-12-10.1.
 
-- Demo asset version: 2026-12-06.1 for demo assets and HTML partials.
+- Demo asset version: 2026-12-10.1 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v37
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -87,6 +87,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-10 — Publish pending browser-comment corrections first (71c361f). Add Main dashboard below profile details with configurable workspace widgets, move-up ordering, account-scoped device-local selection, task completion, daily/weekly habit ring, occasions, unlocked/masked account summaries and available group/period desk counts. Widget titles open their workspace. Never fetch private finance data just for dashboard. Demo assets 2026-12-10.1; no API/schema changes. Native APK and primary-host deployment remain deferred.
 
 - 2026-12-06 — Reconcile the full conversation and browser-selected elements against the shipped UI; record outcomes and superseded requests in docs/browser-comments-audit-2026-12-06.md. Fix duplicated People/Groups tabs on Friends overview: show people and group avatar rows in one visible list, retain tabs only inside Add friend. Align RTL group avatars with friend avatars, flatten search-result rows and suppress inherited card hover elevation. Restore the successful-days goal input for newly created habits with a weekly goal (no period/delivery selectors); retain existing habits’ goal semantics. Fix page/calendar wheel resize mismatch: same scroll direction, deliberate accumulated travel, one density step and 650ms inertia lockout; damp grid drag and replace workspace mouse threshold-snap with live resize. Align mobile-calendar behavior with the actual 960px layout breakpoint. Make every available workspace searchable by name in addition to typed record results. Confirm header/status-bar color match through computed styles rather than changing already-correct theme aliases. Demo assets 2026-12-06.1. Verification: 136 Node tests; actual wheel/drag, target3 habit save, Friends/group rows and Add friend tabs; 360/800/1280px in fa/en and light/dark, no browser errors. Frontend-only; primary-host deployment remains deferred, publish test version on GitHub Pages.
 
