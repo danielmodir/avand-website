@@ -386,4 +386,4 @@
   .home-cal-grid-clip, #home-cal-grid{ transition:none; }
 }
 
-@media(max-width:959px){#page-home[data-density="compact"] .home-cal-topbar{background:transparent;}}
+@media(max-width:959px){#page-home[data-density="compact"] .home-cal-topbar{background:var(--surface-solid);padding-inline:var(--space-1);max-width:calc(100% - 2 * var(--space-5));}}

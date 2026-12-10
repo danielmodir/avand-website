@@ -107,4 +107,8 @@
 .finance-entry-options.show{transform:none;}
 .finance-entry-options.finance-entry-portal{transform-origin:top right;}
 
-.finance-summary-copy>span,.finance-debt-capsule>span{background:transparent;}
+/* Mask only the frame behind the title; each half matches its surface. */
+.finance-summary-copy>span,.finance-debt-capsule>span{
+  padding-inline:var(--space-1);max-width:calc(100% - 2 * var(--space-5));
+  background:linear-gradient(to bottom,var(--surface-solid) 0 7px,var(--bg-soft) 7px 100%);
+}

@@ -29,6 +29,15 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Main Dashboard: `frontend/demo/js/core/dashboard-model.js` (W01–W11 registry,
+  display-only document and collision-free responsive layouts), `dashboard-adapters.js`
+  (live source projections), `components/dashboard/dashboard.js/.css` (onboarding,
+  library, editing, privacy and pointer/keyboard controls). Source Settings switches
+  use the same registry through `profile-dashboard.js`. PHP/Django dashboard
+  preference validators and both API adapters preserve owner-scoped offline edits
+  and merge independent layouts. Audit, data decisions and Persian report:
+  `docs/main-dashboard/README.md` and `docs/main-dashboard/REPORT.fa.md`.
+
 - Web app core (frontend/demo/js/core/): state.js (app state), render.js,
   events.js, i18n.js (all strings), dates.js / calendars.js (Jalali, Hijri,
   Gregorian), occasions.js (calendar rules and reminder plans), groups.js, trackers.js (habit counter/timer),
@@ -73,11 +82,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-10.5.
+- Workspace CSS: 2026-12-10.7.
 
-- Workspace and menu scripts: 2026-12-10.5.
+- Workspace and menu scripts: 2026-12-10.7.
 
-- Demo asset version: 2026-12-10.5 for demo assets and HTML partials.
+- Demo asset version: 2026-12-10.7 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v37
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -87,6 +96,10 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-10 — Add independent Main Dashboard with exactly eleven source-backed widget types, searchable categorized library and individual source-Settings switches. Preserve profile summaries, existing desks/forms and native widgets. Add optional desk enable/default selection, suggested/custom/empty onboarding, S/M/L matrix, shared/mobile/tablet/desktop collision-free layouts, mouse/touch handles, keyboard buttons, draft persistence, Save/Cancel and confirmed Reset. Reuse source recurrence/goals/finance ledger/cycle engine; add true occasion-star timestamps, live reports, owner/lock/privacy gates and hidden opt-in financial/cycle cards. Add bounded PHP/Django JSON preference validation, object mappings, owner-scoped durable offline pending preferences and base-aware conflict merge; settings-only PHP sync never resurrects stale source records. No API contract or database migration. Validation: 171 Node tests, 143 Django tests, 72 fa/en/palette/appearance/viewport combinations and real mouse/touch/privacy/offline browser interactions passed. PHP runtime, real Android and production two-device sync unverified. Detailed audit/report in docs/main-dashboard/. Main-host and native releases remain separate from the requested Pages demo.
+
+- 2026-12-10 — Correct frame-label treatment after owner clarification: mask the frame beneath wallet/debt/habit titles with matching outer/inner surfaces and breathing room; restore matching-surface calendar label notch. Titles remain on the frame without a line crossing the text or a contrasting label box. Assets 2026-12-10.7; CSS-only, preserve in-progress dashboard code.
 
 - 2026-12-10 — Put summary titles on their frames with transparent label backgrounds (wallet/debts/habits/calendar). Move per-workspace widget visibility controls into workspace Settings as persistent switches; use current account-local profile widget storage, with integration hooks for the pending synced MainDashboard module. Remove pending inline source-add action locally. Demo assets 2026-12-10.5.
 
