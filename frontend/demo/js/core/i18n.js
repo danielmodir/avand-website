@@ -2,6 +2,8 @@ function lang(){ return state.settings.language; }
 
 const STRINGS = {
   en: {
+    searchWorkspace:'Workspace',
+    habitWeeklyGoalSessions:'Successful days per week',
     emailChangeHint:"Verify the new email with a code before changing it.",
     emailSendCode:"Send verification code",
     emailChangeCode:"Verification code",
@@ -564,6 +566,8 @@ const STRINGS = {
     tgrAddT:'Plan together', tgrAddX:'Add a task, habit or event to the group: everyone in it sees it, in the group\'s color.'
   },
   fa: {
+    searchWorkspace:'میزکار',
+    habitWeeklyGoalSessions:'روزهای موفق در هفته',
     emailChangeHint:"برای تغییر ایمیل، نشانی جدید را با کد تأیید کن.",
     emailSendCode:"ارسال کد تأیید",
     emailChangeCode:"کد تأیید",

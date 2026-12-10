@@ -337,11 +337,11 @@ function initHomeScrollExpand(){
     // per explicit request — it was firing on any left/right scroll
     // over the page, which read as a bug, not a gesture).
     if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    if(e.deltaY > 10 && state.calDensity !== 'compact'){ setCalDensity('compact'); return; }
-    if(scrolledFrom(e.target) <= 0 && e.deltaY < -10 && state.calDensity !== 'full'){
-      setCalDensity('full');
+    if(scrolledFrom(e.target) <= 1 && !state.monthDropdownOpen && !state.yearDropdownOpen && !state.daySheetOpen){
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+      if(feedHomeCalendarWheel(dy) && e.cancelable) e.preventDefault();
     }
-  }, { passive: true });
+  }, { passive: false });
 
   // Native touch scrolling cancels pointermove. Touch events continue
   // reaching us when the pane arrives at its upper scroll boundary.
@@ -391,20 +391,40 @@ function initHomeScrollExpand(){
   pullSurface.addEventListener('touchend', () => endPull(false), { passive:true });
   pullSurface.addEventListener('touchcancel', () => endPull(true), { passive:true });
 
-  let mouseStartY = null;
-  el.addEventListener('pointerdown', e => {
-    if(e.pointerType === 'mouse' && e.button === 0 && scrolledFrom(e.target) <= 1) mouseStartY = e.clientY;
-  }, { passive:true });
-  el.addEventListener('pointermove', e => {
-    if(e.pointerType === 'mouse' && mouseStartY !== null && e.clientY - mouseStartY < -50){
-      setCalDensity('compact'); mouseStartY = null; return;
+  let mouseStartY = null, mouseStartX = 0, mouseMetrics = null, mouseStartRows = 1, mouseRows = 1, mouseFrame = 0;
+  const endMousePull = cancelled => {
+    if(mouseFrame) cancelAnimationFrame(mouseFrame);
+    mouseFrame = 0;
+    if(mouseMetrics){
+      mouseMetrics.clip.style.transition = ''; mouseMetrics.grid.style.transition = '';
+      const rows = cancelled ? mouseStartRows : mouseRows;
+      const stops = [['compact',1],['mid',2],['full',mouseMetrics.total]];
+      const closest = stops.reduce((best,stop)=>Math.abs(stop[1]-rows)<Math.abs(best[1]-rows)?stop:best);
+      setCalDensity(closest[0]);
     }
-    if(e.pointerType === 'mouse' && mouseStartY !== null && e.clientY - mouseStartY > 50){
-      setCalDensity('full'); mouseStartY = null;
+    mouseStartY = null; mouseMetrics = null; pullDragging = false;
+  };
+  pullSurface.addEventListener('pointerdown', e => {
+    if(window.innerWidth >= 960 || e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest('#page-home, .app-banner') || e.target.closest('button, a, input, textarea, select, .home-cal-widget') || scrolledFrom(e.target) > 1 || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
+    mouseStartY = e.clientY; mouseStartX = e.clientX;
+  }, {passive:true});
+  pullSurface.addEventListener('pointermove', e => {
+    if(e.pointerType !== 'mouse' || mouseStartY === null) return;
+    const dy = e.clientY - mouseStartY;
+    if(Math.abs(e.clientX-mouseStartX) > Math.abs(dy) || Math.abs(dy)<8) return;
+    if(!mouseMetrics){
+      mouseMetrics = homeCalMetrics();
+      if(!mouseMetrics) return;
+      mouseStartRows = state.calDensity === 'compact' ? 1 : state.calDensity === 'mid' ? 2 : mouseMetrics.total;
+      mouseMetrics.clip.style.transition = 'none'; mouseMetrics.grid.style.transition = 'none';
+      pullDragging = true;
+      try{pullSurface.setPointerCapture(e.pointerId);}catch(err){}
     }
-  }, { passive:true });
-  el.addEventListener('pointerup', () => { mouseStartY = null; }, { passive:true });
-  el.addEventListener('pointercancel', () => { mouseStartY = null; }, { passive:true });
+    mouseRows = Math.max(1,Math.min(mouseMetrics.total,mouseStartRows + dy * .7 / (mouseMetrics.rowH + mouseMetrics.rowGap)));
+    if(!mouseFrame) mouseFrame=requestAnimationFrame(()=>{mouseFrame=0;if(mouseMetrics) drawHomeCalAt(mouseMetrics,mouseRows);});
+  }, {passive:true});
+  pullSurface.addEventListener('pointerup', e => {if(e.pointerType==='mouse') endMousePull(false);}, {passive:true});
+  pullSurface.addEventListener('pointercancel', e => {if(e.pointerType==='mouse') endMousePull(true);}, {passive:true});
 }
 
 /* Set true by any code that programmatically drives #desktop-wrap's

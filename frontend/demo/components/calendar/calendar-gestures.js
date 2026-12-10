@@ -6,6 +6,26 @@
    reference's. */
 const CAL_DENSITY_ORDER = ['full','mid','compact'];
 
+/* A wheel burst is one deliberate resize, shared by the grid and workspace.
+   Ignore trailing trackpad inertia while the previous size settles. */
+let homeDensityWheel = {distance:0,direction:0,last:0,settleUntil:0};
+function feedHomeCalendarWheel(deltaY, now = performance.now()){
+  if(window.innerWidth >= 960 || document.querySelector('.home-cal-full')) return false;
+  const direction = deltaY > 0 ? 1 : -1;
+  const index = CAL_DENSITY_ORDER.indexOf(state.calDensity || 'full');
+  if(index + direction < 0 || index + direction >= CAL_DENSITY_ORDER.length) return false;
+  if(now < homeDensityWheel.settleUntil) return true;
+  if(now - homeDensityWheel.last > 240 || direction !== homeDensityWheel.direction) homeDensityWheel.distance = 0;
+  homeDensityWheel.direction = direction; homeDensityWheel.last = now;
+  homeDensityWheel.distance += Math.min(Math.abs(deltaY),120);
+  if(homeDensityWheel.distance >= 100){
+    homeDensityWheel.distance = 0; homeDensityWheel.settleUntil = now + 650;
+    setCalDensity(CAL_DENSITY_ORDER[index + direction]);
+  }
+  return true;
+}
+
+
 /* `el` is the gesture surface (the month grid); `scopeEl` is the page
    container the data-density attribute is set on, so CSS can also
    shrink siblings of the grid (weekday header, month/year title) —
@@ -21,7 +41,7 @@ const CAL_DENSITY_ORDER = ['full','mid','compact'];
    a compacted grid stuck on a layout that no longer needs it. */
 if(!window.__densityBreakpointWatcher){
   window.__densityBreakpointWatcher = true;
-  window.matchMedia('(min-width:768px)').addEventListener('change', () => {
+  window.matchMedia('(min-width:960px)').addEventListener('change', () => {
     state.calDensity = 'full';
     render();
   });
@@ -73,7 +93,7 @@ function attachCalWheelMonthNav(el, stepFn){
 
 function attachDensityGesture(el, scopeEl){
   if(!el || !scopeEl) return;
-  if(window.innerWidth >= 768){ scopeEl.removeAttribute('data-density'); return; }
+  if(window.innerWidth >= 960){ scopeEl.removeAttribute('data-density'); return; }
   if(el.closest('.home-cal-full')){ scopeEl.setAttribute('data-density', 'full'); return; } // full-screen calendar never shrinks
   if(!state.calDensity) state.calDensity = 'full';
   scopeEl.setAttribute('data-density', state.calDensity);
@@ -111,7 +131,7 @@ function attachDensityGesture(el, scopeEl){
      #page-home's own pull-to-expand wheel/touch listeners
      (initHomeScrollExpand), which read the very same gesture and
      immediately stomp whatever density this just set. */
-  el.addEventListener('wheel', e => { if(!blocked() && Math.abs(e.deltaY) > 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); e.stopPropagation(); feed(-e.deltaY); } }, {passive:false});
+  el.addEventListener('wheel', e => { if(!blocked() && Math.abs(e.deltaY) > 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); e.stopPropagation(); if(el.id === 'home-cal-grid') feedHomeCalendarWheel(e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)); else feed(-e.deltaY); } }, {passive:false});
   // The phone home widget's finger drags are handled live, following the
   // finger (attachHomeCalDrag); only the mouse wheel steps it here.
   if(el.id === 'home-cal-grid') return;
@@ -419,8 +439,8 @@ function attachHomeCalDrag(){
     const dt = Math.max(1, e.timeStamp - lastT);
     velocity = 0.8 * ((e.clientY - lastY) / dt) + 0.2 * velocity; // px per ms, smoothed
     lastY = e.clientY; lastT = e.timeStamp;
-    // 1 row of drag = 1 row of calendar; a soft rubber band past the ends.
-    let rows = startRows + dy / (m.rowH + m.rowGap);
+    // Damp the drag so the calendar grows gently; rubber-band past the ends.
+    let rows = startRows + dy * .7 / (m.rowH + m.rowGap);
     if(rows < 1) rows = 1 - (1 - rows) * 0.25;
     if(rows > m.total) rows = m.total + (rows - m.total) * 0.25;
     // Once per frame: a phone sends touch moves faster than it can lay
@@ -440,8 +460,8 @@ function attachHomeCalDrag(){
         state.homeDate = state.calDensity === 'full' ? stepMonth(state.homeDate, dir) : addDays(state.homeDate, dir*7);
       });
     } else if(axis === 'y' && m){
-      // Where the finger would have gone in ~180ms, then the nearest size.
-      const projected = startRows + (dy + velocity * 180) / (m.rowH + m.rowGap);
+      // A short, damped projection, then settle to the nearest size.
+      const projected = startRows + (dy * .7 + velocity * 70) / (m.rowH + m.rowGap);
       const stops = [['compact', 1], ['mid', Math.min(2, m.total)], ['full', m.total]];
       let best = stops[0];
       stops.forEach(s => { if(Math.abs(s[1] - projected) < Math.abs(best[1] - projected)) best = s; });

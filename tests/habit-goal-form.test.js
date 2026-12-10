@@ -25,3 +25,15 @@ test('habit form saves a period goal on the existing habit record', async () => 
   assert.equal(saved[0].kind,'habits');
   assert.deepEqual(JSON.parse(JSON.stringify(saved[0].item.goal)),{period:'weekly',target:3});
 });
+
+
+test('new habit retains a visible weekly day count without period/delivery selectors; legacy daily stays daily',()=>{
+  const c=vm.createContext({Cloud:{},today:new Date(2026,11,6),state:{settings:{},homeDate:new Date(2026,11,6)},dateKey:()=> '2026-12-06',habitTracker:()=>null,t:k=>k});
+  vm.runInContext(source,c);
+  c.resetFormDraft('habit',null);
+  assert.match(c.habitGoalFields(),/id="f-habit-goal-target"/);
+  assert.match(c.habitGoalFields(),/habitWeeklyGoalSessions/);
+  assert.doesNotMatch(c.habitGoalFields(),/<select|habitDelivery/);
+  c.resetFormDraft('habit',{title:'Legacy',recurrence:{},notification:{}});
+  assert.equal(vm.runInContext('formDraft.goal.period',c),'daily');
+});

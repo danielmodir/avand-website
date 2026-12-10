@@ -72,7 +72,7 @@ function resetFormDraft(type, existing){
     challenge: existing && existing.challenge ? existing.challenge.days : 0,
     // A habit's counter or timer (js/core/trackers.js); null = a plain tick.
     tracker: existing && habitTracker(existing) ? Object.assign({}, existing.tracker) : null,
-    goal: existing?.goal ? Object.assign({}, existing.goal) : {period:'daily',target:1},
+    goal: existing?.goal ? Object.assign({}, existing.goal) : {period:existing ? 'daily' : 'weekly',target:1},
   };
   popupPresetGroup = null;
   formPhotos = existing ? [...(existing.photos||[])] : [];
@@ -601,7 +601,7 @@ function renderPopupBody(){
 function habitGoalFields(){
   const goal = formDraft.goal || {period:'daily',target:1};
   const limit = goal.period === 'weekly' ? 7 : 31;
-  return `${goal.period !== 'daily' ? `<div class="field"><label for="f-habit-goal-target">${t('habitGoalSessions')}</label>
+  return `${goal.period !== 'daily' ? `<div class="field"><label for="f-habit-goal-target">${t(goal.period === 'weekly' ? 'habitWeeklyGoalSessions' : 'habitGoalSessions')}</label>
       <input id="f-habit-goal-target" type="number" inputmode="numeric" min="1" max="${limit}" step="1" value="${goal.target}"></div>` : ''}`;
 }
 

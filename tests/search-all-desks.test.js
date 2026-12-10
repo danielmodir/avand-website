@@ -75,3 +75,9 @@ test('open results follow financial masking, lock and session changes without re
   assert.equal(input.value,'Coffee');
   assert.match(fs.readFileSync('frontend/demo/js/core/render.js','utf8'),/refreshOpenSearch\(\)/);
 });
+
+test('all available workspaces can be found by name, including period; no health log is copied into search',()=>{
+  const c=fixture();c.deskKeys=()=>['periodDesktop','habitsDesktop'];c.state.period={log:[{s:'2026-11-01',e:'2026-11-05'}]};
+  const rows=c.searchFind('periodDesktop');assert.equal(rows.length,1);assert.equal(rows[0].kind,'workspace');assert.equal(rows[0].deskKey,'periodDesktop');assert.equal(rows[0].meta,undefined);
+  assert.equal(c.searchFind('2026-11-01').length,0);
+});

@@ -370,7 +370,7 @@
 
 @media (max-width:959px){ #page-menu.friends-overview { padding-top:var(--space-4,1rem); } }
 
-.friends-track .friend-person{
+.friends-list .friend-person, #friend-list-area .friend-person{
   justify-content:flex-start; gap:var(--space-3); min-height:64px;
   padding:0 var(--space-2); margin:0; border:0; border-bottom:1px solid var(--border);
   border-radius:0; background:transparent; box-shadow:none;
@@ -452,3 +452,12 @@
 
 .profile-action-column .theme-toggle-btn svg{position:static;transform:none;opacity:1;}
 :root[data-theme=light] .profile-action-column .theme-toggle-btn svg{transform:none;opacity:1;}
+
+.friends-list .friend-person:hover, #friend-list-area .friend-person:hover{box-shadow:none;transform:none;}
+
+.friend-person-action-row .friend-person-info{flex:1;overflow:hidden;}
+.friend-person-action-row .friend-person-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.friend-row-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--space-1);flex:0 1 auto;max-width:50%;padding-block:var(--space-1);}
+.friend-row-actions .btn{font-size:12px;padding:var(--space-1) var(--space-2);}
+
+.device.lang-fa .friend-person{flex-direction:row;}

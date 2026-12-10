@@ -341,13 +341,11 @@ function friendRow(c){
       <span class="menu-avatar" aria-hidden="true">${escapeHtml(initials(username))}</span>
       <span class="friend-person-info"><b dir="auto">${escapeHtml(username)}</b><small dir="ltr">${escapeHtml(merged.userId || '')}</small></span></button>`;
   }
-  return `
-    <div class="settings-row">
-      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-        <div class="menu-avatar" style="width:36px; height:36px; font-size:13px;">${initials(merged.name)}</div>
-        <div style="min-width:0;"><div class="lbl" dir="ltr">${escapeHtml(merged.name)}</div><div class="sub" dir="ltr" style="white-space:nowrap;">${escapeHtml(merged.userId || c.userId || '')}</div></div>
-      </div>
-      <div style="display:flex; gap:6px; flex:0 0 auto;">${friendRowActions(merged)}</div>
+  const username = String(merged.username || merged.name || '').replace(/^@+/, '');
+  return `<div class="settings-row friend-person friend-person-action-row">
+      <span class="menu-avatar" aria-hidden="true">${escapeHtml(initials(username))}</span>
+      <span class="friend-person-info"><b dir="auto">${escapeHtml(username)}</b><small dir="ltr">${escapeHtml(merged.userId || c.userId || '')}</small></span>
+      <div class="friend-row-actions">${friendRowActions(merged)}</div>
     </div>`;
 }
 
@@ -434,12 +432,9 @@ let friendThread = null;
 const FRIEND_KIND_LABEL = { message:'friendMessage', task:'task', habit:'habit', event:'event', debt:'friendDebt' };
 
 function renderFriendsPage(){
-  const groups = friendTab === 'groups';
-  const tabs = ['people','groups'].map(key => `<button type="button" aria-pressed="${friendTab === key}" data-friend-tab="${key}">${t(key === 'people' ? 'friendPeople' : 'friendGroups')}</button>`).join('');
-  return `${subHeader(t('connections'))}<div class="friends-view" data-groups="${groups}">
-    <div class="friends-nav">${tabs}</div><div class="friends-window"><div class="friends-track">
-    <section ${groups ? 'inert' : ''}>${friendListHtml(false)}</section><section ${groups ? '' : 'inert'}>${renderGroupsPane(state.homeDate || today)}</section>
-    </div></div><button type="button" class="friends-fab" data-action="menu-nav" data-sub="friend-add" aria-label="${t('connect')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="4"/><circle cx="18" cy="8" r="3"/><path d="M1 21v-3a8 8 0 0 1 16 0v3H1zm17 0v-3a10 10 0 0 0-2-6 6 6 0 0 1 8 6v3h-6z"/></svg></button></div>`;
+  return `${subHeader(t('connections'))}<div class="friends-view">
+    <div class="friends-list">${friendListHtml(false)}${state.groups.length ? renderGroupsPane(state.homeDate || today) : ''}</div>
+    <button type="button" class="friends-fab" data-action="menu-nav" data-sub="friend-add" aria-label="${t('connect')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="4"/><circle cx="18" cy="8" r="3"/><path d="M1 21v-3a8 8 0 0 1 16 0v3H1zm17 0v-3a10 10 0 0 0-2-6 6 6 0 0 1 8 6v3h-6z"/></svg></button></div>`;
 }
 
 function friendHistory(peer){

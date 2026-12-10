@@ -46,6 +46,7 @@ function searchFind(q){
   const rows = [];
   const add = row => { if(searchNorm([row.title, row.meta].filter(Boolean).join(' ')).includes(nq)) rows.push(row); };
   if(!state.guest){
+    deskKeys().forEach(key => add({kind:'workspace',deskKey:key,title:t(key)}));
     ['task','habit','event'].forEach(kind => {
       (state[kind + 's'] || []).forEach(item => {
         // Group data only belongs in search while membership is still cached.
@@ -116,7 +117,7 @@ function renderSearchResults(){
 /* The desk that shows this kind of thing: occasions, or planning for events. */
 function searchTypeLabel(row){
   if(row.kind==='debt') return t(row.debtKind==='receivable'?'searchReceivable':'searchDebt');
-  const names = {task:'searchTask',habit:'searchHabit',event:'searchEvent',occasion:'searchOccasion',
+  const names = {workspace:'searchWorkspace',task:'searchTask',habit:'searchHabit',event:'searchEvent',occasion:'searchOccasion',
     group:'searchGroup',friend:'searchFriend',account:'searchAccount',transaction:'searchTransaction',
     debt:'searchDebt',budget:'searchBudget',saving:'searchSaving'};
   const tx = {expense:'searchExpense',income:'searchIncome',transfer:'searchTransfer'};
@@ -147,7 +148,7 @@ function goToSearchResult(key, kind){
   closeSearch();
   state.homeDate = d; state.selectedDate = d; state.calCursor = new Date(d);
   state.calFull = false; state.deskFull = false; state.menuPanelOpen = false;
-  const index = searchDeskIndex(row.kind);
+  const index = row.kind === 'workspace' ? deskKeys().indexOf(row.deskKey) : searchDeskIndex(row.kind);
   if(index >= 0) state.activeDesktopIndex = index;
   haptic(10);
   render();

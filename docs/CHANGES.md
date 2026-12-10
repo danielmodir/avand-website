@@ -62,6 +62,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 - Next-version work: docs/next-version/README.md links the audit, central
   checklist, dependencies, decisions, baseline tests and source-derived
   API/model inventory. This is the management source for the new update.
+- Browser-comment reconciliation: docs/browser-comments-audit-2026-12-06.md maps the conversation’s selected-element requests to current implementation and fixes.
 - Comprehensive implementation audit snapshot:
   docs/MISSION_AUDIT_2026-11-26.md covers the current source baseline, updated
   finance and university foundations, test evidence/limits, remaining work,
@@ -72,11 +73,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-05.2.
+- Workspace CSS: 2026-12-06.1.
 
-- Workspace and menu scripts: 2026-12-05.2.
+- Workspace and menu scripts: 2026-12-06.1.
 
-- Demo asset version: 2026-12-05.2 for demo assets and HTML partials.
+- Demo asset version: 2026-12-06.1 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v37
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -86,6 +87,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-06 — Reconcile the full conversation and browser-selected elements against the shipped UI; record outcomes and superseded requests in docs/browser-comments-audit-2026-12-06.md. Fix duplicated People/Groups tabs on Friends overview: show people and group avatar rows in one visible list, retain tabs only inside Add friend. Align RTL group avatars with friend avatars, flatten search-result rows and suppress inherited card hover elevation. Restore the successful-days goal input for newly created habits with a weekly goal (no period/delivery selectors); retain existing habits’ goal semantics. Fix page/calendar wheel resize mismatch: same scroll direction, deliberate accumulated travel, one density step and 650ms inertia lockout; damp grid drag and replace workspace mouse threshold-snap with live resize. Align mobile-calendar behavior with the actual 960px layout breakpoint. Make every available workspace searchable by name in addition to typed record results. Confirm header/status-bar color match through computed styles rather than changing already-correct theme aliases. Demo assets 2026-12-06.1. Verification: 136 Node tests; actual wheel/drag, target3 habit save, Friends/group rows and Add friend tabs; 360/800/1280px in fa/en and light/dark, no browser errors. Frontend-only; primary-host deployment remains deferred, publish test version on GitHub Pages.
 
 - 2026-12-05 — Complete the pending UI batch (demo assets 2026-12-05.2): default-collapsed animated habit details; compact header marks; higher Add friend header, pill group-name input, transparent search icon and invite-copy outside search; friend-style group list/thread with Back and existing permission-aware actions. Move profile utilities to Settings, remove ready-made-plan entry, and add vertical Settings/theme/edit circles. Search across local tasks/subtasks, habits, events, occasions, groups/friends and unlocked owner-scoped finance records, with left-side type labels and masked finance amounts; rebuild open results on privacy/session changes to clear stale private data. Add separate persistent settings for every available desk; order occasions, tasks, habits then remaining desks. Countdown limit defaults to 5 (1–7), nearest selected events/occasions within 7 days only. Use slim toolbar-width 6-second Undo with animated ring; restore inline desk create buttons even with expanded calendar. Match finance chooser pills to desk chooser; remove occasion empty-state border. Allow DOB/name edits while keeping saved gender immutable; authenticated email changes require owner/target-bound verification code, expiry/throttles and uniqueness recheck (PHP schema37). Expand calendar to 785 sourced rules, moving-date metadata and lazy bilingual description chunks; Django calendar migration0003 and bundled import source; static web app continues offline with zero external requests. Verification: 130 Node tests, 138 Django tests, mobile/desktop fa/en light/dark browser checks passed. PHP runtime unavailable; PHP harness and native APK not run. Owner explicitly deferred primary-host publication: GitHub Pages test release only.
 
