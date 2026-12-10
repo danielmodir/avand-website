@@ -109,3 +109,13 @@ test('money input groups digits without coercing a negative or fractional amount
   assert.equal(input.caret,9);
   for(const raw of ['-100','12.5']){input.value=raw;desk.formatMoneyInput(input);assert.equal(input.value,raw);}
 });
+
+test('desk capsules total remaining approved debts, ledger distinguishes all four kinds and respects masking',async()=>{
+ const {desk,wallet,context}=await fixture();context.dateKey=d=>d.toISOString().slice(0,10);
+ wallet.debts=[{client_id:'d',kind:'debt',subject:'Loan',person:'A',remaining_toman:200},{client_id:'r',kind:'receivable',subject:'Due',person:'B',remaining_toman:300},{client_id:'pending',kind:'debt',remaining_toman:900,pending_approval:true}];
+ wallet.transactions=[{id:'i',kind:'income',note:'Salary',amount_toman:400,occurred_at:'2026-12-10T09:00:00Z'},{id:'e',kind:'expense',note:'Shop',amount_toman:50,occurred_at:'2026-12-09T09:00:00Z'}];
+ let html=desk.renderDesk();assert.match(html,/finance-debt-capsules/);assert.match(html,/200 financeToman/);assert.match(html,/300 financeToman/);assert.doesNotMatch(html,/900 financeToman/);
+ for(const kind of ['debt','receivable','income','expense'])assert.match(html,new RegExp('financeEntry'+kind));
+ assert.ok(html.indexOf('<b>Salary</b>')<html.indexOf('<b>Shop</b>'));
+ desk.toggleAmounts();html=desk.renderDesk();assert.doesNotMatch(html,/200 financeToman|300 financeToman|400 financeToman/);
+});
