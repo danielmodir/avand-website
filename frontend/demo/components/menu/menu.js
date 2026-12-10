@@ -968,6 +968,7 @@ function renderPlanningSettings(){
 function renderOccasionsSettings(){
   return `
     ${subHeader(t('occasionsSettings'))}
+    ${renderWorkspaceWidgetToggle('occasionsDesktop')}
     <div class="settings-row"><label class="lbl" for="occasion-countdown-limit">${t('occasionCountdownLimit')}</label><select class="settings-select" id="occasion-countdown-limit">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===occasionCountdownLimit()?'selected':''}>${dig(n)}</option>`).join('')}</select></div><p class="occasion-details-date">${t('occasionCountdownLimitHint')}</p>
     <div class="section-title">${t('occasionSources')}</div>
     ${prefRow('occasionsJalali', 'prefOccJalali', 'prefOccJalaliSub')}

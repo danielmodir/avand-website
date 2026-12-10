@@ -73,11 +73,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-10.3.
+- Workspace CSS: 2026-12-10.5.
 
-- Workspace and menu scripts: 2026-12-10.3.
+- Workspace and menu scripts: 2026-12-10.5.
 
-- Demo asset version: 2026-12-10.3 for demo assets and HTML partials.
+- Demo asset version: 2026-12-10.5 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v37
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -87,6 +87,10 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-10 — Put summary titles on their frames with transparent label backgrounds (wallet/debts/habits/calendar). Move per-workspace widget visibility controls into workspace Settings as persistent switches; use current account-local profile widget storage, with integration hooks for the pending synced MainDashboard module. Remove pending inline source-add action locally. Demo assets 2026-12-10.5.
+
+- 2026-12-10 — Slim shared Habit/wallet footprint to 72px. Place wallet/debt/receivable titles on capsule borders with matching surface behind text. Financial entry chooser opens below its button with top-origin motion and a scrollable viewport-limited menu, preserving existing options. Demo assets 2026-12-10.4.
 
 - 2026-12-10 — Center Add account in wallet drawer. Add equal half-width debt/receivable capsules with the wallet summary height, totaling authoritative remaining approved balances (no disputed/pending records and no change to wallet assets). Show dated income/expense/debt/receivable ledger rows below, newest first; existing eye masking applies and rows open existing record details. Eight Finance tests pass including totals, status exclusions, order and masking. Frontend-only; retain unrelated dashboard work unstaged. Demo assets 2026-12-10.3.
 

@@ -45,3 +45,10 @@
 @keyframes habit-ring-fill{from{stroke-dashoffset:100;}to{stroke-dashoffset:var(--habit-gap);}}
 @keyframes habit-bar-grow{from{transform:scaleY(0);}to{transform:scaleY(1);}}
 @media(prefers-reduced-motion:reduce){.habit-summary-progress,.habit-summary-track>span{animation:none;}.habit-summary{transition:none;}}
+
+.habit-summary{padding:var(--space-2);}
+.habit-summary-overview{min-height:calc(var(--desk-summary-height) - 4px - 2 * var(--space-2));}
+.habit-summary-copy>small{display:none;}
+
+.habit-summary{position:relative;}
+.habit-summary-copy>span{position:absolute;top:-8px;right:var(--space-5);background:transparent;padding:0;line-height:16px;}

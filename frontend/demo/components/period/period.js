@@ -190,6 +190,7 @@ function renderPeriodSettings(){
   const p = state.period;
   return `
     ${subHeader(t('periodTracker'))}
+    ${typeof renderWorkspaceWidgetToggle==='function'?renderWorkspaceWidgetToggle('periodDesktop'):''}
     <div class="settings-row">
       <div><div class="lbl">${t('periodTracker')}</div><div class="sub">${t('periodTrackerDesc')}</div></div>
       <div class="switch ${p.enabled?'on':''}" data-action="toggle-period-enabled"><div class="knob"></div></div>

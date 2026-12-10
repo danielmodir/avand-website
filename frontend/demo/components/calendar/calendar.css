@@ -385,3 +385,5 @@
   #page-home[data-density="compact"] .home-cal-topbar{ animation:none; }
   .home-cal-grid-clip, #home-cal-grid{ transition:none; }
 }
+
+@media(max-width:959px){#page-home[data-density="compact"] .home-cal-topbar{background:transparent;}}

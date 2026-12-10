@@ -40,3 +40,16 @@ document.addEventListener('click',e=>{
   const up=e.target.closest('[data-profile-widget-up]');if(!up)return;
   const selected=profileWidgetSelection(),i=selected.indexOf(up.dataset.profileWidgetUp);if(i>0){[selected[i-1],selected[i]]=[selected[i],selected[i-1]];saveProfileWidgets(selected);}
 });
+
+function renderWorkspaceWidgetToggle(key){
+  const supported=['planning','habitsDesktop','financeDesktop','occasionsDesktop','groupsDesktop','periodDesktop'];
+  if(!supported.includes(key)||state.guest)return '';
+  const enabled=typeof MainDashboard!=='undefined'&&typeof MainDashboard.deskWidgetEnabled==='function'?MainDashboard.deskWidgetEnabled(key):profileWidgetSelection().includes(key);
+  return `<div class="settings-row"><div class="lbl">${t('profileWidgetInMain')}</div><button type="button" class="switch ${enabled?'on':''}" role="switch" aria-checked="${enabled}" aria-label="${t('profileWidgetInMain')}" data-workspace-widget-toggle="${key}"><span class="knob"></span></button></div>`;
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-workspace-widget-toggle]');if(!button)return;
+ const key=button.dataset.workspaceWidgetToggle;
+ if(typeof MainDashboard!=='undefined'&&typeof MainDashboard.toggleDeskWidget==='function'){MainDashboard.toggleDeskWidget(key);return;}
+ const selected=profileWidgetSelection();saveProfileWidgets(selected.includes(key)?selected.filter(k=>k!==key):selected.concat(key));
+});

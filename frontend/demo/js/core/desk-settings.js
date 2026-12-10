@@ -22,7 +22,9 @@ const DESK_SETTINGS_ROWS = {
 /* Rows only; the owning settings page provides its Back/title header. Native
    buttons supply Enter/Space activation through the existing toggle-pref path. */
 function renderDeskSettings(kind){
-  return (DESK_SETTINGS_ROWS[kind] || []).map(([key,label,sub]) => {
+  const desk=({planning:'planning',habits:'habitsDesktop',finance:'financeDesktop',groups:'groupsDesktop'})[kind];
+  const widget=typeof renderWorkspaceWidgetToggle==='function'?renderWorkspaceWidgetToggle(desk):'';
+  return widget + (DESK_SETTINGS_ROWS[kind] || []).map(([key,label,sub]) => {
     const checked = !!pref(key), hintId = 'desk-pref-hint-' + key;
     return `<div class="settings-row"><div><div class="lbl">${escapeHtml(t(label))}</div><div class="sub" id="${hintId}">${escapeHtml(t(sub))}</div></div><button type="button" class="switch ${checked ? 'on' : ''}" data-action="toggle-pref" data-key="${key}" role="switch" aria-checked="${checked}" aria-label="${escapeAttr(t(label))}" aria-describedby="${hintId}"><span class="knob" aria-hidden="true"></span></button></div>`;
   }).join('');
