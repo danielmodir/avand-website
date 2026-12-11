@@ -88,11 +88,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-11.6.
+- Workspace CSS: 2026-12-11.7.
 
-- Workspace and menu scripts: 2026-12-11.6.
+- Workspace and menu scripts: 2026-12-11.7.
 
-- Demo asset version: 2026-12-11.6 for demo assets and HTML partials.
+- Demo asset version: 2026-12-11.7 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v38
 - Django latest migrations: core 0012, planning 0013, social 0008,
@@ -102,6 +102,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-11 — Widget directional move controls show only arrows with transparent backgrounds and no borders, preserving accessible direction names and saved layout movement. Task/Habit/Event form options now use native pill buttons with visible localized Date/Repeat/Reminder/Counter and timer text and decorative icons. Pills wrap on narrow screens, retain configured-state accent and keyboard focus; subtask repeat exclusion unchanged. Assets 2026-12-11.7. Twenty-five focused habit/profile tests pass. Browser verifies all 24 form/language/theme/360-1280px combinations, calendar keyboard activation, repeat/reminder/tracker navigation, all three record saves, pill geometry/no overflow, arrow move/save and no JS errors/external requests. Frontend only.
 
 - 2026-12-11 — Widget editor Settings and Remove controls now use existing gear/trash SVG icons only, with no border/background. Preserve localized accessible names/tooltips, settings expanded state, 44px targets, keyboard focus and draft/save behavior. Assets 2026-12-11.6. Seven profile-widget tests pass; browser verifies icon-only transparent controls and working settings/remove/save at 360/1280px in fa/en and light/dark, without JS errors or external requests. Frontend only.
 

@@ -26,6 +26,8 @@
 .dashboard-widget-controls label{flex:1}
 .dashboard-widget-controls select{padding:var(--space-1)}
 .dashboard-drag,.dashboard-move{background:var(--bg-soft);color:var(--text);font:inherit;border:1px solid var(--border);border-radius:var(--radius-sm);min-width:var(--space-6);min-height:var(--space-6);cursor:pointer;padding:var(--space-1)}
+.dashboard-move{background:transparent;border:0;color:var(--text-muted);font-size:var(--font-size-md)}
+.dashboard-move:hover{color:var(--primary-text)}
 .dashboard-drag{touch-action:none;cursor:grab}
 .dashboard-dragging{z-index:5;opacity:.85;pointer-events:none;box-shadow:var(--shadow-md)}
 .main-dashboard button:focus-visible,.main-dashboard input:focus-visible,.main-dashboard select:focus-visible{outline:2px solid var(--primary);outline-offset:2px}

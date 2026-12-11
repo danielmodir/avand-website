@@ -207,13 +207,13 @@ function closePopup(){
 /* ---- main form body (per type) ---- */
 function popupIconRow(type){
   const icons = [];
-  if(type !== 'habit') icons.push({ key:'calendar', icon:ICONS.calendarIcon, set: formDraft.timeMode==='range' || formDraft.date !== dateKey(today) || !!formDraft.startTime || !!formDraft.endTime });
-  if(!state.editingParentId) icons.push({ key:'repeat', icon:ICONS.repeatIcon, set: !!formDraft.recurrence.mode });
-  icons.push({ key:'notification', icon:ICONS.bellIcon, set: !!formDraft.notification.type });
+  if(type !== 'habit') icons.push({ key:'calendar', icon:ICONS.calendarIcon, label:t('dateTitle'), set: formDraft.timeMode==='range' || formDraft.date !== dateKey(today) || !!formDraft.startTime || !!formDraft.endTime });
+  if(!state.editingParentId) icons.push({ key:'repeat', icon:ICONS.repeatIcon, label:t('repeatTitle'), set: !!formDraft.recurrence.mode });
+  icons.push({ key:'notification', icon:ICONS.bellIcon, label:t('reminderTitle'), set: !!formDraft.notification.type });
   if(type === 'habit'){
     icons.push({ key:'tracker', icon:formDraft.tracker?.kind === 'timer' ? ICONS.timerIcon : ICONS.counterIcon, set:!!formDraft.tracker, label:t('trackerTools') });
   }
-  return `<div class="popup-icon-row">${icons.map(i => `<div class="popup-icon-btn ${i.set?'set':''} ${i.disabled?'disabled':''}" data-action="${i.disabled?'notification-coming-soon':'open-subview'}" data-sub="${i.key}"${i.label ? ` title="${escapeAttr(i.label)}" aria-label="${escapeAttr(i.label)}" role="button"` : ''}>${i.icon}</div>`).join('')}</div>`;
+  return `<div class="popup-icon-row">${icons.map(i => `<button type="button" class="popup-icon-btn ${i.set?'set':''} ${i.disabled?'disabled':''}" data-action="${i.disabled?'notification-coming-soon':'open-subview'}" data-sub="${i.key}" title="${escapeAttr(i.label)}">${i.icon.replace('<svg ','<svg aria-hidden="true" ')}<span>${escapeHtml(i.label)}</span></button>`).join('')}</div>`;
 }
 
 function descriptionBlock(withPhotos = true){
