@@ -17,3 +17,6 @@
 
 /* The day in every enabled calendar, under the title. */
 .day-sheet-cals{ font-size:12px; color:var(--text-muted); margin:-4px 2px 12px; }
+
+.day-sheet[hidden]{display:none;}
+@media(max-width:959px){#day-sheet{display:none;}}

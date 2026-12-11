@@ -428,8 +428,9 @@ let friendThread = null;
 const FRIEND_KIND_LABEL = { message:'friendMessage', task:'task', habit:'habit', event:'event', debt:'friendDebt' };
 
 function renderFriendsPage(){
-  return `${subHeader(t('connections'))}<div class="friends-view">
-    <div class="friends-list">${friendListHtml(false)}${state.groups.length ? renderGroupsPane(state.homeDate || today) : ''}</div>
+  const groups=friendTab==='groups';
+  const tabs=['people','groups'].map(key=>`<button type="button" data-friend-tab="${key}" aria-pressed="${friendTab===key}">${t(key==='people'?'friendPeople':'friendGroups')}</button>`).join('');
+  return `${subHeader(t('connections'))}<div class="friends-view" data-groups="${groups}"><div class="friends-nav">${tabs}</div><div class="friends-window"><div class="friends-track"><section ${groups?'inert':''}><div class="friends-list">${friendListHtml(false)}</div></section><section ${groups?'':'inert'}>${renderGroupsPane(state.homeDate||today)}</section></div></div>
     <button type="button" class="friends-fab" data-action="menu-nav" data-sub="friend-add" aria-label="${t('connect')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="4"/><circle cx="18" cy="8" r="3"/><path d="M1 21v-3a8 8 0 0 1 16 0v3H1zm17 0v-3a10 10 0 0 0-2-6 6 6 0 0 1 8 6v3h-6z"/></svg></button></div>`;
 }
 
@@ -692,11 +693,6 @@ function renderAdminPanel(){
     <div class="sub" style="margin:-6px 2px 10px 2px;">${t('enabledDesktopsSub')}</div>
     <div class="desktop-manage-grid">
     <div class="desktop-manage-card">
-      <div class="desktop-manage-title">${t('mainDashboardDesktop')}</div>
-      <div class="desktop-manage-desc">${t('dashManageSub')}</div>
-      <button type="button" class="switch ${pref('mainDashboardDeskEnabled')?'on':''}" data-action="toggle-pref" data-key="mainDashboardDeskEnabled" role="switch" aria-checked="${!!pref('mainDashboardDeskEnabled')}" aria-label="${escapeAttr(t('mainDashboardDesktop'))}"><span class="knob"></span></button>
-    </div>
-    <div class="desktop-manage-card">
       <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-calendar" aria-label="${t('calendarSettings')}">${ICONS.gearIcon}</button>
       <div class="desktop-manage-title">${t('calendar')}</div>
     </div>
@@ -870,7 +866,7 @@ function renderSettingsList(){
 function renderGeneralSettings(){
   return `
     ${subHeader(t('generalSettings'))}
-    <div class="settings-row"><div><label class="lbl" for="dashboard-default-desk">${t('dashDefaultDesk')}</label><div class="sub">${t('dashDefaultHint')}</div></div><select class="settings-select" id="dashboard-default-desk">${deskKeys().map(key=>{const value=({mainDashboardDesktop:'dashboard',occasionsDesktop:'occasions',habitsDesktop:'habits',financeDesktop:'finance',periodDesktop:'period',groupsDesktop:'groups',universityDesktop:'university'})[key]||key;return `<option value="${value}" ${(state.settings.prefs?.mainDesk||'planning')===value?'selected':''}>${escapeHtml(t(key))}</option>`;}).join('')}</select></div>
+    <div class="settings-row"><div><label class="lbl" for="dashboard-default-desk">${t('dashDefaultDesk')}</label><div class="sub">${t('dashDefaultHint')}</div></div><select class="settings-select" id="dashboard-default-desk"><option value="profile" ${['profile','dashboard'].includes(state.settings.prefs?.mainDesk)?'selected':''}>${escapeHtml(t('profile'))}</option>${deskKeys().map(key=>{const value=({occasionsDesktop:'occasions',habitsDesktop:'habits',financeDesktop:'finance',periodDesktop:'period',groupsDesktop:'groups',universityDesktop:'university'})[key]||key;return `<option value="${value}" ${(state.settings.prefs?.mainDesk||'planning')===value?'selected':''}>${escapeHtml(t(key))}</option>`;}).join('')}</select></div>
     <div class="settings-row">
       <div><div class="lbl">${t('language')}</div><div class="sub">${t('languageSub')}</div></div>
       <div class="toggle-pair" style="width:120px;">
@@ -1320,7 +1316,7 @@ function attachMenuSwipeClose(){
   const panel = document.getElementById('page-menu');
   if(!panel) return;
   let x0 = null, y0 = 0, dx = 0, axis = null;
-  const skip = t => t.closest('input, textarea, select, .events-scroll, .store-grid, .toggle-pair, .dob-cal-popover, .logout-hold-btn, .friend-tabs');
+  const skip = t => t.closest('input, textarea, select, .events-scroll, .store-grid, .toggle-pair, .dob-cal-popover, .logout-hold-btn, .friend-tabs, .dashboard-editing');
   panel.addEventListener('pointerdown', e => {
     if(window.innerWidth >= 960 || !state.menuPanelOpen || skip(e.target)) return;
     x0 = e.clientX; y0 = e.clientY; dx = 0; axis = null;

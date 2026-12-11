@@ -314,7 +314,8 @@ async function start(){
   attachMenuSwipeClose();
   attachAuthPopupDismiss();
   initConnectionWatch();
-  boot();
+  await boot();
+  if(window.TOOJIBEE_EXAMPLES) await seedExampleData();
   loadSiteContent();
   loadOccasionsData();
   hideSplash();

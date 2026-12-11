@@ -63,3 +63,5 @@
 .item-delete-snackbar button::after{content:'';position:absolute;inset:calc(-1 * var(--space-2)) 0}
 @media(prefers-reduced-motion:reduce){.item-undo-ring{transition:none}}
 .item-delete-snackbar button:focus-visible{ outline:2px solid var(--text); outline-offset:2px; }
+
+.example-mode-badge{position:fixed;top:var(--space-2);left:var(--space-2);z-index:90;max-width:60%;padding:var(--space-1) var(--space-2);border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface-solid);color:var(--text);font-size:11px;text-decoration:none;}

@@ -5,6 +5,10 @@ function renderDaySheet(){
      'pick-home-day'), so the day-sheet modal is desktop-only now, for
      the standalone #page-calendar column. */
   const show = state.daySheetOpen && window.innerWidth >= 960;
+  if(window.innerWidth < 960) state.daySheetOpen = false;
+  sheet.hidden = !show;
+  sheet.inert = !show;
+  sheet.setAttribute('aria-hidden',String(!show));
   sheet.classList.toggle('show', show);
   if(!show) return;
   const d = state.daySheetDate;

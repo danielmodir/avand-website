@@ -1,0 +1,32 @@
+/* All records are editable examples in the opt-in isolated local sandbox. */
+async function seedExampleData(){
+ if(!window.TOOJIBEE_EXAMPLES||!REAL_LOGIN_DISABLED)return;
+ const fa=lang()==='fa',text=(a,b)=>fa?a:b,day=n=>dateKey(addDays(today,n));
+ const badge=document.createElement('a');badge.className='example-mode-badge';badge.href=location.pathname;badge.textContent=text('دموی نمونه · بازگشت به داده‌های خودم','Sample demo · Back to my data');document.getElementById('device').appendChild(badge);
+ if(localStorage.getItem('examples-ready-v1'))return;
+ state.profile={...state.profile,name:text('کاربر نمونه','Example user'),username:'example.demo',gender:'female',dob:'2000-01-15'};
+ const base={category:'',description:text('نمونهٔ قابل ویرایش','Editable example'),photos:[],pinned:false,done:false,skipped:false,subtasks:[],timeMode:'single',date:day(0),endDate:null,recurrence:{mode:null,interval:1,weekdays:[]},notification:{type:null}};
+ const taskTitles=[text('آماده‌کردن ارائه','Prepare a presentation'),text('خرید هفتگی','Weekly shopping'),text('مطالعهٔ فصل جدید','Read a new chapter')];
+ state.tasks=taskTitles.map((title,i)=>({...base,id:'sample-task-'+i,title,startTime:i===0?'10:00':'',subtasks:i===0?[{...base,id:'sample-sub-1',title:text('جمع‌آوری منابع','Gather sources')},{...base,id:'sample-sub-2',title:text('ساخت اسلایدها','Build slides')}]:[],timeMode:i===2?'range':'single',endDate:i===2?day(3):null}));
+ state.habits=[text('نوشیدن آب','Drink water'),text('مطالعهٔ روزانه','Daily reading'),text('پیاده‌روی','Walking')].map((title,i)=>({id:'sample-habit-'+i,title,description:base.description,startDate:day(-14),endDate:null,notification:{type:null},recurrence:{mode:'interval',interval:1,weekdays:[]},goal:{period:'weekly',target:3},completedDates:[day(-1),day(-3),...(i===2?[day(0)]:[])],progress:i===0?{[day(0)]:3}:{},tracker:i===0?{kind:'counter',target:8}:i===1?{kind:'timer',mode:'down',minutes:20}:null}));
+ state.events=[text('جلسهٔ تیم','Team meeting'),text('تولد دوست','Friend birthday'),text('شروع سفر','Trip begins')].map((title,i)=>({...base,id:'sample-event-'+i,title,date:day(i===0?0:i===1?2:5),startTime:i===0?'16:00':'',kind:i===1?'birthday':i===2?'countdown':'',showInPlanning:true,showInOccasions:true}));
+ state.connections=['sara.demo','ali.demo','nika.demo'].map((username,i)=>({id:'demo-friend-'+(i+1),username,name:username,userId:'TJ-DEMO000'+(i+1),status:'accepted'}));
+ state.groups=[text('گروه مطالعه','Study group'),text('برنامهٔ سفر','Trip planning')].map((name,i)=>({id:'sample-group-'+i,name,color:'var(--primary)',owner:true,admin:true,members:state.connections.slice(0,2).map(c=>({...c,admin:false})),token:'sample-only-'+i}));
+ state.period={...state.period,enabled:true,step:'done',lastStart:day(-10),cycleLength:28,periodLength:5,log:[{s:day(-38),e:day(-34)},{s:day(-10),e:day(-6)}],calendarReminder:false,remindDays:0,localOnly:true};
+ state.settings.notifications=false;
+ if(typeof DashboardModel!=='undefined')state.settings.prefs.mainDashboard=DashboardModel.defaults(['W01','W04','W05','W07','W09','W10','W11']);
+ saveLocalData();render();
+ await FinanceDesk.unlock();
+ for(let i=0;i<100&&FinanceDesk.dashboardSnapshot({}).status==='restricted';i++)await new Promise(resolve=>setTimeout(resolve,50));
+ if(FinanceDesk.dashboardSnapshot({}).status==='restricted')throw new Error('Sample wallet could not be opened');
+ const accountNames=[text('حساب بانکی نمونه','Sample bank'),text('پول نقد نمونه','Sample cash'),text('پس‌انداز نمونه','Sample savings')];
+ for(let i=0;i<3;i++){if(!FinanceDesk.searchEntries().some(r=>r.kind==='account'&&r.title===accountNames[i]))await FinanceDesk.createAccount(accountNames[i],['bank','cash','savings'][i],['5000000','500000','1000000'][i]);}
+ const account=FinanceDesk.searchEntries().find(r=>r.kind==='account'&&r.title===accountNames[0]);
+ for(let i=0;i<2;i++){
+  const income=text('درآمد نمونه '+(i+1),'Sample income '+(i+1)),expense=text('هزینهٔ نمونه '+(i+1),'Sample expense '+(i+1));
+  if(!FinanceDesk.searchEntries().some(r=>r.title===income))await FinanceDesk.post('income',String(100000*(i+1)),account.id,null,income);
+  if(!FinanceDesk.searchEntries().some(r=>r.title===expense))await FinanceDesk.post('expense',String(50000*(i+1)),account.id,null,expense);
+  for(const kind of ['debt','receivable']){const title=text((kind==='debt'?'بدهی':'طلب')+' نمونه '+(i+1),kind+' example '+(i+1));if(!FinanceDesk.searchEntries().some(r=>r.title===title))await FinanceDesk.createDebt(kind,state.connections[i].username,title,String(200000*(i+1)),day(i+3),false);}
+ }
+ localStorage.setItem('examples-ready-v1','1');if(typeof endQuickStart==='function')endQuickStart();saveLocalData();render();
+}
