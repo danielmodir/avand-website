@@ -3,7 +3,7 @@ async function seedExampleData(){
  if(!window.TOOJIBEE_EXAMPLES||!REAL_LOGIN_DISABLED)return;
  const fa=lang()==='fa',text=(a,b)=>fa?a:b,day=n=>dateKey(addDays(today,n));
  const badge=document.createElement('a');badge.className='example-mode-badge';badge.href=location.pathname;badge.textContent=text('دموی نمونه · بازگشت به داده‌های خودم','Sample demo · Back to my data');document.getElementById('device').appendChild(badge);
- if(localStorage.getItem('examples-ready-v1'))return;
+ if(localStorage.getItem('examples-ready-v1')){seedExampleSplits();return;}
  state.profile={...state.profile,name:text('کاربر نمونه','Example user'),username:'example.demo',gender:'female',dob:'2000-01-15'};
  const base={category:'',description:text('نمونهٔ قابل ویرایش','Editable example'),photos:[],pinned:false,done:false,skipped:false,subtasks:[],timeMode:'single',date:day(0),endDate:null,recurrence:{mode:null,interval:1,weekdays:[]},notification:{type:null}};
  const taskTitles=[text('آماده‌کردن ارائه','Prepare a presentation'),text('خرید هفتگی','Weekly shopping'),text('مطالعهٔ فصل جدید','Read a new chapter')];
@@ -28,5 +28,22 @@ async function seedExampleData(){
   if(!FinanceDesk.searchEntries().some(r=>r.title===expense))await FinanceDesk.post('expense',String(50000*(i+1)),account.id,null,expense);
   for(const kind of ['debt','receivable']){const title=text((kind==='debt'?'بدهی':'طلب')+' نمونه '+(i+1),kind+' example '+(i+1));if(!FinanceDesk.searchEntries().some(r=>r.title===title))await FinanceDesk.createDebt(kind,state.connections[i].username,title,String(200000*(i+1)),day(i+3),false);}
  }
- localStorage.setItem('examples-ready-v1','1');if(typeof endQuickStart==='function')endQuickStart();saveLocalData();render();
+ localStorage.setItem('examples-ready-v1','1');seedExampleSplits();if(typeof endQuickStart==='function')endQuickStart();saveLocalData();render();
+}
+function seedExampleSplits(){
+ if(!window.TOOJIBEE_EXAMPLES||!REAL_LOGIN_DISABLED||localStorage.getItem('example-splits-ready-v1'))return;
+ const owner=state.profile.userId;if(!owner||state.connections.length<2)return;
+ const fa=lang()==='fa',key='toojibee-friend-demo:'+owner;
+ const rows=JSON.parse(localStorage.getItem(key)||'[]');
+ state.connections.slice(0,2).forEach((friend,i)=>{
+  const row={id:'sample-split-'+i,clientId:'sample-split-'+i,friendId:String(friend.id),friendName:friend.username||friend.name,
+   senderId:String(friend.id),recipientId:owner,senderName:friend.username||friend.name,recipientName:state.profile.username||owner,
+   kind:'debt',outgoing:false,title:fa?(i?'دنگ نمونهٔ خرید گروهی':'دنگ نمونهٔ ناهار'):(i?'Sample group purchase split':'Sample lunch split'),
+   amount:i?150000:80000,date:'',createdAt:new Date().toISOString(),debtDirection:'recipient',debtStatus:'pending',done:false};
+  if(!rows.some(r=>r.id===row.id))rows.push(row);
+  const peerKey='toojibee-friend-demo:'+friend.id,peerRows=JSON.parse(localStorage.getItem(peerKey)||'[]');
+  if(!peerRows.some(r=>r.id===row.id))peerRows.push({...row,outgoing:true,friendId:owner,friendName:state.profile.username||owner});
+  localStorage.setItem(peerKey,JSON.stringify(peerRows));
+ });
+ localStorage.setItem(key,JSON.stringify(rows));localStorage.setItem('example-splits-ready-v1','1');FriendActivity.refresh();
 }

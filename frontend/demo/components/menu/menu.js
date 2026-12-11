@@ -446,6 +446,7 @@ function friendHistory(peer){
       <div dir="auto">${escapeHtml(row.title)}</div>
       ${row.date ? `<small>${escapeHtml(dig(row.date))}</small>` : ''}
       ${row.kind === 'debt' ? `<b>${dig(row.amount)} ${t('financeToman')}</b>` : ''}
+      ${row.kind === 'debt' ? `<small>${t(row.debtDirection==='sender'?(row.outgoing?'friendDebtYouOwe':'friendDebtPeerOwes'):(row.outgoing?'friendDebtPeerOwes':'friendDebtYouOwe'))}</small><small role="status">${t(row.debtStatus==='accepted'?'friendDebtAccepted':row.debtStatus==='rejected'?'friendDebtRejected':'friendDebtPending')}</small>${!row.outgoing&&(!row.debtStatus||row.debtStatus==='pending')?`<div class="friend-debt-decisions"><button type="button" class="btn btn-primary btn-small" data-debt-decision="accept" data-activity-id="${escapeAttr(String(row.id))}">${t('friendDebtAccept')}</button><button type="button" class="btn btn-outline btn-small" data-debt-decision="reject" data-activity-id="${escapeAttr(String(row.id))}">${t('friendDebtReject')}</button></div>`:''}`:''}
       ${canTick ? `<button type="button" class="btn btn-outline btn-small" aria-pressed="${!!done}" ${row.kind === 'habit' ? `data-habit-day="${dateKey(today)}"` : ''} data-friend-tick="${escapeAttr(String(row.id))}">${t(done ? 'qsDone' : 'qsUndone')}</button>` : ''}
     </article>`;
   }).join('');
@@ -470,7 +471,7 @@ function renderFriendThread(){
     ${draft.kind ? `<form class="friend-form" id="friend-compose">
       <label>${t(draft.kind === 'message' ? 'friendMessage' : 'friendTitle')}<textarea required name="title" maxlength="${draft.kind === 'message' ? 280 : 160}" dir="auto">${escapeHtml(draft.title)}</textarea></label>
       ${planning ? `<label>${t('friendDate')}<input type="date" name="date" required value="${escapeAttr(draft.date)}"></label>` : ''}
-      ${draft.kind === 'debt' ? `<label>${t('financeAmount')} (${t('financeToman')})<input type="number" min="1" step="1" name="amount" required value="${escapeAttr(draft.amount)}"></label>` : ''}
+      ${draft.kind === 'debt' ? `<label>${t('financeAmount')} (${t('financeToman')})<input class="finance-money-input" inputmode="numeric" name="amount" required value="${escapeAttr(draft.amount)}"></label><p class="finance-hint">${t('friendDebtNeedsApproval')}</p>` : ''}
       <button type="submit" class="btn btn-primary" ${draft.busy ? 'disabled' : ''}>${t('friendSend')}</button>
     </form>` : ''}</div>`;
 }
@@ -558,6 +559,12 @@ function wireFriendsUI(){
     catch(error){ showToast(t('saveFailed')); }
     finally{ btn.disabled = false; }
   });
+  panel.querySelectorAll('[data-debt-decision]').forEach(btn=>btn.onclick=async()=>{
+    const buttons=btn.closest('.friend-debt-decisions').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+    try { await window.FriendActivity.update(btn.dataset.activityId,{decision:btn.dataset.debtDecision}); }
+    catch(error){showToast(t('saveFailed'));await window.FriendActivity.refresh();}
+    finally {buttons.forEach(b=>b.disabled=false);}
+  });
   panel.querySelectorAll('[data-compose-kind]').forEach(btn => btn.onclick = () => {
     if(friendThread.busy) return;
     friendThread.kind = friendThread.kind === btn.dataset.composeKind ? null : btn.dataset.composeKind;
@@ -575,7 +582,7 @@ function wireFriendsUI(){
     form.querySelector('[type=submit]').disabled = true;
     try{
       await window.FriendActivity.create({clientId:draft.clientId, friendId:draft.friendId, kind:draft.kind, title:draft.title.trim(),
-        date:['task','habit','event'].includes(draft.kind) ? draft.date : '', amount:draft.kind === 'debt' ? Number(draft.amount) : null});
+        date:['task','habit','event'].includes(draft.kind) ? draft.date : '', amount:draft.kind === 'debt' ? FinanceDesk.amount(draft.amount) : null});
       draft.kind = null; draft.title = ''; draft.amount = '';
     }catch(error){ showToast(t('saveFailed')); }
     finally{ draft.busy = false; if(friendThread === draft) render(); }

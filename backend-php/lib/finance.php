@@ -5,6 +5,36 @@ declare(strict_types=1);
  * enters the general /sync document, and no group endpoint can read it. */
 const TJ_FINANCE_MAX_TOMAN = 9000000000000000;
 
+// Called only inside the locked friend-activity transaction. Acceptance records
+// obligations; money moves exclusively through the existing settlement API.
+function tj_finance_accept_friend_debt(PDO $db, array $activity, int $recipient): void {
+    $sender = (int)$activity['sender_id'];
+    $q = $db->prepare('SELECT id,public_id,username,display_id FROM tj_users WHERE id IN (?,?) ORDER BY id');
+    $q->execute([$sender, $recipient]);
+    $users = [];
+    foreach ($q->fetchAll() as $user) $users[(int)$user['id']] = $user;
+    if (count($users) !== 2) throw new RuntimeException('Missing debt participant');
+    $client = 'peer-' . $activity['id'];
+    $existing = $db->prepare('SELECT * FROM tj_finance_debts WHERE user_id=? AND client_id=?');
+    $insert = $db->prepare('INSERT INTO tj_finance_debts
+        (user_id,client_id,kind,person,subject,principal_toman,due_date,remind,friend_id) VALUES (?,?,?,?,?,?,?,?,?)');
+    foreach ([$sender, $recipient] as $owner) {
+        $peer = $users[$owner === $sender ? $recipient : $sender];
+        $debtor = ($activity['debt_direction'] ?? 'recipient') === 'sender' ? $sender : $recipient;
+        $kind = $owner === $debtor ? 'debt' : 'receivable';
+        $person = $peer['username'] ? '@' . $peer['username'] : 'TJ-' . $peer['display_id'];
+        $expected = [$kind, $person, $activity['title'], (int)$activity['amount'], $activity['activity_date'] ?: null, 0, $peer['public_id']];
+        $existing->execute([$owner, $client]);
+        if ($old = $existing->fetch()) {
+            if ([$old['kind'], $old['person'], $old['subject'], (int)$old['principal_toman'], $old['due_date'], (int)$old['remind'], $old['friend_id']] !== $expected) {
+                tj_tx_rollback($db); tj_fail(409, 'request_conflict');
+            }
+            continue;
+        }
+        $insert->execute(array_merge([$owner, $client], $expected));
+    }
+}
+
 function tj_finance_text($value, int $max, bool $required = false): string {
     if (!is_string($value) || mb_strlen($value) > $max || ($required && trim($value) === '')) tj_fail(400, 'validation_error');
     return trim($value);

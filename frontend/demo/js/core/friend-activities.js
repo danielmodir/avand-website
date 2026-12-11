@@ -15,6 +15,30 @@ window.FriendActivity = (() => {
     return id;
   }
   function list() { selectAccount(); return records; }
+  function readLocal(id) {
+    try { const rows=JSON.parse(localStorage.getItem(storageKey(id))); return Array.isArray(rows)?rows:[]; } catch (_) { return []; }
+  }
+  function storeLocalPair(id,row) {
+    const next=[row,...records.filter(r=>String(r.id)!==String(row.id))];
+    const peerId=row.outgoing?row.recipientId:row.senderId;
+    if(peerId){
+      const mirrored={...row,outgoing:!row.outgoing,friendId:id,friendName:row.outgoing?row.senderName:row.recipientName};
+      const key=storageKey(peerId), previous=localStorage.getItem(key);
+      localStorage.setItem(key,JSON.stringify([mirrored,...readLocal(peerId).filter(r=>String(r.id)!==String(row.id))]));
+      try { localStorage.setItem(storageKey(id),JSON.stringify(next)); }
+      catch(error){ if(previous==null)localStorage.removeItem(key);else localStorage.setItem(key,previous);throw error; }
+    }else localStorage.setItem(storageKey(id),JSON.stringify(next));
+    return next;
+  }
+  function localFinanceRows() {
+    if(!local())return [];
+    return list().filter(r=>r.kind==='debt'&&r.debtStatus==='accepted').map(r=>({
+      client_id:'peer-'+r.id,id:'local:peer-'+r.id,
+      kind:(r.debtDirection==='sender')===!!r.outgoing?'debt':'receivable',
+      person:peer(r),friend_id:r.friendId,subject:r.title,principal_toman:r.amount,remaining_toman:r.amount,
+      due_date:r.date||null,remind:false,settlements:[]
+    }));
+  }
   function changed() {
     revision++;
     document.dispatchEvent(new Event('friend-activities-changed'));
@@ -22,11 +46,19 @@ window.FriendActivity = (() => {
   }
   async function refresh() {
     const id = selectAccount(), version = revision;
-    if (!id || local() || !Cloud.hasSession()) return;
+    if (!id) return;
+    if(local()){
+      const cached=readLocal(id);
+      if(JSON.stringify(cached)!==JSON.stringify(records)){records=cached;changed();}
+      return;
+    }
+    if (!Cloud.hasSession()) return;
     if (loading) return loading;
     const pending = Cloud.friendActivities().then(rows => {
       if (owner() === id && version === revision && Array.isArray(rows) && JSON.stringify(rows) !== JSON.stringify(records)) {
+        const approved=rows.some(r=>r.kind==='debt'&&r.debtStatus==='accepted'&&!records.some(old=>old.id===r.id&&old.debtStatus==='accepted'));
         records = rows; changed();
+        if(approved&&typeof FinanceDesk!=='undefined')FinanceDesk.sync();
       }
     }).catch(() => {}).finally(() => { if (loading === pending) loading = null; });
     loading = pending;
@@ -37,19 +69,38 @@ window.FriendActivity = (() => {
     if (!id) throw new Error('signed_out');
     let row;
     if (local()) {
+      if(existing?.kind==='debt'){
+        if(existing.outgoing)throw new Error('forbidden');
+        if(!['accept','reject'].includes(body.decision)||Object.keys(body).length!==1)throw new Error('invalid_activity');
+        const status=body.decision==='accept'?'accepted':'rejected';
+        if(existing.debtStatus&& !['pending',status].includes(existing.debtStatus))throw new Error('decision_conflict');
+        row={...existing,debtStatus:status,done:false};
+      }else if(!existing&&body.kind==='debt'){
+        const friend=state.connections.find(c=>String(c.id)===String(body.friendId)&&c.status==='accepted');
+        if(!friend)throw new Error('not_found');
+        if(!Number.isSafeInteger(body.amount)||body.amount<=0||!body.title?.trim()||body.title.length>160||!['sender','recipient'].includes(body.debtDirection||'recipient'))throw new Error('validation_error');
+        const replay=records.find(r=>r.outgoing&&r.clientId===body.clientId);
+        if(replay){
+          if(['kind','friendId','title','amount','date','debtDirection'].some(k=>(replay[k]||'')!==(body[k]||(k==='debtDirection'?'recipient':''))))throw new Error('idempotency_conflict');
+          return replay;
+        }
+        row={...body,id:body.clientId,outgoing:true,done:false,debtStatus:'pending',debtDirection:body.debtDirection||'recipient',
+          senderId:id,recipientId:String(friend.id),senderName:state.profile.username||state.profile.name||id,recipientName:friend.username||friend.name||friend.id,friendName:friend.username||friend.name||friend.id,createdAt:new Date().toISOString()};
+      }else{
       row = existing ? { ...existing, done: body.done } : { ...body, id: body.clientId, outgoing: true, done: false, completedDates: [], createdAt: new Date().toISOString() };
       if (existing?.kind === 'habit') {
         const days = new Set(existing.completedDates), key = body.date || dateKey(today);
         if (body.done) days.add(key); else days.delete(key);
         row.completedDates = [...days];
       }
+      }
     } else {
       row = existing ? await Cloud.updateFriendActivity(existing.id, body) : await Cloud.createFriendActivity(body);
     }
     if (owner() !== id) return;
-    const next = [row, ...records.filter(r => String(r.id) !== String(row.id))];
-    if (local()) localStorage.setItem(storageKey(id), JSON.stringify(next));
+    const next = local()?storeLocalPair(id,row):[row, ...records.filter(r => String(r.id) !== String(row.id))];
     records = next; changed();
+    if(row.kind==='debt'&&row.debtStatus==='accepted'&&!local()&&typeof FinanceDesk!=='undefined') await FinanceDesk.sync();
     return row;
   }
   function create(body) { return save({ ...body, amount: body.amount || 0, clientId: body.clientId || uid() }); }
@@ -85,5 +136,5 @@ window.FriendActivity = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   window.addEventListener('online', refresh);
   setInterval(() => { if (!document.hidden) refresh(); }, 60000);
-  return { list, create, update, refresh, forDate, row, peer };
+  return { list, create, update, refresh, forDate, row, peer, localFinanceRows };
 })();

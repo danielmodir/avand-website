@@ -4,7 +4,7 @@ declare(strict_types=1);
 function tj_friend_day(): string { return (new DateTimeImmutable('now', new DateTimeZone('Asia/Tehran')))->format('Y-m-d'); }
 
 function tj_friend_activity_row(array $row, int $viewer): array {
-    return [
+    $result = [
         'id' => $row['id'], 'clientId' => $row['client_id'], 'friendId' => $row['friend_id'],
         'friendName' => $row['peer_username'] ? '@' . $row['peer_username'] : 'TJ-' . $row['peer_display'],
         'completedDates' => json_decode($row['completed_dates'] ?? '[]', true) ?: [],
@@ -13,6 +13,12 @@ function tj_friend_activity_row(array $row, int $viewer): array {
         'amount' => (int)$row['amount'], 'done' => $row['kind'] === 'habit' ? in_array(tj_friend_day(), json_decode($row['completed_dates'] ?? '[]', true) ?: [], true) : (bool)$row['done'],
         'createdAt' => str_replace(' ', 'T', $row['created_at']) . 'Z',
     ];
+    if ($row['kind'] === 'debt') {
+        $result['debtStatus'] = $row['debt_status'] ?? 'pending';
+        $result['debtDirection'] = $row['debt_direction'] ?? 'recipient';
+        $result['done'] = false;
+    }
+    return $result;
 }
 
 // Resolve the peer through the same active friendship for reads and updates.
@@ -40,13 +46,16 @@ function tj_friend_activity_create(): void {
     $client = $body['clientId'] ?? null;
     $date = $body['date'] ?? '';
     $amount = $body['amount'] ?? 0;
+    $direction = $kind === 'debt' ? ($body['debtDirection'] ?? 'recipient') : 'recipient';
     if (!in_array($kind, ['message', 'task', 'habit', 'event', 'debt'], true)
         || !is_string($title) || trim($title) === '' || mb_strlen($title) > 2000
         || !is_string($client) || !preg_match('/^[a-zA-Z0-9_-]{1,80}$/D', $client)
         || !is_string($body['friendId'] ?? null) || !is_string($date)
         || ($date !== '' && (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts)
             || !checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1])))
-        || !is_int($amount) || ($kind === 'debt' ? ($amount <= 0 || $amount > 9007199254740991) : $amount !== 0)) {
+        || ($kind === 'debt' && (mb_strlen(trim($title)) > 160 || (isset($body['debtStatus']) && $body['debtStatus'] !== 'pending')))
+        || ($kind === 'debt' && !in_array($direction, ['sender', 'recipient'], true))
+        || !is_int($amount) || ($kind === 'debt' ? ($amount <= 0 || $amount > TJ_FINANCE_MAX_TOMAN) : $amount !== 0)) {
         tj_fail(400, 'validation_error');
     }
     $title = trim($title);
@@ -68,11 +77,11 @@ function tj_friend_activity_create(): void {
         $created = !$row;
         if ($created) {
             $row = ['id'=>tj_new_public_id(), 'client_id'=>$client, 'sender_id'=>$id, 'kind'=>$kind,
-                'title'=>$title, 'activity_date'=>$date ?: null, 'amount'=>$amount, 'done'=>false, 'created_at'=>tj_now()];
+                'title'=>$title, 'activity_date'=>$date ?: null, 'amount'=>$amount, 'done'=>false, 'debt_direction'=>$direction, 'created_at'=>tj_now()];
             $db->prepare('INSERT INTO tj_friend_activities
-                (id, connection_id, sender_id, client_id, kind, title, activity_date, amount, created_at)
-                VALUES (?,?,?,?,?,?,?,?,?)')->execute([$row['id'], $connection, $id, $client, $kind,
-                    $title, $row['activity_date'], $amount, $row['created_at']]);
+                (id, connection_id, sender_id, client_id, kind, title, activity_date, amount, created_at, debt_direction)
+                VALUES (?,?,?,?,?,?,?,?,?,?)')->execute([$row['id'], $connection, $id, $client, $kind,
+                    $title, $row['activity_date'], $amount, $row['created_at'], $direction]);
             if ($kind === 'message') {
                 $sender = $me['username'] ? '@' . $me['username'] : 'TJ-' . $me['display_id'];
                 $db->prepare('INSERT INTO tj_notices (public_id,title,body,audience,filters,recipients,created_by,created_at) VALUES (?,?,?,?,?,1,?,?)')
@@ -85,7 +94,8 @@ function tj_friend_activity_create(): void {
                         json_encode(['kind'=>'friend_message', 'id'=>$row['id'], 'friendId'=>$me['public_id']]), $peer]);
             }
         } elseif ($row['kind'] !== $kind || $row['title'] !== $title
-            || ($row['activity_date'] ?? '') !== $date || (int)$row['amount'] !== $amount) {
+            || ($row['activity_date'] ?? '') !== $date || (int)$row['amount'] !== $amount
+            || ($kind === 'debt' && ($row['debt_direction'] ?? 'recipient') !== $direction)) {
             tj_tx_rollback($db); tj_fail(409, 'client_id_conflict');
         }
         tj_tx_commit($db);
@@ -102,7 +112,6 @@ function tj_friend_activity_create(): void {
 function tj_friend_activity_update(string $key): void {
     $id = (int)tj_require_user()['id'];
     $body = tj_body();
-    if (array_diff(array_keys($body), ['done', 'date']) || !is_bool($body['done'] ?? null)) tj_fail(400, 'validation_error');
     $db = tj_db();
     tj_tx_begin($db);
     try {
@@ -111,6 +120,26 @@ function tj_friend_activity_update(string $key): void {
         $q->execute([$id, $id, $id, $key]);
         $row = $q->fetch();
         if (!$row) { tj_tx_rollback($db); tj_fail(404, 'not_found'); }
+        if ($row['kind'] === 'debt') {
+            if ((int)$row['sender_id'] === $id) { tj_tx_rollback($db); tj_fail(403, 'forbidden'); }
+            if (array_diff(array_keys($body), ['decision']) || !in_array($body['decision'] ?? null, ['accept', 'reject'], true)) {
+                tj_tx_rollback($db); tj_fail(400, 'validation_error');
+            }
+            $status = $body['decision'] === 'accept' ? 'accepted' : 'rejected';
+            $previous = $row['debt_status'] ?? 'pending';
+            if ($previous !== 'pending' && $previous !== $status) { tj_tx_rollback($db); tj_fail(409, 'decision_conflict'); }
+            if ($previous === 'pending') {
+                if ($status === 'accepted') tj_finance_accept_friend_debt($db, $row, $id);
+                $db->prepare('UPDATE tj_friend_activities SET debt_status=?,done=0 WHERE id=?')->execute([$status, $key]);
+            }
+            $row['debt_status'] = $status;
+            tj_tx_commit($db);
+            tj_json(tj_friend_activity_row($row, $id));
+            return;
+        }
+        if (array_diff(array_keys($body), ['done', 'date']) || !is_bool($body['done'] ?? null)) {
+            tj_tx_rollback($db); tj_fail(400, 'validation_error');
+        }
         if ($row['kind'] === 'message') { tj_tx_rollback($db); tj_fail(400, 'validation_error'); }
         if ($row['kind'] === 'habit') {
             $day = $body['date'] ?? tj_friend_day();

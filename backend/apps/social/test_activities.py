@@ -21,7 +21,7 @@ class FriendActivityTests(ApiTestCase):
         self.assertEqual(incoming["friendId"], aid)
         debt = dict(data, clientId="debt", kind="debt")
         self.assertEqual(a.post(url, debt, format="json").status_code, 400)
-        item = a.post(url, dict(debt, amount=100), format="json").json()
+        item = a.post(url, dict(data, kind="task", clientId="task"), format="json").json()
         detail = url + item["id"] + "/"
         self.assertEqual(outsider.get(url).json(), [])
         self.assertEqual(outsider.patch(detail, {"done": True}, format="json").status_code, 404)

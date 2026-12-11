@@ -205,7 +205,22 @@ class FriendActivity(models.Model):
     completed_dates = models.JSONField(default=list)
     amount = models.PositiveBigIntegerField(default=0)
     done = models.BooleanField(default=False)
+    debt_status = models.CharField(max_length=8, default="pending")
+    debt_direction = models.CharField(max_length=9, default="recipient")
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["connection", "sender", "client_id"], name="social_activity_client_uq")]
+
+
+class AcceptedDebt(models.Model):
+    """Durable social approval outbox, independent of the friendship lifetime."""
+    id = models.UUIDField(primary_key=True)
+    direction = models.CharField(max_length=9, default="recipient")
+    sender = models.UUIDField(db_index=True)
+    recipient = models.UUIDField(db_index=True)
+    sender_name = models.CharField(max_length=100)
+    recipient_name = models.CharField(max_length=100)
+    subject = models.CharField(max_length=160)
+    amount = models.PositiveBigIntegerField()
+    due_date = models.DateField(null=True)

@@ -47,6 +47,7 @@ function tj_finance_debts_list(): void {
 function tj_finance_debt_create(): void {
     $me = tj_require_user(); $body = tj_body(); $uid = (int)$me['id'];
     $clientId = tj_finance_text($body['client_id'] ?? null, 80, true);
+    if (str_starts_with($clientId, 'peer-')) tj_fail(400, 'reserved_client_id');
     $kind = $body['kind'] ?? null;
     if (!in_array($kind, ['debt','receivable'], true)) tj_fail(400, 'validation_error');
     $person = tj_finance_text($body['person'] ?? null, 100, true);

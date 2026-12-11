@@ -680,6 +680,21 @@ function tj_migrate(PDO $db): void {
         }
         $db->exec('INSERT INTO tj_schema (version) VALUES (37)');
     }
+    if ($v < 38) {
+        try { $db->exec("ALTER TABLE tj_friend_activities ADD COLUMN debt_direction VARCHAR(9) NOT NULL DEFAULT 'recipient'"); }
+        catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? null) !== 1060 && strpos(strtolower($e->getMessage()), 'duplicate column') === false) throw $e;
+        }
+        try { $db->exec("ALTER TABLE tj_friend_activities ADD COLUMN debt_status VARCHAR(8) NOT NULL DEFAULT 'pending'"); }
+        catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? null) !== 1060 && strpos(strtolower($e->getMessage()), 'duplicate column') === false) throw $e;
+        }
+        // Old generic completion ticks never constitute consent to a debt.
+        $db->exec("UPDATE tj_friend_activities SET done=0 WHERE kind='debt'");
+        // Historical shared titles allowed 2,000 characters; retain them whole.
+        if (!$sqlite) $db->exec('ALTER TABLE tj_finance_debts MODIFY COLUMN subject VARCHAR(2000) NOT NULL');
+        $db->exec('INSERT INTO tj_schema (version) VALUES (38)');
+    }
 }
 
 /* data/articles/*.md: a front matter block (lang, slug, title, summary,

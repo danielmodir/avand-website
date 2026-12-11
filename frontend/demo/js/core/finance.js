@@ -279,13 +279,15 @@ const FinanceDesk = (function () {
     if(!data || owner !== currentOwner() || !['choose','debt','receivable','income','expense'].includes(kind)) return;
     const choosing = kind === 'choose';
     const debt = kind === 'debt' || kind === 'receivable';
+    const friends=[...new Map([...debtFriends,...state.connections].filter(c=>c.status==='accepted').map(c=>[String(c.id),c])).values()];
+    let requestId=uid();
     const accounts = data.accounts.filter(a => !a.archived && !(typeof isItemPendingDeletion === 'function' && isItemPendingDeletion('finance-account',a.client_id)));
     state.financeEntryOpen = true;
     const overlay = groupOverlay('finance-entry-overlay', closeEntryDialog);
     overlay.innerHTML = `<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="finance-entry-title" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">
       <div class="popup-topbar"><span class="popup-topbar-title" id="finance-entry-title">${t(choosing ? 'financeAddEntry' : 'financeEntry'+kind)}</span><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div>
       ${choosing ? `<div class="finance-entry-choices">${['debt','receivable','income','expense'].map(value => `<button type="button" class="btn btn-outline" data-entry-kind="${value}">${t('financeEntry'+value)}</button>`).join('')}</div>` : !debt && !accounts.length ? `<div class="finance-form"><p class="finance-hint">${t('financeNoAccounts')}</p><button type="button" class="btn btn-primary" id="finance-entry-add-account">${t('financeAddAccount')}</button></div>` : `<form class="finance-form" id="finance-entry-form">
-      ${debt ? `<label class="finance-field">${t('financeDebtPerson')}<input id="finance-entry-person" maxlength="100" required></label><label class="finance-field">${t('financeDebtSubject')}<input id="finance-entry-subject" maxlength="160" required></label>` : `<label class="finance-field">${t('financeAccount')}<select id="finance-entry-account" required>${accounts.map(a => `<option value="${escapeAttr(a.client_id)}" ${a.client_id === (accountClientId || selectedAccount) ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}</select></label>`}
+      ${debt ? `<label class="finance-field">${t('financeDebtPerson')}<select id="finance-entry-person" required><option value="">${t('friendChoosePerson')}</option>${friends.map(c=>`<option value="${escapeAttr(String(c.id))}">${escapeHtml(String(c.username||c.name||'').replace(/^@+/,''))}${c.userId?' · '+escapeHtml(c.userId):''}</option>`).join('')}</select></label>${!friends.length?`<p class="finance-hint">${t('friendAddBeforeDebt')}</p>`:''}<label class="finance-field">${t('financeDebtSubject')}<input id="finance-entry-subject" maxlength="160" required></label><p class="finance-hint">${t('friendDebtNeedsApproval')}</p>` : `<label class="finance-field">${t('financeAccount')}<select id="finance-entry-account" required>${accounts.map(a => `<option value="${escapeAttr(a.client_id)}" ${a.client_id === (accountClientId || selectedAccount) ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}</select></label>`}
       <label class="finance-field">${t('financeAmount')}<input class="finance-money-input" id="finance-entry-amount" inputmode="numeric" required></label>
       ${debt ? `<label class="finance-field">${t('financeDebtDue')}<input id="finance-entry-due" type="date"></label>` : `<label class="finance-field">${t('financeNote')}<input id="finance-entry-note" maxlength="2000"></label>`}
       <p class="finance-error" role="alert" hidden></p><button type="submit" class="btn btn-primary">${t('add')}</button></form>`}</div>`;
@@ -293,17 +295,22 @@ const FinanceDesk = (function () {
     overlay.querySelectorAll('[data-entry-kind]').forEach(button => { button.onclick = () => openEntryDialog(button.dataset.entryKind); });
     overlay.querySelector('#finance-entry-add-account')?.addEventListener('click', () => { closeEntryDialog(); openAccountDialog(); });
     const form = overlay.querySelector('form');
+    if(form)form.addEventListener('input',()=>{requestId=uid();});
     if(form) form.onsubmit = async e => {
       e.preventDefault();
       const submit = form.querySelector('[type="submit"]');
       if(submit.disabled) return;
       submit.disabled = true;
       const value = id => form.querySelector('#finance-entry-'+id)?.value || '';
-      const saved = debt
-        ? await createDebt(kind,value('person'),value('subject'),value('amount'),value('due'),false)
-        : await post(kind,value('amount'),value('account'),null,value('note'));
+      let saved;
+      try {
+        if(debt){
+          if(!friends.some(c=>String(c.id)===value('person'))||!amount(value('amount')))throw new Error('validation_error');
+          saved=await window.FriendActivity.create({clientId:requestId,friendId:value('person'),kind:'debt',title:value('subject').trim(),amount:amount(value('amount')),date:value('due'),debtDirection:kind==='debt'?'sender':'recipient'});
+        }else saved=await post(kind,value('amount'),value('account'),null,value('note'));
+      }catch(e){error='financeSaveError';}
       if(overlay.querySelector('form') !== form || !state.financeEntryOpen) return;
-      if(saved){ closeEntryDialog(); showToast(t('financeEntrySaved')); return; }
+      if(saved){ closeEntryDialog(); showToast(t(debt?'friendDebtPending':'financeEntrySaved')); return; }
       const message = form.querySelector('.finance-error');
       message.textContent = t(error || 'financeSaveError'); message.hidden = false;
       submit.disabled = false;
@@ -780,11 +787,16 @@ const FinanceDesk = (function () {
   }
   function visibleDeskDebts(){
     const seen=new Set();
-    return (data.debts||[]).filter(row=>{
+    return ledgerDebts().filter(row=>{
       const id=row.client_id||row.id;
       if(seen.has(id)||row.disputed||row.pending_approval||['pending','disputed','rejected','cancelled'].includes(row.status))return false;
       seen.add(id);return ['debt','receivable'].includes(row.kind)&&Number.isFinite(Number(row.remaining_toman))&&Number(row.remaining_toman)>=0;
     });
+  }
+  function ledgerDebts(){
+    const rows=data.debts||[],seen=new Set(rows.map(r=>r.client_id));
+    const shared=window.FriendActivity?.localFinanceRows?.()||[];
+    return rows.concat(shared.filter(r=>!seen.has(r.client_id)));
   }
   function renderDebtCapsules(){
     const rows=visibleDeskDebts();
@@ -857,7 +869,7 @@ const FinanceDesk = (function () {
     if(settings.accountId&&!selected)return {status:'empty',currency:'TOMAN',rows:[]};
     if(settings.debts){
       const seen=new Set();let receivable=0,debt=0,total=0;
-      (data.debts||[]).forEach(row=>{
+      ledgerDebts().forEach(row=>{
         // The authoritative remaining amount already includes partial settlements.
         // Unconfirmed peer activity is deliberately excluded from this owner ledger.
         const key=row.client_id||row.id;
@@ -883,7 +895,7 @@ const FinanceDesk = (function () {
       const account=accountName(row.entries?.[0]||row);
       rows.push({kind:'transaction',id:row.request_id||String(row.id),owner,transactionKind:row.kind,title:safe(row.note||t('financeType'+row.kind)),meta:safe(account)+' · '+displayMoney(row.amount_toman),date});
     });
-    (data.debts||[]).forEach(row=>rows.push({kind:'debt',debtKind:row.kind,id:row.client_id,owner,title:safe(row.subject||row.person),meta:safe(row.person)+' · '+displayMoney(row.remaining_toman),date:row.due_date||null}));
+    ledgerDebts().forEach(row=>rows.push({kind:'debt',debtKind:row.kind,id:row.client_id,owner,title:safe(row.subject||row.person),meta:safe(row.person)+' · '+displayMoney(row.remaining_toman),date:row.due_date||null}));
     return rows;
   }
   function openSearchResult(result){

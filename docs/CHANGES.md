@@ -58,6 +58,10 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
   contact, date-picker, day-sheet, groups, items, menu, notices, period,
   popup, toolbar, tour, workspace, finance, university. The workspace includes
   separate Habit Tracker, Finance and University panes.
+- Bilateral debt approval: `js/core/friend-activities.js`, menu thread and Finance entry form;
+  PHP `lib/friend-activities.php` + finance ledger; Django `social/activities.py`,
+  `AcceptedDebt` outbox and `finance/peer_debts.py` replay consumer. Both API clients
+  preserve `debtStatus`, immutable `debtDirection` and PATCH `decision` directly.
 - PHP lib: auth, sync (the user's synced document), finance (private ledger
   and budgets), university (academic records), social, groups, push,
   notices, calendar, dates, content, articles, page (SEO page builder), mail,
@@ -84,20 +88,22 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-11.3.
+- Workspace CSS: 2026-12-11.4.
 
-- Workspace and menu scripts: 2026-12-11.3.
+- Workspace and menu scripts: 2026-12-11.4.
 
-- Demo asset version: 2026-12-11.3 for demo assets and HTML partials.
+- Demo asset version: 2026-12-11.4 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
-- PHP schema: v37
-- Django latest migrations: core 0012, planning 0013, social 0006,
+- PHP schema: v38
+- Django latest migrations: core 0012, planning 0013, social 0008,
   notifications 0003, calendar_data 0003, period 0001, finance 0010 (ledger report integration pending),
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-11 — Keep Friends overview People and Groups in separate sliding tabs, including inactive-pane focus exclusion. Add recipient-approved bilateral split expenses: new Finance debt/receivable forms choose an accepted Toojibee friend, send pending requests and never immediately affect obligations. Thread shows direction/status and recipient-only Approve/Decline controls. Accepted standard splits create sender receivable and recipient debt; reverse-direction debt requests swap the sides. PHP v38 performs approval and both private ledger inserts in one transaction; Django social 0007/0008 uses a durable accepted-debt outbox and atomic finance projection with retry/read repair. Reserve peer- client IDs, reject sender/outsider decisions, preserve idempotency and never move money on approval. Offline demo mirrors owner-scoped requests and projects only accepted obligations. Assets 2026-12-11.4. Validation: 185 Node tests, 24 Django social/finance tests and real browser forms/approval plus separate tabs at 360/1280 px in fa/en and light/dark; no JS errors or external requests. PHP runtime unavailable: integration harness authored but not executed. Pages preview only; PHP deployment and real two-device validation remain pending per owner instruction.
 
 - 2026-12-11 — Publish Profile-only widget integration b1dfeb0; Pages run 48688909785 succeeded. Verify the public URL through the actual profile avatar: no standalone dashboard workspace, one integrated profile widget system, eleven-type library, add/save/reload and eight 360/1280px fa/en light/dark combinations. All module responses 200; no JS errors or external runtime requests. Evidence: docs/main-dashboard/profile-verification.json. Complete PROFILE-MERGE.fa.md with the verified link; no further product-code changes.
 

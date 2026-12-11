@@ -30,3 +30,29 @@ test('late feed response cannot replace a newly created task', async () => {
   finish([]); await pending;
   assert.equal(api.forDate('task','2026-12-02')[0].activityId,'server-id');
 });
+
+test('a split stays pending until the recipient accepts, creates opposite obligations once, and rejects sender decisions', async () => {
+  const {api,ctx} = fixture();
+  ctx.state.connections=[{id:'bob',userId:'TJ-BOB',name:'Bob',status:'accepted'}];
+  const row=await api.create({friendId:'bob',kind:'debt',title:'Lunch',amount:200,clientId:'split-1'});
+  assert.equal(row.debtStatus,'pending');
+  assert.equal(api.localFinanceRows().length,0);
+  await assert.rejects(api.update(row.id,{decision:'accept'}),/forbidden/);
+  ctx.state.profile.userId='bob';ctx.state.connections=[{id:'alice',name:'Alice',status:'accepted'}];
+  assert.equal(api.list()[0].outgoing,false);
+  await api.update(row.id,{decision:'accept'});
+  assert.equal(api.localFinanceRows()[0].kind,'debt');
+  await api.update(row.id,{decision:'accept'});
+  assert.equal(api.localFinanceRows().length,1);
+  await assert.rejects(api.update(row.id,{decision:'reject'}),/decision_conflict/);
+  ctx.state.profile.userId='alice';assert.equal(api.localFinanceRows()[0].kind,'receivable');
+});
+test('declines create no ledger entry, reversed direction is respected, and strangers are rejected',async()=>{
+ const {api,ctx}=fixture();ctx.state.connections=[{id:'bob',name:'Bob',status:'accepted'}];
+ await assert.rejects(api.create({friendId:'stranger',kind:'debt',title:'No',amount:100}),/not_found/);
+ const row=await api.create({friendId:'bob',kind:'debt',title:'Repayment',amount:100,debtDirection:'sender',clientId:'reverse'});
+ ctx.state.profile.userId='bob';await api.update(row.id,{decision:'reject'});assert.equal(api.localFinanceRows().length,0);
+ ctx.state.profile.userId='alice';assert.equal(api.list()[0].debtStatus,'rejected');
+ const second=await api.create({friendId:'bob',kind:'debt',title:'Repayment',amount:100,debtDirection:'sender',clientId:'reverse2'});
+ ctx.state.profile.userId='bob';await api.update(second.id,{decision:'accept'});assert.equal(api.localFinanceRows()[0].kind,'receivable');
+});

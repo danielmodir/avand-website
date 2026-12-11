@@ -51,6 +51,8 @@ def _debt_row(row):
 
 class DebtsView(APIView):
     def get(self, request):
+        from .peer_debts import reconcile
+        reconcile(request.user.id)
         rows = Debt.objects.using(DB).filter(user_id=request.user.id).prefetch_related(
             "settlements__transaction"
         ).order_by("-id")
@@ -60,6 +62,8 @@ class DebtsView(APIView):
         uid = request.user.id
         body = request.data
         client_id = _text(body.get("client_id"), limit=80, required=True)
+        if client_id.startswith("peer-"):
+            raise ApiError("reserved_client_id", 400)
         kind = body.get("kind")
         if kind not in ("debt", "receivable"):
             raise ApiError("validation_error")
