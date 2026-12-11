@@ -34,6 +34,7 @@ const MainDashboard = (() => {
   function doc(){ account(); return draft || DashboardModel.normalize(state.settings.prefs?.mainDashboard); }
   function available(w){ return !state.guest && deskKeys().includes(w.desk); }
   function button(action,label,extra='',cls='btn btn-outline btn-small'){
+    if(action==='edit'&&label==='dashEdit')return `<button type="button" class="dashboard-edit-icon" data-dash="edit" aria-label="${attr(t(label))}" title="${attr(t(label))}">${ICONS.pencilIcon}</button>`;
     return `<button type="button" class="${cls}" data-dash="${action}" ${extra}>${esc(t(label))}</button>`;
   }
   function rerender(focus){
@@ -138,9 +139,9 @@ const MainDashboard = (() => {
     try{data=DashboardData.get(w.type,w.settings||{},size);}catch(e){data={status:'error'};}
     if(!data || data.status!=='ready'){
       const status=data?.status||'empty';
-      return `<div class="dashboard-state" ${status==='loading'?'role="status" aria-busy="true"':''}><p>${esc(t('dashState_'+status))}</p>${['empty','disabled','restricted','error'].includes(status)?button('open-source','dashOpenSource',`data-type="${w.type}"`):''}</div>`;
+      return `<div class="dashboard-state" ${status==='loading'?'role="status" aria-busy="true"':''}><p>${esc(t('dashState_'+status))}</p></div>`;
     }
-    if(data.masked) return `<div class="dashboard-state"><strong>••••</strong><p>${esc(t('dashHidden'))}</p>${button('open-source','dashOpenSource',`data-type="${w.type}"`)}</div>`;
+    if(data.masked) return `<div class="dashboard-state"><strong>••••</strong><p>${esc(t('dashHidden'))}</p></div>`;
     let html='';
     if(['W06','W08'].includes(w.type)){
       html=ring(data.percent,t(reg(w.type).titleKey));

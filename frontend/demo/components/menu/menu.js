@@ -84,12 +84,13 @@ function renderProfilePage(){
           <button type="button" class="icon-btn-sm" data-action="copy-user-id" aria-label="${t('copyBtn')}">${ICONS.copyIcon}</button>
         </div>
       </div>
-      <div class="profile-action-column"><button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="settings" aria-label="${t('settings')}">${ICONS.gearIcon}</button>
+      <div class="profile-action-column">
       <button type="button" class="theme-toggle-btn profile-action-circle" data-action="toggle-app-theme" aria-label="${t('toggleTheme')}" aria-pressed="${isLight?'false':'true'}">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       </button>
-      <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="profile-edit" aria-label="${t('editProfile')}">${ICONS.pencilIcon}</button></div>
+      <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="profile-edit" aria-label="${t('editProfile')}">${ICONS.pencilIcon}</button>
+      <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="settings" aria-label="${t('settings')}">${ICONS.gearIcon}</button></div>
     </div>
 
     ${renderProfileDashboard()}

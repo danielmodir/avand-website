@@ -7,6 +7,7 @@ function fixture(){
   localStorage:{getItem:key=>storage[key]||null,setItem(key,value){storage[key]=value;},removeItem(key){delete storage[key];}},REAL_LOGIN_DISABLED:true,
   saveLocalData(){},cloudSync(){},Cloud:{},render(){},escapeHtml:String,escapeAttr:String,t:String,lang:()=> 'en',dig:String,
   deskKeys:()=>['occasionsDesktop','planning','habitsDesktop','financeDesktop'],DashboardData:{get(){return {status:'empty'};}},itemsForDate:()=>({tasks:[],habits:[],events:[]})});
+ vm.runInContext(read('frontend/demo/js/core/icons.js'),c);
  vm.runInContext(read('frontend/demo/js/core/dashboard-model.js')+';globalThis.model=DashboardModel;',c);
  vm.runInContext(read('frontend/demo/components/dashboard/dashboard.js')+';globalThis.dashboard=MainDashboard;',c);
  vm.runInContext(read('frontend/demo/js/core/profile-dashboard.js'),c);c.storage=storage;return c;

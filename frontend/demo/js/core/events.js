@@ -363,7 +363,10 @@ document.getElementById('device').addEventListener('click', (e) => {
   }
   if(action === 'toggle-app-theme'){
     // The circle opens from the sun/moon icon (or the switch's knob) itself.
-    const icon = [...el.querySelectorAll('svg, .knob')].find(n => n.getBoundingClientRect().width > 0) || el;
+    const icon = [...el.querySelectorAll('svg, .knob')].find(n => {
+      const style=getComputedStyle(n);
+      return style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity)>0&&n.getBoundingClientRect().width>0;
+    }) || el;
     const r = icon.getBoundingClientRect();
     switchThemeAnimated(r.left + r.width / 2, r.top + r.height / 2, () => {
       state.settings.theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';

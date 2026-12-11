@@ -88,11 +88,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-11.4.
+- Workspace CSS: 2026-12-11.5.
 
-- Workspace and menu scripts: 2026-12-11.4.
+- Workspace and menu scripts: 2026-12-11.5.
 
-- Demo asset version: 2026-12-11.4 for demo assets and HTML partials.
+- Demo asset version: 2026-12-11.5 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v38
 - Django latest migrations: core 0012, planning 0013, social 0008,
@@ -102,6 +102,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-11 — Profile polish per selected-element comments: replace widget Edit text button with the existing pencil icon, retaining localized accessible label/title and editing behavior. Remove explicit Open source workspace buttons from widget empty/error/restricted/masked states. Profile actions are now Theme, Edit profile, Settings top-to-bottom, with transparent backgrounds and no outline borders. Center SVGs in one grid cell and select the actually visible SVG for the theme reveal origin, including opacity/visibility checks. Keep reduced-motion behavior. Assets 2026-12-11.5. Twelve focused widget/theme tests pass; real browser verifies eight fa/en, light/dark, 360/1280px combinations, icon edit/cancel, no source buttons, exact reveal origin even on an off-center click, reduced motion, no JS errors or external requests. Frontend only; no API/schema/native changes.
 
 - 2026-12-11 — Keep Friends overview People and Groups in separate sliding tabs, including inactive-pane focus exclusion. Add recipient-approved bilateral split expenses: new Finance debt/receivable forms choose an accepted Toojibee friend, send pending requests and never immediately affect obligations. Thread shows direction/status and recipient-only Approve/Decline controls. Accepted standard splits create sender receivable and recipient debt; reverse-direction debt requests swap the sides. PHP v38 performs approval and both private ledger inserts in one transaction; Django social 0007/0008 uses a durable accepted-debt outbox and atomic finance projection with retry/read repair. Reserve peer- client IDs, reject sender/outsider decisions, preserve idempotency and never move money on approval. Offline demo mirrors owner-scoped requests and projects only accepted obligations. Assets 2026-12-11.4. Validation: 185 Node tests, 24 Django social/finance tests and real browser forms/approval plus separate tabs at 360/1280 px in fa/en and light/dark; no JS errors or external requests. PHP runtime unavailable: integration harness authored but not executed. Pages preview only; PHP deployment and real two-device validation remain pending per owner instruction.
 

@@ -133,8 +133,8 @@
 .profile-avatar-sm{ flex:0 0 auto; width:56px; height:56px; border-radius:50%; background:var(--primary); color:var(--on-primary); font-weight:700; font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; background-size:cover; background-position:center; }
 .profile-header-text{ min-width:0; flex:1; }
 .profile-action-column{display:flex;flex-direction:column;gap:var(--space-2);flex:0 0 auto}
-.profile-action-column .profile-action-circle{display:grid;place-items:center;position:relative;width:44px;height:44px;min-width:44px;padding:0;margin:0;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--bg-soft);color:var(--text);cursor:pointer}
-.profile-action-column .profile-action-circle svg{width:20px;height:20px;display:block}
+.profile-action-column .profile-action-circle{display:grid;place-items:center;position:relative;width:44px;height:44px;min-width:44px;padding:0;margin:0;border:0;border-radius:var(--radius-full);background:transparent;color:var(--text);cursor:pointer}
+.profile-action-column .profile-action-circle svg{width:20px;height:20px;display:block;grid-area:1 / 1}
 .profile-action-column .profile-action-circle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .profile-action-column .theme-toggle-btn .icon-sun{display:none}
 :root[data-theme=light] .profile-action-column .theme-toggle-btn .icon-sun{display:block}
