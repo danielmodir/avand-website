@@ -30,7 +30,7 @@ function profileWidgetBody(key){
   return '';
 }
 function renderProfileDashboard(){
-  const available=deskKeys(),selected=profileWidgetSelection();
+  const available=deskKeys().filter(k=>k!=='mainDashboardDesktop'),selected=profileWidgetSelection();
   return `<section class="profile-dashboard"><div class="section-title">${t('profileMainDashboard')}</div><details class="profile-widget-picker"><summary>${t('profileCustomize')}</summary><p>${t('profileWidgetsLocal')}</p>${available.map(k=>`<button type="button" class="profile-widget-choice" role="switch" aria-checked="${selected.includes(k)}" data-profile-widget="${k}">${selected.includes(k)?'✓ ':'+ '}${escapeHtml(t(k))}</button>`).join('')}</details><div class="profile-widget-grid">${selected.filter(k=>available.includes(k)).map(k=>`<article class="profile-widget"><div class="profile-widget-top"><button type="button" data-profile-widget-open="${k}">${escapeHtml(t(k))}</button><button type="button" data-profile-widget-up="${k}" aria-label="${t('profileWidgetMoveUp')}">↑</button></div>${profileWidgetBody(k)}</article>`).join('')}</div></section>`;
 }
 document.addEventListener('click',e=>{
@@ -44,12 +44,17 @@ document.addEventListener('click',e=>{
 function renderWorkspaceWidgetToggle(key){
   const supported=['planning','habitsDesktop','financeDesktop','occasionsDesktop','groupsDesktop','periodDesktop'];
   if(!supported.includes(key)||state.guest)return '';
-  const enabled=typeof MainDashboard!=='undefined'&&typeof MainDashboard.deskWidgetEnabled==='function'?MainDashboard.deskWidgetEnabled(key):profileWidgetSelection().includes(key);
+  const specs=typeof DashboardModel!=='undefined'?DashboardModel.registry.filter(w=>w.desk===key):[];
+  if(specs.length && typeof MainDashboard!=='undefined')return specs.map(w=>{
+    const enabled=MainDashboard.widgetEnabled(w.type),label=t(w.titleKey)+' · '+t('profileWidgetInMain');
+    return `<div class="settings-row"><div class="lbl">${escapeHtml(label)}</div><button type="button" class="switch ${enabled?'on':''}" role="switch" aria-checked="${enabled}" aria-label="${escapeAttr(label)}" data-workspace-widget-toggle="${key}" data-workspace-widget-type="${w.type}"><span class="knob"></span></button></div>`;
+  }).join('');
+  const enabled=profileWidgetSelection().includes(key);
   return `<div class="settings-row"><div class="lbl">${t('profileWidgetInMain')}</div><button type="button" class="switch ${enabled?'on':''}" role="switch" aria-checked="${enabled}" aria-label="${t('profileWidgetInMain')}" data-workspace-widget-toggle="${key}"><span class="knob"></span></button></div>`;
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-workspace-widget-toggle]');if(!button)return;
  const key=button.dataset.workspaceWidgetToggle;
- if(typeof MainDashboard!=='undefined'&&typeof MainDashboard.toggleDeskWidget==='function'){MainDashboard.toggleDeskWidget(key);return;}
+ if(button.dataset.workspaceWidgetType&&typeof MainDashboard!=='undefined'){MainDashboard.toggleWidget(button.dataset.workspaceWidgetType);return;}
  const selected=profileWidgetSelection();saveProfileWidgets(selected.includes(key)?selected.filter(k=>k!==key):selected.concat(key));
 });

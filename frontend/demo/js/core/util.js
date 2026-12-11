@@ -4,6 +4,7 @@ let toastTimer = null;
    defaults as UserSettings.PREFERENCE_DEFAULTS on the server (camelCase
    here, snake_case there — api.js maps them). */
 const DEFAULT_PREFS = {
+  mainDashboardDeskEnabled:true,
   weekendSunday:false, weekendMonday:false, weekendTuesday:false, weekendWednesday:false,
   weekendThursday:false, weekendFriday:false, weekendSaturday:false,
   planningDaySummary: true, planningCalendarDots: true, planningShowEvents: true, planningShowHabits: true,
@@ -34,11 +35,19 @@ function setPref(key, value){
   state.settings.prefs = Object.assign({}, state.settings.prefs, { [key]: value });
   // The offline demo (no backend) keeps them on this device; with an
   // account the server copy wins on the next load.
-  try{ localStorage.setItem('toojibee-prefs', JSON.stringify(state.settings.prefs)); }catch(e){}
+  try{
+    const devicePrefs=Object.assign({},state.settings.prefs);
+    if(!REAL_LOGIN_DISABLED) ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk'].forEach(key=>delete devicePrefs[key]);
+    localStorage.setItem('toojibee-prefs', JSON.stringify(devicePrefs));
+  }catch(e){}
   cloudSync(() => Cloud.saveSettings(state.settings));
 }
 function loadLocalPrefs(){
-  try{ Object.assign(state.settings.prefs, JSON.parse(localStorage.getItem('toojibee-prefs') || '{}')); }catch(e){}
+  try{
+    const devicePrefs=JSON.parse(localStorage.getItem('toojibee-prefs') || '{}');
+    if(!REAL_LOGIN_DISABLED) ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk'].forEach(key=>delete devicePrefs[key]);
+    Object.assign(state.settings.prefs,devicePrefs);
+  }catch(e){}
 }
 
 /* Apply the central palette without replacing page state or component DOM. */

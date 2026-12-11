@@ -210,6 +210,7 @@
   function resetCaches() {
     versions = {}; statuses = {}; logValues = {}; children = {}; attachments = {}; photoFiles = {}; categories = {};
     meVersions = { profile: 0, settings: 0 }; avatarFileId = null; queues = {};
+    dashboardBase = null; dashboardOwner = null;
   }
 
   function enqueue(key, job) {
@@ -290,9 +291,11 @@
 
   // ── loading ──────────────────────────────────────────────────────────
   async function loadAll() {
+    var loadingOwner = loadSession() && loadSession().user_id;
     resetCaches();
     var me = await request('GET', '/me');
     var sync = await request('GET', '/planning/sync');
+    if (!loadSession() || loadSession().user_id !== loadingOwner) throw ApiError(401, { error: 'session_changed' });
     meVersions = { profile: me.profile.version, settings: me.settings.version };
     avatarFileId = me.profile.avatar_file_id;
 
@@ -377,6 +380,14 @@
     });
 
     var p = me.profile, st = me.settings;
+    var dashboardSession = loadSession();
+    dashboardOwner = dashboardSession && dashboardSession.user_id;
+    dashboardBase = copyDashboard((st.preferences || {}).main_dashboard);
+    var pendingDashboard = dashboardPending(dashboardOwner);
+    if (pendingDashboard) {
+      st.preferences = Object.assign({}, st.preferences || {}, prefsToApi(pendingDashboard.prefs));
+      st.preferences.main_dashboard = mergeMainDashboard(pendingDashboard.base, pendingDashboard.prefs.mainDashboard, dashboardBase);
+    }
     var enabled = st.calendars_enabled || [];
     var planning = (me.modules || []).filter(function (m) { return m.key === 'planning'; })[0];
     loadPhotosInBackground(tasks);
@@ -387,7 +398,8 @@
       period = periodLocal(); // kept only on this device
       if (!period) { try { period = periodFromApi(await request('GET', '/period/profile')); } catch (e) { period = null; } }
     }
-    return {
+    if (!loadSession() || loadSession().user_id !== loadingOwner) throw ApiError(401, { error: 'session_changed' });
+    var result = {
       period: period,
       profile: {
         firstName: p.first_name, lastName: p.last_name, username: p.username || '', email: p.email,
@@ -406,6 +418,10 @@
       },
       tasks: tasks, habits: habits, events: events,
     };
+    if (pendingDashboard) setTimeout(function () {
+      if (loadSession() && loadSession().user_id === loadingOwner) saveSettings(result.settings).catch(function () {});
+    }, 0);
+    return result;
   }
 
   /* Files are private (served only with the owner's token), so they are
@@ -598,6 +614,78 @@
 
   /* settings.preferences (snake_case, backend) <-> state.settings.prefs
      (camelCase): planning_day_summary <-> planningDaySummary. */
+  // Three-way display merge: a removed widget stays removed; independent
+  // device layouts and widgets added on another device survive a retry.
+  function copyDashboard(value) { return value == null ? value : JSON.parse(JSON.stringify(value)); }
+  function mergeMainDashboard(base, local, remote) {
+    var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+    if (!local || same(local, base)) return copyDashboard(remote || local);
+    if (!remote || same(remote, base)) return copyDashboard(local);
+    if (local.schemaVersion !== 1 || remote.schemaVersion !== 1) return copyDashboard(local);
+    base = base || { widgets: [], layouts: {} };
+    function mergeRows(before, mine, theirs) {
+      var b = Object.create(null), l = Object.create(null), r = Object.create(null), out = [];
+      (before || []).forEach(function (row) { b[row.id] = row; });
+      (mine || []).forEach(function (row) { l[row.id] = row; });
+      (theirs || []).forEach(function (row) { r[row.id] = row; });
+      (mine || []).concat(theirs || []).forEach(function (row) {
+        if (out.some(function (item) { return item.id === row.id; })) return;
+        // Either side's removal wins over an unchanged or concurrently edited row.
+        if (b[row.id] && (!l[row.id] || !r[row.id])) return;
+        var chosen = l[row.id] && !same(l[row.id], b[row.id]) ? l[row.id] : r[row.id] || l[row.id];
+        if (chosen) {
+          chosen = copyDashboard(chosen);
+          if (l[row.id] && r[row.id] && chosen.settings) {
+            var beforeSettings = (b[row.id] || {}).settings || {}, mineSettings = l[row.id].settings || {}, theirSettings = r[row.id].settings || {};
+            chosen.settings = {};
+            Object.keys(mineSettings).concat(Object.keys(theirSettings)).forEach(function (key) {
+              var option = same(mineSettings[key], beforeSettings[key]) ? theirSettings[key] : mineSettings[key];
+              if (option !== undefined) chosen.settings[key] = copyDashboard(option);
+            });
+          }
+          out.push(chosen);
+        }
+      });
+      return out;
+    }
+    var widgets = mergeRows(base.widgets, local.widgets, remote.widgets), types = Object.create(null);
+    widgets = widgets.filter(function (widget) { if (types[widget.type]) return false; types[widget.type] = true; return true; });
+    var ids = widgets.map(function (widget) { return widget.id; }), layouts = {};
+    ['shared', 'mobile', 'tablet', 'desktop'].forEach(function (device) {
+      var b = (base.layouts || {})[device], l = (local.layouts || {})[device], r = (remote.layouts || {})[device];
+      var rows = same(l, b) ? r : same(r, b) ? l : mergeRows(b, l, r);
+      if (rows) layouts[device] = rows.filter(function (row) { return ids.indexOf(row.id) >= 0; });
+    });
+    return { schemaVersion: 1, onboardingCompleted: !!(local.onboardingCompleted || remote.onboardingCompleted), widgets: widgets,
+      layouts: layouts, updatedAt: Date.parse(local.updatedAt) >= Date.parse(remote.updatedAt) ? local.updatedAt : remote.updatedAt };
+  }
+  api.mergeMainDashboard = mergeMainDashboard;
+
+  // Only dashboard display preferences are cached here, under the authenticated
+  // owner. Planning/finance/period records never enter this preference cache.
+  var DASHBOARD_PENDING_KEY = 'toojibee-dashboard-pending-v1';
+  var dashboardBase = null, dashboardOwner = null;
+  function dashboardPending(uid) {
+    try { var row = JSON.parse(localStorage.getItem(DASHBOARD_PENDING_KEY + ':' + encodeURIComponent(uid))); return row && row.uid === uid ? row : null; }
+    catch (e) { return null; }
+  }
+  function keepDashboardPending(uid, prefs, previous) {
+    if (!uid) return null;
+    var old = dashboardPending(uid), values = Object.assign({}, old ? old.prefs : {});
+    ['mainDashboard', 'mainDashboardDeskEnabled', 'occasionStars', 'mainDesk'].forEach(function (key) {
+      if (Object.prototype.hasOwnProperty.call(prefs, key)) values[key] = copyDashboard(prefs[key]);
+    });
+    var row = { uid: uid, base: old ? old.base : arguments.length > 2 ? previous : dashboardOwner === uid ? dashboardBase : null, prefs: values };
+    try { localStorage.setItem(DASHBOARD_PENDING_KEY + ':' + encodeURIComponent(uid), JSON.stringify(row)); } catch (e) { /* storage full */ }
+    return row;
+  }
+  function clearDashboardPending(uid, saved) {
+    var current = dashboardPending(uid);
+    if (current && JSON.stringify(current) === JSON.stringify(saved)) {
+      try { localStorage.removeItem(DASHBOARD_PENDING_KEY + ':' + encodeURIComponent(uid)); } catch (e) { /* private mode */ }
+    }
+  }
+  api.dashboardPreferences = { read: dashboardPending, save: keepDashboardPending, clear: clearDashboardPending };
   function prefsFromApi(p) {
     var out = {};
     Object.keys(p).forEach(function (k) { out[k.replace(/_([a-z])/g, function (_, c) { return c.toUpperCase(); })] = p[k]; });
@@ -614,6 +702,8 @@
   function prefsToApi(p) {
     var out = {};
     Object.keys(p).forEach(function (k) { out[k.replace(/[A-Z]/g, function (c) { return '_' + c.toLowerCase(); })] = typeof p[k] === 'string' ? p[k] : !!p[k]; }); // prayerCity is text
+    if (Object.prototype.hasOwnProperty.call(p, 'mainDashboard')) out.main_dashboard = JSON.parse(JSON.stringify(p.mainDashboard));
+    if (Object.prototype.hasOwnProperty.call(p, 'occasionStars')) out.occasion_stars = JSON.parse(JSON.stringify(p.occasionStars));
     if (p.occasionCountdowns) out.occasion_countdowns = Object.assign({}, p.occasionCountdowns);
     if (Object.prototype.hasOwnProperty.call(p, 'occasionCountdownLimit')) out.occasion_countdown_limit = p.occasionCountdownLimit;
     if (p.occasionReminders) {
@@ -628,7 +718,14 @@
   }
 
   function saveSettings(s) {
+    var session = loadSession(), owner = session && session.user_id;
+    var settings = copyDashboard(s);
+    var pending = keepDashboardPending(owner, settings.prefs || {});
+    if (pending) settings.prefs = Object.assign({}, settings.prefs || {}, pending.prefs);
+    function requireOwner() { if (!loadSession() || loadSession().user_id !== owner) throw ApiError(401, { error: 'session_changed' }); }
     return enqueue('settings', async function () {
+      requireOwner();
+      var s = settings;
       var cal = s.calendarEnabled || {};
       var enabled = ['jalali', 'gregorian', 'hijri'].filter(function (k) { return cal[k] !== false; });
       if (enabled.indexOf(s.calendarSystem) < 0) enabled.push(s.calendarSystem);
@@ -641,8 +738,21 @@
       var send = function (v) { return request('PATCH', '/me/settings', Object.assign({ version: v }, body)); };
       var row;
       try { row = await send(meVersions.settings); }
-      catch (e) { if (e.status !== 409) throw e; row = await send(e.body.current.version); }
+      catch (e) {
+        if (e.status !== 409) throw e;
+        requireOwner();
+        var remote = (e.body.current.preferences || {}).main_dashboard;
+        if (body.preferences.main_dashboard || remote) body.preferences.main_dashboard = mergeMainDashboard(pending && pending.base, body.preferences.main_dashboard, remote);
+        row = await send(e.body.current.version);
+      }
+      requireOwner();
       meVersions.settings = row.version;
+      dashboardBase = copyDashboard((row.preferences || body.preferences).main_dashboard);
+      dashboardOwner = owner;
+      clearDashboardPending(owner, pending);
+      if (typeof state !== 'undefined' && state.settings && state.settings.prefs && JSON.stringify(state.settings.prefs.mainDashboard) === JSON.stringify(s.prefs && s.prefs.mainDashboard)) {
+        state.settings.prefs.mainDashboard = copyDashboard(dashboardBase);
+      }
       if (typeof s.planningEnabled === 'boolean') await request('PATCH', '/me/modules/planning', { enabled: s.planningEnabled });
     });
   }
@@ -822,6 +932,10 @@
     updateFriendActivity: function (id, body) { return request('PATCH', '/social/friend-activities/' + encodeURIComponent(id) + '/', body); },
     supportsGroups: true, groups: groups, createGroup: createGroup, updateGroup: updateGroup, deleteGroup: deleteGroup, leaveGroup: leaveGroup,
     resetGroupLink: resetGroupLink, joinGroup: joinGroup, saveGroupItem: saveGroupItem, deleteGroupItem: deleteGroupItem, markGroupItem: markGroupItem, setGroupProgress: setGroupProgress,
+  });
+  if (CONFIG.backend !== 'php' && global.addEventListener) global.addEventListener('online', function () {
+    var session = loadSession();
+    if (session && session.user_id === dashboardOwner && dashboardPending(session.user_id) && typeof state !== 'undefined' && state.settings) saveSettings(state.settings).catch(function () {});
   });
   global.Cloud = api;
 })(window);

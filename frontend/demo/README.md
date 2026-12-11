@@ -1,5 +1,15 @@
 # /demo/ — app prototype
 
+## Main Dashboard (2026-12-10)
+
+The independent `mainDashboardDesktop` uses `js/core/dashboard-model.js`,
+`dashboard-adapters.js` and `components/dashboard/dashboard.js/.css`. It stores
+display preferences only in `settings.prefs.mainDashboard`; source records stay
+in their existing modules. Source Settings switches and the dashboard library
+share the same eleven-type registry. See `docs/main-dashboard/README.md` for the
+architecture, sync rules, size matrix, data decisions and tests, and
+`docs/main-dashboard/REPORT.fa.md` for the Persian handoff and release status.
+
 Plain HTML/CSS/JS, no build step. `index.html` is only a shell: it links
 the stylesheets, holds `<div data-include="...">` placeholders and loads
 the scripts in order.

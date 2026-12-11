@@ -354,6 +354,10 @@ class UserSettings(models.Model):
         "occasion_reminders": {},            # opt-in per-rule plans, no reminders by default
         "occasion_countdowns": {},           # opt-in per-rule countdown titles
         "occasion_countdown_limit": 5,        # visible occasion countdown cards, 1..7
+        "occasion_stars": {},                # display selection and star time only
+        "main_dashboard_desk_enabled": True,
+        "main_dashboard": {"schemaVersion": 1, "onboardingCompleted": False,
+                           "widgets": [], "layouts": {}, "updatedAt": "1970-01-01T00:00:00.000Z"},
         "notify_overdue": True,             # a reminder when a task turns "not done"
         "planning_desk_enabled": True,
         "habits_desk_enabled": True,

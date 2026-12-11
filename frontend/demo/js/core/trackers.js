@@ -183,6 +183,7 @@ function ensureTimerTicker(){
       }
       document.querySelectorAll(`.habit-tracker[data-hid="${CSS.escape(id)}"][data-day="${r.day}"] .ht-value`).forEach(v => { v.textContent = trackerLabel(h, r.day); });
     });
+    if(typeof MainDashboard!=='undefined') MainDashboard.refresh();
   }, 1000);
 }
 

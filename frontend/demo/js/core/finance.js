@@ -833,6 +833,39 @@ const FinanceDesk = (function () {
       ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
     </section>`;
   }
+  /* Dashboard reads only an already-open wallet belonging to this account.
+     Do not call ensureOwner/render/unlock/sync here: rendering widgets is read-only. */
+  function dashboardAccounts(){
+    if(!data || !owner || owner!==currentOwner() || state.guest) return [];
+    return data.accounts.filter(a=>!a.archived).map(a=>({id:a.client_id,name:a.name}));
+  }
+  function dashboardSnapshot(settings){
+    settings=settings||{};
+    if(!data || !owner || owner!==currentOwner() || state.guest) return {status:'restricted'};
+    const masked=amountsHidden || !!settings.hidden || !!settings.masked;
+    if(masked)return {status:'ready',masked:true,currency:'TOMAN',rows:[]};
+    const accounts=data.accounts.filter(a=>!a.archived && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion('finance-account',a.client_id)));
+    const selected=settings.accountId?accounts.find(a=>a.client_id===settings.accountId):null;
+    if(settings.accountId&&!selected)return {status:'empty',currency:'TOMAN',rows:[]};
+    if(settings.debts){
+      const seen=new Set();let receivable=0,debt=0,total=0;
+      (data.debts||[]).forEach(row=>{
+        // The authoritative remaining amount already includes partial settlements.
+        // Unconfirmed peer activity is deliberately excluded from this owner ledger.
+        const key=row.client_id||row.id;
+        if(seen.has(key)||row.disputed||row.pending_approval||['pending','disputed','rejected','cancelled'].includes(row.status))return;
+        seen.add(key);const value=Number(row.remaining_toman);
+        if(!Number.isFinite(value)||value<=0||!['receivable','debt'].includes(row.kind))return;
+        if(row.kind==='receivable')receivable+=value;else debt+=value;total++;
+      });
+      return {status:total?'ready':'empty',masked:false,currency:'TOMAN',receivable,debt,total,rows:[]};
+    }
+    const included=selected?[selected]:accounts.filter(a=>a.kind!=='savings');
+    if(!included.length)return {status:'empty',currency:'TOMAN',rows:[]};
+    if(included.some(a=>a.balance_toman===null||a.balance_toman===undefined||!Number.isFinite(Number(a.balance_toman))))return {status:'error'};
+    return {status:'ready',masked:false,currency:'TOMAN',value:included.reduce((sum,a)=>sum+Number(a.balance_toman),0),
+      rows:selected?[{id:selected.client_id,kind:'account',title:selected.name,meta:t('financeKind'+selected.kind)}]:[]};
+  }
   function searchEntries(){
     if(!data || !owner || owner!==currentOwner()) return [];
     const safe=value=>amountsHidden?String(value||'').replace(/[0-9۰-۹٠-٩][0-9۰-۹٠-٩,٬.]*/g,'****'):String(value||'');
@@ -861,7 +894,7 @@ const FinanceDesk = (function () {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && data) sync(); });
   window.toojibeeFinanceSmsChanged = function () { if (data) render(); };
   return { renderDesk: renderDesk, unlock: unlock, lock: lock, createAccount: createAccount, createCategory: createCategory, createBudget: createBudget,
-    searchEntries,openSearchResult,
+    searchEntries,openSearchResult,dashboardSnapshot,dashboardAccounts,
     toggleAccounts, toggleAmounts, selectAccount, openAccountDialog, closeAccountDialog, newEntry, chooseEntry, closeEntryDialog, closeEntryMenu,
     updateAccount, requestAccountDeletion, accountMenu, topUp:clientId=>openEntryDialog('income',clientId), formatMoneyInput,
     post: post, sync: sync, amount: amount, smsSetEnabled: smsSetEnabled,

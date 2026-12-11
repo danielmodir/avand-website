@@ -31,7 +31,7 @@ document.getElementById('device').addEventListener('click', (e) => {
 
   // Guests may browse; anything that needs an account opens the sign-in popup.
   if(state.guest && !GUEST_ACTIONS.has(action)){ e.preventDefault(); requireAccount(); return; }
-  if(['occasion-open','occasion-more','occasion-toggle-reminder','occasion-toggle-countdown'].includes(action)){
+  if(['occasion-open','occasion-more','occasion-toggle-reminder','occasion-toggle-countdown','occasion-toggle-star'].includes(action)){
     occasionDetailAction(action,el.dataset.key); return;
   }
   if(action==='toggle-habit-summary'){toggleHabitSummary();return;}

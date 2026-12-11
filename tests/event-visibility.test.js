@@ -41,6 +41,7 @@ test('event editor exposes two choices and stores both on the same event', async
 test('each desk renders only its visible events while retaining the same records', () => {
   const c = vm.createContext({ window: { innerWidth: 1280 }, state: {activeDesktopIndex: 0, settings: {prefs: {}}, guest: false, profile: {}},
     FinanceDesk: { renderDesk: () => '<finance></finance>' },
+    MainDashboard: { sourceAction: () => '' },
     eventVisibleIn: context.eventVisibleIn, pref: key => ['planningDeskEnabled', 'habitsDeskEnabled', 'financeDeskEnabled', 'occasionsEnabled', 'occasionsShowEvents'].includes(key), visibleOccasionsForDate: () => [], periodViews: () => [], featureOn: () => false,
     sortEvents: x => x, eventCard: e => `<event id="${e.id}"></event>`,
     renderItemSections: (_tasks, _habits, events) => events.map(e => `<plan id="${e.id}"></plan>`).join(''),

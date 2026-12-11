@@ -17,10 +17,12 @@ function renderOccasionDetails(item,d){
   const reminders=state.settings.prefs?.occasionReminders?.[item.key] || [];
   const reminding=reminders.some(r=>r.enabled);
   const counting=Object.prototype.hasOwnProperty.call(state.settings.prefs?.occasionCountdowns || {},item.key);
+  const starred=Object.prototype.hasOwnProperty.call(state.settings.prefs?.occasionStars || {},item.key);
   return `<section class="occasion-details"><p class="occasion-description ${more?'expanded':''}" id="occasion-description">${escapeHtml(text)}</p>
     <button type="button" class="occasion-more" data-action="occasion-more" data-key="${escapeAttr(item.key)}" aria-expanded="${more}" aria-controls="occasion-description">${t(more?'occasionLess':'occasionMore')}</button>
     ${more?`<p class="occasion-details-date">${escapeHtml(dayLabel(d))} · ${t(item.is_holiday?'holidayWord':'occasionNotHoliday')}</p><div class="occasion-sources">${(entry?.sources || []).filter(source=>/^https:\/\//.test(source.url)).map(source=>`<a href="${escapeAttr(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a>`).join('')}</div>`:''}
     <div class="occasion-detail-actions"><button type="button" class="btn btn-outline" data-action="occasion-toggle-reminder" data-key="${escapeAttr(item.key)}" aria-pressed="${reminding}">${ICONS.bellIcon}<span>${t(reminding?'occasionReminderOn':'occasionEnableReminder')}</span></button><button type="button" class="btn btn-outline" data-action="occasion-toggle-countdown" data-key="${escapeAttr(item.key)}" aria-pressed="${counting}">${ICONS.calendar || ICONS.calendarIcon || ''}<span>${t(counting?'occasionCountdownOn':'occasionEnableCountdown')}</span></button></div>
+    <div class="occasion-detail-actions"><button type="button" class="btn btn-outline" data-action="occasion-toggle-star" data-key="${escapeAttr(item.key)}" aria-pressed="${starred}"><span aria-hidden="true">${starred?'★':'☆'}</span><span>${t(starred?'dashUnstar':'dashStar')}</span></button></div>
     ${reminding?`<p class="occasion-details-date">${t('occasionReminderDefault')}</p>`:''}</section>`;
 }
 function occasionDetailAction(action,key){
@@ -28,6 +30,12 @@ function occasionDetailAction(action,key){
   if(!item) return;
   if(action==='occasion-open'){state.occasionEditorKey=state.occasionEditorKey===key?null:key;state.occasionMoreKey=null;render();return;}
   if(action==='occasion-more'){state.occasionMoreKey=state.occasionMoreKey===key?null:key;render();return;}
+  if(action==='occasion-toggle-star'){
+    const next={...(state.settings.prefs?.occasionStars || {})};
+    if(Object.prototype.hasOwnProperty.call(next,key)) delete next[key];
+    else next[key]={title:item.event_name,starredAt:new Date().toISOString()};
+    setPref('occasionStars',next);render();return;
+  }
   if(action==='occasion-toggle-countdown'){
     const next={...(state.settings.prefs?.occasionCountdowns || {})};
     if(Object.prototype.hasOwnProperty.call(next,key)) delete next[key]; else next[key]=item.event_name;

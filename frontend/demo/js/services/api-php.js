@@ -118,11 +118,13 @@
     clearTimeout(pushTimer);
     if (hasSession()) { try { await flush(); await request('POST', '/auth/logout'); } catch (e) { /* best effort */ } }
     clearSession(); clearCache();
-    version = 0; loaded = false;
+    version = 0; loaded = false; loadedOwner = null; dashboardBase = null; sourceDirty = false;
   }
 
   // ── the account's document ───────────────────────────────────────────
   var version = 0, loaded = false, pushTimer = null, pushing = null, dirty = false, lastMe = null;
+  var dashboardBase = null, loadedOwner = null, sourceDirty = false;
+  var observedSource = null, observedSettings = null;
 
   // This device's copy of the account (see the header): only ever read
   // back for the account it was saved for.
@@ -132,8 +134,8 @@
   }
   function saveCache(notSent, data) {
     var s = loadSession();
-    if (!s || !loaded || !lastMe) return;
-    try { localStorage.setItem(ACCOUNT_CACHE_KEY, JSON.stringify({ uid: s.user_id, version: version, dirty: !!notSent, me: lastMe, data: data || snapshot() })); } catch (e) { /* storage full: online only */ }
+    if (!s || !loaded || !lastMe || s.user_id !== loadedOwner) return;
+    try { localStorage.setItem(ACCOUNT_CACHE_KEY, JSON.stringify({ uid: s.user_id, version: version, dirty: !!notSent, sourceDirty: sourceDirty, me: lastMe, dashboardBase: dashboardBase, data: data || snapshot() })); } catch (e) { /* storage full: online only */ }
   }
   function clearCache() { try { localStorage.removeItem(ACCOUNT_CACHE_KEY); } catch (e) { /* ignore */ } }
 
@@ -145,6 +147,7 @@
   }
 
   async function loadAll() {
+    var owner = loadSession() && loadSession().user_id;
     var cache = readCache(), me, doc;
     try {
       // Both at once: one round trip instead of two on a slow network.
@@ -155,19 +158,33 @@
       if (err.status || !cache) throw err;
       me = cache.me; doc = cache;
     }
+    if (!loadSession() || loadSession().user_id !== owner) throw ApiError(401, { error: 'session_changed' });
     // Changes made here while offline and not sent yet win over the
     // server's copy; they go up from the version they were based on, so a
     // newer save from another device still merges in (flush, 409).
+    var displayPending = base && base.dashboardPreferences && base.dashboardPreferences.read(owner);
     var pending = !!(cache && cache.dirty);
-    if (pending) doc = cache;
+    dashboardBase = pending ? cache.dashboardBase : JSON.parse(JSON.stringify(((doc.data || {}).settings || {}).prefs?.mainDashboard || null));
+    loadedOwner = owner;
+    observedSource = null; observedSettings = null;
+    sourceDirty = !!(pending && cache.sourceDirty !== false);
+    if (sourceDirty) doc = cache;
     lastMe = me;
     version = doc.version || 0;
     var data = doc.data || {};
     // First sign-in on a device that was used without an account: what
     // the person made here becomes their account's starting data.
     var local = readLocalDeviceData();
-    var adopt = isEmpty(data) && local && !isEmpty(local);
+    var adopt = (doc.version || 0) === 0 && isEmpty(data) && local && !isEmpty(local);
+    if (adopt) sourceDirty = true;
     if (adopt) data = { profile: local.profile, settings: local.settings, tasks: local.tasks, habits: local.habits, events: local.events, period: local.period };
+    if (displayPending) {
+      var serverDashboard = ((data.settings || {}).prefs || {}).mainDashboard;
+      data.settings = Object.assign({}, data.settings || {});
+      data.settings.prefs = Object.assign({}, data.settings.prefs || {}, displayPending.prefs);
+      data.settings.prefs.mainDashboard = base.mergeMainDashboard(displayPending.base, displayPending.prefs.mainDashboard, serverDashboard);
+      dashboardBase = displayPending.base;
+    }
     // Username, gender and birth date live on the account itself (the
     // server checks them); the synced document's copy never overrides them.
     server = { username: me.username || '', gender: me.gender || '', dob: me.birth_date || '' };
@@ -183,7 +200,7 @@
     profile.name = [profile.firstName, profile.lastName].filter(Boolean).join(' ');
     loaded = true;
     startHeartbeat();
-    if (adopt || pending) { dirty = true; schedulePush(); }
+    if (adopt || pending || displayPending) { dirty = true; setTimeout(function () { schedulePush(!sourceDirty); }, 0); }
     else saveCache(false, data);
     // "Keep period data only on this device": this device's copy wins (the server has only the marker).
     var sess = loadSession();
@@ -216,33 +233,92 @@
     return { profile: state.profile, settings: state.settings, tasks: state.tasks.filter(own), habits: state.habits.filter(own), events: state.events.filter(own), period: period };
   }
 
-  function schedulePush() {
-    if (!loaded || !hasSession()) return;
+  function sourceFingerprint() {
+    var own = function (row) { return !row.groupId; };
+    return JSON.stringify({ profile: state.profile, tasks: state.tasks.filter(own), habits: state.habits.filter(own), events: state.events.filter(own), period: state.period });
+  }
+  function stateChanged() {
+    if (!loaded || !hasSession() || loadSession().user_id !== loadedOwner) return;
+    var source = sourceFingerprint(), settings = JSON.stringify(state.settings);
+    if (observedSource === null) { observedSource = source; observedSettings = settings; return; }
+    var changedSource = source !== observedSource, changedSettings = settings !== observedSettings;
+    observedSource = source; observedSettings = settings;
+    if (changedSource || changedSettings) schedulePush(!changedSource);
+  }
+  function schedulePush(settingsOnly) {
+    if (!loaded || !hasSession() || loadSession().user_id !== loadedOwner) return;
+    if (!settingsOnly) sourceDirty = true;
     dirty = true;
+    if (base && base.dashboardPreferences) base.dashboardPreferences.save(loadedOwner, state.settings.prefs || {}, dashboardBase);
+    saveCache(true); // persist display edits before the debounce so a reload cannot lose them
     clearTimeout(pushTimer);
     pushTimer = setTimeout(function () { saveCache(true); flush().catch(onSaveError); }, 800);
   }
 
+  // Settings-only writes start from the latest server source records. A stale
+  // offline dashboard draft must never restore a deleted task, habit or event.
+  function settingsDocument(data) {
+    var out = JSON.parse(JSON.stringify(data || {}));
+    out.settings = JSON.parse(JSON.stringify(state.settings));
+    out.settings.prefs = out.settings.prefs || {};
+    var remote = (((data || {}).settings || {}).prefs || {}).mainDashboard;
+    if (base && base.mergeMainDashboard && (remote || out.settings.prefs.mainDashboard)) {
+      out.settings.prefs.mainDashboard = base.mergeMainDashboard(dashboardBase, out.settings.prefs.mainDashboard, remote);
+    }
+    return out;
+  }
+  function replaceSourceFromServer(data) {
+    ['tasks', 'habits', 'events'].forEach(function (kind) {
+      var grouped = (state[kind] || []).filter(function (row) { return row.groupId; });
+      state[kind] = JSON.parse(JSON.stringify(data[kind] || [])).concat(grouped);
+    });
+    observedSource = sourceFingerprint();
+  }
   async function flush() {
     if (pushing) { await pushing.catch(function () {}); }
-    if (!dirty || !loaded || !hasSession()) return;
-    dirty = false;
+    if (!dirty || !loaded || !hasSession() || loadSession().user_id !== loadedOwner) return;
+    var owner = loadedOwner, fullWrite = sourceDirty;
+    var displayPending = base && base.dashboardPreferences && base.dashboardPreferences.read(owner);
+    dirty = false; sourceDirty = false;
     pushing = (async function () {
-      var body = { version: version, data: snapshot() };
-      try {
-        version = (await request('PUT', '/sync', body)).version;
-      } catch (err) {
-        if (err.status !== 409) { dirty = true; throw err; }
-        // Another device saved first: keep what it added (tasks, habits,
-        // events this device doesn't have and didn't delete), then write.
-        var current = err.body.current;
-        if (mergeFromServer(current.data || {}) && global.render) global.render();
-        version = current.version;
-        version = (await request('PUT', '/sync', { version: version, data: snapshot() })).version;
+      var body, currentDashboard = JSON.stringify((state.settings.prefs || {}).mainDashboard);
+      if (fullWrite) body = { version: version, data: JSON.parse(JSON.stringify(snapshot())) };
+      else {
+        var latest = await request('GET', '/sync');
+        if (!loadSession() || loadSession().user_id !== owner) return;
+        body = { version: latest.version, data: settingsDocument(latest.data) };
       }
-      saveCache(dirty); // still "not sent" if something changed meanwhile
+      var result;
+      try { result = await request('PUT', '/sync', body); }
+      catch (err) {
+        if (!loadSession() || loadSession().user_id !== owner) return;
+        if (err.status !== 409) throw err;
+        var current = err.body.current;
+        if (fullWrite) {
+          if (mergeFromServer(current.data || {}) && global.render) global.render();
+          body = { version: current.version, data: JSON.parse(JSON.stringify(snapshot())) };
+        } else body = { version: current.version, data: settingsDocument(current.data) };
+        result = await request('PUT', '/sync', body);
+      }
+      if (!loadSession() || loadSession().user_id !== owner) return;
+      version = result.version;
+      dashboardBase = JSON.parse(JSON.stringify((body.data.settings.prefs || {}).mainDashboard || null));
+      if (!fullWrite && !sourceDirty) replaceSourceFromServer(body.data);
+      if (!fullWrite && JSON.stringify((state.settings.prefs || {}).mainDashboard) === currentDashboard) {
+        state.settings.prefs.mainDashboard = JSON.parse(JSON.stringify(dashboardBase));
+      }
+      if (base && base.dashboardPreferences) base.dashboardPreferences.clear(owner, displayPending);
+      saveCache(dirty);
+      observedSettings = JSON.stringify(state.settings);
+      if (!fullWrite && global.render) global.render();
     })();
-    try { await pushing; } finally { pushing = null; }
+    try { await pushing; }
+    catch (err) {
+      if (loadSession() && loadSession().user_id === owner) {
+        dirty = true; sourceDirty = sourceDirty || fullWrite; saveCache(true);
+      }
+      throw err;
+    } finally { pushing = null; }
   }
 
   function mergeFromServer(data) {
@@ -254,6 +330,16 @@
         if (x && x.id && !mine[x.id] && !deleted[x.id]) { state[k].push(x); added = true; }
       });
     });
+    var remote = ((data.settings || {}).prefs || {}).mainDashboard;
+    var local = (state.settings.prefs || {}).mainDashboard;
+    if (base && base.mergeMainDashboard && (remote || local)) {
+      var merged = base.mergeMainDashboard(dashboardBase, local, remote);
+      if (JSON.stringify(merged) !== JSON.stringify(local)) {
+        state.settings.prefs = state.settings.prefs || {};
+        state.settings.prefs.mainDashboard = merged;
+        added = true;
+      }
+    }
     return added;
   }
 
@@ -321,9 +407,9 @@
   // is still waiting to go up or the add/edit form is open.
   async function pullIfNewer() {
     if (!loaded || dirty || pushing || !hasSession() || state.popupOpen) return;
-    var doc;
+    var owner = loadedOwner, doc;
     try { doc = await request('GET', '/sync'); } catch (e) { return; }
-    if (dirty || state.popupOpen || !doc || (doc.version || 0) <= version) return;
+    if (!loadSession() || loadSession().user_id !== owner || dirty || state.popupOpen || !doc || (doc.version || 0) <= version) return;
     var data = doc.data || {};
     var inGroups = function (k) { return (state[k] || []).filter(function (x) { return x.groupId; }); };
     state.tasks = (data.tasks || []).map(function (t) {
@@ -331,6 +417,12 @@
     }).concat(inGroups('tasks'));
     state.habits = (data.habits || []).concat(inGroups('habits'));
     state.events = (data.events || []).concat(inGroups('events'));
+    var prefs = ((data.settings || {}).prefs || {});
+    state.settings.prefs = state.settings.prefs || {};
+    ['mainDashboard', 'mainDashboardDeskEnabled', 'occasionStars', 'mainDesk'].forEach(function (key) {
+      if (Object.prototype.hasOwnProperty.call(prefs, key)) state.settings.prefs[key] = JSON.parse(JSON.stringify(prefs[key]));
+    });
+    dashboardBase = JSON.parse(JSON.stringify(prefs.mainDashboard || null));
     version = doc.version;
     saveCache(false);
     if (global.render) global.render();
@@ -397,9 +489,9 @@
     // Send pending changes now instead of after the usual short wait (the
     // Android app's hidden page closes a few seconds after a tick).
     syncNow: function () { clearTimeout(pushTimer); if (dirty) saveCache(true); return flush(); },
-    onStateChanged: schedulePush,
+    onStateChanged: stateChanged,
     saveTask: queued, deleteTask: queuedDelete, saveHabit: queued, deleteHabit: queuedDelete,
-    saveEvent: queued, deleteEvent: queuedDelete, saveProfile: saveProfile, saveSettings: queued,
+    saveEvent: queued, deleteEvent: queuedDelete, saveProfile: saveProfile, saveSettings: function () { schedulePush(true); return Promise.resolve(); },
     // The period setup lives in the synced document too: saving it sends the document.
     savePeriod: queued,
     usernameAvailable: function (name) { return request('GET', '/me/profile/username-available?username=' + encodeURIComponent(name)).then(function (r) { return !!r.available; }); },

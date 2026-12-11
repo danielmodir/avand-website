@@ -5,6 +5,7 @@ from datetime import date
 from rest_framework import serializers
 
 from .models import AppRelease, AuthSession, LegalDocument, Profile, UserModule, UserSettings
+from .dashboard_preferences import validate_main_dashboard, validate_occasion_stars
 
 CALENDARS = {"jalali", "gregorian", "hijri"}
 
@@ -154,6 +155,12 @@ class SettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"Unknown keys: {', '.join(unknown)}.")
         defaults = UserSettings.PREFERENCE_DEFAULTS
         for k, v in value.items():
+            if k == "main_dashboard":
+                validate_main_dashboard(v)
+                continue
+            if k == "occasion_stars":
+                validate_occasion_stars(v)
+                continue
             if k == "occasion_countdown_limit":
                 if type(v) is not int or not 1 <= v <= 7:
                     raise serializers.ValidationError("occasion_countdown_limit: an integer from 1 to 7.")

@@ -14,6 +14,7 @@ test('planning desk omits habits while the habit desk shows the same records', (
     pref:key => key === 'occasionsEnabled' ? false : true,
     periodViews:()=>[], groupsAvailable:()=>false,
     FinanceDesk:{renderDesk:()=>'<finance></finance>'},
+    MainDashboard:{render:()=>'<main-dashboard></main-dashboard>',sourceAction:()=>''},
     t:key=>key, dig:String,
     renderHomeCalWidget:()=>'',
     renderHabitSummary:()=>'<habit-summary></habit-summary>',
@@ -34,7 +35,7 @@ test('planning desk omits habits while the habit desk shows the same records', (
   assert.match(html, /<planning-habits><\/planning-habits>/);
   assert.doesNotMatch(html, /stat-ring-habits|habit-color/);
   assert.match(html, /<habit-row>habit-1<\/habit-row>/);
-  assert.deepEqual(Array.from(context.deskKeys()), ['planning', 'habitsDesktop', 'financeDesktop']);
+  assert.deepEqual(Array.from(context.deskKeys()), ['mainDashboardDesktop','planning', 'habitsDesktop', 'financeDesktop']);
 });
 
 test('habit desk shows only the selected day without All habits or progress-calendar controls', () => {

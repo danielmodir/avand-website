@@ -111,6 +111,7 @@ function renderArticleStrip(place){
 /* Which desks show, in order (also used to jump to one: search, a group link). */
 function deskKeys(){
   const keys = [];
+  if(!state.guest && pref('mainDashboardDeskEnabled')) keys.push('mainDashboardDesktop');
   // Only enabled desks appear. Guests browse the calendar and occasions.
   if(pref('occasionsEnabled')) keys.push('occasionsDesktop');
   if(!state.guest && pref('planningDeskEnabled')) keys.push('planning');
@@ -139,8 +140,10 @@ function renderDeskAddButton(type){
 }
 
 function renderDesktops(d, data){
+  if(typeof MainDashboard!=='undefined' && MainDashboard.ensureDefault) MainDashboard.ensureDefault();
   const {tasks, habits, events} = data;
   const panes = deskKeys().map(key => {
+    if(key === 'mainDashboardDesktop') return {key, html:MainDashboard.render()};
     if(key === 'occasionsDesktop') return { key, html: renderDeskAddButton('event') + renderOccasionsPane(d, events) };
     if(key === 'planning'){
       const shownEvents = events.filter(e => eventVisibleIn(e, 'planning')
@@ -179,7 +182,7 @@ function renderDesktops(d, data){
       <div class="workspace-caption" id="desktop-box-title" aria-live="polite">${t(activeKey)}</div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
-          ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}">${p.html}</div>`).join('')}
+          ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}" data-desk="${p.key}">${p.key==='mainDashboardDesktop'?'':MainDashboard.sourceAction(p.key)}${p.html}</div>`).join('')}
         </div>
       </div>
       <div class="desktop-dots" id="desktop-dots" hidden aria-hidden="true" style="display:none">
@@ -288,6 +291,7 @@ function attachDesktopPager(){
      regardless of how long its tail runs. */
   let gestureDeltaX = 0, gestureIdleTimer = null, navigating = false;
   wrap.addEventListener('wheel', e => {
+    if(e.target.closest('.dashboard-editing')) return;
     if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical (or ambiguous): let it scroll the pane's content natively
     e.preventDefault();
     if(navigating) return;
@@ -348,7 +352,7 @@ function initHomeScrollExpand(){
   let pullStartY = null, pullStartX = null;
   let pullMetrics = null, pullRows = 1, pullStartRows = 1;
   pullSurface.addEventListener('touchstart', e => {
-    if(e.touches.length !== 1 || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget')){
+    if(e.touches.length !== 1 || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget, .dashboard-editing')){
       pullStartY = null; return;
     }
     pullStartY = e.touches[0].clientY;

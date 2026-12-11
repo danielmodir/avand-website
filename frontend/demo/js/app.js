@@ -57,6 +57,7 @@ async function loadFromCloud(){
   state.tasks = data.tasks.map(t => ({ ...t, subtasks: (t.subtasks || []).map(s => normalizeSubtask(s, t)) }));
   state.habits = data.habits;
   state.events = data.events;
+  MainDashboard.restoreDefault();
 }
 
 let sessionJustExpired = false; // set true for the duration of a boot() that onSessionExpired fired during
@@ -66,6 +67,9 @@ let sessionJustExpired = false; // set true for the duration of a boot() that on
    js/core/events.js). No sample data, nothing personal on screen. */
 function enterGuestMode(){
   state.guest = true;
+  if(state.settings.prefs){
+    ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk'].forEach(key=>delete state.settings.prefs[key]);
+  }
   state.authScreen = false;
   state.tasks = []; state.habits = []; state.events = [];
   state.connections = [];
@@ -133,6 +137,7 @@ async function boot(){
     // sample person or sample tasks.
     state.authScreen = false;
     loadLocalData();
+    MainDashboard.restoreDefault();
     state.connections = ['sara.demo', 'ali.demo', 'nika.demo', 'armin.demo'].map((username, index) => ({
       id: 'demo-friend-' + (index + 1), name: '@' + username, username,
       userId: 'TJ-DEMO000' + (index + 1), status: 'accepted'

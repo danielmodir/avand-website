@@ -1,0 +1,91 @@
+from copy import deepcopy
+
+from django.test import SimpleTestCase
+
+from apps.common.testing import ApiTestCase
+from .models import UserSettings
+from .serializers import SettingsSerializer
+
+
+def dashboard():
+    return {"schemaVersion": 1, "onboardingCompleted": True,
+            "widgets": [{"id": "tasks", "type": "W05", "settings": {"period": "weekly", "details": True}}],
+            "layouts": {"shared": [{"id": "tasks", "x": 0, "y": 0, "w": 2, "h": 1}], "mobile": [], "tablet": [], "desktop": []},
+            "updatedAt": "2026-12-10T10:00:00.000Z"}
+
+
+class DashboardValidationTests(SimpleTestCase):
+    def valid(self, value):
+        serializer = SettingsSerializer(UserSettings(), data={"preferences": {"main_dashboard": value}}, partial=True)
+        return serializer.is_valid()
+
+    def test_complete_config_and_empty_dashboard(self):
+        self.assertTrue(self.valid(dashboard()))
+        empty = dashboard()
+        empty.update(widgets=[], layouts={}, onboardingCompleted=False)
+        self.assertTrue(self.valid(empty))
+
+    def test_rejects_source_data_and_unbounded_or_malformed_payloads(self):
+        values = [None, [], True, {}, {**dashboard(), "schemaVersion": True}, {**dashboard(), "schemaVersion": 2},
+                  {**dashboard(), "updatedAt": "2026-02-31T12:00:00Z"}, {**dashboard(), "updatedAt": "yesterday"},
+                  {**dashboard(), "period": {"lastStart": "2026-12-01"}}]
+        for mutate in (
+            lambda d: d["widgets"][0].update(settings={"balance": 500}),
+            lambda d: d["widgets"][0].update(settings={"cycle": {"start": "2026-12-01"}}),
+            lambda d: d["widgets"][0].update(settings={"hidden": "false"}),
+            lambda d: d["widgets"][0].update(settings={"accountId": "x" * 65}),
+            lambda d: d["widgets"][0].update(type=[]),
+            lambda d: d["widgets"].append(deepcopy(d["widgets"][0])),
+            lambda d: d["widgets"].append({"id": "other", "type": "W05", "settings": {}}),
+            lambda d: d["widgets"].extend({"id": str(n), "type": "W01", "settings": {}} for n in range(12)),
+            lambda d: d["layouts"].update(unknown=[]),
+            lambda d: d["layouts"]["shared"][0].update(id="unknown"),
+            lambda d: d["layouts"]["shared"][0].update(x=True),
+            lambda d: d["layouts"]["shared"][0].update(y=1001),
+            lambda d: d["layouts"]["shared"][0].update(w=1),
+            lambda d: d["layouts"].update(mobile=[{"id": "tasks", "x": 1, "y": 0, "w": 2, "h": 1}]),
+        ):
+            value = dashboard()
+            mutate(value)
+            values.append(value)
+        for value in values:
+            with self.subTest(value=value):
+                self.assertFalse(self.valid(value))
+
+    def test_every_registry_size_matches_server_rules(self):
+        small = {"W02", "W06", "W08", "W09"}
+        for n in range(1, 12):
+            for w, h in ((1, 1), (2, 1), (2, 2)):
+                value = dashboard()
+                kind = f"W{n:02}"
+                value["widgets"][0]["type"] = kind
+                value["layouts"]["shared"][0].update(w=w, h=h)
+                self.assertEqual(self.valid(value), (w != 1 or kind in small) and (h != 2 or kind != "W09"))
+
+    def test_stars_preserve_legacy_titles_and_reject_private_records(self):
+        key = "jalali:1:1:Nowruz"
+        for value in ({}, {key: "Nowruz"}, {key: {"title": "Nowruz", "starredAt": "2026-12-10T10:00:00Z"}}):
+            serializer = SettingsSerializer(UserSettings(), data={"preferences": {"occasion_stars": value}}, partial=True)
+            self.assertTrue(serializer.is_valid(), serializer.errors)
+        for value in ([], {"bad": "Title"}, {key: {"title": "x", "starredAt": "bad"}}, {key: {"title": "x", "starredAt": "2026-12-10T10:00:00Z", "amount": 2}}):
+            serializer = SettingsSerializer(UserSettings(), data={"preferences": {"occasion_stars": value}}, partial=True)
+            self.assertFalse(serializer.is_valid())
+
+
+class DashboardApiTests(ApiTestCase):
+    def test_owner_isolation_partial_patch_and_optimistic_version(self):
+        first = self.register("dashboard-a@example.com")
+        second = self.register("dashboard-b@example.com")
+        url = "/api/v1/me/settings"
+        version = first.get(url).json()["version"]
+        saved = first.patch(url, {"version": version, "preferences": {"main_dashboard": dashboard(), "main_dashboard_desk_enabled": False, "main_desk": "dashboard"}}, format="json")
+        self.assertEqual(saved.status_code, 200, saved.content)
+        self.assertEqual(saved.json()["preferences"]["main_dashboard"], dashboard())
+        self.assertEqual(second.get(url).json()["preferences"]["main_dashboard"]["widgets"], [])
+        self.assertTrue(second.get(url).json()["preferences"]["main_dashboard_desk_enabled"])
+        changed = first.patch(url, {"version": saved.json()["version"], "preferences": {"planning_show_completed": False}}, format="json")
+        self.assertEqual(changed.status_code, 200, changed.content)
+        self.assertEqual(changed.json()["preferences"]["main_dashboard"], dashboard())
+        conflict = first.patch(url, {"version": version, "preferences": {"main_dashboard": dashboard()}}, format="json")
+        self.assertEqual(conflict.status_code, 409)
+        self.assertEqual(conflict.json()["current"]["preferences"]["main_dashboard"], dashboard())

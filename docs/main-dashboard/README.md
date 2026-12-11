@@ -1,0 +1,130 @@
+# Main Dashboard — architecture and source audit
+
+Audit date: 2026-12-10. This implements the approved Main Dashboard/widget brief.
+See [Persian implementation report](REPORT.fa.md) for user instructions, widget
+coverage, validation and release status. Existing profile summaries are retained.
+
+## Existing architecture and integration
+
+| Area | Existing source | Integration |
+|---|---|---|
+| Frontend | `frontend/demo/index.html`, classic scripts and HTML partials | New `components/dashboard/dashboard.js/.css`; no package, SDK or build dependency |
+| PHP backend | `backend-php/lib/sync.php`, versioned account JSON | Additive bounded `dashboard-preferences.php` validation; existing GET/PUT `/sync` |
+| Django backend | `backend/apps/core/models.py`, `serializers.py` | Existing JSON preferences and versioned settings endpoint; no migration |
+| State | `js/core/state.js`, `util.js`, `render.js` | Only display preferences in `state.settings.prefs.mainDashboard` |
+| Workspace navigation | `components/workspace/workspace.js`, `deskKeys()` | Separate `mainDashboardDesktop`, existing pager/chooser, optional enable switch |
+| Default workspace | Existing `mainDesk` preference (backend supported it; current UI lacked selection) | Restore selector; `dashboard` maps to the new desk; existing desk values retained |
+| Local/offline | `local-store.js`, `toojibee-prefs`, PHP owner cache | Existing offline save; separate owner-scoped pending display preferences for authenticated offline edits |
+| Preference sync | `js/services/api.js`, `api-php.js` | Object mappings, durable retries, base-aware merge on version conflict |
+| APIs | Django settings; PHP `/sync` | Same contracts; additive preference fields only |
+| Themes | `js/core/themes.js`, shared design tokens | All six palettes × light/dark; semantic colors and existing cycle colors |
+| Translation | `js/core/i18n.js` | Central fa/en strings; scoped RTL/LTR; existing digit/calendar helpers |
+| Calendar/date logic | `dates.js`, `calendars.js`, `occasions.js`, habit period bounds | Reuse existing recurrence, timezone/day refresh, official Hijri dates and chosen calendar |
+| Android | `android/`, WebView and OTA `WebFiles.kt` | Same frontend, no native bridge or APK change; device validation still required |
+| Existing native widgets | `Widgets.kt`, `js/core/android.js` | Remain separate and unchanged; this dashboard is an in-app desk |
+| GitHub Pages | `.github/workflows/pages.yml` publishes `frontend/` | Review branch + `[pages-preview]`; static config leaves API disabled |
+
+## Files and responsibilities
+
+- `js/core/dashboard-model.js`: immutable display document, type registry,
+  sanitization, collision packing, size restrictions and device overrides.
+- `js/core/dashboard-adapters.js`: read-only projections for W01–W11; existing
+  source details navigation, live access checks; never stores source records.
+- `components/dashboard/dashboard.js`: inline onboarding/library/settings,
+  draft save/cancel/reset, pointer handles, keyboard buttons and privacy UI.
+- `components/dashboard/dashboard.css`: semantic theme styles and responsive grid.
+- `js/core/profile-dashboard.js`: retains existing profile summaries; source
+  Settings switches use the new registry for supported types, legacy groups use
+  the existing profile system.
+- `js/core/occasion-details.js`: additive star/unstar action and true timestamps.
+- `js/core/finance.js`: read-only owner-gated `dashboardSnapshot` and
+  `dashboardAccounts`; never fetches or unlocks in these functions.
+
+## Stored display document
+
+`mainDashboard` contains exactly `schemaVersion:1`, `onboardingCompleted`,
+`widgets:[{id,type,settings}]`, `layouts:{shared,mobile,tablet,desktop}` and
+`updatedAt`. Layout rows contain `{id,x,y,w,h}`. Presence in `widgets` means active;
+source-desk disablement leaves the widget configuration intact and shows an
+unavailable state. Types are unique and IDs are stable (`W01` … `W11` by default).
+
+Only `period`, `range`, `accountId`, `hidden` and `details` may be widget settings.
+Financial amounts, titles of private source records, cycle dates and record
+payloads cannot enter this document. Backend validation rejects extra keys.
+Account metadata is read in memory only for the explicit account selector.
+
+S=1×1, M=2×1, L=2×2. Shared/desktop use six logical columns, tablet four,
+mobile two. Mobile is below 600px, tablet below 960px. The shared editor uses the
+current device width; a device override materializes only when that device is
+edited. Empty override arrays inherit shared. Normal rendering never writes
+adapted coordinates. Remove cleans all four layouts; adding preserves existing
+positions. Collision repair uses bounded first-free packing. Visual and keyboard
+reading order follows grid rows and logical columns.
+
+Editing is a draft with immediate owner-scoped draft persistence. Save commits
+to the existing settings path; Cancel discards the draft, never source records.
+Reset requires a native confirmation. Layout migration has one normalization
+entry point; future schema changes must extend that entry point and both server
+validators before changing the schema version.
+
+## Sync and conflict rules
+
+- Existing authenticated owner identity scopes pending caches and queued writes.
+- Pending display keys survive sign-out for the same account, never another one.
+- Three-way merge compares the loaded base, local changes and server document.
+  Independent device layouts and widget additions survive. A removal relative to
+  the base wins over an unchanged or concurrently edited old widget.
+- Concurrent changes to the same widget/layout field favor the local change;
+  this is the documented deterministic tie rule, not a CRDT.
+- PHP settings-only sync first reads the latest source document so a stale
+  dashboard edit cannot resurrect a server-deleted task/habit/event. Existing
+  source-edit conflict semantics remain in place.
+- Django authenticated cold boot still requires its existing account API reads.
+  Pending dashboard edits persist offline and retry when connectivity returns.
+- Star data is separate source preference `occasionStars`, not a widget copy:
+  `{ruleKey:{title,starredAt}}`. Legacy title strings retain no fabricated date.
+
+## Data decisions
+
+- Important occasions: source order of enabled calendar rules, capped at two.
+  Source has no importance ranking; no fabricated score or manual pin was added.
+- Countdown/star next-occurrence lookup scans at most 400 days. Source calendar
+  caches are reused. Unknown/future-unverified occurrences may be absent.
+- Stars sort by true timestamp descending; legacy entries use stable rule-key
+  order after timestamped entries. They never get fake historical timestamps.
+- Event ranges: today, tomorrow, next 7/30 days, or upcoming (bounded 400 days),
+  using existing recurrence, desk visibility and live group membership.
+- Task previews use source timeline/pin/completion ordering, at most three.
+  Reports count each recurring occurrence once and a non-recurring multi-day
+  task once; subtasks are not counted as separate parent obligations.
+- Habit previews use actual counter/minute values. Reports compute each valid
+  native day/week/month goal once, normalize its progress to 0–100%, then average
+  goals equally. Partial tracker progress contributes a fraction of a successful
+  day; unlike units are never added together. Future/no-obligation goals are
+  excluded. Existing source success/streak definitions are unchanged.
+- Balance uses authoritative spendable account balances, excluding savings from
+  the aggregate; an explicitly selected savings account may be shown separately.
+  Archived accounts are excluded. Transfers are already represented by source
+  balances. Unknown balance is an error, not zero.
+- Debt/receivable use authoritative positive `remaining_toman`, separately;
+  settled, disputed, pending/rejected/cancelled obligations are excluded. No
+  unconfirmed peer activity is added to the owner's ledger.
+- Cycle uses only the person's own authorized source cycle and existing length,
+  phase and segments; no fixed 28-day assumption, no shared-cycle duplication.
+  Incomplete setup is empty; discreet/unavailable access is protected.
+- Sensitive widgets are never suggested by onboarding and begin visually
+  hidden. Widget reveal cannot override the wallet's global mask or lock.
+
+## Tests and operational boundaries
+
+Node suites: `node --test --test-isolation=none tests/*.test.js`.
+Browser: `node tests/dashboard-ui.cjs` and
+`node tests/dashboard-interactions.cjs`, with local static `frontend/` on :8765.
+Existing installed Playwright is a test-only tool, not a frontend dependency.
+`PLAYWRIGHT_MODULE` can override its local path.
+Django: `python manage.py test apps --settings=config.settings.test`.
+PHP harness: `php backend-php/tests/dashboard-preferences.php` (requires PHP).
+
+No marketing claims or native home-screen widgets were changed. The deployed
+PHP host and native APK/OTA are separate releases. Static Pages cannot prove
+real multi-device production sync or native Android behavior.

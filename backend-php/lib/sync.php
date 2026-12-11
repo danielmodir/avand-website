@@ -6,6 +6,7 @@
  * other). The "period" part is encrypted at rest with the server key.
  */
 declare(strict_types=1);
+require_once __DIR__ . '/dashboard-preferences.php';
 
 const TJ_SYNC_KEYS = ['profile', 'settings', 'tasks', 'habits', 'events', 'period'];
 
@@ -120,6 +121,8 @@ function tj_sync_put(): void {
     $objects = json_decode((string)file_get_contents('php://input'))->data ?? null;
     tj_validate_occasion_countdowns($objects);
     tj_validate_desk_preferences($objects);
+    tj_validate_main_dashboard($objects);
+    tj_validate_occasion_stars($objects);
     foreach (array_keys($clean) as $k) if (isset($objects->$k)) $clean[$k] = $objects->$k;
     if (isset($clean['period'])) {
         $clean['period_enc'] = tj_encrypt(json_encode($clean['period'], JSON_UNESCAPED_UNICODE));
