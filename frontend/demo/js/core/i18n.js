@@ -2,6 +2,8 @@ function lang(){ return state.settings.language; }
 
 const STRINGS = {
   en: {
+    taskPinned:'Pinned task',
+    occasionCategories:'Occasion categories',occasionCategoryIranian:'Iranian occasions',occasionCategoryIranianSub:'National, historical and professional observances.',occasionCategoryInternational:'International and cultural occasions',occasionCategoryInternationalSub:'World days and cultural celebrations; public-holiday status varies by country.',occasionCategoryAncient:'Ancient Iranian festivals',occasionCategoryAncientSub:'Name-day entries use nominal traditional dates; community calendars may differ.',occasionCategoryReligious:'Lunar religious occasions',occasionCategoryReligiousSub:'Religious observances on the Hijri calendar.',
     dashLayoutUpdated:'Dashboard draft updated.',
     profileWidgetInMain:'Show widget in Main dashboard',
     dashMinutes:'minutes',dashCount:'count',
@@ -506,7 +508,7 @@ const STRINGS = {
     ongoingLeft:'{t} tasks · {h} habits · {e} events left', ongoingAllDone:'Nothing left for today',
     titleRequired:'Write a title first', detailsFrom:'From', detailsNoDescription:'No description',
     leaveUnsavedConfirm:'You have unsaved changes. Leave without saving?', usernameFree:'This username is available', profileSaved:'Changes saved',
-    searchLabel:'Search', searchPlaceholder:'Search occasions and events', searchNoResults:'Nothing found',
+    searchLabel:'Search', searchPlaceholder:'Search all workspaces', searchNoResults:'Nothing found',
     searchOccasion:'Occasion', searchEvent:'Event', searchToday:'Today', searchTomorrow:'Tomorrow', searchInDays:'in {n} days', searchDaysAgo:'{n} days ago', closeSearch:'Close search',
     periodShareWith:'Share with…', periodShareSub:'Up to 3 friends see your cycle and where you are in it', periodShareNone:'Not shared',
     periodShareNoneShort:'No one', periodShareNoFriends:'You have no friends here yet. Add some first.', periodShareMax:'Up to 3 friends',
@@ -574,6 +576,8 @@ const STRINGS = {
     tgrAddT:'Plan together', tgrAddX:'Add a task, habit or event to the group: everyone in it sees it, in the group\'s color.'
   },
   fa: {
+    taskPinned:'کار سنجاق‌شده',
+    occasionCategories:'دسته‌بندی مناسبت‌ها',occasionCategoryIranian:'مناسبت‌های ایرانی',occasionCategoryIranianSub:'روزهای ملی، تاریخی و حرفه‌ای.',occasionCategoryInternational:'مناسبت‌های جهانی و فرهنگی',occasionCategoryInternationalSub:'روزهای جهانی و جشن‌های فرهنگی؛ تعطیلی به کشور بستگی دارد.',occasionCategoryAncient:'جشن‌های ایران باستان',occasionCategoryAncientSub:'مدخل‌های نام‌روز با تاریخ اسمی سنتی‌اند؛ گاه‌شماری جوامع مختلف می‌تواند متفاوت باشد.',occasionCategoryReligious:'مناسبت‌های مذهبی قمری',occasionCategoryReligiousSub:'مناسبت‌های مذهبی بر پایهٔ تقویم هجری قمری.',
     dashLayoutUpdated:'پیش‌نویس میزکار به‌روز شد.',
     profileWidgetInMain:'نمایش ویجت در میزکار اصلی',
     dashMinutes:'دقیقه',dashCount:'بار',
@@ -1078,7 +1082,7 @@ const STRINGS = {
     ongoingLeft:'{t} کار · {h} عادت · {e} رویداد مونده', ongoingAllDone:'برای امروز چیزی نمونده',
     titleRequired:'اول عنوان رو بنویس', detailsFrom:'از', detailsNoDescription:'توضیحی نداره',
     leaveUnsavedConfirm:'تغییرات ذخیره نشده‌اند. مطمئنی که می‌خوای خارج شی؟', usernameFree:'این نام کاربری آزاده', profileSaved:'تغییرات ذخیره شد',
-    searchLabel:'جست‌وجو', searchPlaceholder:'جست‌وجوی مناسبت‌ها و رویدادها', searchNoResults:'چیزی پیدا نشد',
+    searchLabel:'جست‌وجو', searchPlaceholder:'جست‌وجو در همهٔ میزکارها', searchNoResults:'چیزی پیدا نشد',
     searchOccasion:'مناسبت', searchEvent:'رویداد', searchToday:'امروز', searchTomorrow:'فردا', searchInDays:'{n} روز دیگه', searchDaysAgo:'{n} روز پیش', closeSearch:'بستن جست‌وجو',
     periodShareWith:'اشتراک‌گذاری با…', periodShareSub:'حداکثر ۳ دوست چرخه‌ات و اینکه الان کجای اون هستی رو می‌بینن', periodShareNone:'با کسی به اشتراک گذاشته نشده',
     periodShareNoneShort:'هیچ‌کس', periodShareNoFriends:'هنوز دوستی اضافه نکردی؛ اول از بخش دوستان اضافه کن.', periodShareMax:'حداکثر ۳ نفر',

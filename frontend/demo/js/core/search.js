@@ -11,6 +11,7 @@ let searchRenderedResults = [];
 /* Persian/Arabic letter forms, diacritics and half-spaces don't matter. */
 function searchNorm(s){
   return String(s || '').toLowerCase()
+    .replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[,٬](?=\d)/g,'')
     .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[ۀة]/g, 'ه').replace(/[أإآ]/g, 'ا')
     .replace(/[ً-ْٰ‌‏]/g, '').replace(/\s+/g, ' ').trim();
 }
@@ -18,14 +19,14 @@ function searchNorm(s){
 /* Every occasion of the next 366 days, with its date (cached per day). */
 function searchOccasions(){
   if(!pref('occasionsEnabled')) return [];
-  const key = [dateKey(today), lang(), pref('occasionsJalali'), pref('occasionsHijri'), pref('occasionsGregorian'), pref('occasionsHolidaysOnly')].join('|');
+  const key = [dateKey(today), lang(), ...['Jalali','Hijri','Gregorian','Iranian','International','Ancient','Religious','HolidaysOnly'].map(k=>pref('occasions'+k))].join('|');
   if(searchOccCache.key === key) return searchOccCache.list;
   const list = [];
   for(let i = 0; i < 366; i++){
     const d = addDays(today, i);
     const items = visibleOccasionsForDate(d);
     if(items === null) return []; // the dataset is still loading: don't cache an empty index
-    items.forEach(o => list.push({ kind: 'occasion', title: o.event_name, date: dateKey(d), holiday: !!o.is_holiday, n: searchNorm(o.event_name) }));
+    items.forEach(o => list.push({ kind: 'occasion', title: o.event_name, date: dateKey(d), holiday: !!o.is_holiday, key:o.key, n: searchNorm([o.event_name,...(o.aliases||[])].join(' ')) }));
   }
   searchOccCache = { key, list };
   return list;
@@ -49,16 +50,18 @@ function searchFind(q){
     deskKeys().forEach(key => add({kind:'workspace',deskKey:key,title:t(key)}));
     ['task','habit','event'].forEach(kind => {
       (state[kind + 's'] || []).forEach(item => {
+        if(typeof isItemPendingDeletion==='function'&&isItemPendingDeletion(kind,item.id))return;
         // Group data only belongs in search while membership is still cached.
         if(item.groupId && !(state.groups || []).some(g => g.id === item.groupId)) return;
         const group = (state.groups || []).find(g => g.id === item.groupId);
         const meta = group?.name || '';
-        if(rows.length < 200 && searchNorm(item.title + ' ' + (item.description || '') + ' ' + meta).includes(nq)){
+        if(searchNorm(item.title + ' ' + (item.description || '') + ' ' + meta).includes(nq)){
           rows.push({kind, id:item.id, title:item.title, meta, groupId:item.groupId,
             date:searchEventDate(Object.assign({}, item, {date:item.date || item.startDate || todayKey}))});
         }
         if(kind === 'task') (item.subtasks || []).forEach(sub => {
-          if(rows.length < 200 && searchNorm(sub.title).includes(nq)) rows.push({kind:'task', id:sub.id, parentId:item.id,
+          if(typeof isItemPendingDeletion==='function'&&isItemPendingDeletion('task',sub.id))return;
+          if(searchNorm(sub.title).includes(nq)) rows.push({kind:'task', id:sub.id, parentId:item.id,
             title:sub.title, meta:item.title, groupId:item.groupId, date:item.date || todayKey});
         });
       });
@@ -66,6 +69,10 @@ function searchFind(q){
     (state.groups || []).forEach(g => add({kind:'group',id:g.id,title:g.name}));
     (state.connections || []).filter(c => c.status === 'accepted').forEach(c =>
       add({kind:'friend',id:c.id,title:c.name || c.username || '',meta:c.username ? '@' + c.username : ''}));
+    if(typeof FriendActivity!=='undefined')FriendActivity.list().forEach(item=>{
+      const peer=(state.connections||[]).find(c=>String(c.id)===String(item.friendId)&&c.status==='accepted');
+      if(peer)add({kind:'friend-activity',id:item.id,friendId:String(item.friendId),activityKind:item.kind,title:item.title,meta:peer.name||peer.username||'',date:item.date||null});
+    });
     if(typeof FinanceDesk !== 'undefined' && typeof FinanceDesk.searchEntries === 'function'){
       FinanceDesk.searchEntries().forEach(row => add(Object.assign({}, row, {source:'finance'})));
     }
@@ -76,6 +83,9 @@ function searchFind(q){
   }
   // Coming days first (soonest on top), then past events (latest first).
   return [...rows, ...occ].sort((a, b) => {
+    const exactA=searchNorm(a.title)===nq,exactB=searchNorm(b.title)===nq;
+    if(exactA!==exactB)return exactA?-1:1;
+    if((a.kind==='occasion')!==(b.kind==='occasion'))return a.kind==='occasion'?1:-1;
     if(!a.date || !b.date){ if(!!a.date !== !!b.date) return a.date ? 1 : -1; return String(a.title).localeCompare(String(b.title)); }
     const fa = a.date >= todayKey, fb = b.date >= todayKey;
     if(fa !== fb) return fa ? -1 : 1;
@@ -104,7 +114,7 @@ function renderSearchResults(){
     const label = searchTypeLabel(r);
     const meta = [r.meta, d ? `${weekdayFull(d.getDay())} ${formatDateLabel(r.date)} · ${searchWhen(r.date)}` : ''].filter(Boolean).join(' · ');
     return `<button type="button" class="search-result ${r.holiday ? 'holiday' : ''}" role="option" data-i="${i}">
-      <span class="search-kind" dir="auto">${escapeHtml(label)}</span>
+      <span class="search-kind" dir="auto"><b>${escapeHtml(label)}</b><small>${escapeHtml(searchWorkspaceLabel(r))}</small></span>
       <span class="search-result-main" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">
         <span class="search-result-title">${escapeHtml(r.title)}</span>
         ${meta ? `<span class="search-result-meta">${escapeHtml(meta)}</span>` : ''}
@@ -116,12 +126,20 @@ function renderSearchResults(){
 
 /* The desk that shows this kind of thing: occasions, or planning for events. */
 function searchTypeLabel(row){
+  if(row.kind==='friend-activity')return t(({task:'searchTask',habit:'searchHabit',event:'searchEvent',message:'friendMessage',debt:'friendDebt'})[row.activityKind]||'connections');
   if(row.kind==='debt') return t(row.debtKind==='receivable'?'searchReceivable':'searchDebt');
   const names = {workspace:'searchWorkspace',task:'searchTask',habit:'searchHabit',event:'searchEvent',occasion:'searchOccasion',
     group:'searchGroup',friend:'searchFriend',account:'searchAccount',transaction:'searchTransaction',
     debt:'searchDebt',budget:'searchBudget',saving:'searchSaving'};
   const tx = {expense:'searchExpense',income:'searchIncome',transfer:'searchTransfer'};
   return t(tx[row.transactionKind] || names[row.kind] || 'searchTransaction');
+}
+function searchWorkspaceLabel(row){
+  if(row.kind==='friend'||row.kind==='friend-activity')return t('connections');
+  if(row.groupId||row.kind==='group')return t('groupsDesktop');
+  if(row.source==='university')return t('universityDesktop');
+  if(row.source==='finance'||['account','transaction','debt','budget','saving'].includes(row.kind))return t('financeDesktop');
+  return t(row.kind==='workspace'?row.deskKey:row.kind==='task'?'planning':row.kind==='habit'?'habitsDesktop':'occasionsDesktop');
 }
 
 /* Sync rendered results with masking, lock and session changes. */
@@ -136,7 +154,7 @@ function refreshOpenSearch(){
 
 function searchDeskIndex(kind){
   const keys = deskKeys();
-  const want = kind === 'occasion' ? 'occasionsDesktop' : kind === 'habit' ? 'habitsDesktop' :
+  const want = ['occasion','event'].includes(kind) ? 'occasionsDesktop' : kind === 'habit' ? 'habitsDesktop' :
     kind === 'group' ? 'groupsDesktop' : ['account','transaction','debt','budget','saving'].includes(kind) ? 'financeDesktop' : 'planning';
   return keys.indexOf(want);
 }
@@ -148,16 +166,18 @@ function goToSearchResult(key, kind){
   closeSearch();
   state.homeDate = d; state.selectedDate = d; state.calCursor = new Date(d);
   state.calFull = false; state.deskFull = false; state.menuPanelOpen = false;
-  const index = row.kind === 'workspace' ? deskKeys().indexOf(row.deskKey) : searchDeskIndex(row.kind);
+  const index = row.kind === 'workspace' ? deskKeys().indexOf(row.deskKey) : row.source==='university'?deskKeys().indexOf('universityDesktop'):searchDeskIndex(row.kind);
   if(index >= 0) state.activeDesktopIndex = index;
   haptic(10);
   render();
   if(row.source === 'finance' && typeof FinanceDesk.openSearchResult === 'function') return FinanceDesk.openSearchResult(row);
   if(row.source === 'university' && typeof UniversityDesk.openSearchResult === 'function') return UniversityDesk.openSearchResult(row);
   if(row.kind === 'group' && typeof openGroupView === 'function') return openGroupView(row.id);
-  if(row.kind === 'friend'){
-    if(!(state.connections || []).some(c => String(c.id) === String(row.id) && c.status === 'accepted')) return;
-    if(typeof friendThread !== 'undefined') friendThread = {friendId:String(row.id),kind:null,title:'',date:dateKey(d),amount:'',busy:false};
+  if(row.kind === 'occasion'&&row.key){state.occasionEditorKey=row.key;render();}
+  if(row.kind === 'friend'||row.kind==='friend-activity'){
+    const friendId=row.friendId||row.id;
+    if(!(state.connections || []).some(c => String(c.id) === String(friendId) && c.status === 'accepted')) return;
+    if(typeof friendThread !== 'undefined') friendThread = {friendId:String(friendId),kind:null,title:'',date:dateKey(d),amount:'',busy:false};
     state.menuPanelOpen = true; state.menuSubView = typeof friendThread !== 'undefined' ? 'friend-thread' : 'friends'; render(); return;
   }
   if(['task','habit','event'].includes(row.kind) && row.id){
@@ -183,6 +203,7 @@ function wireSearch(){
   input.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderSearchResults, 120); });
   input.addEventListener('keydown', e => {
     if(e.key === 'Escape'){ e.preventDefault(); closeSearch(); }
+    else if(e.key === 'ArrowDown'){e.preventDefault();box.querySelector('.search-result')?.focus();}
     else if(e.key === 'Enter'){ e.preventDefault(); box.querySelector('.search-result')?.click(); }
     else if(e.key === 'ArrowUp'){ e.preventDefault(); [...box.querySelectorAll('.search-result')].pop()?.focus(); }
   });
@@ -203,7 +224,7 @@ function openSearch(){
   state.searchOpen = true; state.navExpanded = false;
   setTimeout(tourWatch, 0);
   const input = document.getElementById('search-input');
-  if(input) input.placeholder = t('searchPlaceholder');
+  if(input){input.placeholder=t('searchPlaceholder');input.setAttribute('aria-label',t('searchLabel'));}
   document.querySelector('#search-bar .search-bar-close')?.setAttribute('aria-label', t('closeSearch'));
   syncSearchDom();
   updateNav();

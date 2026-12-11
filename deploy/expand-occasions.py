@@ -347,6 +347,19 @@ who_mapping = {
 }
 audit["who_coverage"] = [{"source_title": title, "event_name": name, "month": who_topics[title][0], "day": who_topics[title][1]} for title, name in who_mapping.items()]
 assert all(name in entries for name in who_mapping.values())
+# Curated cultural additions are reviewed separately from official holiday lists.
+cultural = read("occasion-cultural-additions.json")
+for addition in cultural["items"]:
+    row = addition["rule"]
+    if rule_identity(row) not in {rule_identity(old) for old in rows}:
+        rows.append(row)
+    entries[row["event_name"]] = addition["description"]
+audit["cultural_additions"] = len(cultural["items"])
+for enrichment in cultural.get("enrichments", []):
+    for row in rows:
+        if row["event_name"] == enrichment["event_name"]:
+            row.update({key: enrichment[key] for key in ("event_name_en", "aliases") if key in enrichment})
+
 audit["unesco_unmapped"] = unesco_gaps
 audit["iran_transcription_rows"] = len(iran)
 audit["iran_simple_rows"] = len(simple)
@@ -362,6 +375,7 @@ audit["description_keys"] = len(entries)
 audit["calendar_counts"] = dict(collections.Counter(r["date"]["type"] for r in rows))
 audit["recurrence_counts"] = dict(collections.Counter(r.get("recurrence", {}).get("kind", "fixed") for r in rows))
 input_files = [
+    "occasion-cultural-additions.json",
     "occasion-legacy-source.json", "occasion-legacy-descriptions.json",
     "occasion-expanded-source.json", "occasion-iran-english.tsv",
     "occasion-un-parsed.json", "occasion-un-persian.tsv",
@@ -376,6 +390,7 @@ assert not unesco_gaps, unesco_gaps
 assert all(r["event_name"] in entries for r in rows)
 assert len({rule_identity(r) for r in rows}) == len(rows)
 save(OUT / "occasions.json", rows)
+save(ROOT / "backend/apps/calendar_data/data/occasions.json", rows)
 save(HERE / "occasion-descriptions-full.json", {"version": 2, "entries": entries})
 for calendar, name in {"shamsi": "jalali", "hijri": "hijri", "gregorian": "gregorian"}.items():
     titles = {r["event_name"] for r in rows if r["date"]["type"] == calendar}

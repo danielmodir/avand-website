@@ -14,7 +14,7 @@ app. The native side only adds what a WebView can't do:
 | Reminders as phone notifications, offline, app closed, after a restart | `Reminders.kt` + `js/core/notify.js` |
 | Back button, share sheet, clipboard, status bar colors, file picker | `MainActivity.kt` + `js/core/android.js` |
 | «انجام شد» / «بعداً یادم بنداز» on reminders; ticks applied while the app is closed (hidden page run as a job) | `PhoneActions.kt` + `applyPhoneActions` in `js/core/android.js` |
-| Home-screen widgets: today's date, month, planning desk (tickable), period ring | `Widgets.kt` + `widgetData` in `js/core/android.js` |
+| Home-screen widgets: all 11 Profile widget types, plus the compatible date, month, planning and period providers | `Widgets.kt` + `widgetData` / `widgetDashboardData` in `js/core/android.js` |
 | Encrypt/decrypt the offline finance vault with a non-exportable device key | `FinanceCrypto.kt` + guarded bridge methods in `MainActivity.kt` |
 | Receive future bank SMS as private drafts after opt-in | `BankSms.kt`, `BankSmsParser.kt`, and the finance bridge in `MainActivity.kt` |
 | Smoothness: splash, WebView pre-raster, lighter effects on weak phones (`html[data-lite]`) | `MainActivity.kt`, `css/theme.css`, `index.html` |
@@ -23,6 +23,42 @@ Widgets and notification buttons never compute dates or items natively: the
 web app hands over ready data (days ahead), so they always agree with it.
 The theme pre-paint script also calls the existing setBars bridge so system bars
 match the header surface immediately, including system light/dark changes.
+
+## Profile widgets on the phone home screen (1.6.0)
+
+The launcher's widget picker offers each Profile type separately: important
+occasions (W01), countdowns (W02), starred occasions (W03), events (W04), today's
+tasks (W05), task report (W06), today's habits (W07), habit report (W08), balance
+(W09), debts/receivables (W10), and cycle summary (W11). Existing four native
+provider names remain valid, so an APK update preserves placed widgets.
+
+These are native RemoteViews, without a WebView, third-party library or network
+request. They receive display-only projections from `DashboardData.get`, using
+the saved Profile settings for that type even if it is not placed in Profile.
+Resize changes the visible row count; tap a heading to open its source desk,
+or a row to open the corresponding item or occasion. Reports include progress;
+habit rows include tracker progress. The theme colors and language come from
+the app. Launcher labels support Persian and English.
+
+Finance and cycle summaries are masked by default. Explicitly saving
+`hidden:false` in Profile reveals them; cycle data remains suppressed in discreet
+mode and while app lock is enabled. Restricted/disabled sources produce no private
+rows. Logout/account changes clear the native snapshot before its debounced
+replacement, and queued legacy task/habit ticks are discarded when the owner
+changes. A boot-time clear preserves only the previous owner marker, so the
+same account's pending ticks can still be applied after boot.
+
+All eleven snapshots work offline for the day they were generated. After the
+day changes they show a refresh prompt until the app opens and projects current
+data. They never calculate tomorrow's reports, cycles or balances natively.
+The existing date/month/planning providers retain their precomputed future days.
+Older APKs safely ignore the added JSON fields and continue using `setWidgets`;
+adding these eleven providers requires installing the new APK.
+
+Checks: `node tests/android-dashboard-widgets.test.js`; native compilation:
+`gradlew.bat :app:assembleDebug --offline`. Actual launcher placement, resize,
+reboot, midnight, tap navigation and account privacy still require a real phone
+or emulator before distribution.
 
 New bridge methods are only called when they exist (`typeof … === 'function'`),
 so app-file updates keep working on older APKs.

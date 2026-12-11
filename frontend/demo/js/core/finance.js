@@ -21,11 +21,12 @@ const FinanceDesk = (function () {
   }
   document.addEventListener('input', e => { if(!e.isComposing && e.target.matches('.finance-money-input')) formatMoneyInput(e.target); });
   document.addEventListener('compositionend', e => { if(e.target.matches('.finance-money-input')) formatMoneyInput(e.target); });
-  function toggleAmounts() {
+  function toggleAmounts(origin) {
+    const widgetId=origin?.closest('[data-widget-id]')?.dataset.widgetId;
     amountsHidden = !amountsHidden;
     try { localStorage.setItem(AMOUNTS_KEY, String(amountsHidden)); } catch (e) {}
     render();
-    document.querySelector('.finance-amount-toggle')?.focus();
+    (widgetId?document.querySelector('[data-widget-id="'+widgetId+'"] .finance-amount-toggle'):document.querySelector('.finance-amount-toggle'))?.focus({preventScroll:true});
   }
   let debtFriends = [];
   const MAX_AMOUNT = 9000000000000000;
@@ -878,12 +879,13 @@ const FinanceDesk = (function () {
         if(!Number.isFinite(value)||value<=0||!['receivable','debt'].includes(row.kind))return;
         if(row.kind==='receivable')receivable+=value;else debt+=value;total++;
       });
-      return {status:total?'ready':'empty',masked:false,currency:'TOMAN',receivable,debt,total,rows:[]};
+      const groups=new Map();visibleDeskDebts().filter(r=>Number(r.remaining_toman)>0).forEach(r=>{const key=r.kind+'|'+r.person,old=groups.get(key)||{person:r.person,kind:r.kind,value:0};old.value+=Number(r.remaining_toman);groups.set(key,old);});
+      return {status:total?'ready':'empty',masked:false,currency:'TOMAN',receivable,debt,total,rows:[],people:[...groups.values()]};
     }
     const included=selected?[selected]:accounts.filter(a=>a.kind!=='savings');
     if(!included.length)return {status:'empty',currency:'TOMAN',rows:[]};
     if(included.some(a=>a.balance_toman===null||a.balance_toman===undefined||!Number.isFinite(Number(a.balance_toman))))return {status:'error'};
-    return {status:'ready',masked:false,currency:'TOMAN',value:included.reduce((sum,a)=>sum+Number(a.balance_toman),0),
+    return {status:'ready',masked:false,currency:'TOMAN',value:included.reduce((sum,a)=>sum+Number(a.balance_toman),0),combinedValue:accounts.reduce((sum,a)=>sum+Number(a.balance_toman||0),0),accounts:(selected?[selected]:accounts).map(a=>({id:a.client_id,name:a.name,kind:a.kind,balance:Number(a.balance_toman||0)})),
       rows:selected?[{id:selected.client_id,kind:'account',title:selected.name,meta:t('financeKind'+selected.kind)}]:[]};
   }
   function searchEntries(){

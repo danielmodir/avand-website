@@ -129,3 +129,17 @@ test('a nonexistent fifth weekday does not spill into the next month', () => {
   assert.equal(c.occasionRuleMatches(synthetic, local('2026-03-01')), false);
   assert.equal(c.occasionRuleMatches(synthetic, local('2026-02-22')), false);
 });
+
+test('US and Canadian Thanksgiving follow independent weekday rules across years',()=>{
+ const c=fixture();
+ for(const [date,title] of [['2026-11-26','روز شکرگزاری (آمریکا)'],['2027-11-25','روز شکرگزاری (آمریکا)'],['2026-10-12','روز شکرگزاری (کانادا)'],['2027-10-11','روز شکرگزاری (کانادا)'],['2026-10-31','هالووین']])assert.ok(titles(c,date).includes(title),date+' '+title);
+ assert.equal(titles(c,'2026-11-27').includes('روز شکرگزاری (آمریکا)'),false);
+});
+test('content categories are independent from date systems and never turn foreign festivals into Iranian holidays',()=>{
+ const c=fixture();c.pref=key=>!['occasionsInternational','occasionsHolidaysOnly'].includes(key);
+ assert.ok(!c.visibleOccasionsForDate(local('2026-10-31')).some(r=>r.event_name==='هالووین'));
+ c.pref=key=>!['occasionsAncient','occasionsHolidaysOnly'].includes(key);
+ const g=c.toGregorian(1405,1,19);assert.ok(!c.visibleOccasionsForDate(new Date(g.gy,g.gm-1,g.gd)).some(r=>r.event_name.includes('فروردینگان')));
+ c.pref=key=>key!=='occasionsHolidaysOnly';assert.ok(c.visibleOccasionsForDate(new Date(g.gy,g.gm-1,g.gd)).some(r=>r.event_name.includes('فروردینگان')));
+ for(const row of data.filter(r=>r.source_ids?.includes('cultural2026')))assert.equal(row.is_holiday,false);
+});

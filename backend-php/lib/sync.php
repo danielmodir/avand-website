@@ -10,6 +10,17 @@ require_once __DIR__ . '/dashboard-preferences.php';
 
 const TJ_SYNC_KEYS = ['profile', 'settings', 'tasks', 'habits', 'events', 'period'];
 
+/* Checklists are one level, with at most ten children per task. */
+function tj_validate_task_subtasks(array $data): void {
+    $tasks = $data['tasks'] ?? [];
+    if (!is_array($tasks)) return;
+    foreach ($tasks as $task) {
+        if (!is_array($task) || !array_key_exists('subtasks', $task)) continue;
+        $subs = $task['subtasks'];
+        if (!is_array($subs) || count($subs) > 10) tj_fail(400, 'task.subtask_limit');
+    }
+}
+
 /* New custom windows are validated without changing legacy reminders or
  * the JSON document schema. One activity still owns all of its slots. */
 function tj_validate_reminder_windows(array $data): void {
@@ -36,7 +47,8 @@ function tj_validate_desk_preferences($data): void {
     $prefs = $data->settings->prefs ?? null;
     if (!($prefs instanceof stdClass)) return;
     foreach (['planningShowCompleted','planningSortByTitle','habitsShowCompleted','habitsShowReport',
-        'financeShowCombinedSavings','financeSortAccountsByName','groupsSortByName','groupsShowMemberCount'] as $key) {
+        'financeShowCombinedSavings','financeSortAccountsByName','groupsSortByName','groupsShowMemberCount',
+        'occasionsIranian','occasionsInternational','occasionsAncient','occasionsReligious'] as $key) {
         if (property_exists($prefs, $key) && !is_bool($prefs->$key)) tj_fail(400, 'validation_error', ['field'=>$key]);
     }
 }
@@ -104,6 +116,7 @@ function tj_sync_put(): void {
     $incoming = $b['data'] ?? null;
     if (!is_int($base) || !is_array($incoming)) tj_fail(400, 'validation_error');
     tj_validate_reminder_windows($incoming);
+    tj_validate_task_subtasks($incoming);
 
     // Only known sections, each of the expected JSON type.
     $clean = [];

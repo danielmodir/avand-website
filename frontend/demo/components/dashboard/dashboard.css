@@ -66,3 +66,18 @@
 .dashboard-preview svg{width:var(--space-5);height:var(--space-5)}
 @media(max-width:599px){.main-dashboard{--dashboard-row:calc(var(--space-9) * 2.75)}.dashboard-widget{padding:var(--space-3)}.dashboard-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.main-dashboard *{animation:none!important;transition:none!important}}
+/* Source summary capsules keep the same frame and collapsed height in Profile. */
+.main-dashboard:not(.dashboard-editing) .dashboard-grid{grid-auto-rows:minmax(0,auto)}
+.main-dashboard:not(.dashboard-editing) .dashboard-widget:not(.dashboard-widget-capsule){min-height:var(--dashboard-row)}
+.main-dashboard:not(.dashboard-editing) .dashboard-widget-capsule{border:0;background:transparent;padding:0;overflow:visible;align-self:start}
+.main-dashboard:not(.dashboard-editing) .dashboard-widget-capsule>.dashboard-widget-header{display:none}
+.dashboard-widget-capsule .dashboard-widget-body{padding-top:var(--space-3)}
+.main-dashboard:not(.dashboard-editing) .dashboard-widget-capsule .dashboard-widget-body{overflow:visible}
+.dashboard-widget-capsule .habit-summary{margin:0}
+.dashboard-widget-capsule .finance-summary{margin:0;list-style:none;cursor:pointer;flex-wrap:nowrap;direction:rtl;justify-content:space-between;border:0;border-radius:var(--radius-full);background:transparent;padding-inline:var(--space-4)}
+.dashboard-widget-capsule .finance-summary::-webkit-details-marker{display:none}
+.dashboard-widget-capsule .finance-wallet[open] .finance-debt-chevron{transform:rotate(180deg)}
+.dashboard-widget-capsule .finance-debt-capsule{position:relative}
+.dashboard-wallet-accounts{padding-inline:var(--space-3)}
+.dashboard-wallet-accounts>div{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-3) 0;border-top:1px solid var(--divider);font-size:var(--font-size-xs)}
+.dashboard-widget-capsule .finance-debt-capsules{margin:0}

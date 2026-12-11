@@ -81,3 +81,13 @@ test('all available workspaces can be found by name, including period; no health
   const rows=c.searchFind('periodDesktop');assert.equal(rows.length,1);assert.equal(rows[0].kind,'workspace');assert.equal(rows[0].deskKey,'periodDesktop');assert.equal(rows[0].meta,undefined);
   assert.equal(c.searchFind('2026-11-01').length,0);
 });
+
+test('personal exact matches after the former 200-item cap remain searchable and pending deletions stay absent',()=>{
+ const c=fixture();c.state.tasks=Array.from({length:220},(_,i)=>({id:String(i),title:'needle '+i}));c.state.tasks.push({id:'target',title:'needle'});c.isItemPendingDeletion=(kind,id)=>id==='0';
+ const rows=c.searchFind('needle');assert.equal(rows[0].id,'target');assert.equal(rows.some(r=>r.id==='0'),false);assert.equal(c.searchNorm('۱۰۰,۰۰۰'),c.searchNorm('100000'));
+});
+test('accepted friend activities are searchable without mixing them into personal records and identify the correct workspace',()=>{
+ const c=fixture();c.state.connections=[{id:'peer',name:'Sara',status:'accepted'}];c.FriendActivity={list:()=>[{id:'shared',friendId:'peer',kind:'habit',title:'Shared walk'},{id:'blocked',friendId:'gone',kind:'message',title:'Shared secret'}]};
+ const rows=c.searchFind('shared');assert.equal(rows.length,1);assert.equal(rows[0].kind,'friend-activity');assert.equal(c.searchWorkspaceLabel(rows[0]),'connections');assert.equal(c.searchWorkspaceLabel({kind:'habit'}),'habitsDesktop');assert.equal(c.searchWorkspaceLabel({kind:'task'}),'planning');assert.equal(c.searchWorkspaceLabel({kind:'transaction'}),'financeDesktop');
+ c.friendThread={};c.goToSearchResult(rows[0]);assert.equal(c.friendThread.friendId,'peer');assert.equal(c.state.menuSubView,'friend-thread');
+});

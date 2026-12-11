@@ -151,3 +151,8 @@
 .tracker-type-options{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-3); }
 .tracker-type-choice{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-2); min-height:80px; }
 .tracker-type-choice svg{ width:24px; height:24px; margin:0; }
+
+/* Keep longer task checklists inside their own three-row viewport. */
+.subtasks-list{max-height:calc(3 * (var(--space-7) - var(--space-1)) + var(--space-3));overflow-y:auto;overscroll-behavior:contain}
+.subtask-edit-row{min-height:calc(var(--space-7) - var(--space-1));flex-shrink:0}
+.details-subtasks{max-height:calc(3 * 1.9em);overflow-y:auto;overscroll-behavior:contain}

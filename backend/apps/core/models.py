@@ -348,6 +348,10 @@ class UserSettings(models.Model):
         "occasions_jalali": True,           # Iranian (solar) occasions
         "occasions_hijri": True,            # religious (lunar) occasions
         "occasions_gregorian": True,        # international days
+        "occasions_iranian": True,
+        "occasions_international": True,
+        "occasions_ancient": True,
+        "occasions_religious": True,
         "occasions_holidays_only": False,
         "occasions_mark_holidays": True,    # holidays in red on the calendar
         "occasions_show_events": True,      # my events under the occasions

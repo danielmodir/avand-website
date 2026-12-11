@@ -10255,6 +10255,7 @@
       "day": 1
     }
   ],
+  "cultural_additions": 18,
   "unesco_unmapped": [],
   "iran_transcription_rows": 445,
   "iran_simple_rows": 438,
@@ -10264,23 +10265,24 @@
   "iran1406_pdf_mirror": "https://shenasname.ir/wp-content/uploads/2026/11/%D8%AA%D9%82%D9%88%DB%8C%D9%85-%D8%B1%D8%B3%D9%85%DB%8C-%D8%B3%D8%A7%D9%84-1406-%D9%87%D8%AC%D8%B1%DB%8C-%D8%B4%D9%85%D8%B3%DB%8C.pdf",
   "un_source_entries": 249,
   "unesco_source_entries": 71,
-  "final_rows": 785,
-  "new_rows": 551,
-  "description_keys": 779,
+  "final_rows": 803,
+  "new_rows": 569,
+  "description_keys": 797,
   "calendar_counts": {
-    "shamsi": 394,
-    "gregorian": 307,
+    "shamsi": 404,
+    "gregorian": 315,
     "hijri": 84
   },
   "recurrence_counts": {
-    "fixed": 764,
+    "fixed": 780,
     "month-end": 3,
-    "nth-weekday": 11,
+    "nth-weekday": 13,
     "nth-day-of-year": 1,
     "last-weekday": 5,
     "year-specific": 1
   },
   "input_sha256": {
+    "occasion-cultural-additions.json": "f606b9292d555d7e60d83223035eb3acdce3624d713c658212b1e09085de5529",
     "occasion-legacy-source.json": "7d823a6bfa5ebc6cccc2e85a6b4f15984bb28ae4e25ab195e787a854d18d13ae",
     "occasion-legacy-descriptions.json": "da9a8bcbe107630591bbeb9f94fc8ee69364c261cf5bcc9c896968b375154e94",
     "occasion-expanded-source.json": "e8a891a84e51d55a2cbe859bed3c06a65e7bcd35d24524f816e1152889904d37",

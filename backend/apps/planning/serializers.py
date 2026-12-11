@@ -138,6 +138,11 @@ class TaskSerializer(OwnedSerializer):
             parent = Task.objects.filter(pk=parent_id, user_id=self.user_id, deleted_at__isnull=True).first()
             if parent is None:
                 raise ApiError("task.parent_not_found")
+            siblings = Task.objects.filter(parent_id=parent_id, deleted_at__isnull=True)
+            if self.instance is not None:
+                siblings = siblings.exclude(pk=self.instance.pk)
+            if siblings.count() >= 10:
+                raise ApiError("task.subtask_limit")
             if parent.parent_id is not None:
                 raise ApiError("task.subtask_depth")  # one level only
             if self.instance is not None and Task.objects.filter(parent_id=self.instance.pk, deleted_at__isnull=True).exists():

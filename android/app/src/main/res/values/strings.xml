@@ -15,4 +15,15 @@
     <string name="widget_month_desc">The month, holidays in red</string>
     <string name="widget_desk_desc">Today\'s tasks, habits and events; tick them here</string>
     <string name="widget_period_desc">Your cycle ring and the days to your next period</string>
+    <string name="widget_w01">Important occasions</string>
+    <string name="widget_w02">Countdowns</string>
+    <string name="widget_w03">Starred occasions</string>
+    <string name="widget_w04">Events</string>
+    <string name="widget_w05">Today’s tasks</string>
+    <string name="widget_w06">Task report</string>
+    <string name="widget_w07">Today’s habits</string>
+    <string name="widget_w08">Habit report</string>
+    <string name="widget_w09">Account balance</string>
+    <string name="widget_w10">Debts and receivables</string>
+    <string name="widget_w11">Cycle summary</string>
 </resources>

@@ -140,6 +140,9 @@
 }
 .search-result:hover, .search-result:focus-visible{ background:var(--bg-soft); outline:none; }
 .search-kind{ grid-column:1; font-size:11px; font-weight:700; color:var(--text-muted); max-width:90px; overflow-wrap:anywhere; text-align:center; }
+.search-kind{display:flex;flex-direction:column;gap:var(--space-1)}
+.search-kind b{font-weight:700}
+.search-kind small{font-size:inherit;font-weight:400;line-height:var(--line-height-tight)}
 .search-kind-event{ background:var(--event-color, var(--primary)); }
 .search-kind-occasion{ background:var(--primary); }
 .search-result.holiday .search-kind{ color:var(--danger); }

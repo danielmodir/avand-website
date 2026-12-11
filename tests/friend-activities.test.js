@@ -56,3 +56,8 @@ test('declines create no ledger entry, reversed direction is respected, and stra
  const second=await api.create({friendId:'bob',kind:'debt',title:'Repayment',amount:100,debtDirection:'sender',clientId:'reverse2'});
  ctx.state.profile.userId='bob';await api.update(second.id,{decision:'accept'});assert.equal(api.localFinanceRows()[0].kind,'receivable');
 });
+
+test('shared habit projection has its actual daily schedule for report engines',async()=>{
+ const {api}=fixture();await api.create({friendId:'bob',kind:'habit',title:'Shared habit',date:'2026-12-01'});
+ const row=api.forDate('habit','2026-12-02')[0];assert.equal(row.startDate,'2026-12-01');assert.equal(row.recurrence.mode,'interval');assert.equal(row.recurrence.interval,1);assert.equal(row.goal.period,'daily');
+});

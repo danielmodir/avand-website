@@ -15,4 +15,15 @@
     <string name="widget_month_desc">ماه، با تعطیلی‌ها به رنگ قرمز</string>
     <string name="widget_desk_desc">کارها، عادت‌ها و رویدادهای امروز؛ از همین‌جا تیک بزن</string>
     <string name="widget_period_desc">دایره‌ی چرخه و چند روز تا پریود بعدی</string>
+    <string name="widget_w01">مناسبت‌های مهم</string>
+    <string name="widget_w02">شمارش معکوس</string>
+    <string name="widget_w03">مناسبت‌های ستاره‌دار</string>
+    <string name="widget_w04">رویدادها</string>
+    <string name="widget_w05">کارهای امروز</string>
+    <string name="widget_w06">گزارش کارها</string>
+    <string name="widget_w07">عادت‌های امروز</string>
+    <string name="widget_w08">گزارش عادت‌ها</string>
+    <string name="widget_w09">موجودی حساب</string>
+    <string name="widget_w10">بدهی و طلب</string>
+    <string name="widget_w11">خلاصه چرخه</string>
 </resources>

@@ -51,6 +51,8 @@ def load_occasions(Occasion, path=OCCASIONS_FILE):
     for entry in entries:
         calendar, month, day, title, holiday = parse_dataset_entry(entry)
         defaults = {"is_holiday": holiday, "source": "dataset", "is_active": True}
+        if entry.get("event_name_en") and "title_en" in fields:
+            defaults["title_en"] = entry["event_name_en"]
         # Migration 0002 calls this loader with its pre-metadata model.
         for field in ("recurrence", "year_dates"):
             if field in fields:

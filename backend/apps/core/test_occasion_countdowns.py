@@ -73,3 +73,13 @@ class OccasionCountdownApiTests(ApiTestCase):
         self.assertEqual(cleared.status_code, 200, cleared.content)
         self.assertEqual(cleared.json()["preferences"]["occasion_countdowns"], {})
         self.assertTrue(cleared.json()["preferences"]["occasions_jalali"])
+
+class OccasionCategorySettingsTests(SimpleTestCase):
+    def test_categories_round_trip_as_independent_booleans(self):
+        keys = ['occasions_iranian', 'occasions_international', 'occasions_ancient', 'occasions_religious']
+        serializer = SettingsSerializer(UserSettings(), data={'preferences': {key: False for key in keys}}, partial=True)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertTrue(all(serializer.validated_data['preferences'][key] is False for key in keys))
+        for key in keys:
+            bad = SettingsSerializer(UserSettings(), data={'preferences': {key: 'false'}}, partial=True)
+            self.assertFalse(bad.is_valid())

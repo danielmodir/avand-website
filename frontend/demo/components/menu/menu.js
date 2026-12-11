@@ -66,7 +66,7 @@ function renderProfilePage(){
   const displayName = p.username || p.name || '';
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
   return `
-    <div class="popup-subview-header" style="margin:4px 2px 20px 2px;">
+    <div class="popup-subview-header profile-heading">
       <div class="popup-back" data-action="menu-back">${ICONS.arrowBack}</div>
       <div class="popup-subview-title" style="font-size:18px;">${t('profile')}</div>
 
@@ -929,6 +929,7 @@ function renderCalendarSettings(){
       <p class="sub">${t('weekendDaysHint')}</p>
       ${weekdayOrder().map(i => `<label class="settings-row"><span class="lbl">${weekdayFull(i)}</span><input type="checkbox" data-weekend="${i}" ${pref(WEEKEND_PREF_KEYS[i]) ? 'checked' : ''}></label>`).join('')}
     </fieldset>
+    ${occasionSourceSettings()}
   `;
 }
 
@@ -980,10 +981,7 @@ function renderOccasionsSettings(){
     ${subHeader(t('occasionsSettings'))}
     ${renderWorkspaceWidgetToggle('occasionsDesktop')}
     <div class="settings-row"><label class="lbl" for="occasion-countdown-limit">${t('occasionCountdownLimit')}</label><select class="settings-select" id="occasion-countdown-limit">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===occasionCountdownLimit()?'selected':''}>${dig(n)}</option>`).join('')}</select></div><p class="occasion-details-date">${t('occasionCountdownLimitHint')}</p>
-    <div class="section-title">${t('occasionSources')}</div>
-    ${prefRow('occasionsJalali', 'prefOccJalali', 'prefOccJalaliSub')}
-    ${prefRow('occasionsHijri', 'prefOccHijri', 'prefOccHijriSub')}
-    ${prefRow('occasionsGregorian', 'prefOccGregorian', 'prefOccGregorianSub')}
+    ${occasionSourceSettings()}
     <div class="section-title">${t('display')}</div>
     ${prefRow('occasionsHolidaysOnly', 'prefOccHolidaysOnly', 'prefOccHolidaysOnlySub')}
     ${prefRow('occasionsMarkHolidays', 'prefOccMarkHolidays', 'prefOccMarkHolidaysSub')}
@@ -999,6 +997,14 @@ function renderOccasionsSettings(){
     </div>
     ${prefRow('prayerNotify', 'prefPrayerNotify', 'prefPrayerNotifySub')}` : ''}
   `;
+}
+function occasionSourceSettings(){
+  return `<div class="section-title">${t('occasionCategories')}</div>
+    ${['Iranian','International','Ancient','Religious'].map(key=>`<div class="settings-row"><div><div class="lbl">${t('occasionCategory'+key)}</div><div class="sub" id="occasion-category-${key}">${t('occasionCategory'+key+'Sub')}</div></div><button type="button" class="switch ${pref('occasions'+key)?'on':''}" data-action="toggle-pref" data-key="occasions${key}" role="switch" aria-checked="${pref('occasions'+key)}" aria-label="${escapeAttr(t('occasionCategory'+key))}" aria-describedby="occasion-category-${key}"><span class="knob" aria-hidden="true"></span></button></div>`).join('')}
+    <div class="section-title">${t('occasionSources')}</div>
+    ${prefRow('occasionsJalali','prefOccJalali','prefOccJalaliSub')}
+    ${prefRow('occasionsHijri','prefOccHijri','prefOccHijriSub')}
+    ${prefRow('occasionsGregorian','prefOccGregorian','prefOccGregorianSub')}`;
 }
 
 function renderToojibeeMenuSettings(){

@@ -34,7 +34,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(['occasion-open','occasion-more','occasion-toggle-reminder','occasion-toggle-countdown','occasion-toggle-star'].includes(action)){
     occasionDetailAction(action,el.dataset.key); return;
   }
-  if(action==='toggle-habit-summary'){toggleHabitSummary();return;}
+  if(action==='toggle-habit-summary'){toggleHabitSummary(el);return;}
 
   if(action === 'occasion-reminder-open'){
     state.occasionEditorKey = state.occasionEditorKey === el.dataset.key ? null : el.dataset.key;
@@ -317,11 +317,7 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'toggle-pin'){
-    const t = state.tasks.find(x=>x.id===el.dataset.id);
-    if(!t || t.groupId) return; // pins are personal; group tasks have none
-    t.pinned = !t.pinned;
-    el.classList.toggle('active', t.pinned);
-    cloudSync(() => Cloud.saveTask(t));
+    toggleTaskPin(el.dataset.id);
     return;
   }
 

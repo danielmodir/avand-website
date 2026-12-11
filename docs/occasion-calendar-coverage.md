@@ -1,12 +1,12 @@
 # Occasion calendar coverage and recurrence schema
 
-Snapshot reviewed: 2026-12-05. Regenerate offline with
+Snapshot reviewed: 2026-12-05; cultural extension reviewed 2026-12-11. Regenerate offline with
 `python deploy/expand-occasions.py`. The importer performs no network requests.
 
 ## Result and bounded meaning of completeness
 
 The former 238-row BaseMax dataset was a small, mixed calendar snapshot.
-The updated dataset contains **785 annual or explicitly dated rules**:
+The 2026-12-05 dataset contained **785 annual or explicitly dated rules**:
 394 Solar Hijri, 84 Hijri lunar and 307 Gregorian. There are 779 distinct
 display names with Persian and English descriptions.
 
@@ -239,3 +239,45 @@ the proper lunar/solar rules for the latest religious and provincial additions.
 Runtime rendering and recurrence execution are verified separately by the
 parent implementation.
 
+
+## Cultural extension — 2026-12-11
+
+`deploy/occasion-cultural-additions.json` adds 18 sourced rules without changing
+any original name/date reminder identity. Current totals: **803 rules**, 404
+Solar Hijri / 84 Hijri / 315 Gregorian, **797 distinct description keys**.
+The generator also writes the identical standalone Django fallback dataset.
+
+Eight additional cultural observances cover Halloween, US and Canadian
+Thanksgiving, Mexico's Day of the Dead, Boxing Day, Christmas Eve, New Year's
+Eve and April Fools' Day. Existing Christmas, Valentine's Day and Gregorian
+New Year are enriched with English search aliases instead of duplicated.
+US Thanksgiving uses the fourth Thursday of November; Canada uses the second
+Monday of October. These are cultural/country-specific observances, **never
+marked as Iranian public holidays**. Day of the Dead is represented on
+2 November; its description explains the wider regional festival period.
+
+Ten Iranian additions comprise Farvardingan, Ordibeheshtgan, Khordadgan,
+Amordadgan, Shahrivargan, Azargan, three further Dey name-day feasts and
+Kashan's Esbandi. The nine name-day entries explicitly say `(نام‌روز)` and use
+the nominal traditional month/day, not a purported universal conversion into
+all modern civil/Zoroastrian community calendars. Their descriptions and the
+Ancient category hint explain that distinction. Existing Tirgan, Mehrgan,
+Abangan, Bahmangan, Sadeh, Yalda and Spandarmad titles/anchors remain intact.
+
+Research sources (reviewed 11 December 2026):
+
+- [US OPM holidays](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/)
+- [Library and Archives Canada closures](https://www.canada.ca/en/library-archives/services/public/visit/holiday-closures.html)
+- [UNESCO: indigenous festivities for the dead](https://ich.unesco.org/en/RL/day-of-the-dead-heritage-00054)
+- [TIME: Halloween history](https://time.com/4539688/halloween-2016-costumes-history/)
+- [Associated Press: April Fools' Day](https://apnews.com/article/8802b21a462b5682b4e263e20cbf123f)
+- [J. J. Modi, Religious Ceremonies and Customs of the Parsees, 1937](https://www.avesta.org/ritual/rcc1937.pdf)
+- [Encyclopaedia Iranica: Zoroastrian festivals](https://www.iranicaonline.org/articles/festivals-index/festivals-i/)
+- [Iranica: Esbandi of Kashan and its calendar conversion](https://www.iranicaonline.org/articles/kashan-vi-the-esbandi-festival/)
+- [Iranica: Mehrgan's different calendar placements](https://www.iranicaonline.org/articles/mehragan/)
+- [Visit Iran: regional/calendar differences for Tirgan](https://visitiran.ir/en/festivals-ceremonies/tiregan)
+
+Calendar settings and Occasions settings share independent Iranian,
+International/cultural, Ancient and lunar-Religious switches, in addition to
+the original source-calendar switches. Reminder plans remain explicit opt-ins;
+hiding a source does not erase personal reminder records.

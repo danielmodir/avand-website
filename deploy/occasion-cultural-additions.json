@@ -1,0 +1,664 @@
+{
+  "version": 1,
+  "reviewed": "2026-12-11",
+  "items": [
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "هالووین",
+        "event_name_en": "Halloween",
+        "category": "International",
+        "aliases": [
+          "Halloween",
+          "هالوین",
+          "هالووین"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "gregorian",
+          "date": [
+            "31",
+            "October"
+          ]
+        }
+      },
+      "description": {
+        "fa": "جشنی فرهنگی در ۳۱ اکتبر که در برخی کشورها با لباس‌های نمایشی، کدوهای تزیینی و برنامه‌های محلی برگزار می‌شود. در ایران تعطیل رسمی نیست.",
+        "en": "A cultural celebration on 31 October, associated with costumes and seasonal community activities. It is not an Iranian public holiday.",
+        "sources": [
+          {
+            "title": "TIME — History of Halloween",
+            "url": "https://time.com/4539688/halloween-2016-costumes-history/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "روز شکرگزاری (آمریکا)",
+        "event_name_en": "Thanksgiving (United States)",
+        "category": "International",
+        "aliases": [
+          "Thanksgiving",
+          "US Thanksgiving",
+          "شکر گذاری آمریکا"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "gregorian",
+          "date": [
+            "1",
+            "November"
+          ]
+        },
+        "recurrence": {
+          "kind": "nth-weekday",
+          "nth": 4,
+          "weekday": 4
+        }
+      },
+      "description": {
+        "fa": "در آمریکا چهارمین پنجشنبهٔ نوامبر روز شکرگزاری است. تاریخ آن هر سال تغییر می‌کند و با شکرگزاری کانادا متفاوت است.",
+        "en": "US Thanksgiving falls on the fourth Thursday of November; the Gregorian day changes each year. It is separate from Canadian Thanksgiving.",
+        "sources": [
+          {
+            "title": "US Office of Personnel Management — Federal holidays",
+            "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "روز شکرگزاری (کانادا)",
+        "event_name_en": "Thanksgiving (Canada)",
+        "category": "International",
+        "aliases": [
+          "Thanksgiving",
+          "Canadian Thanksgiving",
+          "شکر گذاری کانادا"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "gregorian",
+          "date": [
+            "1",
+            "October"
+          ]
+        },
+        "recurrence": {
+          "kind": "nth-weekday",
+          "nth": 2,
+          "weekday": 1
+        }
+      },
+      "description": {
+        "fa": "شکرگزاری کانادا در دومین دوشنبهٔ اکتبر برگزار می‌شود و با تاریخ شکرگزاری آمریکا یکسان نیست.",
+        "en": "Canadian Thanksgiving falls on the second Monday of October, independently of the US observance.",
+        "sources": [
+          {
+            "title": "Library and Archives Canada — Holiday closures",
+            "url": "https://www.canada.ca/en/library-archives/services/public/visit/holiday-closures.html"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "روز مردگان (مکزیک)",
+        "event_name_en": "Day of the Dead (Mexico)",
+        "category": "International",
+        "aliases": [
+          "Day of the Dead",
+          "Dia de Muertos",
+          "Día de Muertos"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "gregorian",
+          "date": [
+            "2",
+            "November"
+          ]
+        }
+      },
+      "description": {
+        "fa": "یادبود فرهنگی درگذشتگان در مکزیک است. آیین‌ها بنا بر منطقه از اواخر اکتبر تا اوایل نوامبر ادامه دارند؛ این مدخل نمایندهٔ روز دوم نوامبر است.",
+        "en": "A Mexican remembrance tradition with regional ceremonies spanning late October and early November. This entry marks 2 November, not the whole festival period.",
+        "sources": [
+          {
+            "title": "UNESCO — Indigenous festivity dedicated to the dead",
+            "url": "https://ich.unesco.org/en/RL/day-of-the-dead-heritage-00054"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "روز باکسینگ",
+        "event_name_en": "Boxing Day",
+        "category": "International",
+        "aliases": [
+          "Boxing Day"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "gregorian",
+          "date": [
+            "26",
+            "December"
+          ]
+        }
+      },
+      "description": {
+        "fa": "روز پس از کریسمس، ۲۶ دسامبر، که در کانادا و برخی کشورهای دیگر شناخته می‌شود. تعطیلی آن به کشور بستگی دارد.",
+        "en": "The 26 December observance following Christmas, recognized in Canada and other countries. Public-holiday status varies by country.",
+        "sources": [
+          {
+            "title": "Library and Archives Canada — Holiday closures",
+            "url": "https://www.canada.ca/en/library-archives/services/public/visit/holiday-closures.html"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "شب کریسمس",
+        "event_name_en": "Christmas Eve",
+        "category": "International",
+        "aliases": [
+          "Christmas Eve",
+          "کریسمس"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "gregorian",
+          "date": [
+            "24",
+            "December"
+          ]
+        }
+      },
+      "description": {
+        "fa": "شب پیش از کریسمس ۲۵ دسامبر در سنت‌هایی که از تقویم میلادی استفاده می‌کنند. تاریخ و شیوهٔ آیین‌های مسیحی در همهٔ جوامع یکسان نیست.",
+        "en": "The evening before Christmas on 25 December in Gregorian-calendar traditions. Christian communities do not all use the same liturgical calendar.",
+        "sources": [
+          {
+            "title": "US Office of Personnel Management — Federal holidays",
+            "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "شب سال نوی میلادی",
+        "event_name_en": "New Year’s Eve",
+        "category": "International",
+        "aliases": [
+          "New Year Eve",
+          "New Year’s Eve",
+          "New Years Eve"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "gregorian",
+          "date": [
+            "31",
+            "December"
+          ]
+        }
+      },
+      "description": {
+        "fa": "آخرین روز تقویم میلادی، پیش از آغاز سال نو در اول ژانویه. این مناسبت با نوروز ایرانی متفاوت است.",
+        "en": "The final day of the Gregorian year, preceding New Year’s Day on 1 January. It is distinct from Iranian Nowruz.",
+        "sources": [
+          {
+            "title": "Library and Archives Canada — Holiday closures",
+            "url": "https://www.canada.ca/en/library-archives/services/public/visit/holiday-closures.html"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "روز شوخی اول آوریل",
+        "event_name_en": "April Fools Day",
+        "category": "International",
+        "aliases": [
+          "April Fools",
+          "April Fools Day",
+          "دروغ اول آوریل"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "gregorian",
+          "date": [
+            "1",
+            "April"
+          ]
+        }
+      },
+      "description": {
+        "fa": "رسم شوخی و خبرهای ساختگیِ سرگرم‌کننده در اول آوریل؛ روزی فرهنگی است و تعطیل رسمی ایران نیست.",
+        "en": "A cultural custom of playful pranks on 1 April; it is not an Iranian public holiday.",
+        "sources": [
+          {
+            "title": "Associated Press — April Fools Day",
+            "url": "https://apnews.com/article/8802b21a462b5682b4e263e20cbf123f"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "جشن فروردینگان (نام‌روز)",
+        "event_name_en": "Farvardingan",
+        "category": "Ancient",
+        "aliases": [
+          "Farvardingan",
+          "فروردینگان"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "shamsi",
+          "date": [
+            "19",
+            "فروردین"
+          ]
+        }
+      },
+      "description": {
+        "fa": "از جشن‌های نام‌روز در سنت زرتشتی، مرتبط با یاد درگذشتگان. این مدخل روز 19 ماه فروردین را به صورت اسمی نمایش می‌دهد؛ تبدیل گاه‌شماری سی‌روزه به تقویم رسمی و تاریخ برگزاری جوامع مختلف می‌تواند متفاوت باشد.",
+        "en": "A Zoroastrian name-day festival. This entry uses the nominal day 19 of فروردین, rather than claiming a universal converted civil or community observance date. Thirty-day calendar conversions and community calendars differ.",
+        "sources": [
+          {
+            "title": "J. J. Modi — The Religious Ceremonies and Customs of the Parsees (1937), name-day festivals",
+            "url": "https://www.avesta.org/ritual/rcc1937.pdf"
+          },
+          {
+            "title": "Encyclopaedia Iranica — Festivals, Zoroastrian",
+            "url": "https://www.iranicaonline.org/articles/festivals-index/festivals-i/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "جشن اردیبهشتگان (نام‌روز)",
+        "event_name_en": "Ordibeheshtgan",
+        "category": "Ancient",
+        "aliases": [
+          "Ordibeheshtgan",
+          "اردیبهشتگان"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "shamsi",
+          "date": [
+            "3",
+            "اردیبهشت"
+          ]
+        }
+      },
+      "description": {
+        "fa": "از جشن‌های نام‌روز در سنت زرتشتی، مرتبط با راستی و آتش. این مدخل روز 3 ماه اردیبهشت را به صورت اسمی نمایش می‌دهد؛ تبدیل گاه‌شماری سی‌روزه به تقویم رسمی و تاریخ برگزاری جوامع مختلف می‌تواند متفاوت باشد.",
+        "en": "A Zoroastrian name-day festival. This entry uses the nominal day 3 of اردیبهشت, rather than claiming a universal converted civil or community observance date. Thirty-day calendar conversions and community calendars differ.",
+        "sources": [
+          {
+            "title": "J. J. Modi — The Religious Ceremonies and Customs of the Parsees (1937), name-day festivals",
+            "url": "https://www.avesta.org/ritual/rcc1937.pdf"
+          },
+          {
+            "title": "Encyclopaedia Iranica — Festivals, Zoroastrian",
+            "url": "https://www.iranicaonline.org/articles/festivals-index/festivals-i/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "جشن خردادگان (نام‌روز)",
+        "event_name_en": "Khordadgan",
+        "category": "Ancient",
+        "aliases": [
+          "Khordadgan",
+          "خردادگان"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "shamsi",
+          "date": [
+            "6",
+            "خرداد"
+          ]
+        }
+      },
+      "description": {
+        "fa": "از جشن‌های نام‌روز در سنت زرتشتی، مرتبط با آب و رسایی. این مدخل روز 6 ماه خرداد را به صورت اسمی نمایش می‌دهد؛ تبدیل گاه‌شماری سی‌روزه به تقویم رسمی و تاریخ برگزاری جوامع مختلف می‌تواند متفاوت باشد.",
+        "en": "A Zoroastrian name-day festival. This entry uses the nominal day 6 of خرداد, rather than claiming a universal converted civil or community observance date. Thirty-day calendar conversions and community calendars differ.",
+        "sources": [
+          {
+            "title": "J. J. Modi — The Religious Ceremonies and Customs of the Parsees (1937), name-day festivals",
+            "url": "https://www.avesta.org/ritual/rcc1937.pdf"
+          },
+          {
+            "title": "Encyclopaedia Iranica — Festivals, Zoroastrian",
+            "url": "https://www.iranicaonline.org/articles/festivals-index/festivals-i/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "جشن امردادگان (نام‌روز)",
+        "event_name_en": "Amordadgan",
+        "category": "Ancient",
+        "aliases": [
+          "Amordadgan",
+          "امردادگان"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "shamsi",
+          "date": [
+            "7",
+            "مرداد"
+          ]
+        }
+      },
+      "description": {
+        "fa": "از جشن‌های نام‌روز در سنت زرتشتی، مرتبط با گیاهان و بی‌مرگی. این مدخل روز 7 ماه مرداد را به صورت اسمی نمایش می‌دهد؛ تبدیل گاه‌شماری سی‌روزه به تقویم رسمی و تاریخ برگزاری جوامع مختلف می‌تواند متفاوت باشد.",
+        "en": "A Zoroastrian name-day festival. This entry uses the nominal day 7 of مرداد, rather than claiming a universal converted civil or community observance date. Thirty-day calendar conversions and community calendars differ.",
+        "sources": [
+          {
+            "title": "J. J. Modi — The Religious Ceremonies and Customs of the Parsees (1937), name-day festivals",
+            "url": "https://www.avesta.org/ritual/rcc1937.pdf"
+          },
+          {
+            "title": "Encyclopaedia Iranica — Festivals, Zoroastrian",
+            "url": "https://www.iranicaonline.org/articles/festivals-index/festivals-i/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "جشن شهریورگان (نام‌روز)",
+        "event_name_en": "Shahrivargan",
+        "category": "Ancient",
+        "aliases": [
+          "Shahrivargan",
+          "شهریورگان"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "shamsi",
+          "date": [
+            "4",
+            "شهریور"
+          ]
+        }
+      },
+      "description": {
+        "fa": "از جشن‌های نام‌روز در سنت زرتشتی، مرتبط با شهریاری نیک. این مدخل روز 4 ماه شهریور را به صورت اسمی نمایش می‌دهد؛ تبدیل گاه‌شماری سی‌روزه به تقویم رسمی و تاریخ برگزاری جوامع مختلف می‌تواند متفاوت باشد.",
+        "en": "A Zoroastrian name-day festival. This entry uses the nominal day 4 of شهریور, rather than claiming a universal converted civil or community observance date. Thirty-day calendar conversions and community calendars differ.",
+        "sources": [
+          {
+            "title": "J. J. Modi — The Religious Ceremonies and Customs of the Parsees (1937), name-day festivals",
+            "url": "https://www.avesta.org/ritual/rcc1937.pdf"
+          },
+          {
+            "title": "Encyclopaedia Iranica — Festivals, Zoroastrian",
+            "url": "https://www.iranicaonline.org/articles/festivals-index/festivals-i/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "جشن آذرگان (نام‌روز)",
+        "event_name_en": "Azargan",
+        "category": "Ancient",
+        "aliases": [
+          "Azargan",
+          "آذرگان"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "shamsi",
+          "date": [
+            "9",
+            "آذر"
+          ]
+        }
+      },
+      "description": {
+        "fa": "از جشن‌های نام‌روز در سنت زرتشتی، مرتبط با آتش. این مدخل روز 9 ماه آذر را به صورت اسمی نمایش می‌دهد؛ تبدیل گاه‌شماری سی‌روزه به تقویم رسمی و تاریخ برگزاری جوامع مختلف می‌تواند متفاوت باشد.",
+        "en": "A Zoroastrian name-day festival. This entry uses the nominal day 9 of آذر, rather than claiming a universal converted civil or community observance date. Thirty-day calendar conversions and community calendars differ.",
+        "sources": [
+          {
+            "title": "J. J. Modi — The Religious Ceremonies and Customs of the Parsees (1937), name-day festivals",
+            "url": "https://www.avesta.org/ritual/rcc1937.pdf"
+          },
+          {
+            "title": "Encyclopaedia Iranica — Festivals, Zoroastrian",
+            "url": "https://www.iranicaonline.org/articles/festivals-index/festivals-i/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "جشن دیگان؛ دی به آذر (نام‌روز)",
+        "event_name_en": "Deygan — Dey be Azar",
+        "category": "Ancient",
+        "aliases": [
+          "Deygan — Dey be Azar",
+          "دیگان؛ دی به آذر"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "shamsi",
+          "date": [
+            "8",
+            "دی"
+          ]
+        }
+      },
+      "description": {
+        "fa": "از جشن‌های نام‌روز در سنت زرتشتی، مرتبط با نام‌روز دی. این مدخل روز 8 ماه دی را به صورت اسمی نمایش می‌دهد؛ تبدیل گاه‌شماری سی‌روزه به تقویم رسمی و تاریخ برگزاری جوامع مختلف می‌تواند متفاوت باشد.",
+        "en": "A Zoroastrian name-day festival. This entry uses the nominal day 8 of دی, rather than claiming a universal converted civil or community observance date. Thirty-day calendar conversions and community calendars differ.",
+        "sources": [
+          {
+            "title": "J. J. Modi — The Religious Ceremonies and Customs of the Parsees (1937), name-day festivals",
+            "url": "https://www.avesta.org/ritual/rcc1937.pdf"
+          },
+          {
+            "title": "Encyclopaedia Iranica — Festivals, Zoroastrian",
+            "url": "https://www.iranicaonline.org/articles/festivals-index/festivals-i/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "جشن دیگان؛ دی به مهر (نام‌روز)",
+        "event_name_en": "Deygan — Dey be Mehr",
+        "category": "Ancient",
+        "aliases": [
+          "Deygan — Dey be Mehr",
+          "دیگان؛ دی به مهر"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "shamsi",
+          "date": [
+            "15",
+            "دی"
+          ]
+        }
+      },
+      "description": {
+        "fa": "از جشن‌های نام‌روز در سنت زرتشتی، مرتبط با نام‌روز دی. این مدخل روز 15 ماه دی را به صورت اسمی نمایش می‌دهد؛ تبدیل گاه‌شماری سی‌روزه به تقویم رسمی و تاریخ برگزاری جوامع مختلف می‌تواند متفاوت باشد.",
+        "en": "A Zoroastrian name-day festival. This entry uses the nominal day 15 of دی, rather than claiming a universal converted civil or community observance date. Thirty-day calendar conversions and community calendars differ.",
+        "sources": [
+          {
+            "title": "J. J. Modi — The Religious Ceremonies and Customs of the Parsees (1937), name-day festivals",
+            "url": "https://www.avesta.org/ritual/rcc1937.pdf"
+          },
+          {
+            "title": "Encyclopaedia Iranica — Festivals, Zoroastrian",
+            "url": "https://www.iranicaonline.org/articles/festivals-index/festivals-i/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "جشن دیگان؛ دی به دین (نام‌روز)",
+        "event_name_en": "Deygan — Dey be Din",
+        "category": "Ancient",
+        "aliases": [
+          "Deygan — Dey be Din",
+          "دیگان؛ دی به دین"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "shamsi",
+          "date": [
+            "23",
+            "دی"
+          ]
+        }
+      },
+      "description": {
+        "fa": "از جشن‌های نام‌روز در سنت زرتشتی، مرتبط با نام‌روز دی. این مدخل روز 23 ماه دی را به صورت اسمی نمایش می‌دهد؛ تبدیل گاه‌شماری سی‌روزه به تقویم رسمی و تاریخ برگزاری جوامع مختلف می‌تواند متفاوت باشد.",
+        "en": "A Zoroastrian name-day festival. This entry uses the nominal day 23 of دی, rather than claiming a universal converted civil or community observance date. Thirty-day calendar conversions and community calendars differ.",
+        "sources": [
+          {
+            "title": "J. J. Modi — The Religious Ceremonies and Customs of the Parsees (1937), name-day festivals",
+            "url": "https://www.avesta.org/ritual/rcc1937.pdf"
+          },
+          {
+            "title": "Encyclopaedia Iranica — Festivals, Zoroastrian",
+            "url": "https://www.iranicaonline.org/articles/festivals-index/festivals-i/"
+          }
+        ]
+      }
+    },
+    {
+      "rule": {
+        "is_holiday": false,
+        "event_name": "جشن اسبندی کاشان",
+        "event_name_en": "Esbandi of Kashan",
+        "category": "Ancient",
+        "aliases": [
+          "Esbandi",
+          "Esfandi",
+          "اسبندی",
+          "اسفندی"
+        ],
+        "source_ids": [
+          "cultural2026"
+        ],
+        "date": {
+          "type": "shamsi",
+          "date": [
+            "25",
+            "بهمن"
+          ]
+        }
+      },
+      "description": {
+        "fa": "جشن منطقه‌ای کاشان با ریشه‌های کهن، همراه با گردهمایی و هدیه‌دادن. ایرانیکا روز نخست اسفندِ محلی را برابر ۲۵ بهمنِ تقویم رسمی گزارش می‌کند؛ با سپندارمذگان یکی در نظر گرفته نشده است.",
+        "en": "A Kashan regional celebration with older Iranian roots. Iranica equates its local first day of Esfand with 25 Bahman in the official calendar; this entry is separate from Spandarmad name-day observance.",
+        "sources": [
+          {
+            "title": "Encyclopaedia Iranica — The Esbandi Festival",
+            "url": "https://www.iranicaonline.org/articles/kashan-vi-the-esbandi-festival/"
+          }
+        ]
+      }
+    }
+  ],
+  "enrichments": [
+    {
+      "event_name": "جشن کریسمس",
+      "event_name_en": "Christmas",
+      "aliases": [
+        "Christmas",
+        "Xmas",
+        "کریسمس"
+      ]
+    },
+    {
+      "event_name": "جشن ولنتاین",
+      "event_name_en": "Valentine’s Day",
+      "aliases": [
+        "Valentine",
+        "Valentines Day",
+        "ولنتاین"
+      ]
+    },
+    {
+      "event_name": "جشن آغاز سال نو میلادی",
+      "event_name_en": "New Year’s Day",
+      "aliases": [
+        "New Year",
+        "New Years Day",
+        "سال نو میلادی"
+      ]
+    }
+  ]
+}

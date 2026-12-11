@@ -58,9 +58,10 @@ class RecurrenceTests(TestCase):
         self.assertEqual(self.dates('Fifth weekday test',1405),[])
 
     def test_import_uses_shipped_rules_and_preserves_metadata_on_retry(self):
-        self.assertEqual(load_occasions(Occasion),785)
-        self.assertEqual(load_occasions(Occasion),785)
-        self.assertEqual(Occasion.objects.filter(source='dataset',is_active=True).count(),785)
+        self.assertEqual(load_occasions(Occasion),803)
+        self.assertEqual(load_occasions(Occasion),803)
+        self.assertEqual(Occasion.objects.filter(source='dataset',is_active=True).count(),803)
+        self.assertEqual(Occasion.objects.get(title_fa='هالووین').title_en,'Halloween')
         self.assertTrue(str(OCCASIONS_FILE).replace('\\','/').endswith('frontend/assets/data/occasions.json'))
         self.assertTrue(Occasion.objects.filter(recurrence__kind='year-specific').exists())
 

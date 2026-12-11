@@ -1,13 +1,13 @@
 # Occasion description sources
 
-Initial description review: 2026-12-04. Calendar expansion review: 2026-12-05.
+Initial description review: 2026-12-04. Calendar expansion review: 2026-12-05. Cultural extension: 2026-12-11.
 
 ## Coverage and format
 
 The three published `occasion-descriptions-jalali.json`,
 `occasion-descriptions-hijri.json` and `occasion-descriptions-gregorian.json`
-files have version 1 and together contain 779 exact `event_name` keys,
-covering every one of the 785 rules in `occasions.json`.
+files have version 1 and together contain 797 exact `event_name` keys,
+covering every one of the 803 rules in `occasions.json`.
 The full tooling source is `deploy/occasion-descriptions-full.json` version 2;
 the original published monolith has been removed.
 Repeated names reuse the same description. The 231 original names and their

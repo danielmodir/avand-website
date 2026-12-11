@@ -20,7 +20,7 @@ function renderOccasionsPane(d, events){
     <div class="section-title">${t('events')} <span class="count">${dig(dayEvents.length)}</span></div>
     <div class="events-scroll">${sortEvents(dayEvents).map(e=>eventCard(e)).join('')}</div>
   ` : '';
-  const share = `<div class="occ-share-row"><button type="button" class="btn btn-outline occasion-share-icon" data-action="share-card" data-kind="day" data-id="" aria-label="${t('cardDay')}">${ICONS.shareIcon}</button></div>`;
+  const share = '';
   if(!occasionsHtml && !eventsHtml) return `<div class="empty-hint occasion-empty">${t('noOccasionsToday')}</div>` + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
   return occasionsHtml + eventsHtml + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
 }
@@ -176,7 +176,7 @@ function renderDesktops(d, data){
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
-      <div class="workspace-caption" id="desktop-box-title" aria-live="polite">${t(activeKey)}</div>
+      <div class="workspace-caption" id="desktop-box-title" aria-live="polite">${workspaceCaption(activeKey)}</div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
           ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}" data-desk="${p.key}">${p.key==='mainDashboardDesktop'?'':MainDashboard.sourceAction(p.key)}${p.html}</div>`).join('')}
@@ -187,6 +187,9 @@ function renderDesktops(d, data){
       </div>
     </div>
   `;
+}
+function workspaceCaption(key){
+  return `<span>${t(key)}</span>${key==='occasionsDesktop'?`<button type="button" class="workspace-share" data-action="share-card" data-kind="day" data-id="" aria-label="${t('cardDay')}">${ICONS.shareIcon}</button>`:''}`;
 }
 
 /* Updates the box title + prev/next arrow disabled state to match pane
@@ -199,7 +202,7 @@ function syncDesktopTopbar(i){
   const dotEls = Array.from(dots.children);
   const key = dotEls[i]?.dataset.key;
   const titleEl = document.getElementById('desktop-box-title');
-  if(titleEl && key) titleEl.textContent = t(key);
+  if(titleEl && key) titleEl.innerHTML = workspaceCaption(key);
   // The period desk has its own palette, frame included (period.css).
   dots.closest('.desktop-box')?.classList.toggle('period-mode', key === 'periodDesktop');
   syncPeriodDeskOnCalendar(key);
@@ -235,6 +238,7 @@ function attachDesktopPager(){
   let raf = null, settleTimer = null;
   let shownIndex = state.activeDesktopIndex || 0;
   wrap.addEventListener('scroll', () => {
+    if(!wrap.isConnected || !wrap.clientWidth)return;
     // Live dot/title sync during a finger swipe — purely visual, never
     // written to state here. Skipped while a programmatic jump (title
     // menu, arrows, dots) is animating: that already shows its target,
@@ -243,6 +247,7 @@ function attachDesktopPager(){
     if(!raf && !desktopPagerProgrammatic){
       raf = requestAnimationFrame(() => {
         raf = null;
+        if(!wrap.isConnected || !wrap.clientWidth)return;
         const i = Math.max(0, Math.min(dotEls.length - 1, Math.round(Math.abs(wrap.scrollLeft) / wrap.clientWidth)));
         if(i === shownIndex) return; // only when it actually changes
         shownIndex = i;
@@ -260,6 +265,7 @@ function attachDesktopPager(){
        committed, undoing the navigation the user just made. */
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
+      if(!wrap.isConnected || !wrap.clientWidth)return;
       if(desktopPagerProgrammatic){ desktopPagerProgrammatic = false; shownIndex = state.activeDesktopIndex; return; }
       state.activeDesktopIndex = Math.round(Math.abs(wrap.scrollLeft) / wrap.clientWidth);
       tourWatch();

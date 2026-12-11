@@ -113,7 +113,7 @@ window.FriendActivity = (() => {
     return list().filter(r => {
       const start = r.date || r.createdAt.slice(0, 10);
       return r.kind === kind && (kind === 'habit' ? start <= day : start === day);
-    }).map(r => ({ ...r, friendActivity: true, id: 'friend-' + r.id, activityId: r.id, pinned: false }));
+    }).map(r => ({ ...r, ...(kind==='habit'?{startDate:r.date||r.createdAt.slice(0,10),recurrence:{mode:'interval',interval:1,weekdays:[]},goal:{period:'daily',target:1}}:{}),friendActivity: true, id: 'friend-' + r.id, activityId: r.id, pinned: false }));
   }
   function peer(r) { return state.connections.find(c => String(c.id) === String(r.friendId))?.name || r.friendName || t('connections'); }
   function row(r, day) {

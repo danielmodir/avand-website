@@ -87,8 +87,8 @@
 .occasion-description{margin:0;line-height:1.9;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .occasion-description.expanded{display:block;-webkit-line-clamp:unset}
 .occasion-more{border:0;background:transparent;color:var(--primary-text);font:inherit;min-height:44px;padding:var(--space-2) 0;cursor:pointer}
-.occasion-detail-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
-.occasion-detail-actions .btn{display:flex;align-items:center;gap:var(--space-2);border-radius:var(--radius-full)}
+.occasion-detail-actions{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;gap:var(--space-2);margin-top:var(--space-2)}
+.occasion-detail-actions .btn{flex:0 0 auto;white-space:nowrap;transition:transform .16s ease,background-color .16s ease;display:flex;align-items:center;gap:var(--space-2);border-radius:var(--radius-full)}
 .occasion-detail-actions svg{width:18px;height:18px}
 .occasion-detail-actions [aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
 .occasion-details-date,.occasion-sources{font-size:12px;line-height:1.8;color:var(--text-muted)}
@@ -198,6 +198,10 @@
   font-size:12px; font-weight:500; line-height:1.6;
   padding:0 var(--space-3) var(--space-2);
 }
+.workspace-caption{display:flex;align-items:center;justify-content:flex-start;gap:var(--space-2);direction:rtl}
+.workspace-share{display:grid;place-items:center;order:1;width:calc(var(--space-7) - var(--space-1));height:calc(var(--space-7) - var(--space-1));margin-block:calc(var(--space-2) * -1);padding:var(--space-3);border:0;background:transparent;color:inherit;cursor:pointer;flex-shrink:0}
+.workspace-share svg{display:block;width:var(--space-4);height:var(--space-4)}
+.workspace-share:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:var(--radius-full)}
 
 .planning-actions{ display:flex; justify-content:flex-start; margin-bottom:var(--space-3); }
 .planning-add-task{
@@ -211,3 +215,8 @@
 .planning-actions .planning-add-task{ margin-left:auto; margin-right:0; }
 
 .occasion-empty{border:0;background:transparent;}
+
+.occasion-detail-actions .btn:hover{transform:translateY(-1px)}
+.occasion-detail-actions .btn:active{transform:scale(.97)}
+.occasion-detail-actions .occasion-star-action{justify-content:center;min-width:calc(var(--space-7) - var(--space-1))}
+@media (prefers-reduced-motion:reduce){.occasion-detail-actions .btn{transition:none}.occasion-detail-actions .btn:hover,.occasion-detail-actions .btn:active{transform:none}}

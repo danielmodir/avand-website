@@ -231,7 +231,7 @@ function subtasksBlock(){
   return `
     <div class="field">
       <div class="subtasks-list" id="subtasks-list">${subtasksListHtml()}</div>
-      ${formSubtasks.length < 3 ? `<button type="button" class="add-ghost-btn${formSubtasks.length > 0 ? ' plus-only' : ''}" id="add-subtask-btn">${formSubtasks.length === 0 ? t('addSubtask') : '+'}</button>` : ''}
+      ${formSubtasks.length < 10 ? `<button type="button" class="add-ghost-btn${formSubtasks.length > 0 ? ' plus-only' : ''}" id="add-subtask-btn">${formSubtasks.length === 0 ? t('addSubtask') : '+'}</button>` : ''}
     </div>`;
 }
 
@@ -662,7 +662,7 @@ function wireMainFormInteractivity(){
     }));
   });
   document.querySelectorAll('[data-rmphoto]').forEach(b => b.addEventListener('click', () => { formPhotos.splice(Number(b.dataset.rmphoto),1); renderPopupBody(); }));
-  document.getElementById('add-subtask-btn')?.addEventListener('click', () => { if(formSubtasks.length>=3) return; formSubtasks.push(newSubtask({ date: formDraft.date }, '')); renderPopupBody(); });
+  document.getElementById('add-subtask-btn')?.addEventListener('click', () => { if(formSubtasks.length>=10) return; formSubtasks.push(newSubtask({ date: formDraft.date }, '')); renderPopupBody(); });
   document.querySelectorAll('[data-rmsubtask]').forEach(b => b.addEventListener('click', () => { formSubtasks.splice(Number(b.dataset.rmsubtask),1); renderPopupBody(); }));
   document.querySelectorAll('[data-subidx]').forEach(inp => inp.addEventListener('input', e => { const s = formSubtasks[Number(e.target.dataset.subidx)]; s.title = s.text = e.target.value; }));
 }
@@ -875,7 +875,7 @@ async function submitPopup(){
       done: existing ? existing.done : false,
       skipped: existing ? !!existing.skipped : false,
       statusByDate: existing ? { ...(existing.statusByDate || {}) } : {},
-      subtasks: formSubtasks.filter(s => subTitle(s).trim()).slice(0,3).map(s => normalizeSubtask(s, { date: formDraft.date })),
+      subtasks: formSubtasks.filter(s => subTitle(s).trim()).map(s => normalizeSubtask(s, { date: formDraft.date })),
       timeMode: formDraft.timeMode,
       date: formDraft.date,
       endDate: formDraft.timeMode==='range' ? formDraft.endDate : null,

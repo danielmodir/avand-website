@@ -44,7 +44,7 @@ async function loadOccasionsFromApi(){
   years.forEach(y => {
     months.push(...y.hijri_months);
     y.occasions.forEach(o => { (byDate[o.date] = byDate[o.date] || []).push({ event_name: o.title_fa, is_holiday: o.is_holiday, calendar: o.calendar,
-      key: occasionRuleKey(o.calendar, o.rule_month, o.rule_day, o.title_fa) }); });
+      aliases:o.title_en?[o.title_en]:[], key: occasionRuleKey(o.calendar, o.rule_month, o.rule_day, o.title_fa) }); });
   });
   setHijriMonthStarts(months);
   OCCASIONS_BY_DATE = byDate;
@@ -55,7 +55,7 @@ async function loadOccasionsFromFiles(){
   // to date from the admin panel after each moon sighting), else the file.
   const hijriFile = () => fetch('../assets/data/hijri-months.json').then(r => r.json()).catch(() => ({ months: [] }));
   const [occasions, hijri] = await Promise.all([
-    fetch('../assets/data/occasions.json').then(r => r.json()),
+    fetch('../assets/data/occasions.json?v='+ASSET_VERSION).then(r => r.json()),
     Cloud.hijriMonths ? Cloud.hijriMonths().then(d => (d && d.months && d.months.length) ? d : hijriFile()).catch(hijriFile) : hijriFile(),
   ]);
   setHijriMonthStarts(hijri.months);
@@ -69,7 +69,13 @@ function visibleOccasionsForDate(d){
   const items = occasionsForDate(d);
   if(items === null) return null;
   const allowed = { jalali: pref('occasionsJalali'), hijri: pref('occasionsHijri'), gregorian: pref('occasionsGregorian') };
-  return items.filter(o => allowed[o.calendar] !== false && (!pref('occasionsHolidaysOnly') || o.is_holiday));
+  return items.filter(o => allowed[o.calendar] !== false && pref('occasions'+occasionCategory(o))!==false && (!pref('occasionsHolidaysOnly') || o.is_holiday));
+}
+function occasionCategory(item){
+  if(['Iranian','International','Ancient','Religious'].includes(item.category))return item.category;
+  if(/نوروز|تیرگان|مهرگان|آبانگان|بهمنگان|سپندارمذگان|اسفندگان|چهارشنبه[ ‌]سوری|یلدا|جشن سده|خرم روز|دیگان|فروردینگان|اردیبهشتگان|خردادگان|امردادگان|شهریورگان|آذرگان|اسبندی/.test(item.event_name))return 'Ancient';
+  if(item.calendar==='gregorian'||(item.source_ids||[]).some(s=>['un','unesco','who'].includes(s)))return 'International';
+  return item.calendar==='hijri'?'Religious':'Iranian';
 }
 
 function isHolidayOn(d){

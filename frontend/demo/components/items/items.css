@@ -191,3 +191,9 @@
 .timeline-entry .event-time{ direction:ltr; unicode-bidi:isolate; text-align:start; }
 
 .swipe-delete-action{ position:absolute; left:0; top:0; bottom:0; z-index:2; min-width:64px; background:var(--error); color:var(--on-error); border:0; font:inherit; cursor:pointer; }
+
+/* Pins are status icons; task actions live in the context menu. */
+.task-pin{display:flex;flex:0 0 auto;color:var(--text-muted)}
+.task-pin svg{width:var(--space-4);height:var(--space-4)}
+.subtask-children{max-height:calc(3 * (var(--space-7) - var(--space-1)) + var(--space-5));overflow-y:auto;overscroll-behavior:contain}
+.subtask-row{flex-shrink:0;min-height:calc(var(--space-7) - var(--space-1))}

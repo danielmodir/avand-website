@@ -5,6 +5,8 @@
    photos, reminder and done / not-done state. Editing one opens the
    normal task popup. Subtasks never repeat on their own and never have
    subtasks of their own (one level, same rule as the MySQL schema). */
+function taskPushpinIcon(){ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16 3 21 8l-2 2-2-1-4 4 1 4-2 2-3-4-5 5-1-1 5-5-4-3 2-2 4 1 4-4-1-2z"/></svg>'; }
+
 function subTitle(s){ return s.title ?? s.text ?? ''; }
 
 function newSubtask(parent, title){
@@ -135,14 +137,14 @@ function taskRow(task, key){
   const sel = isSelected('task', task.id);
   return `<div class="swipe-wrap task-wrap ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
-    <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" data-select-type="task" data-select-id="${task.id}">
+    <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
       ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" data-item-title="${escapeAttr(task.title)}" aria-label="${escapeAttr(checkboxLabel(task.title, done, skipped))}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
       <div class="task-title-wrap" data-action="view-item" data-type="task" data-id="${task.id}">
         <p class="item-title">${escapeHtml(task.title)}</p>
         ${task.startTime ? `<span class="item-time" dir="ltr">${itemTimeLabel(task)}</span>` : ''}
         ${groupRowBadge(task, key)}
       </div>
-      ${task.groupId ? '' : `<button class="star-mini ${task.pinned?'active':''}" data-action="toggle-pin" data-id="${task.id}" aria-label="${task.pinned?t('unpinBtn'):t('pinBtn')}">${ICONS.star}</button>`}
+      ${task.pinned && !task.groupId ? `<span class="task-pin" role="img" aria-label="${escapeAttr(t('taskPinned'))}">${taskPushpinIcon()}</span>` : ''}
       ${subs.length ? `<button type="button" class="subtask-toggle ${open?'open':''}" data-action="toggle-subtasks" data-id="${task.id}" aria-expanded="${open}">${subs.length} ${t('subtasksLabel')} ${ICONS.chevronDown}</button>` : ''}
     </div>
   </div>
@@ -497,6 +499,7 @@ function showRowContextMenu(el, point){
     : `
     ${owner?.groupProgress ? `<button type="button" role="menuitem" data-ctx="view">${t('groupProgress')}</button>` : `<button type="button" role="menuitem" data-ctx="done">${ICONS.check}${t('qsDone')}</button>
     <button type="button" role="menuitem" data-ctx="undone">${ICONS.close}${t('qsUndone')}</button>`}
+    ${type === 'task' && owner && !owner.groupId ? `<button type="button" role="menuitem" data-ctx="pin">${taskPushpinIcon()}${t(owner.pinned?'unpinBtn':'pinBtn')}</button>` : ''}
     ${type === 'habit' && habitTracker(owner) ? `<button type="button" role="menuitem" data-ctx="reset">${ICONS.repeatIcon}${t('trackerReset')}</button>` : ''}
     ${editable ? `<button type="button" role="menuitem" data-ctx="edit">${ICONS.pencilIcon}${t('editBtn')}</button>
     <button type="button" role="menuitem" data-ctx="delete" class="danger">${ICONS.trash}${t('deleteBtn')}</button>` : ''}
@@ -525,11 +528,20 @@ function showRowContextMenu(el, point){
   menu.querySelector('button')?.focus({ preventScroll: true });
 }
 
+function toggleTaskPin(id){
+  const task = state.tasks.find(item => item.id === id);
+  if(!task || task.groupId) return;
+  task.pinned = !task.pinned;
+  cloudSync(() => Cloud.saveTask(task));
+  render();
+}
+
 function runItemMenuAction(el, action){
   const type = el.dataset.selectType, id = el.dataset.selectId;
   const cb = el.querySelector('.checkbox[data-action]');
   clearSelection();
-  if(action === 'view') openItemDetails('task', id, el);
+  if(action === 'pin' && type === 'task') toggleTaskPin(id);
+  else if(action === 'view') openItemDetails('task', id, el);
   else if(action === 'done' && cb) applyQuicksetState(cb, true);
   else if(action === 'undone' && cb) applyQuicksetState(cb, false, true);
   else if(action === 'reset' && cb) habitTrackerReset(id, cb.dataset.date); // counter / timer back to zero (js/core/trackers.js)
@@ -683,6 +695,11 @@ function attachItemSelection(){
     // timer above already handled.
     if(Date.now() - lastLongPress < 800) return;
     selectItem(el, { x: e.clientX, y: e.clientY });
+  });
+  root.addEventListener('keydown', e => {
+    if(e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return;
+    const el = selectableFrom(e.target);
+    if(el){ e.preventDefault(); selectItem(el, null); }
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') clearSelection(); });
   document.addEventListener('scroll', clearSelection, true);

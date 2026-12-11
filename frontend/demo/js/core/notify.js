@@ -299,6 +299,7 @@ async function reminderTick(){
    had to be opened): that day, and the item's details. */
 function openReminderTarget(d){
   if(!d) return;
+  if(d.kind==='dashboard'){if(typeof DashboardData!=='undefined')DashboardData.open(d.id);return;}
   if(d.kind === 'finance-debt' || d.kind === 'finance'){
     const index = deskKeys().indexOf('financeDesktop');
     if(index >= 0){ state.activeDesktopIndex = index; state.menuPanelOpen = false; render(); }

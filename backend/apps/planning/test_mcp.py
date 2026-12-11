@@ -61,6 +61,17 @@ class McpTests(ApiTestCase):
         self.assertEqual(names, ["get_day", "list_items", "add_task", "add_habit", "add_event", "update_item", "set_status", "delete_item"])
         self.assertEqual(self.rpc("tools/call", {"name": "nope"}).json()["error"]["code"], -32602)
 
+    def test_ten_subtasks_and_rejection_before_parent_creation(self):
+        titles = [f"Step {n}" for n in range(10)]
+        added, error = self.tool("add_task", title="Ten steps", date="2026-12-11", subtasks=titles)
+        self.assertFalse(error, added)
+        self.assertEqual([row["title"] for row in added["added"]["subtasks"]], titles)
+        from apps.planning.models import Task
+        count = Task.objects.count()
+        rejected, error = self.tool("add_task", title="Eleven steps", date="2026-12-11", subtasks=titles + ["Extra"])
+        self.assertTrue(error, rejected)
+        self.assertEqual(Task.objects.count(), count)
+
     def test_tasks(self):
         added, err = self.tool("add_task", title="Buy bread", date="2026-10-26", start_time="09:00", subtasks=["Milk", "Eggs"], category="Home")
         self.assertFalse(err, added)

@@ -39,6 +39,16 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
   preference validators and both API adapters preserve owner-scoped offline edits
   and merge independent layouts. Audit, data decisions and Persian report:
   `docs/main-dashboard/README.md` and `docs/main-dashboard/REPORT.fa.md`.
+  Finance and habit widgets reuse their source capsule classes/renderers. Native
+  Android W01–W11 launcher providers consume the same privacy-filtered adapter
+  snapshots through `js/core/android.js` and `Widgets.kt`; midnight expires stale
+  snapshots until the app refreshes. The original four launcher providers remain.
+
+- Occasion additions: `deploy/occasion-cultural-additions.json` is the sourced
+  authoring input for `deploy/expand-occasions.py`; generated local frontend and
+  Django fallback datasets contain 803 rules and 797 description keys. Calendar
+  and Occasions Settings share category controls; search uses localized aliases,
+  workspace labels and actual record navigation through `js/core/search.js`.
 
 - Web app core (frontend/demo/js/core/): state.js (app state), render.js,
   events.js, i18n.js (all strings), dates.js / calendars.js (Jalali, Hijri,
@@ -88,20 +98,26 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-11.7.
+- Workspace CSS: 2026-12-11.8.
 
-- Workspace and menu scripts: 2026-12-11.7.
+- Workspace and menu scripts: 2026-12-11.8.
 
-- Demo asset version: 2026-12-11.7 for demo assets and HTML partials.
+- Demo asset version: 2026-12-11.8 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v38
 - Django latest migrations: core 0012, planning 0013, social 0008,
   notifications 0003, calendar_data 0003, period 0001, finance 0010 (ledger report integration pending),
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
-- Android source: 1.5.0 (versionCode 8; APK not built or published)
+- Android source: 1.6.0 (versionCode 9; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-11 — Complete the combined selected-element requests, assets 2026-12-11.8. Occasion reminder/countdown/star actions stay on one horizontally scrollable row; star is icon-only, with accessible labels and reduced-motion-safe feedback. Personal task stars become gray pushpin status icons; long press, right-click or keyboard context menu offers Pin/Unpin. Subtasks support ten entries with scrolling after three rows in editor and task details; PHP/Django ordinary and MCP writes enforce the same limit without truncating saved rows.
+
+- 2026-12-11 — Compact Profile heading/action spacing, remove visible Hide tags, and reuse the real Habit/Finance/debt capsules in Profile widgets, including scoped animated disclosures and the shared money-visibility eye. Guard detached/zero-width pager callbacks against NaN selection on Profile rerenders. Rich isolated sample mode supplies all eleven widget types, Period, tasks/subtasks, habits/history, events, accounts/entries, friends/groups and shared activities without touching normal storage. Shared-habit projections now supply daily recurrence/goal fields for live reporting. Android exposes eleven matching launcher widget types (fifteen providers including legacy widgets), with owner/lock/privacy gates, midnight expiry, deep links and safe refresh. Built dist/toojibee-1.6.0-debug.apk locally, SHA-256 5230a17683920b2b5ad61ef82901e8e91491219e516f06e68e0bd07f1d0ae5ac; all 36 embedded hashes and final web version verified. No APK installation or primary-host deployment.
+
+- 2026-12-11 — Add eighteen sourced international/traditional Iranian occasion rules (803 total; 797 descriptions), English aliases and shared Iranian/International/Ancient/Religious switches in Calendar and Occasions Settings. Traditional name-day dates are explicitly qualified, and foreign cultural days are not Iranian public holidays. Move day sharing to a caption-colored icon left of the Occasions desk title. Search all workspaces, including shared activity, normalize digits, show type/source on the left and navigate to the actual record; preserve privacy gates and exclude pending deletes. Category preferences round-trip in PHP/Django; no schema migration. Validation for this combined release: 194 Node tests, 26 Django tests, Chromium at 360/1280px in fa/en and light/dark, real touch long press, ten-subtask save/scroll, keyboard controls, capsule disclosure/eye, search navigation, PNG share download, sample reload idempotence; no JS errors or external runtime requests. Native compile/package passed. PHP runtime and real launcher/device testing remain unavailable; PHP harness included but not executed. Publish GitHub Pages test only, per owner instruction.
 
 - 2026-12-11 — Widget directional move controls show only arrows with transparent backgrounds and no borders, preserving accessible direction names and saved layout movement. Task/Habit/Event form options now use native pill buttons with visible localized Date/Repeat/Reminder/Counter and timer text and decorative icons. Pills wrap on narrow screens, retain configured-state accent and keyboard focus; subtask repeat exclusion unchanged. Assets 2026-12-11.7. Twenty-five focused habit/profile tests pass. Browser verifies all 24 form/language/theme/360-1280px combinations, calendar keyboard activation, repeat/reminder/tracker navigation, all three record saves, pill geometry/no overflow, arrow move/save and no JS errors/external requests. Frontend only.
 

@@ -16,6 +16,7 @@ const DEFAULT_PREFS = {
   habitDeskView: 'daily', periodDeskEnabled:true,
   occasionsEnabled: true, occasionsJalali: true, occasionsHijri: true, occasionsGregorian: true,
   occasionsHolidaysOnly: false, occasionsMarkHolidays: true, occasionsShowEvents: true,
+  occasionsIranian:true, occasionsInternational:true, occasionsAncient:true, occasionsReligious:true,
   notifyOverdue: true, // one reminder when a task turns "not done" (js/core/notify.js)
   groupsEnabled: true, // the Group planning desk (components/groups)
   ongoingNotification: true, // Android app: the always-there date notification (Widgets.kt)

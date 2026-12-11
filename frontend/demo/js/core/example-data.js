@@ -3,7 +3,7 @@ async function seedExampleData(){
  if(!window.TOOJIBEE_EXAMPLES||!REAL_LOGIN_DISABLED)return;
  const fa=lang()==='fa',text=(a,b)=>fa?a:b,day=n=>dateKey(addDays(today,n));
  const badge=document.createElement('a');badge.className='example-mode-badge';badge.href=location.pathname;badge.textContent=text('دموی نمونه · بازگشت به داده‌های خودم','Sample demo · Back to my data');document.getElementById('device').appendChild(badge);
- if(localStorage.getItem('examples-ready-v1')){seedExampleSplits();return;}
+ if(localStorage.getItem('examples-ready-v1')){seedExampleSplits();await seedRichExamples();return;}
  state.profile={...state.profile,name:text('کاربر نمونه','Example user'),username:'example.demo',gender:'female',dob:'2000-01-15'};
  const base={category:'',description:text('نمونهٔ قابل ویرایش','Editable example'),photos:[],pinned:false,done:false,skipped:false,subtasks:[],timeMode:'single',date:day(0),endDate:null,recurrence:{mode:null,interval:1,weekdays:[]},notification:{type:null}};
  const taskTitles=[text('آماده‌کردن ارائه','Prepare a presentation'),text('خرید هفتگی','Weekly shopping'),text('مطالعهٔ فصل جدید','Read a new chapter')];
@@ -28,7 +28,7 @@ async function seedExampleData(){
   if(!FinanceDesk.searchEntries().some(r=>r.title===expense))await FinanceDesk.post('expense',String(50000*(i+1)),account.id,null,expense);
   for(const kind of ['debt','receivable']){const title=text((kind==='debt'?'بدهی':'طلب')+' نمونه '+(i+1),kind+' example '+(i+1));if(!FinanceDesk.searchEntries().some(r=>r.title===title))await FinanceDesk.createDebt(kind,state.connections[i].username,title,String(200000*(i+1)),day(i+3),false);}
  }
- localStorage.setItem('examples-ready-v1','1');seedExampleSplits();if(typeof endQuickStart==='function')endQuickStart();saveLocalData();render();
+ localStorage.setItem('examples-ready-v1','1');seedExampleSplits();await seedRichExamples();if(typeof endQuickStart==='function')endQuickStart();saveLocalData();render();
 }
 function seedExampleSplits(){
  if(!window.TOOJIBEE_EXAMPLES||!REAL_LOGIN_DISABLED||localStorage.getItem('example-splits-ready-v1'))return;
@@ -46,4 +46,24 @@ function seedExampleSplits(){
   localStorage.setItem(peerKey,JSON.stringify(peerRows));
  });
  localStorage.setItem(key,JSON.stringify(rows));localStorage.setItem('example-splits-ready-v1','1');FriendActivity.refresh();
+}
+
+async function seedRichExamples(){
+ if(!window.TOOJIBEE_EXAMPLES||!REAL_LOGIN_DISABLED||localStorage.getItem('examples-rich-v2'))return;
+ const fa=lang()==='fa',text=(a,b)=>fa?a:b,day=n=>dateKey(addDays(today,n));
+ state.profile.gender='female';state.period={...state.period,enabled:true,step:'done',discreet:false};state.settings.prefs.periodDeskEnabled=true;state.settings.notifications=false;
+ state.settings.prefs.mainDashboard=DashboardModel.defaults(DashboardModel.registry.map(w=>w.type));
+ state.settings.prefs.mainDashboard.widgets.forEach(w=>{if(['W09','W10','W11'].includes(w.type))w.settings.hidden=false;});
+ const first=state.tasks.find(t=>t.id==='sample-task-0');
+ if(first){first.done=true;for(let i=2;i<4;i++)if(!first.subtasks.some(s=>s.id==='sample-sub-'+(i+1)))first.subtasks.push({id:'sample-sub-'+(i+1),title:text('ریزکار نمونه '+(i+1),'Example subtask '+(i+1)),done:false});}
+ for(let i=0;i<2;i++)if(!state.events.some(e=>e.id==='sample-event-today-'+i))state.events.push({id:'sample-event-today-'+i,title:text(i?'دیدار دوستان':'گفت‌وگوی کاری',i?'Meet friends':'Work catch-up'),description:text('نمونهٔ قابل ویرایش','Editable example'),date:day(0),timeMode:'single',startTime:i?'18:00':'14:00',endTime:'',recurrence:{mode:null},notification:{type:null},showInPlanning:true,showInOccasions:true});
+ for(const kind of ['message','task','habit','event'])for(let i=0;i<2;i++){
+  const clientId='sample-shared-'+kind+'-'+i;
+  if(!FriendActivity.list().some(r=>r.clientId===clientId))await FriendActivity.create({clientId,kind,friendId:state.connections[i].id,friendName:state.connections[i].username,title:text(({message:'پیام',task:'کار',habit:'عادت',event:'رویداد'})[kind]+' مشترک نمونه '+(i+1),'Shared '+kind+' example '+(i+1)),date:kind==='message'?'':day(0)});
+ }
+ if(!OCCASIONS_DATA)await loadOccasionsFromFiles();
+ const picked=[];for(let i=0;i<=7&&picked.length<3;i++)for(const item of visibleOccasionsForDate(addDays(today,i))||[]){if(picked.length<3&&!picked.some(p=>p.key===item.key))picked.push(item);}
+ const stars=state.settings.prefs.occasionStars={...(state.settings.prefs.occasionStars||{})},counts=state.settings.prefs.occasionCountdowns={...(state.settings.prefs.occasionCountdowns||{})};
+ picked.forEach((item,i)=>{stars[item.key]={title:item.event_name,starredAt:new Date(Date.now()-i*1000).toISOString()};counts[item.key]=item.event_name;});
+ localStorage.setItem('examples-rich-v2','1');saveLocalData();render();
 }
