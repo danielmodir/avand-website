@@ -788,7 +788,15 @@ const FinanceDesk = (function () {
   }
   function renderDebtCapsules(){
     const rows=visibleDeskDebts();
-    return `<div class="finance-debt-capsules">${['debt','receivable'].map(kind=>`<div class="finance-debt-capsule"><span>${t('financeEntry'+kind)}</span><strong dir="auto">${displayMoney(rows.filter(r=>r.kind===kind).reduce((sum,r)=>sum+Number(r.remaining_toman),0))}</strong></div>`).join('')}</div>`;
+    return `<div class="finance-debt-capsules">${['debt','receivable'].map(kind=>{
+      const people=new Map();
+      rows.filter(r=>r.kind===kind&&Number(r.remaining_toman)>0).forEach(r=>{
+        const name=String(r.person||r.subject||t('financeDebtPerson')).trim();
+        people.set(name,(people.get(name)||0)+Number(r.remaining_toman));
+      });
+      const total=[...people.values()].reduce((sum,n)=>sum+n,0);
+      return `<details class="finance-debt-capsule"><summary><span class="finance-debt-label">${t('financeEntry'+kind)}</span><strong dir="auto">${displayMoney(total)}</strong><svg class="finance-debt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="finance-debt-people">${people.size?`<ul>${[...people].map(([name,value])=>`<li><span>${escapeHtml(name)}</span><b dir="auto">${displayMoney(value)}</b></li>`).join('')}</ul>`:`<p class="finance-hint">${t('financeNoDebts')}</p>`}</div></details>`;
+    }).join('')}</div>`;
   }
   function renderDeskLedger(){
     const debts=new Set(visibleDeskDebts().map(r=>r.client_id));

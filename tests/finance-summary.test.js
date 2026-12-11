@@ -119,3 +119,12 @@ test('desk capsules total remaining approved debts, ledger distinguishes all fou
  assert.ok(html.indexOf('<b>Salary</b>')<html.indexOf('<b>Shop</b>'));
  desk.toggleAmounts();html=desk.renderDesk();assert.doesNotMatch(html,/200 financeToman|300 financeToman|400 financeToman/);
 });
+
+test('debt disclosures group outstanding amounts per person and exclude settled or pending entries',async()=>{
+ const {desk,wallet}=await fixture();
+ wallet.debts=[{client_id:'a',kind:'debt',person:'Ali',remaining_toman:100},{client_id:'b',kind:'debt',person:'Ali',remaining_toman:50},{client_id:'c',kind:'receivable',person:'Sara',remaining_toman:200},{client_id:'d',kind:'debt',person:'Settled',remaining_toman:0},{client_id:'e',kind:'debt',person:'Pending',remaining_toman:900,pending_approval:true}];
+ const html=desk.renderDesk(),capsules=html.slice(html.indexOf('<div class="finance-debt-capsules">'),html.indexOf('<div class="planning-actions finance-entry-actions">'));
+ assert.equal((capsules.match(/<details class="finance-debt-capsule">/g)||[]).length,2);
+ assert.equal((capsules.match(/<span>Ali<\/span>/g)||[]).length,1);assert.match(capsules,/150 financeToman/);assert.match(capsules,/Sara/);assert.doesNotMatch(capsules,/Settled|Pending/);
+ desk.toggleAmounts();const masked=desk.renderDesk();assert.match(masked,/\*\*\*\* financeToman/);assert.doesNotMatch(masked,/150 financeToman|200 financeToman/);
+});

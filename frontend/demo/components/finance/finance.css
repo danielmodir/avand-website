@@ -112,3 +112,20 @@
   padding-inline:var(--space-1);max-width:calc(100% - 2 * var(--space-5));
   background:linear-gradient(to bottom,var(--surface-solid) 0 7px,var(--bg-soft) 7px 100%);
 }
+
+.finance-debt-capsule{display:block;min-height:calc(var(--desk-summary-height) - var(--space-2));padding:0 var(--space-3);border-width:1px;align-self:start;}
+.finance-debt-capsule>summary{display:flex;align-items:center;gap:var(--space-2);min-height:calc(var(--desk-summary-height) - var(--space-2) - 2px);list-style:none;cursor:pointer;}
+.finance-debt-capsule>summary::-webkit-details-marker{display:none;}
+.finance-debt-capsule>summary::marker{content:'';}
+.finance-debt-label{position:absolute;top:-9px;right:var(--space-6);max-width:calc(100% - 2 * var(--space-6));padding:0 var(--space-1);font-size:11px;font-weight:500;line-height:18px;color:var(--text-muted);background:linear-gradient(to bottom,var(--surface-solid) 0 8px,var(--bg-soft) 8px 100%);}
+.finance-debt-chevron{width:20px;height:20px;flex:0 0 auto;margin-inline-start:auto;transition:transform .25s ease;}
+.finance-debt-capsule[open] .finance-debt-chevron{transform:rotate(180deg);}
+.finance-debt-capsule>summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:var(--radius-full);}
+.finance-debt-people{padding-bottom:var(--space-3);}
+.finance-debt-people ul{list-style:none;padding:0;margin:0;}
+.finance-debt-people li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-1);padding-block:var(--space-2);border-top:1px solid var(--border);font-size:12px;overflow-wrap:anywhere;}
+.finance-debt-people li>span{min-width:0;}
+.finance-debt-people li>b{font-weight:600;}
+.finance-debt-capsule[open] .finance-debt-people{animation:finance-debt-reveal .25s ease both;}
+@keyframes finance-debt-reveal{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+@media(prefers-reduced-motion:reduce){.finance-debt-chevron{transition:none;}.finance-debt-capsule[open] .finance-debt-people{animation:none;}}
