@@ -349,6 +349,9 @@ class UserSettings(models.Model):
         "occasions_hijri": True,            # religious (lunar) occasions
         "occasions_gregorian": True,        # international days
         "occasions_iranian": True,
+        "form_option_hints": True,
+        "haptics_enabled": True,
+        "period_calendar_mode": "desk",
         "occasions_international": True,
         "occasions_ancient": True,
         "occasions_religious": True,

@@ -313,6 +313,23 @@ class MainActivity : Activity() {
     private inner class Bridge {
         private val ok get() = AppWeb.trustedPage
 
+        @JavascriptInterface fun haptic(ms: Int) {
+            if (!ok) return
+            ui.post {
+                if (!ok || isFinishing || !web.hasWindowFocus()) return@post
+                if (android.provider.Settings.System.getInt(contentResolver, android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return@post
+                try {
+                    val vibrator = getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
+                    if (vibrator.hasVibrator()) {
+                        val duration = ms.coerceIn(1, 200).toLong()
+                        if (android.os.Build.VERSION.SDK_INT >= 26) vibrator.vibrate(android.os.VibrationEffect.createOneShot(duration, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                        else @Suppress("DEPRECATION") vibrator.vibrate(duration)
+                    }
+                } catch (_: Exception) { }
+            }
+        }
+
+
         @JavascriptInterface fun financeSeal(uid: String?, plain: String?): String =
             if (ok) FinanceCrypto.seal(uid, plain) else ""
 

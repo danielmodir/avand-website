@@ -76,7 +76,7 @@ function resetFormDraft(type, existing){
   };
   popupPresetGroup = null;
   formPhotos = existing ? [...(existing.photos||[])] : [];
-  formSubtasks = existing ? (existing.subtasks || []).map(s => ({...s})) : [];
+  formSubtasks = existing ? (existing[state.popupType==='habit'?'subhabits':'subtasks'] || []).map(s => ({...s,completedDates:[...(s.completedDates||[])]})) : [];
   formWeekdays = new Set(existing ? (existing.recurrence?.weekdays||[]) : []);
 }
 
@@ -107,7 +107,7 @@ function openPopup(type, originEl, existing){
       <span class="popup-topbar-title">${existing ? typeLabel(type) : t('new' + type[0].toUpperCase() + type.slice(1))}</span>
       <button type="button" class="popup-close" data-action="close-popup" aria-label="${t('closeBtn')}">${ICONS.close}</button>
     </div>
-    <div class="popup-body"></div>
+    <div class="popup-body" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}"></div>
     <div class="pop-submit-bar"><button class="pop-submit" id="popup-submit" data-action="submit-popup">${existing?t('saveChanges'):t('add')}</button></div>
   `;
   render();
@@ -213,33 +213,39 @@ function popupIconRow(type){
   if(type === 'habit'){
     icons.push({ key:'tracker', icon:formDraft.tracker?.kind === 'timer' ? ICONS.timerIcon : ICONS.counterIcon, set:!!formDraft.tracker, label:t('trackerTools') });
   }
-  return `<div class="popup-icon-row">${icons.map(i => `<button type="button" class="popup-icon-btn ${i.set?'set':''} ${i.disabled?'disabled':''}" data-action="${i.disabled?'notification-coming-soon':'open-subview'}" data-sub="${i.key}" title="${escapeAttr(i.label)}">${i.icon.replace('<svg ','<svg aria-hidden="true" ')}<span>${escapeHtml(i.label)}</span></button>`).join('')}</div>`;
+  const showHints = state.settings.prefs.formOptionHints !== false;
+  const hints = { calendar:'formDateHint', repeat:'formRepeatHint', notification:'formReminderHint', tracker:'formTrackerHint' };
+  return `<div class="popup-icon-row">${icons.map(i => `<button type="button" class="popup-icon-btn ${i.set?'set':''} ${i.disabled?'disabled':''}" data-action="${i.disabled?'notification-coming-soon':'open-subview'}" data-sub="${i.key}" title="${escapeAttr(i.label)}">${i.icon.replace('<svg ','<svg aria-hidden="true" ')}<span class="popup-option-copy"><span class="popup-option-title">${escapeHtml(i.label)}</span>${showHints ? `<span class="popup-option-hint">${escapeHtml(t(hints[i.key]))}</span>` : ''}</span></button>`).join('')}</div>`;
 }
 
 function descriptionBlock(withPhotos = true){
   return `
     <div class="field desc-wrap">
       <textarea id="f-description" placeholder="${t('description')}">${escapeHtml(formDraft.description||'')}</textarea>
-      ${withPhotos ? `<div class="desc-clip-btn ${formPhotos.length?'has-files':''}" id="desc-clip-btn">${ICONS.paperclip}</div>
+      ${withPhotos ? `<button type="button" class="desc-clip-btn ${formPhotos.length?'has-files':''}" id="desc-clip-btn" aria-label="${escapeAttr(t('formAttachPhoto'))}">${ICONS.paperclip}</button>
       <input type="file" id="f-photo-input" accept="image/*" multiple style="display:none;">` : ''}
     </div>
-    ${withPhotos && formPhotos.length ? `<div class="photo-add-row" style="margin-top:8px;">${formPhotos.map((p,i) => `<div class="photo-thumb"><img src="${p}"><button type="button" class="rm" data-rmphoto="${i}">×</button></div>`).join('')}</div>` : ''}
+    ${withPhotos && formPhotos.length ? `<div class="photo-add-row" style="margin-top:8px;">${formPhotos.map((p,i) => `<div class="photo-thumb"><img src="${p}"><button type="button" class="rm" data-rmphoto="${i}" aria-label="${escapeAttr(t('removePhoto'))}">×</button></div>`).join('')}</div>` : ''}
   `;
 }
 
 function subtasksBlock(){
   return `
     <div class="field">
-      <div class="subtasks-list" id="subtasks-list">${subtasksListHtml()}</div>
-      ${formSubtasks.length < 10 ? `<button type="button" class="add-ghost-btn${formSubtasks.length > 0 ? ' plus-only' : ''}" id="add-subtask-btn">${formSubtasks.length === 0 ? t('addSubtask') : '+'}</button>` : ''}
+      <div class="subtasks-list" id="subtasks-list" role="group" aria-label="${escapeAttr(t('subtasksLabel'))}" tabindex="0">${subtasksListHtml()}</div>
+      ${formSubtasks.length < 10 ? `<button type="button" class="add-ghost-btn${formSubtasks.length > 0 ? ' plus-only' : ''}" id="add-subtask-btn">${formSubtasks.length === 0 ? t(state.popupType==='habit'?'addSubhabit':'addSubtask') : '+'}</button>` : ''}
     </div>`;
 }
 
 function subtasksListHtml(){
-  return formSubtasks.map((s,i) => `<div class="subtask-edit-row">
-    <input type="text" value="${escapeAttr(subTitle(s))}" data-subidx="${i}" placeholder="${t('subtaskTitle')}">
-    <button type="button" class="remove-x" data-rmsubtask="${i}">×</button>
-  </div>`).join('');
+  return formSubtasks.map((s,i) => subtaskEditRowHtml(s,i)).join('');
+}
+
+function subtaskEditRowHtml(s,i){
+  return `<div class="subtask-edit-row">
+    <input type="text" value="${escapeAttr(subTitle(s))}" data-subidx="${i}" aria-label="${escapeAttr(t(state.popupType==='habit'?'subhabitTitle':'subtaskTitle'))}" placeholder="${t(state.popupType==='habit'?'subhabitTitle':'subtaskTitle')}">
+    <button type="button" class="remove-x" data-rmsubtask="${i}" aria-label="${escapeAttr(t('removePhoto'))}">×</button>
+  </div>`;
 }
 
 function formBody(type){
@@ -320,7 +326,7 @@ function renderPopupSubView(){
   else if(sub === 'timer'){ title = t('trackerTimer'); content = timerSubviewHtml(); }
   return `
     <div class="popup-subview-header">
-      <div class="popup-back" data-action="${sub === 'counter' || sub === 'timer' ? 'open-subview' : 'close-subview'}" data-sub="tracker">${ICONS.arrowBack}</div>
+      <button type="button" aria-label="${escapeAttr(t('tourBack'))}" class="popup-back" data-action="${sub === 'counter' || sub === 'timer' ? 'open-subview' : 'close-subview'}" data-sub="tracker">${ICONS.arrowBack}</button>
       <div class="popup-subview-title">${title}</div>
     </div>
     ${content}
@@ -579,8 +585,8 @@ function renderPopupBody(){
     return;
   }
   body.innerHTML = `
-    <div class="float-field"><input type="text" id="f-title" placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label>${t('titleLabel')}</label></div>
-    ${state.popupType === 'task' && !state.editingParentId ? subtasksBlock() : ''}
+    <div class="float-field"><input type="text" id="f-title" placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label for="f-title">${t('titleLabel')}</label></div>
+    ${((state.popupType === 'task' && !state.editingParentId)||state.popupType === 'habit'&&!formDraft.groupId) ? subtasksBlock() : ''}
     ${formBody(state.popupType)}
     ${state.popupType === 'task' && !state.editingParentId && formDraft.endTime ? `<label class="field-label"><input type="checkbox" id="f-end-alarm" ${formDraft.endAlarm ? 'checked' : ''}> ${t('taskEndAlarm')}</label>` : ''}
     ${state.popupType === 'habit' ? habitGoalFields() : ''}
@@ -662,9 +668,55 @@ function wireMainFormInteractivity(){
     }));
   });
   document.querySelectorAll('[data-rmphoto]').forEach(b => b.addEventListener('click', () => { formPhotos.splice(Number(b.dataset.rmphoto),1); renderPopupBody(); }));
-  document.getElementById('add-subtask-btn')?.addEventListener('click', () => { if(formSubtasks.length>=10) return; formSubtasks.push(newSubtask({ date: formDraft.date }, '')); renderPopupBody(); });
-  document.querySelectorAll('[data-rmsubtask]').forEach(b => b.addEventListener('click', () => { formSubtasks.splice(Number(b.dataset.rmsubtask),1); renderPopupBody(); }));
-  document.querySelectorAll('[data-subidx]').forEach(inp => inp.addEventListener('input', e => { const s = formSubtasks[Number(e.target.dataset.subidx)]; s.title = s.text = e.target.value; }));
+  wireSubtaskEditor();
+}
+
+/* Change only the affected row: existing inputs, selections and outer scroll
+   survive additions/removals, and only the appended row receives animation. */
+function wireSubtaskEditor(){
+  const list = document.getElementById('subtasks-list');
+  const add = document.getElementById('add-subtask-btn');
+  if(!list) return;
+  const paintAdd = () => {
+    if(!add) return;
+    add.hidden = formSubtasks.length >= 10;
+    add.classList.toggle('plus-only', formSubtasks.length > 0);
+    add.textContent = formSubtasks.length ? '+' : t(state.popupType==='habit'?'addSubhabit':'addSubtask');
+    add.setAttribute('aria-label', t(state.popupType==='habit'?'addSubhabit':'addSubtask'));
+  };
+  paintAdd();
+  add?.addEventListener('click', () => {
+    if(formSubtasks.length >= 10) return;
+    const index = formSubtasks.length;
+    formSubtasks.push(newSubtask({ date: formDraft.date }, ''));
+    list.insertAdjacentHTML('beforeend', subtaskEditRowHtml(formSubtasks[index], index));
+    const row = list.lastElementChild;
+    row.classList.add('subtask-enter');
+    row.addEventListener('animationend', () => row.classList.remove('subtask-enter'), { once:true });
+    row.querySelector('input').focus({ preventScroll:true });
+    list.scrollTop = list.scrollHeight;
+    paintAdd();
+  });
+  list.addEventListener('input', e => {
+    if(!e.target.matches('[data-subidx]')) return;
+    const sub = formSubtasks[Number(e.target.dataset.subidx)];
+    if(sub) sub.title = sub.text = e.target.value;
+  });
+  list.addEventListener('click', e => {
+    const button = e.target.closest('[data-rmsubtask]');
+    if(!button) return;
+    const index = Number(button.dataset.rmsubtask);
+    const priorScroll = list.scrollTop;
+    formSubtasks.splice(index, 1);
+    button.closest('.subtask-edit-row').remove();
+    Array.from(list.children).forEach((row,i) => {
+      row.querySelector('input').dataset.subidx = i;
+      row.querySelector('button').dataset.rmsubtask = i;
+    });
+    paintAdd();
+    (list.children[Math.min(index, list.children.length - 1)]?.querySelector('input') || add)?.focus({ preventScroll:true });
+    list.scrollTop = priorScroll;
+  });
 }
 
 function wireSubviewInteractivity(){
@@ -916,6 +968,7 @@ async function submitPopup(){
       endDate: state.editingId ? (findItem('habit', state.editingId).endDate || null) : null, // kept when edited (a template's last day)
       completedDates: state.editingId ? findItem('habit', state.editingId).completedDates : [],
       skippedDates: state.editingId ? (findItem('habit', state.editingId).skippedDates || []) : [],
+      subhabits: formSubtasks.filter(s=>subTitle(s).trim()).map(s=>({id:s.id,title:subTitle(s).trim(),completedDates:s.completedDates||[]})),
       tracker: formDraft.tracker || null,
       goal: {period:selectedGoal.period,target:targetValue},
       challenge: formDraft.groupId && formDraft.challenge ? { days: formDraft.challenge, start: state.editingId ? findItem('habit', state.editingId).startDate : dateKey(state.homeDate || today) } : null,

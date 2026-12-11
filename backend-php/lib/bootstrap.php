@@ -695,6 +695,23 @@ function tj_migrate(PDO $db): void {
         if (!$sqlite) $db->exec('ALTER TABLE tj_finance_debts MODIFY COLUMN subject VARCHAR(2000) NOT NULL');
         $db->exec('INSERT INTO tj_schema (version) VALUES (38)');
     }
+    if ($v < 39) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_installments (
+            id $id, user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL, name VARCHAR(100) NOT NULL,
+            total_toman BIGINT NOT NULL, installment_count INTEGER NOT NULL, first_due_date DATE NOT NULL,
+            archived SMALLINT NOT NULL DEFAULT 0, revision INTEGER NOT NULL DEFAULT 0, UNIQUE(user_id,client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_installment_payments (
+            id $id, plan_id $fk NOT NULL, installment_index INTEGER NOT NULL, account_id $fk NOT NULL,
+            transaction_id $fk NOT NULL UNIQUE, UNIQUE(plan_id,installment_index),
+            FOREIGN KEY (plan_id) REFERENCES tj_finance_installments(id) ON DELETE CASCADE,
+            FOREIGN KEY (account_id) REFERENCES tj_finance_accounts(id) ON DELETE CASCADE,
+            FOREIGN KEY (transaction_id) REFERENCES tj_finance_transactions(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (39)');
+    }
+
 }
 
 /* data/articles/*.md: a front matter block (lang, slug, title, summary,

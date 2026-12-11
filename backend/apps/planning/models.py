@@ -234,6 +234,7 @@ class Habit(UserOwnedSyncModel, Recurrence, Reminder):
     sort_order = models.IntegerField(default=0)
     # Counter or timer (the app's habit form): {"kind": "counter", "target": N | null}
     # or {"kind": "timer", "mode": "up" | "down", "minutes": N}; null = a plain tick.
+    subhabits = models.JSONField(default=list, blank=True)
     tracker = models.JSONField(null=True, blank=True)
     # Period target for the existing daily logs; null means the legacy daily check.
     goal = models.JSONField(null=True, blank=True)

@@ -361,7 +361,7 @@
       return {
         id: row.id, title: row.title, description: row.description || '', startDate: row.start_date, endDate: row.end_date || null,
         recurrence: recurrenceFromApi(row), notification: reminderFromApi(row),
-        tracker: row.tracker || null, goal: row.goal || null, progress: progress[row.id] || {},
+        subhabits: row.subhabits || [], tracker: row.tracker || null, goal: row.goal || null, progress: progress[row.id] || {},
         completedDates: own.filter(function (l) { return l.status === 'done'; }).map(function (l) { return l.log_date; }),
         skippedDates: own.filter(function (l) { return l.status === 'skipped'; }).map(function (l) { return l.log_date; }),
       };
@@ -540,7 +540,7 @@
 
   function saveHabit(habit) {
     return enqueue('habit:' + habit.id, async function () {
-      await putVersioned('habits', habit.id, Object.assign({ title: habit.title, description: habit.description || '', start_date: habit.startDate, end_date: habit.endDate || null, tracker: habit.tracker || null, goal: habit.goal || null },
+      await putVersioned('habits', habit.id, Object.assign({ title: habit.title, description: habit.description || '', start_date: habit.startDate, end_date: habit.endDate || null, subhabits: habit.subhabits || [], tracker: habit.tracker || null, goal: habit.goal || null },
         recurrenceToApi(habit.recurrence, false), reminderToApi(habit.notification)));
       var values = habit.progress || {};
       var want = {};
@@ -892,6 +892,10 @@
     financeBudgets: function () { return request('GET', '/finance/budgets'); },
     financeCreateBudget: function (body) { return request('POST', '/finance/budgets', body); },
     financeRecurrences: function () { return request('GET', '/finance/recurrences'); },
+    financeInstallments: function () { return request('GET', '/finance/installments'); },
+    financeCreateInstallment: function (body) { return request('POST', '/finance/installments', body); },
+    financeUpdateInstallment: function (body) { return request('POST', '/finance/installments/update', body); },
+    financePayInstallment: function (body) { return request('POST', '/finance/installments/pay', body); },
     financeCreateRecurrence: function (body) { return request('POST', '/finance/recurrences', body); },
     financePauseRecurrence: function (body) { return request('POST', '/finance/recurrences/pause', body); },
     financeConfirmRecurrence: function (body) { return request('POST', '/finance/recurrences/confirm', body); },

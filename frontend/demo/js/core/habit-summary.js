@@ -21,7 +21,7 @@ function habitSummaryDay(d, todayKey){
   const future = key > todayKey;
   const done = future ? 0 : habits.filter(h => (h.completedDates || []).includes(key)).length;
   return {key, date:d, required:habits.length, done, future,
-    percent:!future && habits.length ? Math.round(done / habits.length * 100) : null};
+    percent:!future && habits.length ? Math.round(habits.reduce((sum,h)=>sum+(typeof habitProgressFraction==='function'?habitProgressFraction(h,key):Number((h.completedDates||[]).includes(key))),0) / habits.length * 100) : null};
 }
 
 function habitSummaryStreak(h, asOf){

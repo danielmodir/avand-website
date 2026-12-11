@@ -104,9 +104,11 @@ def post_transaction(user_id, kind, amount_toman, account_id, request_id, *, des
 
 
 def purge_user(user_id):
-    from .models import SavingsGoal, SavingsMovement, Recurrence, RecurrenceOccurrence
+    from .models import SavingsGoal, SavingsMovement, Recurrence, RecurrenceOccurrence, InstallmentPlan, InstallmentPayment
 
     with transaction.atomic(using=DB):
+        InstallmentPayment.objects.using(DB).filter(user_id=user_id).delete()
+        InstallmentPlan.objects.using(DB).filter(user_id=user_id).delete()
         RecurrenceOccurrence.objects.using(DB).filter(user_id=user_id).delete()
         Recurrence.objects.using(DB).filter(user_id=user_id).delete()
         SavingsMovement.objects.using(DB).filter(user_id=user_id).delete()

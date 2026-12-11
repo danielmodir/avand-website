@@ -71,7 +71,8 @@ function periodPhaseClass(day, col){
 }
 
 function syncPeriodDeskOnCalendar(activeKey){
-  document.getElementById('device')?.classList.toggle('period-desk-active', activeKey === 'periodDesktop');
+  const mode=state.settings.prefs?.periodCalendarMode||'desk';
+  document.getElementById('device')?.classList.toggle('period-desk-active', !state.period.discreet && mode!=='off' && (mode==='always'||activeKey==='periodDesktop'));
 }
 
 const rangeDotHtml =cls => cls.includes('rng-mark') ? '<span class="rng-dot" aria-hidden="true"></span>' : '';

@@ -1,3 +1,4 @@
+from .installments import InstallmentsView, InstallmentUpdateView, InstallmentPayView
 from django.urls import path
 
 from . import debts, views
@@ -5,6 +6,9 @@ from .savings import SavingsMovementsView, SavingsView
 from .recurrences import RecurrenceConfirmView, RecurrencePauseView, RecurrencesView
 
 urlpatterns = [
+    path("finance/installments", InstallmentsView.as_view()),
+    path("finance/installments/update", InstallmentUpdateView.as_view()),
+    path("finance/installments/pay", InstallmentPayView.as_view()),
     path("finance/state", views.FinanceStateView.as_view()),
     path("finance/accounts", views.AccountsView.as_view()),
     path("finance/accounts/<int:account_id>", views.AccountDetailView.as_view()),

@@ -173,9 +173,9 @@ function habitRow(h, date){
     <div class="swipe-delete-bg">${ICONS.trash}</div>
     <div class="item-card ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" data-select-type="habit" data-select-id="${h.id}">
       <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
-      <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${escapeHtml(h.title)}${groupRowBadge(h, key)}</p>
-      ${trackerHtml(h, key)}
-    </div>
+      <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</p>
+      ${(h.subhabits||[]).length?'':trackerHtml(h, key)}
+    </div>${subhabitsHtml(h,key)}
   </div>`;
 }
 
@@ -373,6 +373,20 @@ function renderItemSections(tasks, habits, events, date){
    Parent and subtasks stay consistent both ways: checking a parent
    checks all of its subtasks, and a parent is done exactly when every
    subtask is done. */
+function captureCompletionState(kind,item,day){
+  const personal=itemsForDate(parseDateKey(day)).habits.filter(h=>!h.groupId&&!h.friendActivity);
+  return {kind,id:item?.id,day,done:kind==='task'?taskStatusOn(item,day)==='done':false,
+    all:personal.length>0&&personal.every(h=>(h.completedDates||[]).includes(day))};
+}
+function completionHaptic(before,after){
+  if(!before||!after||after.day>dateKey(today))return;
+  if(after.kind==='task'&&!before.done&&after.done){haptic(35);return;}
+  if(after.kind==='habit'&&!before.all&&after.all){
+    const key='tj-habit-milestone:'+state.profile.userId+':'+after.day;
+    try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1');}catch(e){}
+    haptic(60);
+  }
+}
 function applyQuicksetState(cb, wantDone, markSkipped){
   const action = cb.dataset.action;
   const isSkipped = !!markSkipped && !wantDone;
@@ -380,7 +394,11 @@ function applyQuicksetState(cb, wantDone, markSkipped){
   // clearing an old mark on such a day is still allowed.
   const sub = action === 'toggle-subtask' ? state.tasks.find(x => x.id === cb.dataset.taskId)?.subtasks?.find(s => s.id === cb.dataset.subId) : null;
   const day = cb.dataset.date || sub?.date || cb.closest('[data-date]')?.dataset.date;
-  if((wantDone || isSkipped) && day && day > dateKey(today)){ showToast(t('futureNotYet')); haptic(20); return; }
+  if((wantDone || isSkipped) && day && day > dateKey(today)){ showToast(t('futureNotYet')); return; }
+  const kind=action==='toggle-habit'?'habit':'task';
+  const item=kind==='habit'?state.habits.find(h=>h.id===cb.dataset.id):state.tasks.find(x=>x.id===(cb.dataset.taskId||cb.dataset.id));
+  if(!item)return;
+  const before=captureCompletionState(kind,item,day||dateKey(today));
   if(action === 'toggle-task'){
     const task = state.tasks.find(x => x.id === cb.dataset.id);
     if(!task || task.groupProgress) return;
@@ -406,6 +424,7 @@ function applyQuicksetState(cb, wantDone, markSkipped){
     const habit = state.habits.find(x => x.id === cb.dataset.id);
     if(!habit) return;
     const dk = cb.dataset.date;
+    (habit.subhabits||[]).forEach(s=>{s.completedDates=(s.completedDates||[]).filter(k=>k!==dk);if(wantDone)s.completedDates.push(dk);});
     const i = habit.completedDates.indexOf(dk);
     if(wantDone && i < 0) habit.completedDates.push(dk);
     else if(!wantDone && i >= 0) habit.completedDates.splice(i, 1);
@@ -415,8 +434,10 @@ function applyQuicksetState(cb, wantDone, markSkipped){
     else if(!isSkipped && si >= 0) habit.skippedDates.splice(si, 1);
     if(habit.groupId) groupMarkHabit(habit, dk); else cloudSync(() => Cloud.saveHabit(habit));
     paintCheckbox(cb, wantDone, isSkipped);
+    if(typeof paintHabitChecklist==='function')paintHabitChecklist(habit,dk);
     if(typeof refreshHabitSummary === 'function') refreshHabitSummary();
   } else return;
+  completionHaptic(before,captureCompletionState(kind,item,day||dateKey(today)));
   syncAndroidSchedule(false);
   syncPushSchedule(false);
   if(typeof refreshDeskCompletionVisibility === 'function') refreshDeskCompletionVisibility(action === 'toggle-habit' ? 'habit' : 'task');

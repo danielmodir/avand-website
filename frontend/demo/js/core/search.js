@@ -138,7 +138,7 @@ function searchWorkspaceLabel(row){
   if(row.kind==='friend'||row.kind==='friend-activity')return t('connections');
   if(row.groupId||row.kind==='group')return t('groupsDesktop');
   if(row.source==='university')return t('universityDesktop');
-  if(row.source==='finance'||['account','transaction','debt','budget','saving'].includes(row.kind))return t('financeDesktop');
+  if(row.source==='finance'||['account','transaction','debt','budget','saving','installment'].includes(row.kind))return t('financeDesktop');
   return t(row.kind==='workspace'?row.deskKey:row.kind==='task'?'planning':row.kind==='habit'?'habitsDesktop':'occasionsDesktop');
 }
 
@@ -155,7 +155,7 @@ function refreshOpenSearch(){
 function searchDeskIndex(kind){
   const keys = deskKeys();
   const want = ['occasion','event'].includes(kind) ? 'occasionsDesktop' : kind === 'habit' ? 'habitsDesktop' :
-    kind === 'group' ? 'groupsDesktop' : ['account','transaction','debt','budget','saving'].includes(kind) ? 'financeDesktop' : 'planning';
+    kind === 'group' ? 'groupsDesktop' : ['account','transaction','debt','budget','saving','installment'].includes(kind) ? 'financeDesktop' : 'planning';
   return keys.indexOf(want);
 }
 

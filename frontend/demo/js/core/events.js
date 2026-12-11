@@ -78,6 +78,7 @@ document.getElementById('device').addEventListener('click', (e) => {
     render();
     return;
   }
+  if(action === 'toggle-subhabit'){toggleSubhabit(el.dataset.hid,el.dataset.sid,el.dataset.date);return;}
   if(action === 'toggle-subtask'){
     toggleSubtask(el.dataset.taskId, el.dataset.subId);
     return;

@@ -12,7 +12,7 @@ function renderOccasionsPane(d, events){
   const occasionsHtml = items === null ? `<div class="empty-hint">…</div>` : (() => {
     return items.length ? items.map(it => {
       const open = state.occasionEditorKey === it.key;
-      return `<button type="button" class="occasion-row occasion-open ${it.is_holiday?'holiday':''}" data-action="occasion-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}</span></button>${open ? renderOccasionDetails(it,d) : ''}`;
+      return `<article class="occasion-card ${open?'expanded':''}" data-occasion-card="${escapeAttr(it.key)}"><button type="button" class="occasion-row occasion-open ${it.is_holiday?'holiday':''}" data-action="occasion-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}</span></button>${open ? renderOccasionDetails(it,d) : ''}</article>`;
     }).join('') : '';
   })();
   const dayEvents = pref('occasionsShowEvents') ? (events || []).filter(e => eventVisibleIn(e, 'occasions')) : [];
@@ -189,7 +189,7 @@ function renderDesktops(d, data){
   `;
 }
 function workspaceCaption(key){
-  return `<span>${t(key)}</span>${key==='occasionsDesktop'?`<button type="button" class="workspace-share" data-action="share-card" data-kind="day" data-id="" aria-label="${t('cardDay')}">${ICONS.shareIcon}</button>`:''}`;
+  return `<span>${t(key)}</span><button type="button" class="workspace-share" data-action="share-card" data-kind="${key==='occasionsDesktop'?'day':'desk'}" data-id="${escapeAttr(key)}" aria-label="${t('cardShare')}">${ICONS.shareIcon}</button>`;
 }
 
 /* Updates the box title + prev/next arrow disabled state to match pane

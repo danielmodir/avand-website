@@ -4,6 +4,7 @@ let toastTimer = null;
    defaults as UserSettings.PREFERENCE_DEFAULTS on the server (camelCase
    here, snake_case there — api.js maps them). */
 const DEFAULT_PREFS = {
+  formOptionHints:true, hapticsEnabled:true, periodCalendarMode:'desk',
   mainDashboardDeskEnabled:true,
   weekendSunday:false, weekendMonday:false, weekendTuesday:false, weekendWednesday:false,
   weekendThursday:false, weekendFriday:false, weekendSaturday:false,
@@ -132,7 +133,13 @@ function copyText(text){
 /* Short vibration when a press-and-hold fires (phones that support it;
    browsers ignore vibrate() before the first user gesture). */
 function haptic(ms){
-  try{ if(navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(ms || 12); }catch(e){}
+  if(typeof state!=='undefined' && state.settings?.prefs?.hapticsEnabled===false)return;
+  const duration=Math.max(1,Math.min(200,Number(ms)||12));
+  try{
+    const bridge=window.ToojibeeAndroid;
+    if(bridge && typeof bridge.haptic==='function'){bridge.haptic(duration);return;}
+    if(navigator.vibrate && navigator.userActivation?.hasBeenActive !== false)navigator.vibrate(duration);
+  }catch(e){}
 }
 
 function showLanguageLoading(newLang){

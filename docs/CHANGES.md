@@ -29,6 +29,13 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Persian UI/motion: `demo/css/refinements.css` scopes content direction and
+  shared controls without changing scroll-pager coordinates. `js/core/checklists.js`
+  owns subhabit ticks and parent fractions; `finance-installments.js` owns exact
+  monthly schedules. Installment API: PHP `lib/finance-installments.php`, Django
+  `apps/finance/installments.py`; plans/payments stay in the sealed Finance cache.
+  Native completion feedback is `MainActivity.Bridge.haptic`.
+
 - Profile widgets (no independent dashboard desk): `frontend/demo/js/core/dashboard-model.js` (W01–W11 registry,
   display-only document and collision-free responsive layouts), `dashboard-adapters.js`
   (live source projections), `components/dashboard/dashboard.js/.css` (onboarding,
@@ -98,20 +105,28 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-11.8.
+- Workspace CSS: 2026-12-12.1.
 
-- Workspace and menu scripts: 2026-12-11.8.
+- Workspace and menu scripts: 2026-12-12.1.
 
-- Demo asset version: 2026-12-11.8 for demo assets and HTML partials.
+- Demo asset version: 2026-12-12.1 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
-- PHP schema: v38
-- Django latest migrations: core 0012, planning 0013, social 0008,
-  notifications 0003, calendar_data 0003, period 0001, finance 0010 (ledger report integration pending),
+- PHP schema: v39
+- Django latest migrations: core 0012, planning 0014, social 0008,
+  notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
-- Android source: 1.6.0 (versionCode 9; local debug APK built, not installed or published to marketing downloads)
+- Android source: 1.6.1 (versionCode 10; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-12 — Local Android debug package built successfully with final web version2026-12-12.1 and native version1.6.1/code10. Verified all36 embedded app-file SHA-256 prefixes and APK metadata. Artifact: dist/toojibee-1.6.1-debug.apk; SHA-256 2b338b2e14870b67c58f9f92b297a598eee4faa3a19db99f6a21453ffb81635f. Restarted a stalled shell-profile build without profiles and used a fresh Gradle process after a generated-directory failure; build succeeded. No device install, release signing or primary-host publication.
+
+- 2026-12-12 — Persian content/form RTL update, assets 2026-12-12.1: mirror Profile identity/actions, reduce panel top spacing, rename heading to My desk and remove its subtitle. Retain the pager coordinate system and isolate IDs/numbers. Profile Save now handles synchronous client failures through its promise chain and returns to Profile on success. Close icons are transparent. Larger form option pills put icons physically left of text, with short hints enabled by default and a synced Settings switch. Animate only inserted checklist rows; thin themed scrollbars retain the three-row viewport. Personal subhabits (ten max) store date-specific ticks, animate parent progress and feed source/Profile habit summaries. Task subtask fractions also feed the task report without inflating completed counts. Django planning0014 adds the bounded JSON field; both clients and PHP sync preserve/validate it.
+
+- 2026-12-12 — Unify switch motion across rerenders (including keyboard focus), capsule expansion and anchored single-button menus; honor reduced motion. Finance choices remain attached during pane scrolling. Occasion details expand within their source card with circular icon actions and accessible labels; hide desk list count badges. All desk captions offer sharing; day cards include user events, finance sharing respects masking and period sharing respects discreet mode. Period logging moves to the former tips position. Synced cycle-calendar preference supports off/active-desk/always, with discreet mode taking precedence. Touch feedback defaults on with a synced opt-out: completion transitions, including counter/timer and subtask completion, use the guarded native foreground bridge or browser fallback; a personal daily-habit milestone is emitted once per day. Android source1.6.1/code10; physical vibration still requires device testing.
+
+- 2026-12-12 — Add private monthly installment plans, exact integer remainder distribution and short-month clamping. Creating a plan does not move money; explicit payment chooses an account, posts one expense and retains paid/remaining progress on reload. Sealed offline storage/pending queue, owner checks, stable payment identities, archive with six-second Undo and search integration. PHP schema39 adds owner-scoped plans/payments and endpoints; Django finance0011 mirrors them. Preserve the Card client_id model field/constraint already introduced by migration0010 rather than generating destructive removals. Sample sandbox adds two plans and subhabit examples without touching normal user storage. Validation: 205 Node tests; 58 Django finance/planning/preferences tests; Chromium360/1280px × fa/en × light/dark, Profile Save, keyboard switch, actual subhabit ticks/summary, period modes, capsule height animation, anchored menus and no JS errors/external runtime requests. Dedicated browser installment creation/payment/reload verifies one expense and no movement on creation. PHP runtime unavailable; PHP integration not executed. Main-host/API deployment remains deferred; GitHub Pages test preview only.
 
 - 2026-12-11 — Complete the combined selected-element requests, assets 2026-12-11.8. Occasion reminder/countdown/star actions stay on one horizontally scrollable row; star is icon-only, with accessible labels and reduced-motion-safe feedback. Personal task stars become gray pushpin status icons; long press, right-click or keyboard context menu offers Pin/Unpin. Subtasks support ten entries with scrolling after three rows in editor and task details; PHP/Django ordinary and MCP writes enforce the same limit without truncating saved rows.
 

@@ -191,6 +191,7 @@ function renderPeriodSettings(){
   return `
     ${subHeader(t('periodTracker'))}
     ${typeof renderWorkspaceWidgetToggle==='function'?renderWorkspaceWidgetToggle('periodDesktop'):''}
+    <div class="settings-row"><label class="lbl" for="period-calendar-mode">${t('periodCalendarMode')}</label><select class="settings-select" id="period-calendar-mode">${[['off','periodCalendarOff'],['desk','periodCalendarDesk'],['always','periodCalendarAlways']].map(([value,label])=>`<option value="${value}" ${(state.settings.prefs?.periodCalendarMode||'desk')===value?'selected':''}>${t(label)}</option>`).join('')}</select></div>
     <div class="settings-row">
       <div><div class="lbl">${t('periodTracker')}</div><div class="sub">${t('periodTrackerDesc')}</div></div>
       <div class="switch ${p.enabled?'on':''}" data-action="toggle-period-enabled"><div class="knob"></div></div>
@@ -415,7 +416,7 @@ function renderPeriodPage(headerHtml){
           <span class="period-legend-item"><span class="dot" style="background:var(--period-fertile);"></span>${t('legendFertile')}</span>
         </div>
         ${view.own ? periodNotes(p).map(k => `<div class="period-q-note">${t(k)}</div>`).join('') : ''}
-        ${state.profile.gender === 'female' ? `<div class="period-tips-title">${t('tipsTitle')}</div>${periodTipsHtml()}` : ''}
+        ${view.own ? periodLogHtml() : ''}
       </div>
     `;
   })();
@@ -427,7 +428,8 @@ function renderPeriodPage(headerHtml){
     ${headerHtml}
     ${view.own ? periodCheckinHtml(periodCheckinToday()) : ''}
     ${trackerBody}
-    ${view.own && p.step === 'done' ? periodLogHtml() : ''}
+    ${view.own && p.step === 'done' && !tipsInCard ? periodLogHtml() : ''}
+    ${state.profile.gender === 'female' && tipsInCard ? `<div class="section-title">${t('tipsTitle')}</div>${periodTipsHtml()}` : ''}
     ${state.profile.gender === 'female' && !tipsInCard ? `<div class="section-title">${t('tipsTitle')}</div>${periodTipsHtml()}` : ''}
     </div>
   `;

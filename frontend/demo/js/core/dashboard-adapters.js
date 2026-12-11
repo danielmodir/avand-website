@@ -71,16 +71,16 @@ const DashboardData = (function(){
     return result(rows.slice(0,3).map(item=>({...view(item,'task',today),done:taskStatusOn(item,dateKey(today))==='done',pinned:!!item.pinned})),{total:rows.length});
   }
   function taskReport(settings){
-    const bounds=range(settings),seen=new Set();let done=0,total=0;
+    const bounds=range(settings),seen=new Set();let done=0,total=0,progress=0;
     eachDay(bounds.start,bounds.end,d=>rowsOn('task',d).forEach(item=>{
       // A multi-day non-recurring task is one obligation, repeated tasks one per occurrence.
       const id=String(item.id)+(item.recurrence?.mode?'|'+dateKey(d):'');if(seen.has(id))return;seen.add(id);
-      total++;if(taskStatusOn(item,dateKey(d))==='done')done++;
+      total++;if(taskStatusOn(item,dateKey(d))==='done')done++;progress+=typeof taskProgressFraction==='function'?taskProgressFraction(item,dateKey(d)):Number(taskStatusOn(item,dateKey(d))==='done');
     }));
-    return {status:total?'ready':'empty',percent:total?Math.round(done/total*100):null,total,done,remaining:total-done,period:bounds.period};
+    return {status:total?'ready':'empty',percent:total?Math.round(progress/total*100):null,total,done,remaining:total-done,period:bounds.period};
   }
   function activityFraction(h,d){
-    const key=dateKey(d);if((h.completedDates||[]).includes(key))return 1;
+    const key=dateKey(d);if(typeof habitProgressFraction==='function')return habitProgressFraction(h,key);if((h.completedDates||[]).includes(key))return 1;
     const tracker=typeof habitTracker==='function'?habitTracker(h):null;
     if(!tracker)return 0;
     const target=tracker.kind==='counter'?(tracker.target||1):(tracker.mode==='down'?(tracker.minutes||1)*60:60);

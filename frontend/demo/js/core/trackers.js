@@ -90,9 +90,11 @@ function habitCount(id, day, delta){
   if(!tr || tr.kind !== 'counter' || !trackerDayOk(day)) return;
   const cur = habitValue(h, day);
   const next = Math.max(0, Math.min(tr.target || 99999, cur + delta));
-  if(next === cur){ haptic(10); return; }
+  if(next === cur)return;
+  const before=captureCompletionState('habit',h,day);
   setHabitProgress(h, day, next);
-  if(syncTrackerTick(h, day)){ haptic(30); showToast(t('trackerReached')); } else haptic(8);
+  if(syncTrackerTick(h, day))showToast(t('trackerReached'));
+  completionHaptic(before,captureCompletionState('habit',h,day));
   saveTrackedHabit(h, day);
   paintTracker(h, day);
 }
@@ -105,8 +107,10 @@ function habitTimerToggle(id, day){
   if(r){
     const v = habitValue(h, r.day);
     delete all[id]; writeJson(TIMERS_KEY, all);
+    const before=captureCompletionState('habit',h,r.day);
     setHabitProgress(h, r.day, Math.round(v));
     const reached = syncTrackerTick(h, r.day);
+    completionHaptic(before,captureCompletionState('habit',h,r.day));
     saveTrackedHabit(h, r.day);
     if(reached) showToast(t('trackerReached'));
     if(r.day === day){ paintTracker(h, day); return; }
@@ -177,7 +181,7 @@ function ensureTimerTicker(){
       const tr = habitTracker(h);
       if(tr.mode === 'down' && habitValue(h, r.day) >= (tr.minutes || 1) * 60){
         habitTimerToggle(id, r.day); // stops it, saves, ticks the day
-        haptic(60);
+
         try{ if('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(h.title, { body: t('trackerDone') }); }catch(e){ /* no notifications here */ }
         return;
       }

@@ -34,7 +34,20 @@ function shareCardContent(kind, id){
   }
   if(kind === 'day'){
     const d = state.homeDate || today, occ = (visibleOccasionsForDate(d) || []).map(o => o.event_name).slice(0, 3);
-    return { big: displayDayNum(d), title: dayLabel(d), lines: [dayAllCalendarsLine(d)].concat(occ) };
+    const personal=itemsForDate(d).events.filter(e=>!e.groupId&&!e.friendActivity).map(e=>e.title).slice(0,4);
+    return { big: displayDayNum(d), title: dayLabel(d), lines: [dayAllCalendarsLine(d)].concat(personal,occ) };
+  }
+  if(kind === 'desk'){
+    const d=state.homeDate||today,k=dateKey(d),it=itemsForDate(d);
+    if(id==='planning')return {big:dig(it.tasks.filter(x=>taskStatusOn(x,k)==='done').length)+' / '+dig(it.tasks.length),title:t(id),lines:it.tasks.slice(0,7).map(x=>(taskStatusOn(x,k)==='done'?'✓ ':'')+x.title)};
+    if(id==='habitsDesktop')return {big:dig(it.habits.filter(h=>h.completedDates.includes(k)).length)+' / '+dig(it.habits.length),title:t(id),lines:it.habits.slice(0,7).map(h=>(h.completedDates.includes(k)?'✓ ':'')+h.title)};
+    if(id==='financeDesktop'){
+      const snap=FinanceDesk.dashboardSnapshot({});if(['restricted','error'].includes(snap.status))return null;
+      return {big:snap.masked?'••••':dig(Number(snap.value||0).toLocaleString('en-US')),title:t(id),lines:[t('financeToman'),dayLabel(d)]};
+    }
+    if(id==='periodDesktop'){const p=state.period;return {big:displayDayNum(d),title:t(id),lines:[dayLabel(d)].concat(!p.discreet&&p.enabled?(p.log||[]).slice(-2).map(row=>formatDateLabel(row.s)+(row.e?' – '+formatDateLabel(row.e):' – …')):[])};}
+    if(id==='groupsDesktop')return {big:dig((state.groups||[]).length),title:t(id),lines:(state.groups||[]).slice(0,7).map(g=>g.name)};
+    return {big:displayDayNum(d),title:t(id),lines:[dayLabel(d)]};
   }
   if(kind === 'summary'){
     const k = dateKey(today), it = itemsForDate(today);
@@ -72,7 +85,7 @@ async function drawShareCard(c){
   const fit = (s, px) => { let txt = String(s || ''); g.font = font(px === 64 ? 800 : 500, px); while(txt.length > 3 && g.measureText(txt).width > w - 100) txt = txt.slice(0, -2) + '…'; return txt; };
   g.fillText(fit(c.title, 64), S / 2, 660);
   g.fillStyle = v('--text-muted') || '#aaa';
-  (c.lines || []).slice(0, 3).forEach((l, i) => g.fillText(fit(l, 40), S / 2, 750 + i * 58));
+  (c.lines || []).slice(0, 8).forEach((l, i) => g.fillText(fit(l, (c.lines||[]).length>3?30:40), S / 2, ((c.lines||[]).length>3?710:750) + i * ((c.lines||[]).length>3?36:58)));
   g.fillStyle = v('--primary-text') || v('--primary'); g.font = font(700, 38); g.direction = 'ltr'; g.fillText('toojibee.ir', S / 2, y + h - 60);
   return cv;
 }

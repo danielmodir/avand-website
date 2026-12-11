@@ -3,7 +3,7 @@ async function seedExampleData(){
  if(!window.TOOJIBEE_EXAMPLES||!REAL_LOGIN_DISABLED)return;
  const fa=lang()==='fa',text=(a,b)=>fa?a:b,day=n=>dateKey(addDays(today,n));
  const badge=document.createElement('a');badge.className='example-mode-badge';badge.href=location.pathname;badge.textContent=text('دموی نمونه · بازگشت به داده‌های خودم','Sample demo · Back to my data');document.getElementById('device').appendChild(badge);
- if(localStorage.getItem('examples-ready-v1')){seedExampleSplits();await seedRichExamples();return;}
+ if(localStorage.getItem('examples-ready-v1')){seedExampleSplits();await seedRichExamples();await seedUIExamples();return;}
  state.profile={...state.profile,name:text('کاربر نمونه','Example user'),username:'example.demo',gender:'female',dob:'2000-01-15'};
  const base={category:'',description:text('نمونهٔ قابل ویرایش','Editable example'),photos:[],pinned:false,done:false,skipped:false,subtasks:[],timeMode:'single',date:day(0),endDate:null,recurrence:{mode:null,interval:1,weekdays:[]},notification:{type:null}};
  const taskTitles=[text('آماده‌کردن ارائه','Prepare a presentation'),text('خرید هفتگی','Weekly shopping'),text('مطالعهٔ فصل جدید','Read a new chapter')];
@@ -66,4 +66,18 @@ async function seedRichExamples(){
  const stars=state.settings.prefs.occasionStars={...(state.settings.prefs.occasionStars||{})},counts=state.settings.prefs.occasionCountdowns={...(state.settings.prefs.occasionCountdowns||{})};
  picked.forEach((item,i)=>{stars[item.key]={title:item.event_name,starredAt:new Date(Date.now()-i*1000).toISOString()};counts[item.key]=item.event_name;});
  localStorage.setItem('examples-rich-v2','1');saveLocalData();render();
+ await seedUIExamples();
+}
+
+async function seedUIExamples(){
+ if(!window.TOOJIBEE_EXAMPLES||!REAL_LOGIN_DISABLED||localStorage.getItem('examples-ui-v3'))return;
+ const fa=lang()==='fa';
+ for(let i=0;i<2;i++){
+   const h=state.habits[i];if(h&&!h.subhabits?.length)h.subhabits=Array.from({length:3},(_,j)=>({id:'sample-habit-step-'+i+'-'+j,title:fa?'گام نمونه '+(j+1):'Example step '+(j+1),completedDates:j===0?[dateKey(today)]:[]}));
+ }
+ for(let i=0;i<2;i++){
+   const id='sample-installment-'+i;
+   if(!FinanceDesk.searchEntries().some(r=>r.kind==='installment'&&r.id===id))await FinanceDesk.createInstallmentPlan({client_id:id,name:fa?(i?'قسط تلفن':'قسط لپ‌تاپ'):(i?'Phone installments':'Laptop installments'),total_toman:(i+1)*1200000,count:6,first_due_date:dateKey(addDays(today,i*5))});
+ }
+ localStorage.setItem('examples-ui-v3','1');saveLocalData();render();
 }

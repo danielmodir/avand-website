@@ -155,6 +155,10 @@ class SettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"Unknown keys: {', '.join(unknown)}.")
         defaults = UserSettings.PREFERENCE_DEFAULTS
         for k, v in value.items():
+            if k == "period_calendar_mode":
+                if v not in ("off", "desk", "always"):
+                    raise serializers.ValidationError("Invalid calendar mode.")
+                continue
             if k == "main_dashboard":
                 validate_main_dashboard(v)
                 continue

@@ -136,3 +136,11 @@ To publish an APK: copy `dist/toojibee-<version>.apk` to
 at it and update their version, build date, size and SHA-256 line, then
 deploy the site. The same APK goes to Bazaar / Myket (uploaded by the repo
 owner with their developer account).
+
+## Completion feedback (1.6.1)
+
+The trusted foreground page can request a bounded 1–200ms haptic through
+`ToojibeeAndroid.haptic(ms)`. It respects the system haptic switch and the
+in-app Touch feedback preference. Task completion and the once-per-day personal
+habit milestone use transition checks; loading/rendering never vibrates. Browser
+fallback uses navigator.vibrate when supported; iOS browsers may ignore it.

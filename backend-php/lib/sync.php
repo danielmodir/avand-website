@@ -46,9 +46,10 @@ function tj_validate_reminder_windows(array $data): void {
 function tj_validate_desk_preferences($data): void {
     $prefs = $data->settings->prefs ?? null;
     if (!($prefs instanceof stdClass)) return;
+    if (isset($prefs->periodCalendarMode) && !in_array($prefs->periodCalendarMode,['off','desk','always'],true)) tj_fail(400,'validation_error');
     foreach (['planningShowCompleted','planningSortByTitle','habitsShowCompleted','habitsShowReport',
         'financeShowCombinedSavings','financeSortAccountsByName','groupsSortByName','groupsShowMemberCount',
-        'occasionsIranian','occasionsInternational','occasionsAncient','occasionsReligious'] as $key) {
+        'formOptionHints','hapticsEnabled','occasionsIranian','occasionsInternational','occasionsAncient','occasionsReligious'] as $key) {
         if (property_exists($prefs, $key) && !is_bool($prefs->$key)) tj_fail(400, 'validation_error', ['field'=>$key]);
     }
 }
@@ -117,6 +118,7 @@ function tj_sync_put(): void {
     if (!is_int($base) || !is_array($incoming)) tj_fail(400, 'validation_error');
     tj_validate_reminder_windows($incoming);
     tj_validate_task_subtasks($incoming);
+    tj_validate_subhabits($incoming);
 
     // Only known sections, each of the expected JSON type.
     $clean = [];
@@ -166,4 +168,19 @@ function tj_sync_put(): void {
         throw $e;
     }
     tj_json(['version' => $current + 1]);
+}
+
+function tj_validate_subhabits(array $data): void {
+    foreach (($data['habits'] ?? []) as $habit) {
+        if (!is_array($habit) || !array_key_exists('subhabits',$habit)) continue;
+        $rows=$habit['subhabits']; $seen=[];
+        if (!is_array($rows) || count($rows)>10) tj_fail(400,'invalid_subhabits');
+        foreach ($rows as $row) {
+            if (!is_array($row) || !is_string($row['id']??null) || strlen($row['id'])<1 || strlen($row['id'])>80 || isset($seen[$row['id']]) || !is_string($row['title']??null) || trim($row['title'])==='' || mb_strlen($row['title'])>300 || !is_array($row['completedDates']??null) || count($row['completedDates'])>5000) tj_fail(400,'invalid_subhabits');
+            $seen[$row['id']]=true;
+            foreach ($row['completedDates'] as $date) {
+                if (!is_string($date) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D',$date,$m) || !checkdate((int)$m[2],(int)$m[3],(int)$m[1])) tj_fail(400,'invalid_subhabits');
+            }
+        }
+    }
 }

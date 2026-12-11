@@ -30,10 +30,14 @@ class Account(models.Model):
 
 class Card(models.Model):
     user_id = models.UUIDField(db_index=True)
+    client_id = models.CharField(max_length=80, null=True, blank=True)
     account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="cards")
     label = models.CharField(max_length=100)
     masked_number = models.CharField(max_length=32, blank=True)
     archived_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user_id", "client_id"], name="finance_card_client_once")]
 
 
 class Category(models.Model):
@@ -195,3 +199,27 @@ class TransactionCorrection(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["user_id", "client_id"], name="finance_correction_client_once"),
         ]
+
+
+class InstallmentPlan(models.Model):
+    user_id = models.UUIDField(db_index=True)
+    client_id = models.CharField(max_length=80)
+    name = models.CharField(max_length=100)
+    total_toman = models.BigIntegerField()
+    count = models.PositiveIntegerField()
+    first_due_date = models.DateField()
+    archived = models.BooleanField(default=False)
+    revision = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user_id", "client_id"], name="finance_installment_plan_once")]
+
+
+class InstallmentPayment(models.Model):
+    user_id = models.UUIDField(db_index=True)
+    plan = models.ForeignKey(InstallmentPlan, on_delete=models.PROTECT, related_name="payments")
+    index = models.PositiveIntegerField()
+    transaction = models.OneToOneField(MoneyTransaction, on_delete=models.PROTECT)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["plan", "index"], name="finance_installment_payment_once")]

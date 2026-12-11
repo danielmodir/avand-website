@@ -26,7 +26,7 @@ const FinanceVault = (function () {
   }
   function empty() { return { v: 1, currency: 'TOMAN', accounts: [], categories: [], budgets: [], debts: [], transactions: [], pending: [] }; }
   function checkData(data) {
-    for (const field of ['recurrences', 'recurrenceHistory', 'cards', 'corrections']) {
+    for (const field of ['recurrences', 'recurrenceHistory', 'cards', 'corrections', 'installmentPlans', 'installmentPayments']) {
       if (data && data.v === 1 && data[field] === undefined) data[field] = [];
       if (!data || !Array.isArray(data[field])) throw new Error('invalid_finance_data');
     }

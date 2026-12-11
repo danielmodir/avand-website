@@ -121,6 +121,7 @@ const FinanceDesk = (function () {
       const unlocked = await FinanceVault.open(uid, passphrase);
       if (uid !== currentOwner()) { lock(false); return; }
       data = unlocked;
+      data.installmentPlans=data.installmentPlans||[];data.installmentPayments=data.installmentPayments||[];
       owner = uid;
       if (Cloud.isConfigured() && Cloud.hasSession()) {
         const opened = data;
@@ -238,35 +239,16 @@ const FinanceDesk = (function () {
   }
   function newEntry(anchor){
     if(entryMenuOpen){closeEntryMenu();return;}
-    entryMenuOpen = true;
-    const menu = document.querySelector('.finance-entry-options');
-    if(!menu) return;
-    menu.classList.toggle('show',entryMenuOpen); menu.inert = !entryMenuOpen;
-    menu.setAttribute('aria-hidden',String(!entryMenuOpen));
-    const button=anchor || document.querySelector('#workspace-floating-actions>button') || document.querySelector('[data-action="finance-new-entry"]');
-    document.getElementById('device').appendChild(menu);
-    menu.classList.add('finance-entry-portal');
+    entryMenuOpen=true;
+    const menu=document.querySelector('.finance-entry-options'),button=anchor||document.querySelector('[data-action="finance-new-entry"]');
+    if(!menu||!button)return;
+    menu.classList.add('show');menu.inert=false;menu.setAttribute('aria-hidden','false');
+    button.setAttribute('aria-expanded','true');
     const actions=button.closest('.finance-entry-actions');
-    if(actions)actions.style.paddingBottom=(menu.scrollHeight+8)+'px';
-    if(button.getBoundingClientRect().bottom+menu.scrollHeight+16>innerHeight)button.scrollIntoView({block:'center',behavior:'instant'});
-    const rect=button.getBoundingClientRect(),top=rect.bottom+8;
-    menu.style.top=top+'px';
-    menu.style.maxHeight=Math.max(44,innerHeight-top-8)+'px';
-    menu.style.overflowY='auto';
-    menu.style.right=Math.max(8,innerWidth-rect.right)+'px';
-    const followUntil=performance.now()+700;
-    const followAnchor=()=>{
-      if(!entryMenuOpen||!button.isConnected)return;
-      const r=button.getBoundingClientRect(),top=r.bottom+8;
-      menu.style.top=top+'px';menu.style.right=Math.max(8,innerWidth-r.right)+'px';
-      menu.style.maxHeight=Math.max(44,innerHeight-top-8)+'px';
-      if(performance.now()<followUntil)requestAnimationFrame(followAnchor);
-    };
-    requestAnimationFrame(followAnchor);
-    document.querySelectorAll('[data-action="finance-new-entry"]').forEach(button=>button.setAttribute('aria-expanded',String(entryMenuOpen)));
-    if(typeof syncBackSteps==='function') syncBackSteps();
+    if(actions){actions.style.paddingBottom=(menu.scrollHeight+8)+'px';actions.appendChild(menu);}
+    syncBackSteps();
   }
-  function chooseEntry(kind){ closeEntryMenu(); openEntryDialog(kind); }
+  function chooseEntry(kind){ if(kind==='installment'){closeEntryMenu();openInstallmentDialog();return;}  closeEntryMenu(); openEntryDialog(kind); }
   document.addEventListener('pointerdown', e => { if(entryMenuOpen && !e.target.closest('.finance-entry-actions, .workspace-floating-actions, .finance-entry-options')) closeEntryMenu(); });
   document.addEventListener('keydown', e => { if(entryMenuOpen && e.key === 'Escape'){ e.stopPropagation(); closeEntryMenu(); (document.querySelector('#workspace-floating-actions>[data-action="finance-new-entry"]') || document.querySelector('[data-action="finance-new-entry"]'))?.focus(); } });
   function closeEntryDialog(){
@@ -758,13 +740,21 @@ const FinanceDesk = (function () {
               }
               throw e;
             }
+          } else if(op.type==='installment'){
+            await guarded(()=>Cloud.financeCreateInstallment(op.body));
+          } else if(op.type==='installmentArchive'){
+            await guarded(()=>Cloud.financeUpdateInstallment(op.body));
+          } else if(op.type==='installmentPay'){
+            const account=accountByClient(op.body.account_client_id);
+            if(!Number.isInteger(account?.id))throw Error('financeAccountPending');
+            await guarded(()=>Cloud.financePayInstallment({client_id:op.body.client_id,index:op.body.index,account_id:account.id}));
           } else throw new Error('invalid_finance_data');
           if (!active()) return;
           data.pending.shift();
           await save(); // Crash-safe: every successful request has a stable idempotency key.
         }
-        const [remote, budgets, savings, debts, recurring] = await guarded(() => Promise.all([
-          Cloud.financeState(), Cloud.financeBudgets(), Cloud.financeSavings(), Cloud.financeDebts(), Cloud.financeRecurrences()
+        const [remote, budgets, savings, debts, recurring, installments] = await guarded(() => Promise.all([
+          Cloud.financeState(), Cloud.financeBudgets(), Cloud.financeSavings(), Cloud.financeDebts(), Cloud.financeRecurrences(), Cloud.financeInstallments()
         ]));
         if (data.pending.length) { retry = true; return; }
         data.accounts = remote.accounts;
@@ -774,6 +764,7 @@ const FinanceDesk = (function () {
         data.savingsGoals = savings.goals;
         data.savingsMovements = savings.movements;
         const previouslyReminded = data.debts.filter(row => row.remind).map(row => row.client_id);
+        data.installmentPlans=installments.plans;data.installmentPayments=installments.payments;
         data.recurrences = recurring.schedules;
         data.recurrenceHistory = recurring.history;
         data.debts = debts.debts || [];
@@ -786,6 +777,48 @@ const FinanceDesk = (function () {
     })().finally(() => { syncing = null; if (retry && active()) sync(); });
     return syncing;
   }
+  function renderInstallments(){
+    const plans=(data.installmentPlans||[]).filter(p=>!p.archived&&!isItemPendingDeletion('finance-installment',p.client_id));
+    if(!plans.length)return '';
+    return `<section class="installment-list"><h3 class="section-title">${t('financeInstallments')}</h3>${plans.map(p=>{const rows=FinanceInstallments.schedule(p.total_toman,p.count,p.first_due_date),paid=(data.installmentPayments||[]).filter(x=>x.client_id===p.client_id),next=rows.find(x=>!paid.some(a=>a.index===x.index)),left=rows.filter(x=>!paid.some(a=>a.index===x.index)).reduce((n,x)=>n+x.amount_toman,0);return `<article class="finance-installment"><header><b>${escapeHtml(p.name)}</b><button type="button" class="icon-btn" data-installment-archive="${escapeAttr(p.client_id)}" aria-label="${t('financeInstallmentArchive')}">${ICONS.trash}</button></header><small>${dig(paid.length)} / ${dig(p.count)} · ${t('financeInstallmentRemaining')} ${displayMoney(left)}</small>${checklistBar(paid.length/p.count)}${next?`<div class="installment-next"><span>${formatDateLabel(next.due_date)} · ${displayMoney(next.amount_toman)}</span><button type="button" class="btn btn-outline btn-small" data-installment-pay="${escapeAttr(p.client_id)}" data-index="${next.index}">${t('financeInstallmentPay')}</button></div>`:`<small>${t('financeInstallmentPaid')}</small>`}</article>`;}).join('')}</section>`;
+  }
+  async function changeInstallment(action,body){
+    if(!data||owner!==currentOwner()||busy)return false;
+    const wallet=data,previous=JSON.parse(JSON.stringify(data));busy=true;
+    let persisted=false;
+    try{
+      if(action==='installment'){
+        FinanceInstallments.schedule(body.total_toman,body.count,body.first_due_date);
+        if(!body.name.trim()||body.name.length>100)throw Error('validation_error');
+        data.installmentPlans.push({...body,archived:false,revision:0});
+      }else if(action==='installmentArchive'){
+        const plan=data.installmentPlans.find(p=>p.client_id===body.client_id);if(!plan)throw Error('not_found');
+        plan.archived=body.archived;plan.revision++;
+      }else{
+        const plan=data.installmentPlans.find(p=>p.client_id===body.client_id);
+        if(!plan||plan.archived||data.installmentPayments.some(p=>p.client_id===body.client_id&&p.index===body.index))return false;
+        const row=FinanceInstallments.schedule(plan.total_toman,plan.count,plan.first_due_date)[body.index];
+        if(!row||!accountByClient(body.account_client_id)||accountByClient(body.account_client_id).archived)throw Error('validation_error');
+        addLocalTransaction('expense',row.amount_toman,body.account_client_id,null,plan.name,null,'inst-'+body.client_id+'-'+body.index,new Date().toISOString(),false);
+        data.installmentPayments.push({...body});
+      }
+      if(Cloud.isConfigured())data.pending.push({type:action,body});
+      await save();persisted=true;render();await sync();return true;
+    }catch(e){if(!persisted&&data===wallet)data=previous;error='financeSaveError';render();return false;}finally{busy=false;}
+  }
+  function openInstallmentDialog(clientId,index){
+    if(!data||owner!==currentOwner())return;
+    closeEntryMenu();state.financeEntryOpen=true;
+    const paying=!!clientId,plan=data.installmentPlans.find(p=>p.client_id===clientId),accounts=data.accounts.filter(a=>!a.archived);
+    if(paying&&!plan)return;
+    const overlay=groupOverlay('finance-entry-overlay',closeEntryDialog);
+    overlay.innerHTML=`<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="installment-title" dir="${lang()==='fa'?'rtl':'ltr'}"><div class="popup-topbar"><b id="installment-title">${t(paying?'financeInstallmentPay':'financeInstallmentCreate')}</b><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div><form class="finance-form">${paying?`<p>${escapeHtml(plan.name)}</p><label class="finance-field">${t('financeAccount')}<select name="account" required>${accounts.map(a=>`<option value="${escapeAttr(a.client_id)}">${escapeHtml(a.name)}</option>`).join('')}</select></label>`:`<label class="finance-field">${t('financeName')}<input name="name" maxlength="100" required></label><label class="finance-field">${t('financeInstallmentTotal')}<input name="total" class="finance-money-input" inputmode="numeric" required></label><label class="finance-field">${t('financeInstallmentCount')}<input name="count" type="number" min="1" max="360" value="12" required></label><label class="finance-field">${t('financeInstallmentFirstDue')}<input name="first" type="date" value="${dateKey(today)}" required></label><p class="finance-hint">${t('financeInstallmentHint')}</p>`}<p class="finance-error" role="alert" hidden></p><button class="btn btn-primary" type="submit" ${paying&&!accounts.length?'disabled':''}>${t(paying?'financeInstallmentPay':'add')}</button></form></div>`;
+    overlay.querySelector('.popup-close').onclick=closeEntryDialog;
+    overlay.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;const values=new FormData(form),body=paying?{client_id:clientId,index:Number(index),account_client_id:values.get('account')}:{client_id:Cloud.uuid(),name:String(values.get('name')).trim(),total_toman:amount(values.get('total')),count:Number(values.get('count')),first_due_date:values.get('first')};const ok=await changeInstallment(paying?'installmentPay':'installment',body);if(ok){closeEntryDialog();showToast(t(paying?'financeInstallmentPaid':'financeInstallmentSaved'));}else{button.disabled=false;const alert=form.querySelector('[role=alert]');alert.hidden=false;alert.textContent=t('financeSaveError');}};
+    overlay.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeEntryDialog();}if(e.key==='Tab'){const fields=[...overlay.querySelectorAll('button:not(:disabled),input,select')],first=fields[0],last=fields[fields.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};
+    requestAnimationFrame(()=>{overlay.classList.add('show');overlay.querySelector('input,select')?.focus();});syncBackSteps();
+  }
+  document.addEventListener('click',e=>{const pay=e.target.closest('[data-installment-pay]'),archive=e.target.closest('[data-installment-archive]');if(pay)openInstallmentDialog(pay.dataset.installmentPay,pay.dataset.index);if(archive){const plan=data?.installmentPlans.find(p=>p.client_id===archive.dataset.installmentArchive);if(plan)queueUndoDeletion('finance-installment',plan.client_id,plan.name,()=>changeInstallment('installmentArchive',{client_id:plan.client_id,archived:true,revision:plan.revision}));}});
   function visibleDeskDebts(){
     const seen=new Set();
     return ledgerDebts().filter(row=>{
@@ -848,7 +881,8 @@ const FinanceDesk = (function () {
       <div class="finance-account-child finance-account-add-row"><button type="button" class="finance-account-add" data-action="finance-open-account" aria-label="${t('financeAddAccount')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
       </div></div></div>
       ${renderDebtCapsules()}
-      <div class="planning-actions finance-entry-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="finance-new-entry" aria-label="${t('financeAddEntry')}" aria-expanded="${entryMenuOpen}" aria-controls="finance-entry-options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><div class="finance-entry-options ${entryMenuOpen?'show':''}" id="finance-entry-options" aria-hidden="${!entryMenuOpen}" ${entryMenuOpen?'':'inert'}>${['debt','receivable','income','expense'].map(kind=>`<button type="button" class="btn btn-outline" data-entry-kind="${kind}" data-action="finance-entry-kind" data-kind="${kind}">${t('financeEntry'+kind)}</button>`).join('')}</div></div>
+      <div class="planning-actions finance-entry-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="finance-new-entry" aria-label="${t('financeAddEntry')}" aria-expanded="${entryMenuOpen}" aria-controls="finance-entry-options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><div class="finance-entry-options ${entryMenuOpen?'show':''}" id="finance-entry-options" aria-hidden="${!entryMenuOpen}" ${entryMenuOpen?'':'inert'}>${['debt','receivable','income','expense','installment'].map(kind=>`<button type="button" class="btn btn-outline" data-entry-kind="${kind}" data-action="finance-entry-kind" data-kind="${kind}">${t('financeEntry'+kind)}</button>`).join('')}</div></div>
+      ${renderInstallments()}
       ${renderDeskLedger()}
       ${data.pending.length ? `<p class="finance-hint">${t('financePending')}: ${dig(data.pending.length)}</p>` : ''}
       ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
@@ -898,6 +932,7 @@ const FinanceDesk = (function () {
       rows.push({kind:'transaction',id:row.request_id||String(row.id),owner,transactionKind:row.kind,title:safe(row.note||t('financeType'+row.kind)),meta:safe(account)+' · '+displayMoney(row.amount_toman),date});
     });
     ledgerDebts().forEach(row=>rows.push({kind:'debt',debtKind:row.kind,id:row.client_id,owner,title:safe(row.subject||row.person),meta:safe(row.person)+' · '+displayMoney(row.remaining_toman),date:row.due_date||null}));
+    (data.installmentPlans||[]).filter(p=>!p.archived&&!isItemPendingDeletion('finance-installment',p.client_id)).forEach(p=>rows.push({kind:'installment',id:p.client_id,owner,title:safe(p.name),meta:t('financeInstallments')+' · '+displayMoney(p.total_toman),date:p.first_due_date}));
     return rows;
   }
   function openSearchResult(result){
@@ -917,6 +952,7 @@ const FinanceDesk = (function () {
   window.toojibeeFinanceSmsChanged = function () { if (data) render(); };
   return { renderDesk: renderDesk, unlock: unlock, lock: lock, createAccount: createAccount, createCategory: createCategory, createBudget: createBudget,
     searchEntries,openSearchResult,dashboardSnapshot,dashboardAccounts,
+    createInstallmentPlan:body=>changeInstallment('installment',body),
     toggleAccounts, toggleAmounts, selectAccount, openAccountDialog, closeAccountDialog, newEntry, chooseEntry, closeEntryDialog, closeEntryMenu,
     updateAccount, requestAccountDeletion, accountMenu, topUp:clientId=>openEntryDialog('income',clientId), formatMoneyInput,
     post: post, sync: sync, amount: amount, smsSetEnabled: smsSetEnabled,

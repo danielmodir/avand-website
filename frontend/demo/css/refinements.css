@@ -1,0 +1,84 @@
+/* Content direction is independent from the scroll-pager's coordinates. */
+.device.lang-fa .menu-panel-content,.device.lang-fa .auth-card{direction:rtl;text-align:right}
+.device.lang-fa .menu-panel-content .menu-item-row,.device.lang-fa .menu-panel-content .settings-row,.device.lang-fa .menu-panel-content .store-card-top,.device.lang-fa .menu-panel-content .section-title{flex-direction:row}
+.device.lang-fa .menu-panel-content .friend-person,.device.lang-fa .menu-panel-content .friend-group-person,.device.lang-fa .group-person{direction:rtl}
+.device.lang-fa .profile-header-new{direction:rtl}
+.device.lang-fa .profile-id-text{direction:ltr;unicode-bidi:isolate}
+.device.lang-fa .popup-subview-header .popup-back svg{transform:rotate(180deg)}
+.device.lang-fa input:not([type=checkbox]):not([type=radio]),.device.lang-fa textarea{ text-align:right }
+.device.lang-fa input:not([dir=ltr]):not([type=checkbox]):not([type=radio]),.device.lang-fa textarea{direction:rtl}
+.device.lang-fa input[dir=ltr]{direction:ltr;unicode-bidi:isolate}
+.device.lang-fa .search-result-main{direction:rtl;text-align:right}
+.device.lang-fa .profile-edit-form .locked-field,.device.lang-fa .profile-field-row{direction:rtl}
+.device.lang-fa .profile-edit-form label,.device.lang-fa .profile-edit-form .field{ text-align:right }
+.device.lang-fa .popup-subview-header{direction:rtl}
+.device.lang-fa .menu-panel-content .friend-thread-header .popup-subview-header{direction:rtl}
+.device.lang-fa .desktop-pane .section-title{justify-content:space-between}
+.desktop-pane .section-title .count{display:none}
+.menu-panel-content.enter-profile{padding-block-start:0}
+.profile-header-new{gap:var(--space-3)}
+.profile-heading{margin-block:0 var(--space-2)}
+
+/* Small actions keep generous touch targets without a filled disc. */
+.device .popup-close,.device .auth-close,.device .menu-panel-close,.device .search-bar-close,.device .period-log-del,.device .photo-thumb .rm,.device .remove-x{background:transparent!important;border:0!important;box-shadow:none!important}
+.device .popup-close,.device .auth-close,.device .menu-panel-close{min-width:calc(var(--space-7) - var(--space-1));min-height:calc(var(--space-7) - var(--space-1))}
+.device button:focus-visible,.device [role=switch]:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+
+.popup-icon-row{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:var(--space-2)}
+.popup-icon-row .popup-icon-btn{display:flex;align-items:center;justify-content:center;gap:var(--space-2);width:auto;height:auto;min-height:var(--space-8);flex:1 1 calc(var(--space-8) * 2);padding:var(--space-3);border-radius:var(--radius-full);font:inherit;line-height:1.4}
+.popup-option-copy{display:flex;flex-direction:column;text-align:start}
+.popup-option-title{font-size:14px;font-weight:600}
+.popup-option-hint{font-size:11px;color:var(--text-muted)}
+.device.lang-fa .popup-icon-row .popup-icon-btn{flex-direction:row-reverse}
+.popup-icon-row .popup-icon-btn svg{flex:0 0 var(--space-5);width:var(--space-5);height:var(--space-5)}
+.subtasks-list{overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--text-muted) transparent;overscroll-behavior:contain}
+.subtasks-list::-webkit-scrollbar{width:3px;height:0}
+.subtasks-list::-webkit-scrollbar-track{background:transparent}
+.subtasks-list::-webkit-scrollbar-thumb{background:var(--text-muted);border-radius:var(--radius-full)}
+.subtasks-list::-webkit-scrollbar-button{display:none}
+.subtask-edit-row.subtask-enter{animation:checklist-add .22s ease-out both}
+@keyframes checklist-add{from{opacity:0;transform:translateY(var(--space-2))}to{opacity:1;transform:none}}
+
+/* A single motion rhythm for controls and anchored menus. */
+.switch,.switch .knob,[role=switch]{transition:background-color .2s ease,border-color .2s ease,transform .2s ease}
+.switch:active{transform:scale(.96)}
+.device button{ -webkit-tap-highlight-color:transparent }
+.device .btn,.device .popup-icon-btn,.device .profile-action-circle{transition:transform .2s ease,background-color .2s ease,color .2s ease}
+.device .btn:active,.device .popup-icon-btn:active,.device .profile-action-circle:active{transform:scale(.97)}
+.finance-wallet,.habit-summary,.dashboard-widget:not(.dashboard-widget-capsule){box-shadow:var(--shadow-soft-sm)}
+.fab-menu.show .nav-add-item{animation:anchor-item .2s ease-out both}
+@keyframes anchor-item{from{opacity:0;transform:translateY(var(--space-2)) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.device .switch,.device .switch .knob,.device [role=switch],.device .btn,.device .popup-icon-btn,.device .profile-action-circle{transition:none}.subtask-enter,.fab-menu.show .nav-add-item{animation:none!important}}
+
+.occasion-card{margin-block:var(--space-2);background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.occasion-card .occasion-row{margin:0;border:0;background:transparent;width:100%}
+.occasion-card .occasion-details{margin:0;border:0;background:transparent;border-radius:0;padding:var(--space-3);animation:checklist-add .24s ease-out}
+.occasion-detail-actions{justify-content:flex-start;overflow:visible}
+.occasion-detail-actions .btn{width:calc(var(--space-7) - var(--space-1));height:calc(var(--space-7) - var(--space-1));min-width:calc(var(--space-7) - var(--space-1));padding:0;justify-content:center;border-radius:var(--radius-full)}
+.occasion-detail-actions .btn>span:not([aria-hidden=true]){display:none}
+.occasion-detail-actions .btn svg{width:var(--space-5);height:var(--space-5)}
+@media(prefers-reduced-motion:reduce){.occasion-card .occasion-details{animation:none}}
+
+.device #page-menu{padding-block-start:var(--space-3)}
+
+.checklist-progress{display:block;width:100%;height:var(--space-1);margin-block-start:var(--space-2);background:var(--border);border-radius:var(--radius-full);overflow:hidden}
+.checklist-progress>span{display:block;height:100%;background:var(--primary);border-radius:inherit;transition:width .3s ease}
+.subhabit-children{position:relative;z-index:1;background:var(--card);max-height:1calc(var(--space-7) - var(--space-1));overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--text-muted) transparent;padding-inline:var(--space-4)}
+.subhabit-row{display:flex;align-items:center;gap:var(--space-2);min-height:calc(var(--space-7) - var(--space-1));border-bottom:1px solid var(--border);font-size:13px}
+.subhabit-row input{accent-color:var(--primary);width:18px;height:18px}
+.device.lang-fa .subhabit-row{direction:rtl}
+@media(prefers-reduced-motion:reduce){.checklist-progress>span{transition:none}}
+
+.finance-entry-actions{position:relative;align-items:flex-start}
+.finance-entry-actions>.finance-entry-options{position:absolute;top:calc(calc(var(--space-7) - var(--space-1)) + var(--space-2));bottom:auto;right:0;transform-origin:top right;z-index:10}
+.finance-entry-options .btn{min-height:36px}
+.finance-entry-options.show .btn{animation:anchor-item .2s ease-out both}
+.finance-installment{padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-soft);margin-block:var(--space-3)}
+.finance-installment header,.installment-next{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.finance-installment small{color:var(--text-muted)}
+.installment-next{margin-block-start:var(--space-3);flex-wrap:wrap;font-size:13px}
+@media(prefers-reduced-motion:reduce){.finance-entry-options.show .btn{animation:none}}
+
+.switch .knob{transition:left .2s ease,right .2s ease,background-color .2s ease}
+@media(prefers-reduced-motion:reduce){.switch .knob{transition:none}}
+.popup-back{border:0;font:inherit}

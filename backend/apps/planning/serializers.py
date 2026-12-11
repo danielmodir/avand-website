@@ -160,7 +160,7 @@ class HabitSerializer(OwnedSerializer):
 
     class Meta:
         model = Habit
-        fields = SYNC_FIELDS + ["category_id", "title", "description", "start_date", "end_date", "sort_order", "tracker", "goal"] + RECURRENCE_FIELDS + REMINDER_FIELDS
+        fields = SYNC_FIELDS + ["category_id", "title", "description", "start_date", "end_date", "sort_order", "tracker", "goal", "subhabits"] + RECURRENCE_FIELDS + REMINDER_FIELDS
         read_only_fields = READ_ONLY
 
     def validate_category_id(self, category):
@@ -176,6 +176,29 @@ class HabitSerializer(OwnedSerializer):
         if period not in limits or type(target) is not int or not 1 <= target <= limits[period]:
             raise ApiError("invalid_habit_goal")
         return {"period": period, "target": target}
+
+    def validate_subhabits(self, value):
+        from datetime import date
+        if not isinstance(value, list) or len(value) > 10:
+            raise ApiError("invalid_subhabits")
+        seen = set()
+        for row in value:
+            if not isinstance(row, dict) or set(row) != {"id", "title", "completedDates"}:
+                raise ApiError("invalid_subhabits")
+            if not isinstance(row["id"], str) or not 1 <= len(row["id"]) <= 80 or row["id"] in seen:
+                raise ApiError("invalid_subhabits")
+            if not isinstance(row["title"], str) or not row["title"].strip() or len(row["title"]) > 300:
+                raise ApiError("invalid_subhabits")
+            if not isinstance(row["completedDates"], list) or len(row["completedDates"]) > 5000:
+                raise ApiError("invalid_subhabits")
+            try:
+                for key in row["completedDates"]:
+                    if not isinstance(key, str) or len(key) != 10 or date.fromisoformat(key).isoformat() != key:
+                        raise ValueError()
+            except (TypeError, ValueError):
+                raise ApiError("invalid_subhabits")
+            seen.add(row["id"])
+        return value
 
     def validate_tracker(self, t):
         """None, a counter (target 1-999 or none) or a timer (up, or down from 1-600 minutes)."""

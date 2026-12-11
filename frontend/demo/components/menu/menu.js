@@ -13,7 +13,7 @@ function initials(name){
 
 function subHeader(title){
   return `<div class="popup-subview-header" style="margin:4px 2px 20px 2px;">
-    <div class="popup-back" data-action="menu-back">${ICONS.arrowBack}</div>
+    <button type="button" class="popup-back" data-action="menu-back" aria-label="${escapeAttr(t('tourBack'))}">${ICONS.arrowBack}</button>
     <div class="popup-subview-title" style="font-size:18px;">${title}</div>
   </div>`;
 }
@@ -67,7 +67,7 @@ function renderProfilePage(){
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
   return `
     <div class="popup-subview-header profile-heading">
-      <div class="popup-back" data-action="menu-back">${ICONS.arrowBack}</div>
+      <button type="button" class="popup-back" data-action="menu-back" aria-label="${escapeAttr(t('tourBack'))}">${ICONS.arrowBack}</button>
       <div class="popup-subview-title" style="font-size:18px;">${t('profile')}</div>
 
     </div>
@@ -884,6 +884,8 @@ function renderGeneralSettings(){
     </div>
     <div class="section-title">${t('appearance')}</div>
     ${themeSelectorHtml()}
+    ${prefRow('formOptionHints','formOptionHints','formOptionHintsSub')}
+    ${prefRow('hapticsEnabled','hapticsEnabled','hapticsEnabledSub')}
 
     ${(() => {
       // Reminders (js/core/notify.js): the switch, what the browser allows, and overdue tasks.
@@ -952,7 +954,7 @@ function prefRow(key, label, sub){
   return `
     <div class="settings-row">
       <div><div class="lbl">${t(label)}</div>${sub ? `<div class="sub">${t(sub)}</div>` : ''}</div>
-      <div class="switch ${pref(key)?'on':''}" data-action="toggle-pref" data-key="${key}" role="switch" aria-checked="${pref(key)}" aria-label="${escapeAttr(t(label))}"><div class="knob"></div></div>
+      <button type="button" class="switch ${pref(key)?'on':''}" data-action="toggle-pref" data-key="${key}" role="switch" aria-checked="${pref(key)}" aria-label="${escapeAttr(t(label))}"><span class="knob"></span></button>
     </div>`;
 }
 
@@ -1079,9 +1081,10 @@ function saveProfileDraft(){
   // No backend: kept on this device (local-store.js), same as cloudSync().
   const save = REAL_LOGIN_DISABLED ? (scheduleLocalSave(), Promise.resolve())
     : !Cloud.hasSession() ? Promise.reject(new Error('no_session'))
-    : Promise.resolve(Cloud.saveProfile(state.profile));
+    : Promise.resolve().then(()=>Cloud.saveProfile(state.profile));
   save.then(() => {
     profileDraft = null;
+    state.menuSubView='profile';
     showToast(t('profileSaved'));
     render();
   }).catch(err => {
@@ -1142,6 +1145,7 @@ function wireMenuInteractivity(){
   });
   wireDateTools();
   wireBackupPage();
+  document.getElementById('period-calendar-mode')?.addEventListener('change',e=>{setPref('periodCalendarMode',e.target.value);render();});
   document.getElementById('prayer-city-select')?.addEventListener('change', e => { setPref('prayerCity', e.target.value); render(); });
   document.getElementById('week-start-select')?.addEventListener('change', e => { state.settings.weekStartDay = e.target.value; cloudSync(() => Cloud.saveSettings(state.settings)); render(); });
   document.querySelectorAll('[data-weekend]').forEach(input => input.addEventListener('change', () => {
@@ -1300,8 +1304,11 @@ function updateNav(){
     fabMenu.style.top = (addRect.top + addRect.height / 2) + 'px';
     fabMenu.style.left = '';
   } else {
-    fabMenu.style.left = '';
-    fabMenu.style.top = '';
+    fabMenu.style.position = 'fixed';
+    fabMenu.style.left = 'auto';
+    fabMenu.style.right = Math.max(8,window.innerWidth-addRect.right)+'px';
+    fabMenu.style.bottom = Math.max(8,window.innerHeight-addRect.top+8)+'px';
+    fabMenu.style.top = 'auto';
   }
 }
 

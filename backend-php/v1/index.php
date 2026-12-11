@@ -27,6 +27,7 @@ require __DIR__ . '/../lib/groups.php';
 require __DIR__ . '/../lib/mcp.php';
 require __DIR__ . '/../lib/stats.php';
 require __DIR__ . '/../lib/finance.php';
+require __DIR__ . '/../lib/finance-installments.php';
 require __DIR__ . '/../lib/finance-savings.php';
 require __DIR__ . '/../lib/finance-recurrences.php';
 require __DIR__ . '/../lib/finance-debts.php';
@@ -113,6 +114,10 @@ $routes = [
     'POST /finance/recurrences'  => 'tj_recurrence_create',
     'POST /finance/recurrences/pause' => 'tj_recurrence_pause',
     'POST /finance/recurrences/confirm' => 'tj_recurrence_confirm',
+    'GET /finance/installments' => 'tj_installment_list',
+    'POST /finance/installments' => 'tj_installment_create',
+    'POST /finance/installments/update' => 'tj_installment_update',
+    'POST /finance/installments/pay' => 'tj_installment_pay',
     'GET /finance/debts'        => 'tj_finance_debts_list',
     'POST /finance/debts'       => 'tj_finance_debt_create',
     'POST /finance/debts/settlements' => 'tj_finance_debt_settle',
