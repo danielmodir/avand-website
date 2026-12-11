@@ -1,6 +1,6 @@
 # Main Dashboard — architecture and source audit
 
-Audit date: 2026-12-10. This implements the approved Main Dashboard/widget brief.
+Audit completed: 2026-12-11. This implements the approved Main Dashboard/widget brief.
 See [Persian implementation report](REPORT.fa.md) for user instructions, widget
 coverage, validation and release status. Existing profile summaries are retained.
 
@@ -120,6 +120,9 @@ validators before changing the schema version.
 Node suites: `node --test --test-isolation=none tests/*.test.js`.
 Browser: `node tests/dashboard-ui.cjs` and
 `node tests/dashboard-interactions.cjs`, with local static `frontend/` on :8765.
+Published static demo: `node tests/dashboard-live.cjs`; evidence is saved in
+`live-verification.json` (8 viewport/language/appearance combinations, HTTP 200,
+no JS errors or external runtime requests). Implementation commit: `d611f1b`.
 Existing installed Playwright is a test-only tool, not a frontend dependency.
 `PLAYWRIGHT_MODULE` can override its local path.
 Django: `python manage.py test apps --settings=config.settings.test`.
