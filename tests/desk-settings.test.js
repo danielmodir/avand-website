@@ -72,10 +72,10 @@ test('desk order is fixed while unavailable or disabled desks remain hidden',()=
   const c=fixture({mainDesk:'finance'});
   Object.assign(c,{groupsAvailable:()=>true,periodViews:()=>[{}]}); c.state.guest=false;
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/demo/components/workspace/workspace.js'),'utf8'),c);
-  assert.deepEqual(Array.from(c.deskKeys()),['mainDashboardDesktop','occasionsDesktop','planning','habitsDesktop','financeDesktop','groupsDesktop','periodDesktop']);
+  assert.deepEqual(Array.from(c.deskKeys()),['occasionsDesktop','planning','habitsDesktop','financeDesktop','groupsDesktop','periodDesktop']);
   c.state.settings.prefs.occasionsEnabled=false;
   c.state.settings.prefs.habitsDeskEnabled=false;
-  assert.deepEqual(Array.from(c.deskKeys()),['mainDashboardDesktop','planning','financeDesktop','groupsDesktop','periodDesktop']);
+  assert.deepEqual(Array.from(c.deskKeys()),['planning','financeDesktop','groupsDesktop','periodDesktop']);
   c.state.settings.prefs.mainDashboardDeskEnabled=false;
   assert.deepEqual(Array.from(c.deskKeys()),['planning','financeDesktop','groupsDesktop','periodDesktop']);
 });

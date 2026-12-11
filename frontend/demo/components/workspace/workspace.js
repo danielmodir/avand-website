@@ -111,7 +111,6 @@ function renderArticleStrip(place){
 /* Which desks show, in order (also used to jump to one: search, a group link). */
 function deskKeys(){
   const keys = [];
-  if(!state.guest && pref('mainDashboardDeskEnabled')) keys.push('mainDashboardDesktop');
   // Only enabled desks appear. Guests browse the calendar and occasions.
   if(pref('occasionsEnabled')) keys.push('occasionsDesktop');
   if(!state.guest && pref('planningDeskEnabled')) keys.push('planning');
@@ -140,10 +139,8 @@ function renderDeskAddButton(type){
 }
 
 function renderDesktops(d, data){
-  if(typeof MainDashboard!=='undefined' && MainDashboard.ensureDefault) MainDashboard.ensureDefault();
   const {tasks, habits, events} = data;
   const panes = deskKeys().map(key => {
-    if(key === 'mainDashboardDesktop') return {key, html:MainDashboard.render()};
     if(key === 'occasionsDesktop') return { key, html: renderDeskAddButton('event') + renderOccasionsPane(d, events) };
     if(key === 'planning'){
       const shownEvents = events.filter(e => eventVisibleIn(e, 'planning')

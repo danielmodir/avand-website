@@ -1,4 +1,4 @@
-/* Widget selection is device-local and scoped to the current account. */
+/* Legacy profile extras stay account-local; the unified widget registry uses synced preferences. */
 function profileWidgetSelection(){
   const defaults=['occasionsDesktop','planning','habitsDesktop'];
   try{const saved=JSON.parse(localStorage.getItem('tj-profile-widgets:'+state.profile.userId));return Array.isArray(saved)?[...new Set(saved.filter(k=>['planning','habitsDesktop','financeDesktop','occasionsDesktop','groupsDesktop','periodDesktop','universityDesktop'].includes(k)))]:defaults;}catch(e){return defaults;}
@@ -30,8 +30,9 @@ function profileWidgetBody(key){
   return '';
 }
 function renderProfileDashboard(){
-  const available=deskKeys().filter(k=>k!=='mainDashboardDesktop'),selected=profileWidgetSelection();
-  return `<section class="profile-dashboard"><div class="section-title">${t('profileMainDashboard')}</div><details class="profile-widget-picker"><summary>${t('profileCustomize')}</summary><p>${t('profileWidgetsLocal')}</p>${available.map(k=>`<button type="button" class="profile-widget-choice" role="switch" aria-checked="${selected.includes(k)}" data-profile-widget="${k}">${selected.includes(k)?'✓ ':'+ '}${escapeHtml(t(k))}</button>`).join('')}</details><div class="profile-widget-grid">${selected.filter(k=>available.includes(k)).map(k=>`<article class="profile-widget"><div class="profile-widget-top"><button type="button" data-profile-widget-open="${k}">${escapeHtml(t(k))}</button><button type="button" data-profile-widget-up="${k}" aria-label="${t('profileWidgetMoveUp')}">↑</button></div>${profileWidgetBody(k)}</article>`).join('')}</div></section>`;
+  const extras=deskKeys().filter(k=>['groupsDesktop','universityDesktop'].includes(k)),selected=profileWidgetSelection();
+  const legacy=extras.length?`<section class="profile-dashboard"><details class="profile-widget-picker"><summary>${t('profileExtraWidgets')}</summary>${extras.map(k=>`<button type="button" class="profile-widget-choice" role="switch" aria-checked="${selected.includes(k)}" data-profile-widget="${k}">${selected.includes(k)?'✓ ':'+ '}${escapeHtml(t(k))}</button>`).join('')}</details><div class="profile-widget-grid">${selected.filter(k=>extras.includes(k)).map(k=>`<article class="profile-widget"><div class="profile-widget-top"><button type="button" data-profile-widget-open="${k}">${escapeHtml(t(k))}</button><button type="button" data-profile-widget-up="${k}" aria-label="${t('profileWidgetMoveUp')}">↑</button></div>${profileWidgetBody(k)}</article>`).join('')}</div></section>`:'';
+  return MainDashboard.render()+legacy;
 }
 document.addEventListener('click',e=>{
   const toggle=e.target.closest('[data-profile-widget]');if(toggle){const key=toggle.dataset.profileWidget;if(!deskKeys().includes(key))return;const selected=profileWidgetSelection();saveProfileWidgets(selected.includes(key)?selected.filter(k=>k!==key):selected.concat(key));return;}

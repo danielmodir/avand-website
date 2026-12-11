@@ -1145,6 +1145,21 @@ const STRINGS = {
   }
 };
 
+/* The widget system lives in Profile. Legacy preference keys remain compatible. */
+Object.assign(STRINGS.en,{
+  mainDashboardDesktop:'My widgets',profileMainDashboard:'My widgets',profileExtraWidgets:'Other profile widgets',
+  profileWidgetInMain:'Show widget in Profile',dashEdit:'Edit widgets',dashAddFromDesk:'Add a widget to Profile',
+  dashSubtitle:'Your selected desk widgets, here in your profile.',dashWelcome:'Choose widgets for your profile. Finance and cycle widgets are added only by you.',
+  dashStartEmpty:'Start empty',dashRecommended:'Use suggested widgets',dashReset:'Reset widgets',dashEmptyDashboard:'Add your first profile widget.',
+  dashDefaultDesk:'Start screen',dashDefaultHint:'The profile or workspace opened when the app starts.',dashLayoutUpdated:'Widget draft updated.'
+});
+Object.assign(STRINGS.fa,{
+  mainDashboardDesktop:'ویجت‌های من',profileMainDashboard:'ویجت‌های من',profileExtraWidgets:'سایر ویجت‌های پروفایل',
+  profileWidgetInMain:'نمایش ویجت در پروفایل',dashEdit:'ویرایش ویجت‌ها',dashAddFromDesk:'افزودن ویجت به پروفایل',
+  dashSubtitle:'ویجت‌های میزکارهای دلخواه، همین‌جا در پروفایل.',dashWelcome:'ویجت‌های دلخواه را برای پروفایل خود انتخاب کنید. ویجت‌های مالی و چرخه فقط با انتخاب خودتان اضافه می‌شوند.',
+  dashStartEmpty:'شروع بدون ویجت',dashRecommended:'ویجت‌های پیشنهادی',dashReset:'بازنشانی ویجت‌ها',dashEmptyDashboard:'اولین ویجت پروفایل خود را اضافه کنید.',
+  dashDefaultDesk:'بخش شروع برنامه',dashDefaultHint:'پروفایل یا میزکاری که هنگام شروع برنامه باز می‌شود.',dashLayoutUpdated:'پیش‌نویس ویجت‌ها به‌روز شد.'
+});
 function t(key){ return (STRINGS[lang()] || STRINGS.en)[key] || key; }
 
 /* Alias for use inside functions whose own parameter is named `t` (task

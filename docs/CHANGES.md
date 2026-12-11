@@ -29,11 +29,13 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
-- Main Dashboard: `frontend/demo/js/core/dashboard-model.js` (W01–W11 registry,
+- Profile widgets (no independent dashboard desk): `frontend/demo/js/core/dashboard-model.js` (W01–W11 registry,
   display-only document and collision-free responsive layouts), `dashboard-adapters.js`
   (live source projections), `components/dashboard/dashboard.js/.css` (onboarding,
   library, editing, privacy and pointer/keyboard controls). Source Settings switches
-  use the same registry through `profile-dashboard.js`. PHP/Django dashboard
+  use the same registry through `profile-dashboard.js`, which embeds the complete
+  system below Profile details and migrates legacy selections once. Saved layouts
+  and existing JSON preference keys remain compatible. PHP/Django dashboard
   preference validators and both API adapters preserve owner-scoped offline edits
   and merge independent layouts. Audit, data decisions and Persian report:
   `docs/main-dashboard/README.md` and `docs/main-dashboard/REPORT.fa.md`.
@@ -47,7 +49,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
   periods), finance-vault.js (AES-GCM cache), university.js and
   university-gpa.js (academic desk and offline transcript),
   notify.js (reminders/push), android.js (bridge to Kotlin), local-store.js,
-  example-storage.js / example-data.js (opt-in isolated example sandbox), search.js, profile-dashboard.js (device-local configurable profile widgets), include.js (loads component partials), compat.js (old WebViews).
+  example-storage.js / example-data.js (opt-in isolated example sandbox), search.js, profile-dashboard.js (unified synced Profile widgets plus legacy local extras), include.js (loads component partials), compat.js (old WebViews).
 - App themes: frontend/demo/js/core/themes.js (6 palettes × 2 appearances,
   semantic tokens and pre-paint storage); css/themes.css (states/selector);
   docs/theme-system/ (color audit and verification); tests/themes.test.js and
@@ -82,11 +84,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-10.7.
+- Workspace CSS: 2026-12-11.3.
 
-- Workspace and menu scripts: 2026-12-10.7.
+- Workspace and menu scripts: 2026-12-11.3.
 
-- Demo asset version: 2026-12-10.7 for demo assets and HTML partials.
+- Demo asset version: 2026-12-11.3 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v37
 - Django latest migrations: core 0012, planning 0013, social 0006,
@@ -96,6 +98,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-11 — Owner correction: merge the full eleven-widget system into the existing Profile section under user details; remove the independent dashboard desk, its chooser/Management entry and visible Main Dashboard wording. Keep library, editing, privacy, source Settings switches, shared/device layouts and existing synced preferences. Import explicit old profile selections once without overwriting a configured or intentionally empty widget document; preserve legacy group/university extras. Old dashboard startup choice now opens Profile, with Profile selectable as a start screen. Adapt grid columns to the actual profile panel width and exclude widget editing from panel swipe-to-close. Seven focused migration/navigation tests and 183 total Node tests passed; 72 theme/language/viewport UI combinations and real mouse/touch/privacy/offline interactions passed. Frontend-only; no schema or API changes. Current integration note: docs/main-dashboard/PROFILE-MERGE.fa.md.
 
 - 2026-12-11 — Restore separate People/Groups tabs on Friends overview per latest correction, preserving Add friend tabs and contiguous rows. Supersedes earlier request to limit these tabs to Add friend only. Assets 2026-12-11.3.
 

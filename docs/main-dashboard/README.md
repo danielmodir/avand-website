@@ -1,5 +1,27 @@
 # Main Dashboard — architecture and source audit
 
+## Current product surface (owner correction, 2026-12-11)
+
+The widget system now lives only under the existing **Profile** details, titled
+My widgets / ویجت‌های من. There is no separate dashboard workspace, Management
+card or chooser entry. `renderProfileDashboard()` embeds the full widget system.
+All eleven types, library, per-source switches, layouts, editing and privacy
+controls remain available. The old `mainDashboard` JSON key is retained for
+backward-compatible sync; it is an internal storage name, not a product surface.
+See [current Persian integration note](PROFILE-MERGE.fa.md).
+
+Existing unified documents and device layouts are reused unchanged. If only an
+explicit old account-local profile selection exists, supported entries migrate
+once (occasions→W01, tasks→W06, habits→W08, finance→W09, period→W11). Explicitly
+empty unified selections stay empty. Legacy group/university profile extras
+remain available separately. No source records are moved or duplicated.
+Legacy `mainDesk:dashboard` and new `mainDesk:profile` both open Profile on startup;
+other default desks retain their behavior. The grid adapts to the profile panel's
+actual content width while preserving separate device layout preferences.
+
+The independent-workspace discussion below records the original implementation;
+this section supersedes it for the hosting surface and navigation.
+
 Audit completed: 2026-12-11. This implements the approved Main Dashboard/widget brief.
 See [Persian implementation report](REPORT.fa.md) for user instructions, widget
 coverage, validation and release status. Existing profile summaries are retained.

@@ -35,7 +35,7 @@ test('planning desk omits habits while the habit desk shows the same records', (
   assert.match(html, /<planning-habits><\/planning-habits>/);
   assert.doesNotMatch(html, /stat-ring-habits|habit-color/);
   assert.match(html, /<habit-row>habit-1<\/habit-row>/);
-  assert.deepEqual(Array.from(context.deskKeys()), ['mainDashboardDesktop','planning', 'habitsDesktop', 'financeDesktop']);
+  assert.deepEqual(Array.from(context.deskKeys()), ['planning', 'habitsDesktop', 'financeDesktop']);
 });
 
 test('habit desk shows only the selected day without All habits or progress-calendar controls', () => {

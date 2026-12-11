@@ -1,12 +1,14 @@
 # /demo/ — app prototype
 
-## Main Dashboard (2026-12-10)
+## Profile widgets (2026-12-11)
 
-The independent `mainDashboardDesktop` uses `js/core/dashboard-model.js`,
+The full widget system inside Profile uses `js/core/dashboard-model.js`,
 `dashboard-adapters.js` and `components/dashboard/dashboard.js/.css`. It stores
 display preferences only in `settings.prefs.mainDashboard`; source records stay
 in their existing modules. Source Settings switches and the dashboard library
-share the same eleven-type registry. See `docs/main-dashboard/README.md` for the
+share the same eleven-type registry. There is no separate dashboard workspace.
+Existing documents/layouts are retained; legacy profile choices migrate once.
+See `docs/main-dashboard/README.md` for the
 architecture, sync rules, size matrix, data decisions and tests, and
 `docs/main-dashboard/REPORT.fa.md` for the Persian handoff and release status.
 

@@ -53,6 +53,7 @@
 .dashboard-onboarding{display:flex;flex-direction:column;gap:var(--space-5);padding:var(--space-4)}
 .dashboard-announcement:empty{display:none}
 .main-dashboard{padding-bottom:var(--space-9)}
+#page-menu .main-dashboard{margin-top:var(--space-5);padding-bottom:var(--space-4)}
 .dashboard-preview svg{width:var(--space-5);height:var(--space-5)}
 @media(max-width:599px){.main-dashboard{--dashboard-row:calc(var(--space-9) * 2.75)}.dashboard-widget{padding:var(--space-3)}.dashboard-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.main-dashboard *{animation:none!important;transition:none!important}}
