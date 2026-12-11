@@ -35,6 +35,7 @@ const MainDashboard = (() => {
   function available(w){ return !state.guest && deskKeys().includes(w.desk); }
   function button(action,label,extra='',cls='btn btn-outline btn-small'){
     if(action==='edit'&&label==='dashEdit')return `<button type="button" class="dashboard-edit-icon" data-dash="edit" aria-label="${attr(t(label))}" title="${attr(t(label))}">${ICONS.pencilIcon}</button>`;
+    if(action==='settings'||action==='remove')return `<button type="button" class="dashboard-widget-icon" data-dash="${action}" ${extra} aria-label="${attr(t(label))}" title="${attr(t(label))}">${(action==='settings'?ICONS.gearIcon:ICONS.trash).replace('<svg ','<svg aria-hidden="true" ')}</button>`;
     return `<button type="button" class="${cls}" data-dash="${action}" ${extra}>${esc(t(label))}</button>`;
   }
   function rerender(focus){

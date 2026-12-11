@@ -88,11 +88,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-11.5.
+- Workspace CSS: 2026-12-11.6.
 
-- Workspace and menu scripts: 2026-12-11.5.
+- Workspace and menu scripts: 2026-12-11.6.
 
-- Demo asset version: 2026-12-11.5 for demo assets and HTML partials.
+- Demo asset version: 2026-12-11.6 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v38
 - Django latest migrations: core 0012, planning 0013, social 0008,
@@ -102,6 +102,8 @@ Update these with every change.
 - Android source: 1.5.0 (versionCode 8; APK not built or published)
 
 ## Log (newest first)
+
+- 2026-12-11 — Widget editor Settings and Remove controls now use existing gear/trash SVG icons only, with no border/background. Preserve localized accessible names/tooltips, settings expanded state, 44px targets, keyboard focus and draft/save behavior. Assets 2026-12-11.6. Seven profile-widget tests pass; browser verifies icon-only transparent controls and working settings/remove/save at 360/1280px in fa/en and light/dark, without JS errors or external requests. Frontend only.
 
 - 2026-12-11 — Profile polish per selected-element comments: replace widget Edit text button with the existing pencil icon, retaining localized accessible label/title and editing behavior. Remove explicit Open source workspace buttons from widget empty/error/restricted/masked states. Profile actions are now Theme, Edit profile, Settings top-to-bottom, with transparent backgrounds and no outline borders. Center SVGs in one grid cell and select the actually visible SVG for the theme reveal origin, including opacity/visibility checks. Keep reduced-motion behavior. Assets 2026-12-11.5. Twelve focused widget/theme tests pass; real browser verifies eight fa/en, light/dark, 360/1280px combinations, icon edit/cancel, no source buttons, exact reveal origin even on an off-center click, reduced motion, no JS errors or external requests. Frontend only; no API/schema/native changes.
 
