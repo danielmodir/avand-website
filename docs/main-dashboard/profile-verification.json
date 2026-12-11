@@ -1,0 +1,66 @@
+{
+  "verifiedAt": "2026-12-11T01:19:40.329Z",
+  "url": "https://danielmodir.github.io/avand-website/demo/?v=b1dfeb0",
+  "implementationCommit": "b1dfeb0d282d4f90cb6c6f01f97081d91660b68c",
+  "workflow": "https://github.com/danielmodir/avand-website/actions/runs/48688909785",
+  "status": "passed",
+  "combinations": 8,
+  "errors": [],
+  "external": [],
+  "badResponses": [],
+  "modules": [
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/components/dashboard/dashboard.css?v=2026-12-11.3",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/dashboard-model.js?v=2026-12-11.3",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/profile-dashboard.js?v=2026-12-11.3",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/dashboard-adapters.js?v=2026-12-11.3",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/components/dashboard/dashboard.js?v=2026-12-11.3",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/components/dashboard/dashboard.css?v=2026-12-11.3",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/profile-dashboard.js?v=2026-12-11.3",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/dashboard-model.js?v=2026-12-11.3",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/dashboard-adapters.js?v=2026-12-11.3",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/components/dashboard/dashboard.js?v=2026-12-11.3",
+      "status": 200
+    }
+  ],
+  "checks": [
+    "HTTP200",
+    "API disabled",
+    "noindex",
+    "profile entry",
+    "no standalone dashboard",
+    "suggested onboarding",
+    "library11",
+    "add widget",
+    "save",
+    "reload persistence",
+    "360/1280 fa/en light/dark"
+  ]
+}
