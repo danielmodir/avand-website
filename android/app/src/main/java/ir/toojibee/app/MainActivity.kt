@@ -382,6 +382,25 @@ class MainActivity : Activity() {
                 AppWeb.kind(kind), AppWeb.text(id, 100), AppWeb.text(date, 10))
         }
 
+        @JavascriptInterface fun showAlarm(title: String?, body: String?, slot: String?, kind: String?, id: String?, date: String?) {
+            if (!ok) return
+            val r = JSONObject().put("title", AppWeb.text(title, 300)).put("body", AppWeb.text(body, 1000))
+                .put("slot", AppWeb.text(slot, 300)).put("kind", AppWeb.kind(kind)).put("id", AppWeb.text(id, 100))
+                .put("date", AppWeb.text(date, 10)).put("delivery", "alarm").put("at", System.currentTimeMillis())
+            ui.post { if (ok && web.hasWindowFocus()) Reminders.showAlarm(this@MainActivity, r) }
+        }
+
+        @JavascriptInterface fun setAlarmContext(json: String?) {
+            if (ok) AppWeb.json(json)?.let { try { AlarmDelivery.setContext(this@MainActivity, JSONObject(it)) } catch (_: Exception) {} }
+        }
+
+        @JavascriptInterface fun openAlarmSettings() { if (!ok) return; ui.post {
+            if (!ok || !web.hasWindowFocus()) return@post
+            val action = if (Build.VERSION.SDK_INT >= 34) android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT
+                else android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            try { startActivity(Intent(action, Uri.parse("package:$packageName"))) } catch (_: ActivityNotFoundException) {}
+        } }
+
         @JavascriptInterface fun share(title: String?, text: String?) { if (!ok) return; ui.post {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, AppWeb.text(title, 300)).putExtra(Intent.EXTRA_TEXT, AppWeb.text(text))
             try { startActivity(Intent.createChooser(send, getString(R.string.share_title))) } catch (e: ActivityNotFoundException) { }

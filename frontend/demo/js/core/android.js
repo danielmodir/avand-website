@@ -83,6 +83,13 @@ let widgetSent = '', widgetTimer = null, widgetOwner = null;
 function scheduleWidgetData(){
   if(!androidApp || typeof androidApp.setWidgets !== 'function') return;
   const owner = state.guest ? '' : String(state.profile.userId || 'offline');
+  if(!state.booting && typeof androidApp.setAlarmContext === 'function'){
+    try{
+      const color = name => cssColorHex(`var(${name})`);
+      androidApp.setAlarmContext(JSON.stringify({owner, reducedMotion:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+        colors:{bg:color('--bg'),text:color('--text'),primary:color('--primary'),onPrimary:color('--on-primary')}}));
+    }catch(e){}
+  }
   // Clear synchronously before debounce/boot: logout and account switches must
   // never leave the previous account's launcher snapshot visible.
   if(widgetOwner !== owner){

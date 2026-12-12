@@ -125,7 +125,7 @@ class InstallmentPayView(APIView):
             stable = f"installment-{row.id}-{index}"
             try:
                 tx = post_transaction(uid, "expense", occurrence["amount_toman"], account, stable,
-                                      note=row.name, source_id=stable)
+                                      note="[Installment payment] " + row.name, source_id=f"installment:{row.client_id}:{index}")
             except LedgerError as exc:
                 raise ApiError(str(exc), 409 if str(exc) == "request_conflict" else 400) from exc
             payment = InstallmentPayment.objects.using(DB).create(user_id=uid, plan=row, index=index, transaction=tx)

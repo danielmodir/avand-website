@@ -137,8 +137,8 @@ function groupThreadMarkup(g,d){
   const items = itemsForDate(d), of = x => x.groupId === g.id;
   const events = sortEvents(items.events.filter(of)), tasks = items.tasks.filter(of), habits = items.habits.filter(of);
   const body = (events.length ? `<div class="section-title">${t('events')}</div><div class="events-scroll">${events.map(e => eventCard(e)).join('')}</div>` : '')
-    + (tasks.length ? `<div class="section-title">${t('tasks')}</div>${tasks.map(x => taskRow(x, key)).join('')}` : '')
-    + (habits.length ? `<div class="section-title">${t('habits')}</div>${habits.map(h => habitRow(h, d)).join('')}` : '');
+    + (tasks.length ? `<div class="section-title">${t('tasks')}</div>${tasks.map(x => taskRow(x, key, 'group-thread-'+g.id)).join('')}` : '')
+    + (habits.length ? `<div class="section-title">${t('habits')}</div>${habits.map(h => habitRow(h, d, 'group-thread-'+g.id)).join('')}` : '');
   return `<div class="group-dialog group-view" role="dialog" aria-modal="true" aria-labelledby="group-view-title" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}" style="--group-c:${escapeAttr(g.color)}">
     <div class="group-thread-header">
       <button type="button" class="group-thread-back" data-gv="close" aria-label="${escapeAttr(t('groupBack'))}">${ICONS.arrowBack}</button>

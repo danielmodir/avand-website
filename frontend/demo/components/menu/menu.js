@@ -884,7 +884,6 @@ function renderGeneralSettings(){
     </div>
     <div class="section-title">${t('appearance')}</div>
     ${themeSelectorHtml()}
-    ${prefRow('formOptionHints','formOptionHints','formOptionHintsSub')}
     ${prefRow('hapticsEnabled','hapticsEnabled','hapticsEnabledSub')}
 
     ${(() => {

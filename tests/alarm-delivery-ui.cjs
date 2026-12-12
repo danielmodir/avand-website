@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/node_modules/playwright');
+(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
+ const page=await browser.newPage({viewport:{width:360,height:800}}),errors=[],external=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:8742/'))external.push(r.url())});
+ await page.goto('http://127.0.0.1:8742/demo/?examples=1');await page.waitForFunction(()=>localStorage.getItem('examples-ui-v3')==='1');
+ await page.evaluate(()=>{endQuickStart();state.menuPanelOpen=false;openPopup('task');formDraft.title='Alarm persistence test';renderPopupBody()});
+ await page.locator('[data-sub=notification]').click();await page.locator('[data-reminder-delivery=alarm]').click();
+ assert.equal(await page.locator('[data-reminder-delivery=alarm]').getAttribute('aria-pressed'),'true');
+ await page.locator('#alarm-preview').click();const dialog=page.locator('.app-alarm-layer');await dialog.waitFor();
+ assert.equal(await dialog.locator('h1').textContent(),'Alarm persistence test');assert.ok(await dialog.locator('img').evaluate(e=>e.complete&&e.naturalWidth>0));
+ assert.equal(await page.locator('#device').evaluate(e=>e.inert),true);
+ assert.equal(await page.evaluate(()=>document.activeElement.dataset.alarm),'dismiss');
+ await page.keyboard.press('Shift+Tab');assert.equal(await page.evaluate(()=>document.activeElement.dataset.alarm),'sound');
+ await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await dialog.locator('.app-alarm-mark').evaluate(e=>getComputedStyle(e).animationName),'none');
+ await page.keyboard.press('Escape');assert.equal(await dialog.count(),0);assert.equal(await page.locator('#device').evaluate(e=>e.inert),false);
+ await page.locator('#notif-confirm').click();assert.equal(await page.evaluate(()=>formDraft.notification.delivery),'alarm');
+ await page.locator('#popup-submit').click();await page.waitForFunction(()=>state.tasks.some(x=>x.title==='Alarm persistence test'));
+ assert.equal(await page.evaluate(()=>state.tasks.find(x=>x.title==='Alarm persistence test').notification.delivery),'alarm');
+ await page.waitForFunction(()=>Object.values(localStorage).some(x=>x.includes('Alarm persistence test')));
+ await page.reload();await page.waitForFunction(()=>typeof state!=='undefined'&&state.tasks?.some(x=>x.title==='Alarm persistence test'));
+ assert.equal(await page.evaluate(()=>state.tasks.find(x=>x.title==='Alarm persistence test').notification.delivery),'alarm');
+ const modes=await page.evaluate(()=>{const task=state.tasks.find(x=>x.title==='Alarm persistence test');task.notification.time='23:59';return reminderSlots(today).filter(x=>x.id===task.id).map(x=>x.delivery)});assert.ok(modes.includes('alarm'));
+ await page.evaluate(()=>AppAlarm.show({title:'Owner guard',slot:'task|guard',kind:'task',id:'guard'}));await dialog.waitFor();
+ await page.evaluate(()=>{state.settings.notifications=false;AppAlarm.syncOwner()});assert.equal(await dialog.count(),0);
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log(JSON.stringify({alarmModePersists:true,scheduledMode:true,previewFocusAndDismiss:true,reducedMotion:true,notificationsDisableStopsAlarm:true,errors,external}));
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

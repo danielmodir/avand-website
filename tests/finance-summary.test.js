@@ -19,13 +19,14 @@ async function fixture(storage = new Map()) {
     FinanceVault:{open:async()=>wallet, save:async value=>{if(saves.fail) throw Error('storage'); saves.last=JSON.parse(JSON.stringify(value));}, lock(){}},
     Cloud:{isConfigured:()=>false, hasSession:()=>false, uuid:()=>String(++sequence)},
     syncAndroidSchedule(){}, syncPushSchedule(){},
-    render(){}, t:key=>key, dig:String, escapeHtml:String, escapeAttr:String,
+    isItemPendingDeletion:()=>false,render(){}, t:key=>key, dig:String, escapeHtml:String, escapeAttr:String,
     ICONS:{eye:'<svg>eye</svg>',eyeOff:'<svg>eyeOff</svg>'},
   });
   const util=fs.readFileSync(require.resolve('../frontend/demo/js/core/util.js'),'utf8');
   vm.runInContext(util.slice(util.indexOf('const DEFAULT_PREFS'),util.indexOf('function setPref')),context);
   vm.runInContext(fs.readFileSync(require.resolve('../frontend/demo/js/core/desk-settings.js'),'utf8'),context);
-  vm.runInContext(source + '\nthis.desk = FinanceDesk;', context);
+  vm.runInContext(source.replace('createInstallmentPlan:body=>', 'payInstallment:body=>changeInstallment("installmentPay",body),createInstallmentPlan:body=>') + '\nthis.desk = FinanceDesk;', context);
+  vm.runInContext(fs.readFileSync('frontend/demo/js/core/finance-installments.js','utf8'),context);
   await context.desk.unlock();
   return {desk:context.desk,wallet,storage,saves,context};
 }
@@ -127,4 +128,42 @@ test('debt disclosures group outstanding amounts per person and exclude settled 
  assert.equal((capsules.match(/<details class="finance-debt-capsule">/g)||[]).length,2);
  assert.equal((capsules.match(/<span>Ali<\/span>/g)||[]).length,1);assert.match(capsules,/150 financeToman/);assert.match(capsules,/Sara/);assert.doesNotMatch(capsules,/Settled|Pending/);
  desk.toggleAmounts();const masked=desk.renderDesk();assert.match(masked,/\*\*\*\* financeToman/);assert.doesNotMatch(masked,/150 financeToman|200 financeToman/);
+});
+
+test('outgoing account payments reject zero/insufficient funds before local writes or queues',async()=>{
+ for(const kind of ['expense','transfer'])for(const balance of [0,20]){
+  const {desk,wallet,saves,context}=await fixture();context.Cloud.isConfigured=()=>true;wallet.accounts[0].balance_toman=balance;
+  const before=JSON.stringify(wallet);
+  assert.equal(await desk.post(kind,'21','bank',kind==='transfer'?'savings':null,''),false);
+  assert.equal(saves.last,null);assert.equal(JSON.stringify(wallet),before);
+  assert.match(desk.renderDesk(),/financeInsufficientFunds/);
+ }
+ const {desk,saves}=await fixture();assert.equal(await desk.post('expense','1000','bank',null,''),true);
+ assert.equal(saves.last.accounts[0].balance_toman,0);
+});
+test('installment insufficient funds stays unqueued; legacy remainder and payment labels survive',async()=>{
+ const {desk,wallet,saves,context}=await fixture();context.dateKey=d=>d.toISOString().slice(0,10);
+ wallet.installmentPlans=[{client_id:'old',name:'Laptop',total_toman:1000,count:3,first_due_date:'2027-01-31'}];
+ wallet.accounts[0].balance_toman=332;
+ assert.equal(await desk.payInstallment({client_id:'old',index:2,account_client_id:'bank'}),false);
+ assert.equal(saves.last,null);
+ assert.equal(wallet.installmentPayments.length,0);assert.equal(wallet.pending.length,0);
+ await desk.post('income','1','bank',null,'');
+ assert.equal(await desk.payInstallment({client_id:'old',index:2,account_client_id:'bank'}),true);
+ assert.equal(saves.last.accounts[0].balance_toman,0);assert.equal(saves.last.transactions[0].amount_toman,333);
+ assert.equal(saves.last.transactions[0].kind,'expense');
+ assert.equal(await desk.payInstallment({client_id:'old',index:2,account_client_id:'bank'}),true);
+ assert.equal(saves.last.installmentPayments.length,1);
+ assert.equal(await desk.payInstallment({client_id:'old',index:2,account_client_id:'savings'}),false);
+ const entry=desk.searchEntries().find(r=>r.kind==='transaction'&&r.installmentPayment);
+ assert.match(entry.meta,/financeInstallmentPayment/);assert.equal(entry.title,'Laptop');
+});
+
+test('debt payment cannot spend beyond the selected balance or enqueue a failed settlement',async()=>{
+ const {desk,wallet,saves,context}=await fixture();context.Cloud.isConfigured=()=>true;
+ wallet.debts=[{client_id:'loan',kind:'debt',remaining_toman:2000,settlements:[]}];wallet.accounts[0].balance_toman=0;
+ await desk.settleDebt('loan','bank','1');assert.equal(saves.last,null);assert.equal(wallet.pending.length,0);assert.equal(wallet.debts[0].remaining_toman,2000);
+ wallet.accounts[0].balance_toman=20;
+ await desk.settleDebt('loan','bank','21');assert.equal(saves.last,null);assert.equal(wallet.pending.length,0);
+ await desk.settleDebt('loan','bank','20');assert.equal(saves.last.accounts[0].balance_toman,0);assert.equal(saves.last.debts[0].remaining_toman,1980);assert.equal(saves.last.pending.length,1);
 });

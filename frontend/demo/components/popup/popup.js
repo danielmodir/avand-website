@@ -52,6 +52,7 @@ function resetFormDraft(type, existing){
       cal: existing ? (existing.recurrence?.cal || null) : null,
     },
     notification: {
+      delivery: existing?.notification?.delivery==='alarm'?'alarm':'notification',
       type: existing ? (existing.notification?.type || null) : null,
       time: existing ? (existing.notification?.time || '09:00') : '09:00',
       date: existing ? (existing.notification?.date || null) : null,
@@ -209,13 +210,11 @@ function popupIconRow(type){
   const icons = [];
   if(type !== 'habit') icons.push({ key:'calendar', icon:ICONS.calendarIcon, label:t('dateTitle'), set: formDraft.timeMode==='range' || formDraft.date !== dateKey(today) || !!formDraft.startTime || !!formDraft.endTime });
   if(!state.editingParentId) icons.push({ key:'repeat', icon:ICONS.repeatIcon, label:t('repeatTitle'), set: !!formDraft.recurrence.mode });
-  icons.push({ key:'notification', icon:ICONS.bellIcon, label:t('reminderTitle'), set: !!formDraft.notification.type });
+  icons.push({ key:'notification', icon:formDraft.notification.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon, label:t(formDraft.notification.delivery==='alarm'?'deliveryAlarm':'reminderTitle'), set: !!formDraft.notification.type });
   if(type === 'habit'){
     icons.push({ key:'tracker', icon:formDraft.tracker?.kind === 'timer' ? ICONS.timerIcon : ICONS.counterIcon, set:!!formDraft.tracker, label:t('trackerTools') });
   }
-  const showHints = state.settings.prefs.formOptionHints !== false;
-  const hints = { calendar:'formDateHint', repeat:'formRepeatHint', notification:'formReminderHint', tracker:'formTrackerHint' };
-  return `<div class="popup-icon-row">${icons.map(i => `<button type="button" class="popup-icon-btn ${i.set?'set':''} ${i.disabled?'disabled':''}" data-action="${i.disabled?'notification-coming-soon':'open-subview'}" data-sub="${i.key}" title="${escapeAttr(i.label)}">${i.icon.replace('<svg ','<svg aria-hidden="true" ')}<span class="popup-option-copy"><span class="popup-option-title">${escapeHtml(i.label)}</span>${showHints ? `<span class="popup-option-hint">${escapeHtml(t(hints[i.key]))}</span>` : ''}</span></button>`).join('')}</div>`;
+  return `<div class="popup-icon-row">${icons.map(i => `<button type="button" class="popup-icon-btn ${i.set?'set':''} ${i.disabled?'disabled':''}" data-action="${i.disabled?'notification-coming-soon':'open-subview'}" data-sub="${i.key}" title="${escapeAttr(i.label)}">${i.icon.replace('<svg ','<svg aria-hidden="true" ')}<span class="popup-option-title">${escapeHtml(i.label)}</span></button>`).join('')}</div>`;
 }
 
 function descriptionBlock(withPhotos = true){
@@ -419,6 +418,7 @@ const reminderSpans = () => state.popupType === 'task' && !formDraft.recurrence.
 function startReminderDraft(){
   const n = formDraft.notification;
   reminderDraft = {
+    delivery:n.delivery==='alarm'?'alarm':'notification',
     type: n.type || 'time', time: n.time || formDraft.startTime || '09:00', date: n.date || null,
     repeatHours: Math.min(12, Math.max(1, Number(n.repeatHours) || 1)),
     windowEnd: n.windowEnd || null,
@@ -437,6 +437,8 @@ function notificationSubviewHtml(){
     : m % 60 === 0 ? t('reminderHoursBefore').replace('{n}', dig(m / 60)) : t('reminderMinutesBefore').replace('{n}', dig(m));
   const permission = notifyPermission(); // js/core/notify.js (the app has no Notification object)
   return `
+    <div class="reminder-delivery" role="group" aria-label="${escapeAttr(t('reminderDelivery'))}">${[['notification','bellIcon','deliveryNotification'],['alarm','alarmIcon','deliveryAlarm']].map(([value,icon,label])=>`<button type="button" class="btn ${n.delivery===value?'btn-primary':'btn-outline'}" data-reminder-delivery="${value}" aria-pressed="${n.delivery===value}">${ICONS[icon]||ICONS.bellIcon}<span>${t(label)}</span></button>`).join('')}</div>
+    ${n.delivery==='alarm'?alarmDeliveryOptionsHtml():''}
     <select class="settings-select" id="notif-type-select" style="width:100%;">
       ${types.map(o => `<option value="${o}" ${n.type === o ? 'selected' : ''}>${label[o]}</option>`).join('')}
     </select>
@@ -513,7 +515,7 @@ function counterSubviewHtml(){
         </div>
         <span>${t('trackerTimes')}</span>
       </div>` : ''}
-    <div class="profile-hint">${t(d.withTarget ? 'trackerTargetHint' : 'trackerFreeHint')}</div>
+
     <button type="button" class="btn btn-primary rec-confirm" id="tracker-confirm">${t('dpDone')}</button>
     ${formDraft.tracker?.kind === 'counter' ? `<button type="button" class="btn btn-outline rec-remove" id="tracker-remove">${t('trackerNoCounter')}</button>` : ''}
   `;
@@ -537,7 +539,7 @@ function timerSubviewHtml(){
         <span>${t('trackerMinutes')}</span>
       </div>
       <div class="tracker-chips">${TIMER_QUICK_MINUTES.map(m => `<button type="button" class="tracker-chip ${d.minutes === m ? 'active' : ''}" data-mins="${m}">${dig(m)}</button>`).join('')}</div>` : ''}
-    <div class="profile-hint">${t(d.mode === 'down' ? 'trackerDownHint' : 'trackerUpHint')}</div>
+
     <button type="button" class="btn btn-primary rec-confirm" id="tracker-confirm">${t('dpDone')}</button>
     ${formDraft.tracker?.kind === 'timer' ? `<button type="button" class="btn btn-outline rec-remove" id="tracker-remove">${t('trackerNoTimer')}</button>` : ''}
   `;
@@ -680,6 +682,7 @@ function wireSubtaskEditor(){
   const paintAdd = () => {
     if(!add) return;
     add.hidden = formSubtasks.length >= 10;
+    add.style.display = add.hidden ? 'none' : '';
     add.classList.toggle('plus-only', formSubtasks.length > 0);
     add.textContent = formSubtasks.length ? '+' : t(state.popupType==='habit'?'addSubhabit':'addSubtask');
     add.setAttribute('aria-label', t(state.popupType==='habit'?'addSubhabit':'addSubtask'));
@@ -764,6 +767,9 @@ function wireSubviewInteractivity(){
     wireTrackerSubview();
   } else if(sub === 'notification'){
     const n = reminderDraft;
+    document.querySelectorAll('[data-reminder-delivery]').forEach(button=>button.addEventListener('click',()=>{n.delivery=button.dataset.reminderDelivery;renderPopupBody();}));
+    document.getElementById('alarm-permission-settings')?.addEventListener('click',()=>androidApp?.openAlarmSettings?.());
+    document.getElementById('alarm-preview')?.addEventListener('click',()=>{if(typeof AppAlarm!=='undefined')AppAlarm.preview(formDraft.title||typeLabel(state.popupType),n.text||'');});
     document.getElementById('notif-window')?.addEventListener('change', e => {
       n.windowEnd = e.target.checked ? (formDraft.endTime || '18:00') : null;
       if(e.target.checked) n.time = formDraft.startTime || n.time;
@@ -819,10 +825,11 @@ function wireSubviewInteractivity(){
           if(formDraft.timeMode !== 'range' || !formDraft.endDate || formDraft.endDate < day){ formDraft.timeMode = 'range'; formDraft.endDate = day; }
         }
       }
-      formDraft.notification = { type: n.type, time: n.time || '09:00', date: day && day > formDraft.date ? day : null, repeatHours: n.repeatHours, minutesBefore: n.minutesBefore,
+      formDraft.notification = { delivery:n.delivery==='alarm'?'alarm':'notification', type: n.type, time: n.time || '09:00', date: day && day > formDraft.date ? day : null, repeatHours: n.repeatHours, minutesBefore: n.minutesBefore,
         windowEnd: n.type === 'repeat' ? n.windowEnd : null,
         leadMinutes: n.leadMinutes, everyMinutes: n.everyMinutes, text: n.text.trim() };
       reminderDraft = null; state.popupSubView = null;
+      if(n.delivery==='alarm'&&typeof AppAlarm!=='undefined')AppAlarm.arm();
       askNotificationPermission(); // the first reminder asks the browser once (js/core/notify.js)
       renderPopupBody();
     });

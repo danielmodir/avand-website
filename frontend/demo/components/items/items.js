@@ -128,13 +128,14 @@ function checkboxLabel(title, done, skipped){
   return title + ' — ' + t(done ? 'qsDone' : skipped ? 'qsUndone' : 'statusUnrecorded');
 }
 
-function taskRow(task, key){
+function taskRow(task, key, scope='items'){
   if(task.friendActivity) return FriendActivity.row(task, key);
   const subs = (task.subtasks || []).filter(s => !isItemPendingDeletion('subtask', s.id));
   const status = taskStatusOn(task, key);
   const done = status === 'done', skipped = status === 'not_done';
   const open = subs.length > 0 && !!state.expandedTasks[task.id];
   const sel = isSelected('task', task.id);
+  const revealId = checklistRevealId('task',task.id,key,scope);
   return `<div class="swipe-wrap task-wrap ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
     <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
@@ -145,10 +146,10 @@ function taskRow(task, key){
         ${groupRowBadge(task, key)}
       </div>
       ${task.pinned && !task.groupId ? `<span class="task-pin" role="img" aria-label="${escapeAttr(t('taskPinned'))}">${taskPushpinIcon()}</span>` : ''}
-      ${subs.length ? `<button type="button" class="subtask-toggle ${open?'open':''}" data-action="toggle-subtasks" data-id="${task.id}" aria-expanded="${open}">${subs.length} ${t('subtasksLabel')} ${ICONS.chevronDown}</button>` : ''}
+      ${subs.length ? checklistToggleHtml('task',task.id,open,revealId) : ''}
     </div>
   </div>
-  ${open ? `<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>` : ''}`;
+  ${subs.length ? checklistRevealHtml(revealId,open,`<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>`) : ''}`;
 }
 
 /* One row of the cascading block under an open task: same checkbox and
@@ -164,18 +165,21 @@ function subtaskRow(task, s){
   </div>`;
 }
 
-function habitRow(h, date){
+function habitRow(h, date, scope='items'){
   if(h.friendActivity) return FriendActivity.row(h, dateKey(date));
   const key = dateKey(date);
   const checked = h.completedDates.includes(key);
+  const hasChildren = !h.groupId && (h.subhabits||[]).length > 0;
+  const revealId = checklistRevealId('habit',h.id,key,scope);
   const skipped = !checked && (h.skippedDates||[]).includes(key);
   return `<div class="swipe-wrap ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
-    <div class="item-card ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" data-select-type="habit" data-select-id="${h.id}">
+    <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" data-select-type="habit" data-select-id="${h.id}">
       <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
       <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</p>
       ${(h.subhabits||[]).length?'':trackerHtml(h, key)}
-    </div>${subhabitsHtml(h,key)}
+      ${hasChildren?checklistToggleHtml('habit',h.id,!!state.expandedHabits?.[h.id],revealId):''}
+    </div>${subhabitsHtml(h,key,revealId)}
   </div>`;
 }
 
@@ -287,7 +291,7 @@ function renderEventsSection(events){
   `;
 }
 
-function renderTasksSection(tasks, date){
+function renderTasksSection(tasks, date, scope='items'){
   const key = dateKey(date);
   const isDone = t => taskStatusOn(t, key) === 'done';
   const sorted = [...tasks].sort((a,b) => (b.pinned - a.pinned) || (isDone(a) - isDone(b)));
@@ -304,11 +308,11 @@ function renderTasksSection(tasks, date){
     <div class="section-title">${t('tasks')} <span class="count">${dig(tasks.length)}</span>
       ${showToggle ? `<button class="section-toggle ${open?'open':''}" data-action="toggle-section" data-section="tasks">${ICONS.chevronDown}</button>` : ''}
     </div>
-    ${visible.map(t=>taskRow(t, key)).join('')}
+    ${visible.map(t=>taskRow(t, key, scope)).join('')}
   `;
 }
 
-function renderHabitsSection(habits, date){
+function renderHabitsSection(habits, date, scope='items'){
   const isMobile = window.innerWidth < 960;
   if(!habits.length) return '';
   const limit = 2;
@@ -322,7 +326,7 @@ function renderHabitsSection(habits, date){
     <div class="section-title">${t('habits')} <span class="count">${dig(habits.length)}</span>
       ${showToggle ? `<button class="section-toggle ${open?'open':''}" data-action="toggle-section" data-section="habits">${ICONS.chevronDown}</button>` : ''}
     </div>
-    ${visible.map(h=>habitRow(h,date)).join('')}
+    ${visible.map(h=>habitRow(h,date,scope)).join('')}
   `;
 }
 
@@ -345,7 +349,7 @@ function planningTimeline(tasks, events){
   return result;
 }
 
-function renderPlanningTimeline(rows, date){
+function renderPlanningTimeline(rows, date, scope='items'){
   if(!rows.length) return '';
   const key = dateKey(date);
   let previousHour = -1;
@@ -354,15 +358,15 @@ function renderPlanningTimeline(rows, date){
     previousHour = row.hour;
     return `${heading}<div class="timeline-entry timeline-${row.type}">
       <span class="timeline-kind">${t(row.type === 'task' ? 'timelineTask' : 'timelineEvent')}</span>
-      ${row.type === 'task' ? taskRow(row.item, key) : eventCard(row.item)}
+      ${row.type === 'task' ? taskRow(row.item, key, scope) : eventCard(row.item)}
     </div>`;
   }).join('');
   return `<section class="planning-timeline" aria-label="${t('timelineTitle')}"><div class="section-title">${t('timelineTitle')} <span class="count">${dig(rows.length)}</span></div>${html}</section>`;
 }
 
-function renderItemSections(tasks, habits, events, date){
+function renderItemSections(tasks, habits, events, date, scope='items'){
   const plan = planningTimeline(tasks, events);
-  return `${renderPlanningTimeline(plan.timed, date)}${renderEventsSection(plan.events)}${renderTasksSection(plan.tasks, date)}${renderHabitsSection(habits, date)}`;
+  return `${renderPlanningTimeline(plan.timed, date, scope)}${renderEventsSection(plan.events)}${renderTasksSection(plan.tasks, date, scope)}${renderHabitsSection(habits, date, scope)}`;
 }
 
 /* ============ DONE / NOT DONE ============

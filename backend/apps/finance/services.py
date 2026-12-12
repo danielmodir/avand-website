@@ -67,6 +67,8 @@ def post_transaction(user_id, kind, amount_toman, account_id, request_id, *, des
         balances = dict(LedgerEntry.objects.using(DB).filter(user_id=user_id, account_id__in=account_ids)
                         .values("account_id").annotate(balance=Sum("amount_toman"))
                         .values_list("account_id", "balance"))
+        if any(delta < 0 and (balances.get(aid) or 0) + delta < 0 for aid, delta in deltas.items()):
+            raise LedgerError("financeInsufficientFunds")
         if any(abs((balances.get(aid) or 0) + delta) > MAX_TOMAN for aid, delta in deltas.items()):
             raise LedgerError("balance_limit")
         wallet_balance = LedgerEntry.objects.using(DB).filter(user_id=user_id).aggregate(total=Sum("amount_toman"))["total"] or 0

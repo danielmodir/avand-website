@@ -115,6 +115,7 @@ function labelControls(){
 }
 
 function render(){
+  if(typeof AppAlarm!=='undefined')AppAlarm.syncOwner();
   if(typeof MainDashboard!=='undefined') MainDashboard.ensureDefault();
   scheduleLocalSave(); // no-backend mode: keep this device's data (local-store.js)
   if(Cloud.onStateChanged) Cloud.onStateChanged(); // PHP backend: debounced account sync (api-php.js)

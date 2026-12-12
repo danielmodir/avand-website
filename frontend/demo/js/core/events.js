@@ -74,10 +74,10 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(['open-menu', 'close-menu-overlay', 'menu-back', 'menu-nav'].includes(action) && !leaveProfileEditOk()) return;
 
   if(action === 'toggle-subtasks'){
-    state.expandedTasks[el.dataset.id] = !state.expandedTasks[el.dataset.id];
-    render();
+    toggleChecklistChildren('task',el.dataset.id,el);
     return;
   }
+  if(action === 'toggle-subhabits'){toggleChecklistChildren('habit',el.dataset.id,el);return;}
   if(action === 'toggle-subhabit'){toggleSubhabit(el.dataset.hid,el.dataset.sid,el.dataset.date);return;}
   if(action === 'toggle-subtask'){
     toggleSubtask(el.dataset.taskId, el.dataset.subId);

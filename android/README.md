@@ -11,6 +11,7 @@ app. The native side only adds what a WebView can't do:
 |---|---|
 | The app's files from the phone (opens offline, instantly) | `WebFiles.kt` |
 | Updates of those files without a new APK (only changed files) | `WebFiles.kt` + `demo/app-files.json` |
+| Optional full-screen alarms with the phone default alarm sound, dismiss/snooze and OS permission fallback | `AlarmDelivery.kt` + `Reminders.kt` |
 | Reminders as phone notifications, offline, app closed, after a restart | `Reminders.kt` + `js/core/notify.js` |
 | Back button, share sheet, clipboard, status bar colors, file picker | `MainActivity.kt` + `js/core/android.js` |
 | «انجام شد» / «بعداً یادم بنداز» on reminders; ticks applied while the app is closed (hidden page run as a job) | `PhoneActions.kt` + `applyPhoneActions` in `js/core/android.js` |
@@ -144,3 +145,14 @@ The trusted foreground page can request a bounded 1–200ms haptic through
 in-app Touch feedback preference. Task completion and the once-per-day personal
 habit milestone use transition checks; loading/rendering never vibrates. Browser
 fallback uses navigator.vibrate when supported; iOS browsers may ignore it.
+
+## Alarm delivery (1.7.0)
+
+Task, Habit and Event reminders can select Notification or Alarm. Alarms use a
+bounded media-playback foreground service and the system default alarm tone.
+Android 14 full-screen access and notification/exact-alarm permissions remain
+under user and OS control; the reminder subview links to the relevant setting.
+Missed alarms use ordinary notification catch-up. Sign-out/account changes stop
+playback and clear schedules and snoozes. No volume or silent-mode override is
+used. The browser fallback rings only while open, with generated sound.
+Native lock-screen/audio behavior still needs physical phone verification.

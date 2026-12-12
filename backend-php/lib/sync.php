@@ -32,6 +32,7 @@ function tj_validate_reminder_windows(array $data): void {
             if ($kind === 'tasks' && is_array($item['subtasks'] ?? null)) $rows = array_merge($rows, $item['subtasks']);
             foreach ($rows as $row) {
                 $n = is_array($row) ? ($row['notification'] ?? null) : null;
+                if (is_array($n) && isset($n['delivery']) && !in_array($n['delivery'],['notification','alarm'],true)) tj_fail(400,'invalid_reminder_delivery');
                 if (!is_array($n) || ($n['type'] ?? '') !== 'repeat' || !isset($n['windowEnd']) || $n['windowEnd'] === '') continue;
                 $start = $n['time'] ?? null; $end = $n['windowEnd']; $step = $n['everyMinutes'] ?? null;
                 $clock = '/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D';

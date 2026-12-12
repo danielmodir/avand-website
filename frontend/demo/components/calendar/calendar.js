@@ -214,7 +214,7 @@ function renderCalendar(){
     const {tasks, habits, events} = itemsForDate(c);
     body = `
       <div class="empty-hint" style="margin-bottom:10px; border-style:solid; background:var(--bg-soft); padding:10px 14px;">${dayLabel(c)}</div>
-      ${renderItemSections(tasks, habits, events, c)}
+      ${renderItemSections(tasks, habits, events, c, 'calendar-day')}
     `;
   }
 

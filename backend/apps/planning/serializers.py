@@ -12,7 +12,7 @@ from .models import Category, Event, Habit, HabitLog, Task, TaskOccurrence
 COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 RECURRENCE_FIELDS = ["rec_mode", "rec_interval", "rec_weekdays", "rec_until", "rec_anchor", "rec_calendar"]
 REPEAT_KINDS = ("interval", "weekdays", "monthly", "yearly")
-REMINDER_FIELDS = ["reminder_type", "reminder_time", "reminder_every_hours", "reminder_text", "reminder_lead_minutes", "reminder_every_minutes", "reminder_window_end"]
+REMINDER_FIELDS = ["reminder_delivery", "reminder_type", "reminder_time", "reminder_every_hours", "reminder_text", "reminder_lead_minutes", "reminder_every_minutes", "reminder_window_end"]
 SYNC_FIELDS = ["id", "version", "created_at", "updated_at", "deleted_at"]
 READ_ONLY = ["id", "created_at", "updated_at", "deleted_at"]
 

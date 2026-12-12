@@ -26,4 +26,10 @@
     <string name="widget_w09">Account balance</string>
     <string name="widget_w10">Debts and receivables</string>
     <string name="widget_w11">Cycle summary</string>
+    <string name="channel_alarms">Alarms</string>
+    <string name="alarm_private">An alarm is ringing</string>
+    <string name="alarm_label">Time for you</string>
+    <string name="alarm_dismiss">Dismiss</string>
+    <string name="alarm_snooze">Snooze · 10 minutes</string>
+    <string name="alarm_open">Open item</string>
 </resources>

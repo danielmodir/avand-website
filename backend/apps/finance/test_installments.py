@@ -21,11 +21,12 @@ class InstallmentTests(ApiTestCase):
             response = self.client.post('/api/v1/finance/installments', self.body, format='json')
             self.assertIn(response.status_code, [200, 201], response.content)
         self.assertEqual(MoneyTransaction.objects.count(), 0)
+        self.client.post('/api/v1/finance/transactions', {'request_id':'fund', 'kind':'opening', 'amount_toman':334, 'account_id':self.account}, format='json')
         for _ in range(2):
             response = self.client.post('/api/v1/finance/installments/pay', {'client_id': 'plan', 'index': 0, 'account_id': self.account}, format='json')
             self.assertIn(response.status_code, [200, 201], response.content)
-        self.assertEqual(MoneyTransaction.objects.count(), 1)
-        self.assertEqual(list(LedgerEntry.objects.values_list('amount_toman', flat=True)), [-334])
+        self.assertEqual(MoneyTransaction.objects.count(), 2)
+        self.assertEqual(list(LedgerEntry.objects.values_list('amount_toman', flat=True)), [334, -334])
 
     def test_other_owner_and_invalid_plan_cannot_post(self):
         self.client.post('/api/v1/finance/installments', self.body, format='json')
@@ -37,3 +38,14 @@ class InstallmentTests(ApiTestCase):
             response = self.client.post('/api/v1/finance/installments', body, format='json')
             self.assertEqual(response.status_code, 400, response.content)
         self.assertEqual(MoneyTransaction.objects.count(), 0)
+
+    def test_insufficient_zero_and_foreign_account_do_not_create_payments(self):
+        self.client.post('/api/v1/finance/installments', self.body, format='json')
+        payload = {'client_id':'plan', 'index':2, 'account_id':self.account}
+        self.assertEqual(self.client.post('/api/v1/finance/installments/pay', payload, format='json').status_code, 400)
+        self.client.post('/api/v1/finance/transactions', {'request_id':'fund', 'kind':'opening', 'amount_toman':332, 'account_id':self.account}, format='json')
+        self.assertEqual(self.client.post('/api/v1/finance/installments/pay', payload, format='json').status_code, 400)
+        other = self.register(email='foreign-installment@example.com')
+        foreign = other.post('/api/v1/finance/accounts', {'name':'Other','kind':'cash','client_id':'other'}, format='json').json()['id']
+        self.assertEqual(self.client.post('/api/v1/finance/installments/pay', {**payload,'account_id':foreign}, format='json').status_code, 400)
+        self.assertEqual(MoneyTransaction.objects.count(), 1)

@@ -258,6 +258,7 @@
     var type = NOTIF_TO_API[n && n.type] || 'none';
     return {
       reminder_type: type,
+      reminder_delivery: n?.delivery==='alarm'?'alarm':'notification',
       // "N minutes before" an event counts from its start time, not a clock time.
       reminder_time: type === 'none' || type === 'before_start' || type === 'countdown' ? null : (n.time || '09:00'),
       // A one-time task's reminder on a later day of its range.
@@ -273,6 +274,7 @@
   function reminderFromApi(row) {
     return {
       type: NOTIF_FROM_API[row.reminder_type] || null,
+      delivery: row.reminder_delivery==='alarm'?'alarm':'notification',
       time: row.reminder_time ? row.reminder_time.slice(0, 5) : '09:00',
       date: row.reminder_date || null,
       repeatHours: row.reminder_every_hours || 1,

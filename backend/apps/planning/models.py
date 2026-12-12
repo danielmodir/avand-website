@@ -58,6 +58,7 @@ class Recurrence(models.Model):
 
 
 class Reminder(models.Model):
+    reminder_delivery = models.CharField(max_length=12, choices=[("notification", "Notification"), ("alarm", "Alarm")], default="notification")
     reminder_type = models.CharField(max_length=15, choices=ReminderType.choices, default=ReminderType.NONE)
     reminder_time = models.TimeField(null=True, blank=True)
     reminder_every_hours = models.PositiveSmallIntegerField(null=True, blank=True)

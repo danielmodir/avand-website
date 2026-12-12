@@ -50,7 +50,7 @@ function tj_installment_pay(): void {
     if($old){if((int)$old['account_id']!==$account){tj_tx_rollback($db);tj_fail(409,'request_conflict');}tj_tx_commit($db);tj_json(['client_id'=>$client,'index'=>$index,'account_id'=>$account]);}
     if($plan['archived']){tj_tx_rollback($db);tj_fail(409,'request_conflict');}
     $row=tj_installment_schedule((int)$plan['total_toman'],(int)$plan['installment_count'],$plan['first_due_date'])[$index];$stable='installment-'.$plan['id'].'-'.$index;
-    [$tx,$created]=tj_finance_post($db,$uid,$stable,'expense',$row['amount_toman'],$account,null,null,$plan['name'],$stable,null);
+    [$tx,$created]=tj_finance_post($db,$uid,$stable,'expense',$row['amount_toman'],$account,null,null,'[Installment payment] '.$plan['name'],'installment:'.$client.':'.$index,null);
     $db->prepare('INSERT INTO tj_finance_installment_payments(plan_id,installment_index,account_id,transaction_id) VALUES(?,?,?,?)')->execute([$plan['id'],$index,$account,$tx]);
     tj_tx_commit($db);tj_json(['client_id'=>$client,'index'=>$index,'account_id'=>$account]);
 }

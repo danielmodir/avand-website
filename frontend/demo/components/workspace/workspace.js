@@ -128,7 +128,7 @@ function renderHabitDesk(d, todayHabits){
   if(!todayHabits.length) return '';
   return `<section class="habit-desk">
     <div class="section-title">${t('habitsToday')} <span class="count">${dig(todayHabits.length)}</span></div>
-    ${todayHabits.map(h => habitRow(h, d)).join('')}
+    ${todayHabits.map(h => habitRow(h, d, 'home-habits')).join('')}
   </section>`;
 }
 const UNIVERSITY_DESK_AVAILABLE = false;
@@ -150,7 +150,7 @@ function renderDesktops(d, data){
       return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
       ${renderDeskAddButton('task')}
-      ${renderItemSections(deskPlanningTasks(shownTasks,d), [], shownEvents, d)}
+      ${renderItemSections(deskPlanningTasks(shownTasks,d), [], shownEvents, d, 'home-planning')}
     ` };
     }
     if(key === 'habitsDesktop') return { key, html: (pref('habitsShowReport') ? renderHabitSummary(d) : '') + renderDeskAddButton('habit') + renderHabitDesk(d, habits) };

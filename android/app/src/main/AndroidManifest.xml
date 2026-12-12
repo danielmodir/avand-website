@@ -13,6 +13,11 @@
     <!-- navigator.vibrate() on press-and-hold (js/core/util.js haptic). -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <application
         android:allowBackup="false"
         android:fullBackupContent="@xml/backup_rules"
@@ -47,6 +52,11 @@
 
         <!-- A share card picture, readable only by the app it is shared with (ShareFiles.kt). -->
         <provider android:name=".ShareFiles" android:authorities="ir.toojibee.app.share" android:exported="false" android:grantUriPermissions="true" />
+        <activity android:name=".AlarmActivity" android:exported="false"
+            android:excludeFromRecents="true" android:launchMode="singleTask"
+            android:showWhenLocked="true" android:turnScreenOn="true" />
+        <service android:name=".AlarmSoundService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <receiver android:name=".AlarmActionReceiver" android:exported="false" />
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".ActionReceiver" android:exported="false" />
         <receiver android:name=".BankSmsReceiver" android:exported="true"

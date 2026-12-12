@@ -4,8 +4,12 @@ function attachSwipeToDelete(container){
     const fg = wrap.querySelector('.item-card');
     if(!fg || fg.dataset.swipeBound) return;
     fg.dataset.swipeBound = '1';
-    let startX=null, startY=null, dx=0, dragging=false, decided=false, isHorizontal=false;
+    let startX=null, startY=null, dx=0, dragging=false, decided=false, isHorizontal=false, suppressClickUntil=0;
+    fg.addEventListener('click', e => {
+      if(Date.now() < suppressClickUntil){ e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
     fg.addEventListener('pointerdown', e => {
+      if(e.button !== 0 || e.isPrimary === false || e.target.closest('button, input, .habit-tracker')) return;
       startX = e.clientX; startY = e.clientY; dx = 0; dragging = true; decided = false; isHorizontal = false;
       fg.style.transition = 'none';
       /* No stopPropagation() here (unconditional, like before) — that
@@ -25,7 +29,7 @@ function attachSwipeToDelete(container){
         isHorizontal = Math.abs(ddx) > Math.abs(ddy);
         // The colored layer exists only during a real sideways swipe — a tap
         // or long press (which shrinks the card a little) never shows it.
-        if(isHorizontal) wrap.classList.add('swiping');
+        if(isHorizontal){ wrap.classList.add('swiping'); fg.setPointerCapture?.(e.pointerId); }
       }
       if(!isHorizontal) return;
       e.stopPropagation();
@@ -46,6 +50,7 @@ function attachSwipeToDelete(container){
     const end = e => {
       if(!dragging) return;
       dragging = false;
+      if(isHorizontal) suppressClickUntil = Date.now() + 450;
       fg.style.transition = 'transform .22s ease';
       const type = wrap.dataset.swipeType, id = wrap.dataset.swipeId;
       if(e.type === 'pointerup' && isHorizontal && Math.abs(dx) > 60){
@@ -59,18 +64,7 @@ function attachSwipeToDelete(container){
           fg.style.transform = 'translateX(0)';
           const item = findItem(type, id);
           if(item && groupItemEditable(item)){
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'swipe-delete-action';
-            button.textContent = t('deleteBtn');
-            button.addEventListener('click', () => {
-              button.remove();
-              requestItemDeletion(type, id);
-            });
-            wrap.querySelector('.swipe-delete-action')?.remove();
-            wrap.appendChild(button);
-            button.focus();
-            button.addEventListener('keydown', ev => { if(ev.key === 'Escape') button.remove(); });
+            requestItemDeletion(type, id);
           }
         }
       } else {

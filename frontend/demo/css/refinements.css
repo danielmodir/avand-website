@@ -30,7 +30,7 @@
 .popup-option-copy{display:flex;flex-direction:column;text-align:start}
 .popup-option-title{font-size:14px;font-weight:600}
 .popup-option-hint{font-size:11px;color:var(--text-muted)}
-.device.lang-fa .popup-icon-row .popup-icon-btn{flex-direction:row-reverse}
+.device.lang-fa .popup-icon-row .popup-icon-btn{flex-direction:row}
 .popup-icon-row .popup-icon-btn svg{flex:0 0 var(--space-5);width:var(--space-5);height:var(--space-5)}
 .subtasks-list{overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--text-muted) transparent;overscroll-behavior:contain}
 .subtasks-list::-webkit-scrollbar{width:3px;height:0}
@@ -54,9 +54,9 @@
 .occasion-card{margin-block:var(--space-2);background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
 .occasion-card .occasion-row{margin:0;border:0;background:transparent;width:100%}
 .occasion-card .occasion-details{margin:0;border:0;background:transparent;border-radius:0;padding:var(--space-3);animation:checklist-add .24s ease-out}
-.occasion-detail-actions{justify-content:flex-start;overflow:visible}
-.occasion-detail-actions .btn{width:calc(var(--space-7) - var(--space-1));height:calc(var(--space-7) - var(--space-1));min-width:calc(var(--space-7) - var(--space-1));padding:0;justify-content:center;border-radius:var(--radius-full)}
-.occasion-detail-actions .btn>span:not([aria-hidden=true]){display:none}
+.occasion-detail-actions{justify-content:flex-start;overflow-x:auto;overflow-y:hidden}
+.occasion-detail-actions .btn{width:auto;min-height:calc(var(--space-7) - var(--space-1));padding:var(--space-2) var(--space-3);justify-content:center;border-radius:var(--radius-full);gap:var(--space-2);font-size:12px}
+.occasion-detail-actions .btn>span{display:inline}
 .occasion-detail-actions .btn svg{width:var(--space-5);height:var(--space-5)}
 @media(prefers-reduced-motion:reduce){.occasion-card .occasion-details{animation:none}}
 
@@ -64,7 +64,7 @@
 
 .checklist-progress{display:block;width:100%;height:var(--space-1);margin-block-start:var(--space-2);background:var(--border);border-radius:var(--radius-full);overflow:hidden}
 .checklist-progress>span{display:block;height:100%;background:var(--primary);border-radius:inherit;transition:width .3s ease}
-.subhabit-children{position:relative;z-index:1;background:var(--card);max-height:1calc(var(--space-7) - var(--space-1));overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--text-muted) transparent;padding-inline:var(--space-4)}
+.subhabit-children{position:relative;z-index:1;background:var(--card);max-height:calc(3 * (var(--space-7) - var(--space-1)));overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--text-muted) transparent;padding-inline:var(--space-4)}
 .subhabit-row{display:flex;align-items:center;gap:var(--space-2);min-height:calc(var(--space-7) - var(--space-1));border-bottom:1px solid var(--border);font-size:13px}
 .subhabit-row input{accent-color:var(--primary);width:18px;height:18px}
 .device.lang-fa .subhabit-row{direction:rtl}
@@ -74,12 +74,26 @@
 .finance-entry-actions>.finance-entry-options{position:absolute;top:calc(calc(var(--space-7) - var(--space-1)) + var(--space-2));bottom:auto;right:0;transform-origin:top right;z-index:10}
 .finance-entry-options .btn{min-height:36px}
 .finance-entry-options.show .btn{animation:anchor-item .2s ease-out both}
-.finance-installment{padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-soft);margin-block:var(--space-3)}
+.finance-installment{padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-soft);margin-block:var(--space-3)}
 .finance-installment header,.installment-next{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
 .finance-installment small{color:var(--text-muted)}
-.installment-next{margin-block-start:var(--space-3);flex-wrap:wrap;font-size:13px}
+.installment-next{margin-block-start:0;flex-wrap:wrap;font-size:13px}
 @media(prefers-reduced-motion:reduce){.finance-entry-options.show .btn{animation:none}}
 
 .switch .knob{transition:left .2s ease,right .2s ease,background-color .2s ease}
 @media(prefers-reduced-motion:reduce){.switch .knob{transition:none}}
 .popup-back{border:0;font:inherit}
+
+.popup-icon-row{flex-wrap:nowrap;gap:var(--space-2)}
+.popup-icon-row .popup-icon-btn{min-height:calc(var(--space-7) - var(--space-1));flex:1 1 0;min-width:0;padding:var(--space-2);gap:var(--space-2)}
+.popup-icon-row .popup-option-title{font-size:13px;font-weight:600;line-height:1.4}
+.occasion-detail-actions{gap:var(--space-2);flex-wrap:nowrap}
+.device.lang-fa .occasion-detail-actions .btn{direction:rtl}
+.finance-installment .installment-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--space-2)}
+.finance-installment .checklist-progress{grid-column:1/-1;margin-block:0;height:var(--space-1)}
+.installment-next .btn{min-height:32px;padding:var(--space-1) var(--space-3)}
+.reminder-delivery{display:flex;gap:var(--space-2);margin-block-end:var(--space-4)}
+.reminder-delivery .btn{display:flex;align-items:center;justify-content:center;gap:var(--space-2);flex:1;min-height:calc(var(--space-7) - var(--space-1));border-radius:var(--radius-full)}
+.reminder-delivery svg{width:var(--space-5);height:var(--space-5)}
+.alarm-delivery-options{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin-block-end:var(--space-3)}
+.alarm-delivery-options p{width:100%;margin:0;color:var(--text-muted);font-size:12px}

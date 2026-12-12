@@ -18,7 +18,7 @@ await page.locator('[data-ctx="pin"]').waitFor();await cdp.send('Input.dispatchT
 await page.locator('[data-ctx="pin"]').click();assert.equal(await page.evaluate(()=>state.tasks[0].pinned),true);
 await page.evaluate(()=>openPopup('task',null,state.tasks[0]));
 for(let i=0;i<10;i++){await page.locator('#add-subtask-btn').click();await page.locator('[data-subidx="'+i+'"]').fill('Step '+(i+1));}
-assert.equal(await page.locator('#add-subtask-btn').count(),0);
+assert.equal(await page.locator('#add-subtask-btn').isVisible(),false);
 assert.equal(await page.locator('.subtask-edit-row').count(),10);
 assert.ok(await page.locator('.subtasks-list').evaluate(el=>el.scrollHeight>el.clientHeight));
 await page.evaluate(()=>submitPopup());assert.equal(await page.evaluate(()=>state.tasks[0].subtasks.length),10);assert.equal(await page.evaluate(()=>state.tasks[0].pinned),true);
@@ -32,7 +32,7 @@ for(const width of [360,1280])for(const language of ['fa','en'])for(const appear
  const actions=page.locator('.occasion-detail-actions').filter({visible:true}).first();await actions.waitFor();
  assert.equal(await actions.locator('button').count(),3);
  const ys=await actions.locator('button').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect().y));assert.ok(Math.max(...ys)-Math.min(...ys)<2);
- const star=actions.locator('[data-action="occasion-toggle-star"]');assert.ok(await star.getAttribute('aria-label'));assert.ok(['★','☆'].includes((await star.textContent()).trim()));
+ const star=actions.locator('[data-action="occasion-toggle-star"]');assert.ok(await star.getAttribute('aria-label'));assert.equal(await star.locator('svg').count(),1);assert.ok((await star.locator('span').textContent()).trim());
  await star.scrollIntoViewIfNeeded();await star.click();assert.equal(await actions.locator('[data-action="occasion-toggle-star"]').getAttribute('aria-pressed'),'true');
  await actions.locator('[data-action="occasion-toggle-star"]').click();
 }

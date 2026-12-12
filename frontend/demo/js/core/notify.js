@@ -221,7 +221,7 @@ function reminderSlots(day){
       out.push({ slot: `period|period|${dateKey(start)}|${key}`, kind: '', id: '', date: dateKey(start), title, body: pd.discreet ? t('discreetBody') : t('periodRemindBody'), at: atTimeOn(day, '09:00'), item });
     }
   }
-  return out;
+  return out.map(r=>Object.assign(r,{delivery:r.delivery==='alarm'||(r.item?.notification?.type&&r.item.notification.delivery==='alarm'&&!r.slot.startsWith('end|'))?'alarm':'notification'}));
 }
 
 /* Tasks that ran out un-ticked: today's at the moment their time passed,
@@ -255,6 +255,11 @@ function reminderBody(r){
 }
 
 function showReminder(r, missed){
+  if(!missed&&r.delivery==='alarm'){
+    const body=reminderBody(r);
+    if(androidApp&&typeof androidApp.showAlarm==='function'&&notifyAllowed()){androidApp.showAlarm(r.title,body,r.slot,r.kind||'',r.id||'',r.date||'');return;}
+    if(typeof AppAlarm!=='undefined'&&AppAlarm.show({...r,body}))return;
+  }
   const body = (missed ? t('notifMissedPrefix') + ' · ' : '') + reminderBody(r);
   const opts = { body, tag: r.slot, lang: lang(), dir: lang() === 'fa' ? 'rtl' : 'ltr', icon: '../assets/icons/icon-192.png?v=tj9',
     badge: '../assets/icons/favicon-48.png?v=tj9', data: { kind: r.kind, id: r.id, date: r.date } };
@@ -446,7 +451,7 @@ function pushScheduleItems(){
   for(let i = -1; i < PUSH_DAYS; i++){ // -1: yesterday's day-only deadlines come due this morning
     const day = addDays(today, i);
     const list = (i < 0 ? [] : reminderSlots(day)).concat(overdueAheadSlots(day));
-    list.forEach(r => { if(r.at > now - 60000) items.push({ slot: r.slot, at: r.at, title: r.title, body: reminderBody(r), kind: r.kind, id: r.id, date: r.date, expires: r.expires || undefined }); });
+    list.forEach(r => { if(r.at > now - 60000) items.push({ slot: r.slot, at: r.at, title: r.title, body: reminderBody(r), kind: r.kind, id: r.id, date: r.date, delivery:r.delivery||'notification', expires: r.expires || undefined }); });
   }
   return items.sort((a, b) => a.at - b.at).slice(0, 400);
 }
@@ -457,10 +462,10 @@ async function syncPushSchedule(force){
   const p = loadPush();
   if(!p.id) return;
   const items = pushScheduleItems();
-  const sig = JSON.stringify(items.map(i => [i.slot, i.title, i.body, i.expires]));
+  const sig = JSON.stringify(items.map(i => [i.slot, i.title, i.body, i.expires,i.delivery]));
   if(!force && sig === p.sent && Date.now() - (p.sentAt || 0) < PUSH_REFRESH_MS) return;
   try{
-    await Cloud.pushSchedule(items);
+    await Cloud.pushSchedule(items.map(({delivery,...item})=>item));
     savePush(Object.assign(loadPush(), { sent: sig, sentAt: Date.now() }));
   }catch(e){ /* offline: next tick tries again */ }
 }

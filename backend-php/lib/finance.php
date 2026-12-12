@@ -223,6 +223,9 @@ function tj_finance_post(PDO $db, int $uid, string $requestId, string $kind, int
     }
     $max = TJ_FINANCE_MAX_TOMAN;
     $delta = in_array($kind,['expense','transfer','debt_payment'],true) ? -$amount : $amount;
+    if ($delta < 0 && tj_finance_balance($db,$uid,$accountId) + $delta < 0) {
+        tj_tx_rollback($db); tj_fail(400,'financeInsufficientFunds');
+    }
     if (abs(tj_finance_balance($db,$uid,$accountId) + $delta) > $max ||
         ($destinationId !== null && abs(tj_finance_balance($db,$uid,$destinationId) + $amount) > $max)) {
         tj_tx_rollback($db); tj_fail(400,'balance_limit');

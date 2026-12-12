@@ -28,6 +28,21 @@ class LedgerTests(TestCase):
         self.assertEqual(sum(transfer.entries.values_list("amount_toman", flat=True)), 0)
         self.assertEqual(MoneyTransaction.objects.filter(user_id=self.owner).count(), 4)
 
+    def test_outgoing_funds_guard_and_exact_balance_retry(self):
+        for kind in ("expense", "transfer", "debt_payment"):
+            extras = {"destination_id": self.bank.id} if kind == "transfer" else {}
+            if kind == "debt_payment":
+                extras["settlement"] = True
+            with self.assertRaisesRegex(LedgerError, "financeInsufficientFunds"):
+                post_transaction(self.owner, kind, 1, self.cash.id, "zero-" + kind, **extras)
+        post_transaction(self.owner, "opening", 20, self.cash.id, "fund")
+        with self.assertRaisesRegex(LedgerError, "financeInsufficientFunds"):
+            post_transaction(self.owner, "expense", 21, self.cash.id, "over")
+        first = post_transaction(self.owner, "expense", 20, self.cash.id, "exact")
+        self.assertEqual(account_balance(self.owner, self.cash.id), 0)
+        self.assertEqual(post_transaction(self.owner, "expense", 20, self.cash.id, "exact").id, first.id)
+        self.assertEqual(MoneyTransaction.objects.count(), 2)
+
     def test_request_is_idempotent_and_payload_bound(self):
         first = post_transaction(self.owner, "income", 500, self.cash.id, "same-key")
         second = post_transaction(self.owner, "income", 500, self.cash.id, "same-key")
@@ -183,6 +198,7 @@ class FinanceApiTests(ApiTestCase):
         child = self.client.post(url, {"client_id": "cafe", "name": "Cafe", "kind": "expense", "parent_id": parent.json()["id"]}, format="json")
         self.assertEqual(child.status_code, 201, child.content)
         account = self.client.post("/api/v1/finance/accounts", {"client_id": "cash", "name": "Cash", "kind": "cash"}, format="json").json()["id"]
+        self.client.post("/api/v1/finance/transactions", {"request_id":"fund-coffee", "kind":"opening", "amount_toman":500, "account_id":account}, format="json")
         expense = self.client.post("/api/v1/finance/transactions", {"request_id": "coffee", "kind": "expense", "amount_toman": 500,
             "account_id": account, "category_id": child.json()["id"]}, format="json")
         self.assertEqual(expense.status_code, 201, expense.content)

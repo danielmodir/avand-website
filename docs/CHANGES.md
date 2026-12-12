@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Alarm delivery: `demo/js/core/alarm.js` and `demo/css/alarm.css` own the foreground web screen; `android/.../AlarmDelivery.kt` owns phone tone/full-screen/snooze with `Reminders.kt` scheduling. Planning0015 stores the delivery mode.
+
 - Persian UI/motion: `demo/css/refinements.css` scopes content direction and
   shared controls without changing scroll-pager coordinates. `js/core/checklists.js`
   owns subhabit ticks and parent fractions; `finance-installments.js` owns exact
@@ -105,20 +107,23 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-12.2.
+- Workspace CSS: 2026-12-13.1.
 
-- Workspace and menu scripts: 2026-12-12.2.
+- Workspace and menu scripts: 2026-12-13.1.
 
-- Demo asset version: 2026-12-12.2 for demo assets and HTML partials.
+- Demo asset version: 2026-12-13.1 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v39
-- Django latest migrations: core 0012, planning 0014, social 0008,
+- Django latest migrations: core 0012, planning 0015, social 0008,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
-- Android source: 1.6.1 (versionCode 10; local debug APK built, not installed or published to marketing downloads)
+- Android source: 1.7.0 (versionCode 11; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-13 — Interaction/payment/alarm update, assets2026-12-13.1, Android1.7.0/code11: delete swipes queue six-second Undo directly; task/subhabit disclosures retain mounted children, stable scoped IDs, left chevron, smooth height and three-row scrolling. Form options now show right-side icons in Persian and short titles without hints; occasion actions retain compact icon/title pills. New installment forms accept each-payment amount, retain old exact schedules, compact cards and remove trash. Outgoing funds are checked before offline mutation and atomically under PHP/Django locks after retry lookup; installment expenses display as installment payments. Notification/Alarm mode round-trips through offline/PHP JSON and Django planning0015. New `js/core/alarm.js`/`css/alarm.css` provides a foreground browser fallback; `AlarmDelivery.kt` provides owner-scoped default phone alarm sound, bounded foreground playback, OS-governed full-screen display, dismiss/snooze/open and explicit special-access settings. No main-host/API deployment. Verification and artifact details: `docs/interaction-alarm-update-2026-12-12.md`.
+
 
 - 2026-12-12 — Final responsive correction, assets2026-12-12.2: clear mobile chooser bottom/right coordinates when crossing to desktop; add source occasion/installment RTL direction. Real browser now checks the actual workspace chooser alignment at both breakpoints, in addition to the Finance menu and all eight language/theme/width cases.
 
