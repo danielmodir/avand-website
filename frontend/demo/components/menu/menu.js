@@ -1301,6 +1301,9 @@ function updateNav(){
   const addRect = fab.getBoundingClientRect();
   const fabMenu = document.getElementById('fab-menu');
   if(window.innerWidth >= 960){
+    fabMenu.style.position = 'fixed';
+    fabMenu.style.bottom = 'auto';
+    fabMenu.style.right = '';
     fabMenu.style.top = (addRect.top + addRect.height / 2) + 'px';
     fabMenu.style.left = '';
   } else {

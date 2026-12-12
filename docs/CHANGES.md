@@ -105,11 +105,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-12.1.
+- Workspace CSS: 2026-12-12.2.
 
-- Workspace and menu scripts: 2026-12-12.1.
+- Workspace and menu scripts: 2026-12-12.2.
 
-- Demo asset version: 2026-12-12.1 for demo assets and HTML partials.
+- Demo asset version: 2026-12-12.2 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v39
 - Django latest migrations: core 0012, planning 0014, social 0008,
@@ -120,9 +120,11 @@ Update these with every change.
 
 ## Log (newest first)
 
-- 2026-12-12 — Local Android debug package built successfully with final web version2026-12-12.1 and native version1.6.1/code10. Verified all36 embedded app-file SHA-256 prefixes and APK metadata. Artifact: dist/toojibee-1.6.1-debug.apk; SHA-256 2b338b2e14870b67c58f9f92b297a598eee4faa3a19db99f6a21453ffb81635f. Restarted a stalled shell-profile build without profiles and used a fresh Gradle process after a generated-directory failure; build succeeded. No device install, release signing or primary-host publication.
+- 2026-12-12 — Final responsive correction, assets2026-12-12.2: clear mobile chooser bottom/right coordinates when crossing to desktop; add source occasion/installment RTL direction. Real browser now checks the actual workspace chooser alignment at both breakpoints, in addition to the Finance menu and all eight language/theme/width cases.
 
-- 2026-12-12 — Persian content/form RTL update, assets 2026-12-12.1: mirror Profile identity/actions, reduce panel top spacing, rename heading to My desk and remove its subtitle. Retain the pager coordinate system and isolate IDs/numbers. Profile Save now handles synchronous client failures through its promise chain and returns to Profile on success. Close icons are transparent. Larger form option pills put icons physically left of text, with short hints enabled by default and a synced Settings switch. Animate only inserted checklist rows; thin themed scrollbars retain the three-row viewport. Personal subhabits (ten max) store date-specific ticks, animate parent progress and feed source/Profile habit summaries. Task subtask fractions also feed the task report without inflating completed counts. Django planning0014 adds the bounded JSON field; both clients and PHP sync preserve/validate it.
+- 2026-12-12 — Local Android debug package built successfully with final web version2026-12-12.2 and native version1.6.1/code10. Verified all36 embedded app-file SHA-256 prefixes and APK metadata. Artifact: dist/toojibee-1.6.1-debug.apk; SHA-256 3b28e44f6395bd254fc718a56327cbd9923432b9bfe6c76028e935bcd64c42e7. Restarted a stalled shell-profile build without profiles and used a fresh Gradle process after a generated-directory failure; build succeeded. No device install, release signing or primary-host publication.
+
+- 2026-12-12 — Persian content/form RTL update, assets 2026-12-12.2: mirror Profile identity/actions, reduce panel top spacing, rename heading to My desk and remove its subtitle. Retain the pager coordinate system and isolate IDs/numbers. Profile Save now handles synchronous client failures through its promise chain and returns to Profile on success. Close icons are transparent. Larger form option pills put icons physically left of text, with short hints enabled by default and a synced Settings switch. Animate only inserted checklist rows; thin themed scrollbars retain the three-row viewport. Personal subhabits (ten max) store date-specific ticks, animate parent progress and feed source/Profile habit summaries. Task subtask fractions also feed the task report without inflating completed counts. Django planning0014 adds the bounded JSON field; both clients and PHP sync preserve/validate it.
 
 - 2026-12-12 — Unify switch motion across rerenders (including keyboard focus), capsule expansion and anchored single-button menus; honor reduced motion. Finance choices remain attached during pane scrolling. Occasion details expand within their source card with circular icon actions and accessible labels; hide desk list count badges. All desk captions offer sharing; day cards include user events, finance sharing respects masking and period sharing respects discreet mode. Period logging moves to the former tips position. Synced cycle-calendar preference supports off/active-desk/always, with discreet mode taking precedence. Touch feedback defaults on with a synced opt-out: completion transitions, including counter/timer and subtask completion, use the guarded native foreground bridge or browser fallback; a personal daily-habit milestone is emitted once per day. Android source1.6.1/code10; physical vibration still requires device testing.
 

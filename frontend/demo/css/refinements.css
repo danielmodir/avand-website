@@ -9,6 +9,7 @@
 .device.lang-fa input:not([dir=ltr]):not([type=checkbox]):not([type=radio]),.device.lang-fa textarea{direction:rtl}
 .device.lang-fa input[dir=ltr]{direction:ltr;unicode-bidi:isolate}
 .device.lang-fa .search-result-main{direction:rtl;text-align:right}
+.device.lang-fa .occasion-card,.device.lang-fa .finance-installment{direction:rtl;text-align:right}
 .device.lang-fa .profile-edit-form .locked-field,.device.lang-fa .profile-field-row{direction:rtl}
 .device.lang-fa .profile-edit-form label,.device.lang-fa .profile-edit-form .field{ text-align:right }
 .device.lang-fa .popup-subview-header{direction:rtl}
