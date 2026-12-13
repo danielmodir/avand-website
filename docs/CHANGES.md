@@ -107,11 +107,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-13.1.
+- Workspace CSS: 2026-12-14.1.
 
-- Workspace and menu scripts: 2026-12-13.1.
+- Workspace and menu scripts: 2026-12-14.1.
 
-- Demo asset version: 2026-12-13.1 for demo assets and HTML partials.
+- Demo asset version: 2026-12-14.1 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v39
 - Django latest migrations: core 0012, planning 0015, social 0008,
@@ -121,6 +121,9 @@ Update these with every change.
 - Android source: 1.7.0 (versionCode 11; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-14 — Profile widget capsule theme and scroll handoff, assets2026-12-14.1: bring the remaining W01–W07/W11 frames onto the existing source capsule background, two-pixel border and XL radius, with muted titles cleanly masking the frame. Remove the oversized minimum height in view mode; source finance/habit capsules and stored layout documents remain intact. Change inner widget bodies from overscroll containment to native chaining: Profile now scrolls when a list fits, and after a genuinely overflowing list reaches its edge. Drag capture remains limited to explicit edit handles. Reproduced the old wheel trap with equal client/scroll heights. Verified real touch and wheel scrolling, nested-edge handoff, editor scrolling and 48 theme/language/width combinations (six palettes, light/dark, fa/en,360/1280px); no page errors or external requests. Regression: `tests/widget-theme-scroll-ui.cjs`. Frontend/WebView CSS only; no API/schema/native launcher change. Publish to the authorized GitHub Pages test surface only.
+
 
 - 2026-12-13 — Interaction/payment/alarm update, assets2026-12-13.1, Android1.7.0/code11: delete swipes queue six-second Undo directly; task/subhabit disclosures retain mounted children, stable scoped IDs, left chevron, smooth height and three-row scrolling. Form options now show right-side icons in Persian and short titles without hints; occasion actions retain compact icon/title pills. New installment forms accept each-payment amount, retain old exact schedules, compact cards and remove trash. Outgoing funds are checked before offline mutation and atomically under PHP/Django locks after retry lookup; installment expenses display as installment payments. Notification/Alarm mode round-trips through offline/PHP JSON and Django planning0015. New `js/core/alarm.js`/`css/alarm.css` provides a foreground browser fallback; `AlarmDelivery.kt` provides owner-scoped default phone alarm sound, bounded foreground playback, OS-governed full-screen display, dismiss/snooze/open and explicit special-access settings. No main-host/API deployment. Verification and artifact details: `docs/interaction-alarm-update-2026-12-12.md`.
 
