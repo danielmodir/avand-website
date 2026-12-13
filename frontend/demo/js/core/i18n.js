@@ -1082,7 +1082,7 @@ const STRINGS = {
     ongoingLeft:'{t} کار · {h} عادت · {e} رویداد مونده', ongoingAllDone:'برای امروز چیزی نمونده',
     titleRequired:'اول عنوان رو بنویس', detailsFrom:'از', detailsNoDescription:'توضیحی نداره',
     leaveUnsavedConfirm:'تغییرات ذخیره نشده‌اند. مطمئنی که می‌خوای خارج شی؟', usernameFree:'این نام کاربری آزاده', profileSaved:'تغییرات ذخیره شد',
-    searchLabel:'جست‌وجو', searchPlaceholder:'جست‌وجو در همهٔ میزکارها', searchNoResults:'چیزی پیدا نشد',
+    searchLabel:'جست‌وجو', searchPlaceholder:'جست وجو....', searchNoResults:'چیزی پیدا نشد',
     searchOccasion:'مناسبت', searchEvent:'رویداد', searchToday:'امروز', searchTomorrow:'فردا', searchInDays:'{n} روز دیگه', searchDaysAgo:'{n} روز پیش', closeSearch:'بستن جست‌وجو',
     periodShareWith:'اشتراک‌گذاری با…', periodShareSub:'حداکثر ۳ دوست چرخه‌ات و اینکه الان کجای اون هستی رو می‌بینن', periodShareNone:'با کسی به اشتراک گذاشته نشده',
     periodShareNoneShort:'هیچ‌کس', periodShareNoFriends:'هنوز دوستی اضافه نکردی؛ اول از بخش دوستان اضافه کن.', periodShareMax:'حداکثر ۳ نفر',
@@ -1204,3 +1204,12 @@ Object.assign(STRINGS.fa,{financeInstallmentAmount:'مبلغ هر قسط',financ
 
 Object.assign(STRINGS.en,{alarmUpdateHint:'Update the Android app for alarms while it is closed.'});
 Object.assign(STRINGS.fa,{alarmUpdateHint:'برای آلارم هنگام بسته‌بودن برنامه، نسخهٔ اندروید را به‌روز کن.'});
+
+Object.assign(STRINGS.en,{friendSharedWork:"Shared work",cancelSelection:"Cancel selection"});
+Object.assign(STRINGS.fa,{friendSharedWork:"کارهای مشترک",cancelSelection:"لغو انتخاب"});
+
+Object.assign(STRINGS.en,{"groupPlanningTab": "Planning", "groupSplits": "Split bills", "groupSplitNew": "New split bill", "groupSplitTitle": "Bill title", "groupSplitMembers": "Split between (including payer)", "groupSplitPayer": "Payer", "groupSplitHint": "Split equally, including you. Only a recipient’s acceptance adds their debt; no account balance changes.", "groupSplitSend": "Send for approval", "groupSplitsEmpty": "No split bills yet.", "groupSplitOwnShare": "Own share", "groupSplitPending": "Awaiting approval", "groupSplitAccepted": "Confirmed", "groupSplitRejected": "Rejected", "groupSplitAccept": "Accept share", "groupSplitReject": "Reject share", "groupSplitInvalid": "Enter whole tomans, at least one per member, and select at least two members.", "groupSplitSent": "Shares sent for approval", "groupView": "Group"});
+Object.assign(STRINGS.fa,{"groupPlanningTab": "برنامه‌ریزی", "groupSplits": "دنگ", "groupSplitNew": "دنگ جدید", "groupSplitTitle": "عنوان هزینه", "groupSplitMembers": "تقسیم بین اعضا (با پرداخت‌کننده)", "groupSplitPayer": "پرداخت‌کننده", "groupSplitHint": "هزینه با احتساب شما مساوی تقسیم می‌شود. بدهی هر نفر فقط با تأیید خودش ثبت می‌شود و موجودی حساب تغییر نمی‌کند.", "groupSplitSend": "ارسال برای تأیید", "groupSplitsEmpty": "هنوز دنگی ثبت نشده است.", "groupSplitOwnShare": "سهم پرداخت‌کننده", "groupSplitPending": "منتظر تأیید", "groupSplitAccepted": "تأییدشده", "groupSplitRejected": "ردشده", "groupSplitAccept": "تأیید سهم", "groupSplitReject": "رد سهم", "groupSplitInvalid": "مبلغ صحیح به تومان، حداقل یک تومان برای هر عضو، و دست‌کم دو عضو انتخاب کنید.", "groupSplitSent": "سهم‌ها برای تأیید ارسال شدند", "groupView": "گروه"});
+
+Object.assign(STRINGS.en,{friendCreateGroup:"Create group"});
+Object.assign(STRINGS.fa,{friendCreateGroup:"ساخت گروه"});

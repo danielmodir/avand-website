@@ -11,8 +11,8 @@ android {
         applicationId = "ir.toojibee.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 11
-        versionName = "1.7.0"
+        versionCode = 12
+        versionName = "1.7.1"
     }
     buildFeatures { buildConfig = true }
     // The release key (deploy/make-keystore.ps1); kept out of git.

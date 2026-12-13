@@ -31,6 +31,23 @@ async function fixture(storage = new Map()) {
   return {desk:context.desk,wallet,storage,saves,context};
 }
 
+test('friend summary isolates stable peer IDs, approved remaining amounts and privacy',async()=>{
+ const {desk,wallet,context}=await fixture();
+ context.state.connections=[{id:'peer-a',userId:'TJ-PEERA000',status:'accepted'},{id:'peer-b',status:'accepted'}];
+ wallet.debts=[
+  {client_id:'a',friend_id:'peer-a',kind:'receivable',remaining_toman:200,subject:'Lunch'},
+  {client_id:'b',friend_id:'TJ-PEERA000',kind:'debt',remaining_toman:50,subject:'Trip'},
+  {client_id:'c',friend_id:'peer-b',kind:'debt',remaining_toman:900,person:'Same display name'},
+  {client_id:'d',friend_id:'peer-a',kind:'debt',remaining_toman:700,status:'pending'},
+  {client_id:'e',friend_id:'peer-a',kind:'debt',remaining_toman:0},
+ ];
+ const result=desk.friendSnapshot(context.state.connections[0]);
+ assert.equal(result.receivable,200);assert.equal(result.debt,50);assert.equal(result.rows.length,2);
+ desk.toggleAmounts();const hidden=desk.friendSnapshot(context.state.connections[0]);
+ assert.equal(hidden.masked,true);assert.equal(hidden.rows.length,0);assert.equal('debt' in hidden,false);
+ context.state.profile.userId='different';assert.equal(desk.friendSnapshot(context.state.connections[0]).status,'restricted');
+});
+
 test('main wallet excludes savings and shows the combined total separately', async () => {
   const {desk,wallet} = await fixture();
   const before = JSON.stringify(wallet);

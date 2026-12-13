@@ -224,3 +224,28 @@ class AcceptedDebt(models.Model):
     subject = models.CharField(max_length=160)
     amount = models.PositiveBigIntegerField()
     due_date = models.DateField(null=True)
+
+
+class GroupSplit(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name="splits")
+    sender = models.UUIDField()
+    client_id = models.CharField(max_length=80)
+    title = models.CharField(max_length=160)
+    amount = models.PositiveBigIntegerField()
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["group", "sender", "client_id"], name="social_split_client_uq")]
+
+
+class GroupSplitShare(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    split = models.ForeignKey(GroupSplit, on_delete=models.CASCADE, related_name="shares")
+    recipient = models.UUIDField()
+    name = models.CharField(max_length=100)
+    amount = models.PositiveBigIntegerField()
+    status = models.CharField(max_length=8, default="pending")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["split", "recipient"], name="social_split_recipient_uq")]

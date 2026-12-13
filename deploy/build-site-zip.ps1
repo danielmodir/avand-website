@@ -68,9 +68,9 @@ $cssFiles = [regex]::Matches($html, '<link rel="stylesheet" href="([^"?]+\.css)\
 $css = ($cssFiles | ForEach-Object {
   $sheet = [IO.File]::ReadAllText((Join-Path (Join-Path $stage 'demo') ($_ -replace '/', '\'))).Trim()
   if ($_ -eq '../assets/css/tokens.css') {
-    # App layout shares the central spacing/radius source. Keep marketing
-    # colors and relative font URLs out of the app's concatenated CSS.
-    $declarations = [regex]::Matches($sheet, '--(?:space-[0-9]+|radius-[a-z]+)\s*:\s*[^;]+;') | ForEach-Object { $_.Value }
+    # Keep shared spacing/radii and app summary tokens (including the habit
+    # completion outline); leave marketing colors/font URLs out of this bundle.
+    $declarations = [regex]::Matches($sheet, '--(?:space-[0-9]+|radius-[a-z]+|(?:desk|finance|habit)-[a-z-]+)\s*:\s*[^;{}]+(?=;|})') | ForEach-Object { $_.Value.Trim() + ';' }
     if ($declarations.Count -lt 10) { throw 'App layout tokens are missing' }
     ':root{' + ($declarations -join '') + '}'
   } else { $sheet }

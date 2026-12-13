@@ -20,6 +20,7 @@ function subHeader(title){
 
 function renderMenu(){
   const sub = state.menuSubView;
+  if(sub !== 'friends' || !state.menuPanelOpen) friendSelection.clear();
   if(sub !== 'profile-edit' || !state.menuPanelOpen) profileDraft = null; // left the edit page: unsaved edits are gone
   if((sub !== 'contact' || !state.menuPanelOpen) && !contactLoading) contactList = null; // fetched fresh each time the page opens
   if(sub === 'profile') return renderProfilePage();
@@ -89,13 +90,12 @@ function renderProfilePage(){
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       </button>
-      <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="profile-edit" aria-label="${t('editProfile')}">${ICONS.pencilIcon}</button>
-      <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="settings" aria-label="${t('settings')}">${ICONS.gearIcon}</button></div>
+      <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="settings" aria-label="${t('settings')}">${ICONS.gearIcon}</button>
+      <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="profile-edit" aria-label="${t('editProfile')}">${ICONS.pencilIcon}</button></div>
     </div>
 
     ${renderProfileDashboard()}
 
-    <div class="occ-share-row">${shareCardBtn('summary', '', 'cardMyDayShare')}</div>
 
     ${/* No backend = no account: nothing to log out of (it used to wipe
          this device's data). */ REAL_LOGIN_DISABLED ? '' : `
@@ -334,9 +334,9 @@ function friendRow(c){
   const merged = known || c;
   if(merged.status === 'accepted'){
     const username = String(merged.username || merged.name || '').replace(/^@+/, '');
-    return `<button type="button" class="settings-row friend-person" data-friend-peer="${escapeAttr(String(merged.id))}">
+    return `<button type="button" class="settings-row friend-person" data-friend-peer="${escapeAttr(String(merged.id))}" aria-pressed="${friendSelectionState().has(String(merged.id))}">
       <span class="menu-avatar" aria-hidden="true">${escapeHtml(initials(username))}</span>
-      <span class="friend-person-info"><b dir="auto">${escapeHtml(username)}</b><small dir="ltr">${escapeHtml(merged.userId || '')}</small></span></button>`;
+      <span class="friend-person-info"><b dir="auto">${escapeHtml(username)}</b><small dir="ltr">${escapeHtml(merged.userId || '')}</small></span><span class="friend-selection-check" aria-hidden="true">${ICONS.check}</span></button>`;
   }
   const username = String(merged.username || merged.name || '').replace(/^@+/, '');
   return `<div class="settings-row friend-person friend-person-action-row">
@@ -426,17 +426,54 @@ let friendTab = 'people';
 let friendAddTab = 'people';
 let friendGroupDraft = { name:'', selected:new Set(), busy:false, error:'' };
 let friendThread = null;
+let friendSelection = new Set(), friendSelectionOwner = null, friendSelectionSuppress = null;
+function friendSelectionState(){
+  const current=String(state.profile.userId||'');
+  if(friendSelectionOwner!==current){friendSelectionOwner=current;friendSelection.clear();friendGroupDraft={name:'',selected:new Set(),busy:false,error:''};}
+  const valid=new Set(state.connections.filter(c=>c.status==='accepted').map(c=>String(c.id)));
+  for(const id of friendSelection)if(!valid.has(id))friendSelection.delete(id);
+  return friendSelection;
+}
+function syncFriendsSelectionUI(){
+  const selected=friendSelectionState(),view=document.querySelector('.friends-view');if(!view)return;
+  view.classList.toggle('is-selecting',selected.size>0);
+  view.querySelectorAll('[data-friend-peer]').forEach(row=>row.setAttribute('aria-pressed',String(selected.has(row.dataset.friendPeer))));
+  const count=view.querySelector('.friends-selection-count');if(count)count.textContent=dig(selected.size);
+  const fab=view.querySelector('.friends-fab');if(fab)fab.setAttribute('aria-label',t(selected.size?'friendCreateGroup':'connect'));
+}
+function toggleFriendSelection(id){
+  const selected=friendSelectionState();
+  if(!state.connections.some(c=>String(c.id)===id&&c.status==='accepted'))return;
+  if(selected.has(id))selected.delete(id);else selected.add(id);
+  syncFriendsSelectionUI();haptic(10);
+}
+function wireFriendSelection(panel){
+  if(panel._friendSelectionWired)return;panel._friendSelectionWired=true;
+  let hold=null;
+  const cancel=()=>{if(hold)clearTimeout(hold.timer);hold=null;};
+  panel.addEventListener('pointerdown',e=>{
+    cancel();const row=e.target.closest('.friends-list [data-friend-peer]');
+    if(!row||state.menuSubView!=='friends'||friendTab!=='people'||e.button!==0)return;
+    hold={id:row.dataset.friendPeer,pointer:e.pointerId,x:e.clientX,y:e.clientY};
+    hold.timer=setTimeout(()=>{if(!hold||!row.isConnected||state.menuSubView!=='friends')return;const id=hold.id;toggleFriendSelection(id);friendSelectionSuppress={id,until:Date.now()+700};cancel();},450);
+  });
+  panel.addEventListener('pointermove',e=>{if(hold&&hold.pointer===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>10){friendSelectionSuppress={id:hold.id,until:Date.now()+700};cancel();}});
+  panel.addEventListener('pointerup',cancel);panel.addEventListener('pointercancel',cancel);
+  panel.addEventListener('contextmenu',e=>{const row=e.target.closest('.friends-list [data-friend-peer]');if(!row||state.menuSubView!=='friends')return;e.preventDefault();cancel();if(friendSelectionSuppress?.id===row.dataset.friendPeer&&Date.now()<friendSelectionSuppress.until)return;toggleFriendSelection(row.dataset.friendPeer);friendSelectionSuppress={id:row.dataset.friendPeer,until:Date.now()+700};});
+  panel.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.menuSubView==='friends'&&friendSelectionState().size){e.preventDefault();e.stopPropagation();friendSelection.clear();syncFriendsSelectionUI();}});
+}
+
 const FRIEND_KIND_LABEL = { message:'friendMessage', task:'task', habit:'habit', event:'event', debt:'friendDebt' };
 
 function renderFriendsPage(){
   const groups=friendTab==='groups';
   const tabs=['people','groups'].map(key=>`<button type="button" data-friend-tab="${key}" aria-pressed="${friendTab===key}">${t(key==='people'?'friendPeople':'friendGroups')}</button>`).join('');
-  return `${subHeader(t('connections'))}<div class="friends-view" data-groups="${groups}"><div class="friends-nav">${tabs}</div><div class="friends-window"><div class="friends-track"><section ${groups?'inert':''}><div class="friends-list">${friendListHtml(false)}</div></section><section ${groups?'':'inert'}>${renderGroupsPane(state.homeDate||today)}</section></div></div>
-    <button type="button" class="friends-fab" data-action="menu-nav" data-sub="friend-add" aria-label="${t('connect')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="4"/><circle cx="18" cy="8" r="3"/><path d="M1 21v-3a8 8 0 0 1 16 0v3H1zm17 0v-3a10 10 0 0 0-2-6 6 6 0 0 1 8 6v3h-6z"/></svg></button></div>`;
+  return `${subHeader(t('connections'))}<div class="friends-view ${friendSelectionState().size?'is-selecting':''}" data-groups="${groups}"><div class="friends-selection-toolbar"><span class="friends-selection-count" role="status">${dig(friendSelectionState().size)}</span><button type="button" class="friends-selection-clear" aria-label="${t('cancelSelection')}">${ICONS.close}</button></div><div class="friends-nav">${tabs}</div><div class="friends-window"><div class="friends-track"><section ${groups?'inert':''}><div class="friends-list">${friendListHtml(false)}</div></section><section ${groups?'':'inert'}>${renderGroupsPane(state.homeDate||today)}</section></div></div>
+    <button type="button" class="friends-fab" data-friends-compose aria-label="${t(friendSelection.size?'friendCreateGroup':'connect')}"><span class="friends-fab-people">${ICONS.peopleIcon}</span><span class="friends-fab-label">${t('friendCreateGroup')}</span><span class="friends-fab-plus" aria-hidden="true">${ICONS.plus||GROUP_PLUS}</span></button></div>`;
 }
 
-function friendHistory(peer){
-  const rows = window.FriendActivity.list().filter(row => String(row.friendId) === String(peer.id))
+function friendHistory(peer,kinds){
+  const rows = window.FriendActivity.list().filter(row => String(row.friendId) === String(peer.id)&&(!kinds||kinds.includes(row.kind)))
     .sort((a,b) => String(a.createdAt).localeCompare(String(b.createdAt)));
   if(!rows.length) return '';
   return rows.map(row => {
@@ -453,6 +490,12 @@ function friendHistory(peer){
   }).join('');
 }
 
+function friendFinanceCapsules(peer){
+  const snapshot=FinanceDesk.friendSnapshot(peer),masked=snapshot.masked||snapshot.status==='restricted';
+  const money=value=>masked?'••••':dig(Number(value||0).toLocaleString('en-US'))+' '+t('financeToman');
+  return `<div class="finance-debt-capsules friend-finance-capsules">${['receivable','debt'].map(kind=>`<details class="finance-debt-capsule"><summary><span class="finance-debt-label">${t('financeEntry'+kind)}</span><strong dir="auto">${escapeHtml(money(snapshot[kind]))}</strong>${ICONS.chevronDown.replace('<svg ','<svg class="finance-debt-chevron" ')}</summary><div class="finance-debt-people">${!masked?(snapshot.rows||[]).filter(row=>row.kind===kind).map(row=>`<div class="friend-balance-row"><span>${escapeHtml(row.subject||t('friendDebt'))}</span><b dir="auto">${escapeHtml(money(row.remaining))}</b></div>`).join(''):''}</div></details>`).join('')}</div>`;
+}
+
 function renderFriendThread(){
   const draft = friendThread;
   const peer = state.connections.find(c => String(c.id) === draft.friendId && c.status === 'accepted');
@@ -467,7 +510,7 @@ function renderFriendThread(){
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
     </button>
   </div>
-    <div class="friend-history" aria-live="polite">${friendHistory(peer)}</div>
+    <div class="friend-history" aria-live="polite">${friendFinanceCapsules(peer)}<section class="friend-shared-card"><h3>${t('friendSharedWork')}</h3><div class="friend-shared-items">${friendHistory(peer,['task','habit','event'])}</div></section>${friendHistory(peer,['message','debt'])}</div>
     <div class="friend-dock"><div class="friend-tabs">${buttons}</div>
     ${draft.kind ? `<form class="friend-form" id="friend-compose">
       <label>${t(draft.kind === 'message' ? 'friendMessage' : 'friendTitle')}<textarea required name="title" maxlength="${draft.kind === 'message' ? 280 : 160}" dir="auto">${escapeHtml(draft.title)}</textarea></label>
@@ -479,6 +522,7 @@ function renderFriendThread(){
 
 function wireFriendsUI(){
   const panel = document.getElementById('page-menu');
+  wireFriendSelection(panel);
   panel.querySelectorAll('[data-friend-add-tab]').forEach(button => button.onclick = () => {
     if(friendGroupDraft.busy) return;
     friendAddTab = button.dataset.friendAddTab;
@@ -496,6 +540,7 @@ function wireFriendsUI(){
     groupForm.onsubmit = async e => {
       e.preventDefault();
       if(draft.busy) return;
+      const creatingOwner=String(state.profile.userId||'');
       const members = state.connections.filter(c => c.status === 'accepted' && draft.selected.has(String(c.id)));
       if(!members.length) return;
       const name = (draft.name.trim() || members.map(c => String(c.username || c.name).replace(/^@+/, '')).join('، ')).slice(0,80);
@@ -507,14 +552,17 @@ function wireFriendsUI(){
           state.groups = [...previous, {id:'local-group-' + uid(),name,color,owner:true,admin:true,supergroup:false,token:'',members:[{id:state.profile.userId,name:state.profile.name || t('friendYou'),me:true,admin:true},...members.map(c => ({id:String(c.id),name:c.username || c.name,me:false,admin:false}))]}];
           if(!saveLocalData()){ state.groups = previous; throw new Error(t('saveFailed')); }
         }else{
-          await groupCall(() => Cloud.createGroup({name,color,members:members.map(c => String(c.id)),admins:[],group_type:'ordinary'}));
+          const response=await Cloud.createGroup({name,color,members:members.map(c => String(c.id)),admins:[],group_type:'ordinary'});
+          if(String(state.profile.userId||'')!==creatingOwner)return;
+          if(!response?.groups)throw new Error(t('saveFailed'));
+          applyGroupsPayload(response);
         }
         if(friendGroupDraft === draft && state.menuSubView === 'friend-add'){
           friendTab = 'groups'; state.menuSubView = 'friends';
           friendGroupDraft = {name:'',selected:new Set(),busy:false,error:''};
         }
         showToast(t('groupCreated'));
-      }catch(error){ draft.error = error.message || t('saveFailed'); }
+      }catch(error){ if(String(state.profile.userId||'')===creatingOwner)draft.error = error.message || t('saveFailed'); }
       finally{ draft.busy = false; render(); }
     };
   }
@@ -545,10 +593,21 @@ function wireFriendsUI(){
       });
     });
   };
-  panel.querySelectorAll('[data-friend-tab]').forEach(btn => btn.onclick = () => { friendTab = btn.dataset.friendTab; const view = btn.closest('.friends-view'); view.dataset.groups = String(friendTab === 'groups'); view.querySelectorAll('[data-friend-tab]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === btn))); view.querySelectorAll('.friends-track > section').forEach((pane,i) => pane.toggleAttribute('inert', i !== Number(friendTab === 'groups'))); });
+  panel.querySelectorAll('[data-friend-tab]').forEach(btn => btn.onclick = () => { friendTab = btn.dataset.friendTab; friendSelection.clear();syncFriendsSelectionUI(); const view = btn.closest('.friends-view'); view.dataset.groups = String(friendTab === 'groups'); view.querySelectorAll('[data-friend-tab]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === btn))); view.querySelectorAll('.friends-track > section').forEach((pane,i) => pane.toggleAttribute('inert', i !== Number(friendTab === 'groups'))); });
   panel.onclick = e => {
+    if(e.target.closest('.friends-selection-clear')){friendSelection.clear();syncFriendsSelectionUI();return;}
+    if(e.target.closest('[data-friends-compose]')){
+      const selected=new Set(friendSelectionState());
+      friendAddTab=selected.size?'groups':'people';
+      if(selected.size)friendGroupDraft={name:'',selected,busy:false,error:''};
+      friendSelection.clear();state.menuSubView='friend-add';render();return;
+    }
     const btn = e.target.closest('[data-friend-peer]');
     if(!btn) return;
+    if(state.menuSubView==='friends'){
+      if(friendSelectionSuppress?.id===btn.dataset.friendPeer&&Date.now()<friendSelectionSuppress.until){e.preventDefault();return;}
+      if(friendSelectionState().size){toggleFriendSelection(btn.dataset.friendPeer);return;}
+    }
     friendThread = {friendId:btn.dataset.friendPeer, kind:null, title:'', date:dateKey(state.homeDate || today), amount:'', busy:false};
     state.menuSubView = 'friend-thread';
     FriendActivity.refresh();
@@ -593,6 +652,11 @@ function wireFriendsUI(){
 
 document.addEventListener('friend-activities-changed', () => {
   if(state.menuPanelOpen && state.menuSubView === 'friend-thread') render();
+});
+document.addEventListener('group-splits-changed', () => {
+  if(document.activeElement?.closest('input,textarea,select'))return;
+  if(state.menuPanelOpen && state.menuSubView === 'friend-thread') render();
+  else if(state.menuPanelOpen && state.menuSubView === 'profile' && typeof MainDashboard!=='undefined') MainDashboard.refresh();
 });
 
 function renderAddFriendPage(){
@@ -1232,7 +1296,7 @@ function updateNav(){
   const deskMenu = document.getElementById('fab-menu');
   deskMenu.classList.remove('labels-hidden');
   deskMenu.setAttribute('aria-hidden', String(!state.navExpanded));
-  deskMenu.innerHTML = deskKeys().map((key, i) => '<button type="button" class="nav-add-item" data-action="goto-desktop" data-i="' + i + '" aria-pressed="' + (i === state.activeDesktopIndex) + '"><span>' + t(key) + '</span></button>').join('');
+  deskMenu.innerHTML = deskKeys().map((key, i, keys) => '<button type="button" style="--menu-delay:' + ((keys.length-i-1)*25) + 'ms" class="nav-add-item" data-action="goto-desktop" data-i="' + i + '" aria-pressed="' + (i === state.activeDesktopIndex) + '"><span>' + t(key) + '</span></button>').join('');
 
   const avatarBtn = document.getElementById('toolbar-avatar-btn');
   if(state.profile.photo){

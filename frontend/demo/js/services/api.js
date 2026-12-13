@@ -937,6 +937,9 @@
     createFriendActivity: function (body) { return request('POST', '/social/friend-activities/', body); },
     updateFriendActivity: function (id, body) { return request('PATCH', '/social/friend-activities/' + encodeURIComponent(id) + '/', body); },
     supportsGroups: true, groups: groups, createGroup: createGroup, updateGroup: updateGroup, deleteGroup: deleteGroup, leaveGroup: leaveGroup,
+    groupSplits: function (id) { return request('GET', '/groups/' + encodeURIComponent(id) + '/splits'); },
+    createGroupSplit: function (id, body) { return request('POST', '/groups/' + encodeURIComponent(id) + '/splits', body); },
+    decideGroupSplit: function (id, share, decision) { return request('PATCH', '/groups/' + encodeURIComponent(id) + '/splits/shares/' + encodeURIComponent(share), {decision: decision}); },
     resetGroupLink: resetGroupLink, joinGroup: joinGroup, saveGroupItem: saveGroupItem, deleteGroupItem: deleteGroupItem, markGroupItem: markGroupItem, setGroupProgress: setGroupProgress,
   });
   if (CONFIG.backend !== 'php' && global.addEventListener) global.addEventListener('online', function () {

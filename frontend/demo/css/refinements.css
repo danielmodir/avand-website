@@ -97,3 +97,10 @@
 .reminder-delivery svg{width:var(--space-5);height:var(--space-5)}
 .alarm-delivery-options{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin-block-end:var(--space-3)}
 .alarm-delivery-options p{width:100%;margin:0;color:var(--text-muted);font-size:12px}
+
+/* Workspace and Finance choosers share compact capsule targets and stagger. */
+.fab-menu .nav-add-item,.finance-entry-options .btn{min-width:var(--space-9);min-height:var(--space-6);padding:var(--space-1) var(--space-4);border:1px solid var(--border);border-radius:var(--radius-full);background:var(--card);color:var(--text);font-size:13px;font-weight:600;justify-content:center;}
+.fab-menu.show .nav-add-item,.finance-entry-options.show .btn{animation:chooser-rise .2s cubic-bezier(.22,1,.36,1) var(--menu-delay,0ms) both;transition-delay:0s;}
+.finance-entry-options{max-height:50vh;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;}
+@keyframes chooser-rise{from{opacity:0;transform:translateY(var(--space-3));}to{opacity:1;transform:none;}}
+@media(prefers-reduced-motion:reduce){.fab-menu.show .nav-add-item,.finance-entry-options.show .btn{animation:none;}}

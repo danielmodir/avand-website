@@ -1,0 +1,45 @@
+---
+name: toojibee-ui
+description: Apply the Toojibee owner's established Persian app UI preferences when changing its widgets, friends, forms, menus or workspace capsules. Use only for the Toojibee project.
+---
+
+# Toojibee UI preferences
+
+Read `docs/CHANGES.md` first. Use the existing source capsules in Finance,
+Habit Tracker and Calendar as visual references; inspect their current CSS
+instead of copying an old screenshot. Later explicit user corrections override
+these preferences. This skill does not authorize publishing or API changes.
+
+- Design Persian content from the right: avatar and identity together, labels
+  right-aligned, opposing actions on the other side. Isolate IDs, dates and
+  monetary number/unit order instead of mirroring their characters.
+- Favor floating capsule frames using the current theme's soft surface, subtle
+  border and XL/full radius. Avoid black outer bands, nested decorative boxes,
+  and empty minimum heights. Match source widgets to their in-app counterparts.
+- Frame titles sit in a clean gap along the upper edge. Mask just the stroke
+  under the title with the adjacent surfaces; a transparent label must not let
+  the border cross the letters. Keep secondary labels muted.
+- Keep lists contiguous with faint divider lines. Group related summaries into
+  compact rows; use the shared height tokens so Finance and Habit reports agree.
+- Share sits by a section title/edit icon, not as a repeated labeled button at
+  the bottom. Close, edit, settings and movement actions are icon-only with
+  accessible names and usable touch targets. Date/repeat/reminder form pills
+  show icon on the right and a short title on the left in Persian, without
+  redundant explanatory text.
+- One-button chooser menus overlay content and stay attached to their trigger;
+  never add layout padding to push following content away. Their items share
+  capsule dimensions and a quick stagger rising from the trigger. Respect
+  reduced motion and use the same timing for equivalent controls.
+- Scrolling over a widget must scroll its list or continue into the page at
+  its edge. Do not trap vertical gestures with overscroll containment. Reserve
+  pointer capture and `touch-action:none` for explicit drag handles. Cancel a
+  press-and-hold action as soon as the user begins scrolling.
+- Selection is visible as a checked circle, with an animated contextual action.
+  Keep tap, hold, scrolling and keyboard interaction distinct. A destructive
+  swipe uses the existing six-second Undo; do not reveal another Delete button.
+- Use only existing local icons, fonts and semantic theme tokens. Verify actual
+  touch/wheel behavior, clean title gaps and readable content in fa/en, light/
+  dark, all palettes affected, at 360px and 1280px. Preserve sensitive-data masks.
+
+Record future confirmed design corrections here, scoped to this app. Do not
+turn one-off geometry feedback into a universal numeric rule for unrelated UI.

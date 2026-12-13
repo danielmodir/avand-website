@@ -176,3 +176,24 @@
 
 .group-progress{ max-width:45%; flex:0 1 auto; font-size:inherit; color:var(--text); }
 .group-assignee{ color:var(--text-muted); overflow-wrap:anywhere; }
+/* Equal bill proposals use the same compact capsule geometry as Finance. */
+.group-thread-tabs{display:flex;gap:var(--space-2);padding:var(--space-2) var(--space-4);flex-shrink:0}
+.group-thread-tabs .btn{flex:1;border-radius:var(--radius-full)}
+.group-thread-tabs .btn[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+.group-splits{display:grid;gap:var(--space-4);min-width:0;padding-block-start:var(--space-2)}
+.group-split-capsule,.group-split-form{position:relative;min-width:0;border:2px solid var(--border);border-radius:var(--radius-xl);background:var(--bg-soft);padding:var(--space-3)}
+.group-split-capsule h3{position:absolute;inset-block-start:calc(-1 * var(--space-2));inset-inline-start:var(--space-5);max-width:calc(100% - 2 * var(--space-5));margin:0;padding-inline:var(--space-1);background:linear-gradient(to bottom,var(--card) 0 var(--space-2),var(--bg-soft) var(--space-2) 100%);color:var(--text-muted);font-size:var(--font-size-xs);line-height:var(--space-4);overflow-wrap:anywhere}
+.group-split-total,.group-split-share{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);min-width:0}
+.group-split-total{padding-block-end:var(--space-2);font-size:.9rem}
+.group-split-share{padding-block:var(--space-2);border-top:1px solid var(--divider)}
+.group-split-share>span{min-width:0;overflow-wrap:anywhere}
+.group-split-share small{display:block;color:var(--text-muted)}
+.group-split-share b{font-size:.9rem}
+.group-split-buttons{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.group-split-buttons .btn{border-radius:var(--radius-full);padding:var(--space-1) var(--space-3)}
+.group-split-form{display:grid;gap:var(--space-3);margin-block-end:var(--space-2)}
+.group-split-form fieldset{margin:0;padding:var(--space-2);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.group-split-pick{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1);overflow-wrap:anywhere}
+.group-split-pick input{accent-color:var(--primary)}
+
+.group-view-actions{border:0;background:transparent;}

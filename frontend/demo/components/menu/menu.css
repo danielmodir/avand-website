@@ -372,7 +372,7 @@
 
 .friends-list .friend-person, #friend-list-area .friend-person{
   justify-content:flex-start; gap:var(--space-3); min-height:64px;
-  padding:0 var(--space-2); margin:0; border:0; border-bottom:1px solid var(--border);
+  padding:0 var(--space-2); margin:0; border:0; border-bottom:1px solid var(--divider);
   border-radius:0; background:transparent; box-shadow:none;
 }
 .friend-person-info{ min-width:0; text-align:start; }
@@ -412,8 +412,8 @@
 .friend-thread-open .friend-history{ flex:1; min-height:0; overflow-y:auto; }
 .friend-thread-open .friend-dock{ position:static; flex:0 0 auto; display:flex; flex-direction:column; padding:0; }
 .friend-thread-open .friend-dock .friend-tabs{
-  order:2; border:1px solid var(--border); border-radius:var(--radius-full);
-  background:var(--surface-panel);
+  order:2; border:0; border-radius:var(--radius-full);
+  background:transparent;
 }
 .friend-thread-open .friend-tabs .btn{
   position:relative; min-height:36px; padding:var(--space-1) var(--space-3);
@@ -481,3 +481,39 @@
 .profile-widget-choice{display:block;width:100%;text-align:start;min-height:44px;background:transparent;border:0;color:var(--text);font:inherit;cursor:pointer}
 .friend-debt-decisions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-block-start:var(--space-2)}
 .profile-heading{margin:var(--space-1) 2px var(--space-3)}
+
+/* Friend selection stays a native scroll gesture until an intentional hold. */
+.friends-list .friend-person{user-select:none;-webkit-touch-callout:none;}
+.friend-person-info{flex:1;}
+.device.lang-fa .friend-person-info b,.device.lang-fa .friend-person-info small{text-align:right;}
+.friend-selection-check{display:grid;place-items:center;flex:0 0 var(--space-5);width:var(--space-5);height:var(--space-5);border:1px solid var(--divider);border-radius:var(--radius-full);color:var(--on-primary);opacity:0;transform:scale(.7);transition:opacity .18s ease,transform .18s ease,background-color .18s ease;}
+.friend-selection-check svg{width:var(--space-3);height:var(--space-3);opacity:0;transform:scale(.5);transition:opacity .18s ease,transform .18s ease;}
+.friends-view.is-selecting .friend-selection-check{opacity:1;transform:none;}
+.friends-view.is-selecting [aria-pressed=true] .friend-selection-check{border-color:var(--primary);background:var(--primary);}
+.friends-view.is-selecting [aria-pressed=true] .friend-selection-check svg{opacity:1;transform:none;}
+.friends-selection-toolbar{display:none;align-items:center;justify-content:space-between;gap:var(--space-2);color:var(--text-muted);}
+.friends-view.is-selecting .friends-selection-toolbar{display:flex;}
+.friends-selection-clear{width:var(--space-7);height:var(--space-7);padding:var(--space-3);display:grid;place-items:center;border:0;background:transparent;color:var(--text-muted);cursor:pointer;}
+.friends-selection-clear svg{width:var(--space-4);height:var(--space-4);}
+.friends-fab{display:flex;align-items:center;justify-content:center;gap:0;overflow:hidden;border-radius:var(--radius-full);transition:width .25s cubic-bezier(.22,1,.36,1),gap .25s ease,padding .25s ease;}
+.friends-fab-people,.friends-fab-plus{display:grid;place-items:center;flex-shrink:0;}
+.friends-fab-people svg,.friends-fab-plus svg{width:var(--space-6);height:var(--space-6);}
+.friends-fab-label,.friends-fab-plus{max-width:0;opacity:0;transition:max-width .25s ease,opacity .18s ease;white-space:nowrap;}
+.friends-view.is-selecting .friends-fab{width:calc(var(--space-9) * 2);padding-inline:var(--space-4);gap:var(--space-2);direction:rtl;font:inherit;}
+.friends-view.is-selecting .friends-fab-people{display:none;}
+.friends-view.is-selecting .friends-fab-label,.friends-view.is-selecting .friends-fab-plus{max-width:var(--space-9);opacity:1;}
+.friend-finance-capsules{width:100%;margin-block:var(--space-3);flex-shrink:0;}
+.friend-shared-card{position:relative;flex-shrink:0;background:var(--bg-soft);border:1px solid var(--divider);border-radius:var(--radius-xl);padding:var(--space-4);margin-block:var(--space-3);min-height:var(--desk-summary-height);}
+.friend-shared-card>h3{position:absolute;inset-block-start:calc(-1 * var(--space-2));inset-inline-start:var(--space-5);padding-inline:var(--space-1);margin:0;color:var(--text-muted);font-size:var(--font-size-xs);font-weight:500;line-height:var(--space-4);background:linear-gradient(to bottom,var(--card) 0 var(--space-2),var(--bg-soft) var(--space-2) 100%);}
+.friend-shared-items{display:grid;gap:var(--space-2);}
+.friend-bubble{border:1px solid var(--divider);border-radius:var(--radius-xl);padding:var(--space-3) var(--space-4);}
+.friend-bubble.outgoing{border-color:var(--divider);}
+.friend-history>.friend-bubble{flex-shrink:0;}
+.friend-shared-items .friend-bubble{width:100%;max-width:100%;padding:var(--space-3) 0;border:0;border-bottom:1px solid var(--divider);border-radius:0;background:transparent;box-sizing:border-box;}
+.friend-shared-items .friend-bubble:last-child{border-bottom:0;}
+.friend-balance-row{display:flex;justify-content:space-between;gap:var(--space-2);font-size:var(--font-size-xs);padding-block:var(--space-2);border-top:1px solid var(--divider);}
+.friend-balance-row span{min-width:0;overflow-wrap:anywhere;}
+.friend-balance-row b{flex-shrink:0;}
+.friend-form{padding:var(--space-3);background:var(--bg-soft);border:1px solid var(--divider);border-radius:var(--radius-xl);}
+.friend-form textarea,.friend-form input,.friend-form select{border-radius:var(--radius-xl);}
+@media(prefers-reduced-motion:reduce){.friend-selection-check,.friend-selection-check svg,.friends-fab,.friends-fab-label,.friends-fab-plus{transition:none;}}

@@ -711,6 +711,22 @@ function tj_migrate(PDO $db): void {
         )$tail");
         $db->exec('INSERT INTO tj_schema (version) VALUES (39)');
     }
+    if ($v < 40) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_group_splits (
+            id VARCHAR(32) PRIMARY KEY, group_id $fk NOT NULL, sender_id $fk NOT NULL,
+            client_id VARCHAR(80) NOT NULL, title VARCHAR(160) NOT NULL, amount BIGINT NOT NULL,
+            created_at DATETIME NOT NULL, UNIQUE(group_id,sender_id,client_id),
+            FOREIGN KEY(group_id) REFERENCES tj_groups(id) ON DELETE CASCADE,
+            FOREIGN KEY(sender_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_group_split_shares (
+            id VARCHAR(32) PRIMARY KEY, split_id VARCHAR(32) NOT NULL, recipient_id $fk NOT NULL,
+            name VARCHAR(100) NOT NULL, amount BIGINT NOT NULL, status VARCHAR(8) NOT NULL DEFAULT 'pending',
+            UNIQUE(split_id,recipient_id), FOREIGN KEY(split_id) REFERENCES tj_group_splits(id) ON DELETE CASCADE,
+            FOREIGN KEY(recipient_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (40)');
+    }
 
 }
 

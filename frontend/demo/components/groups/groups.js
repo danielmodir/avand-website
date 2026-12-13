@@ -79,22 +79,27 @@ function groupTile(g){
 let groupViewId = null;
 let groupViewMembers = false;
 let groupViewOpener = null;
+let groupViewTab = 'planning';
+let groupSplitDraft = null;
 
 function openGroupView(id){
   if(!groupById(id)) return;
   groupViewOpener = document.activeElement;
   groupViewId = id;
   groupViewMembers = false;
+  groupViewTab = 'planning'; groupSplitDraft = null;
   document.getElementById('device').classList.add('group-thread-open');
   const el = groupOverlay('group-view-overlay', closeGroupView);
   placeGroupThread();
   renderGroupView();
   requestAnimationFrame(() => { el.classList.add('show'); el.querySelector('[data-gv="close"]')?.focus(); });
   if(typeof queueBackSync === 'function') queueBackSync();
+  if(typeof GroupSplits !== 'undefined') GroupSplits.refresh(id).catch(() => {});
 }
 function closeGroupView(){
   const previousId = groupViewId;
   groupViewId = null;
+  groupSplitDraft = null;
   document.getElementById('device').classList.remove('group-thread-open');
   if(typeof closeTjMenu === 'function') closeTjMenu();
   dropGroupOverlay('group-view-overlay', () => !groupViewId);
@@ -111,7 +116,7 @@ function placeGroupThread(){
 }
 window.addEventListener('resize',placeGroupThread);
 /* render() calls this: the open page follows ticks, edits and new items. */
-function refreshGroupView(){ if(groupViewId) renderGroupView(); }
+function refreshGroupView(){ if(groupViewId && !groupSplitDraft) renderGroupView(); }
 
 function renderGroupView(){
   const el = document.getElementById('group-view-overlay');
@@ -128,8 +133,12 @@ function renderGroupView(){
     if(!b) return;
     if(b.dataset.gv === 'close') closeGroupView();
     else if(b.dataset.gv === 'more') openGroupThreadMenu(b,g);
+    else if(b.dataset.gv === 'planning' || b.dataset.gv === 'splits') { groupViewTab = b.dataset.gv; groupSplitDraft = null; renderGroupView(); }
+    else if(b.dataset.gv === 'split-new') { groupSplitDraft = {clientId:uid(),title:'',amount:'',members:new Set(g.members.map(m => GroupSplits.memberId(m))),busy:false}; renderGroupView(); }
+    else if(b.dataset.gv === 'split-cancel') { groupSplitDraft = null; renderGroupView(); }
     else if(b.dataset.gvKind) openGroupItem(b.dataset.gvKind,b,g.id);
   });
+  bindGroupSplitForm(el,g);
 }
 
 function groupThreadMarkup(g,d){
@@ -145,13 +154,66 @@ function groupThreadMarkup(g,d){
       <span class="group-thread-name" id="group-view-title">${escapeHtml(g.name)}</span>
       <button type="button" class="group-thread-more" data-gv="more" aria-label="${escapeAttr(t('groupManage'))}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </div>
+    <div class="group-thread-tabs" role="group" aria-label="${escapeAttr(t('groupView'))}">
+      <button type="button" class="btn btn-outline" data-gv="planning" aria-pressed="${groupViewTab === 'planning'}">${t('groupPlanningTab')}</button>
+      <button type="button" class="btn btn-outline" data-gv="splits" aria-pressed="${groupViewTab === 'splits'}">${t('groupSplits')}</button>
+    </div>
     <div class="group-dialog-body group-view-body">
       ${groupViewMembers ? `<section class="group-thread-members" aria-label="${escapeAttr(t('groupMembers'))}"><div class="section-title">${t('groupMembers')}</div><div class="group-member-list">${g.members.map(m => groupMemberChip(m)).join('')}</div></section>` : ''}
-      <div class="group-view-day">${formatDateLabel(key)}</div>
-      ${body || `<div class="empty-hint">${t('groupNothingToday')}</div>`}
+      ${groupViewTab === 'splits' ? groupSplitsMarkup(g) : `<div class="group-view-day">${formatDateLabel(key)}</div>${body || `<div class="empty-hint">${t('groupNothingToday')}</div>`}`}
     </div>
-    ${groupCanAdd(g) ? `<div class="group-view-actions" aria-label="${escapeAttr(t('groupAddItem'))}">${['task','habit','event'].map(kind => `<button type="button" class="btn btn-primary" data-gv-kind="${kind}">${t(kind)}</button>`).join('')}</div>` : ''}
+    ${groupViewTab === 'splits' ? `<div class="group-view-actions"><button type="button" class="btn btn-primary" data-gv="split-new" ${groupSplitDraft ? 'disabled' : ''}>${t('groupSplitNew')}</button></div>` : groupCanAdd(g) ? `<div class="group-view-actions" aria-label="${escapeAttr(t('groupAddItem'))}">${['task','habit','event'].map(kind => `<button type="button" class="btn btn-primary" data-gv-kind="${kind}">${t(kind)}</button>`).join('')}</div>` : ''}
   </div>`;
+}
+
+function groupSplitsMarkup(g){
+  if(typeof GroupSplits === 'undefined') return '';
+  const rows = GroupSplits.list(g.id);
+  const money = value => `${dig(Number(value).toLocaleString('en-US'))} ${t('financeToman')}`;
+  let form = '';
+  if(groupSplitDraft){
+    const d = groupSplitDraft;
+    form = `<form class="group-split-form" id="group-split-form">
+      <label class="finance-field">${t('groupSplitTitle')}<input name="title" required maxlength="160" value="${escapeAttr(d.title)}"></label>
+      <label class="finance-field">${t('financeAmount')}<input class="finance-money-input" name="amount" inputmode="numeric" required value="${escapeAttr(d.amount)}"></label>
+      <fieldset><legend>${t('groupSplitMembers')}</legend>${g.members.map(m => `<label class="group-split-pick"><input type="checkbox" name="member" value="${escapeAttr(GroupSplits.memberId(m))}" ${d.members.has(GroupSplits.memberId(m)) ? 'checked' : ''} ${m.me ? 'disabled' : ''}>${escapeHtml(m.name)}${m.me ? ` · ${t('groupSplitPayer')}` : ''}</label>`).join('')}</fieldset>
+      <p class="profile-hint">${t('groupSplitHint')}</p>
+      <div class="group-split-buttons"><button type="submit" class="btn btn-primary" ${d.busy ? 'disabled' : ''}>${t('groupSplitSend')}</button><button type="button" class="btn btn-outline" data-gv="split-cancel" ${d.busy ? 'disabled' : ''}>${t('groupCancel')}</button></div>
+    </form>`;
+  }
+  return `<div class="group-splits">${form}${!rows.length && !form ? `<p class="empty-hint">${t('groupSplitsEmpty')}</p>` : ''}${rows.map(bill => {
+    const payer = bill.shares.find(s => s.recipientId === bill.senderId);
+    return `<section class="group-split-capsule"><h3>${escapeHtml(bill.title)}</h3><div class="group-split-total"><span>${escapeHtml(payer?.name || bill.senderId)} · ${t('groupSplitPayer')}</span><strong>${money(bill.amount)}</strong></div>
+      <div class="group-split-shares">${bill.shares.map(s => `<div class="group-split-share"><span>${escapeHtml(s.name)}<small>${t({payer:'groupSplitOwnShare',pending:'groupSplitPending',accepted:'groupSplitAccepted',rejected:'groupSplitRejected'}[s.status] || 'groupSplitPending')}</small></span><b>${money(s.amount)}</b>
+      ${s.status === 'pending' && GroupSplits.isMe(g,s.recipientId) ? `<div class="group-split-buttons"><button type="button" class="btn btn-outline" data-split-decision="accept" data-share="${escapeAttr(s.id)}">${t('groupSplitAccept')}</button><button type="button" class="btn btn-outline" data-split-decision="reject" data-share="${escapeAttr(s.id)}">${t('groupSplitReject')}</button></div>` : ''}</div>`).join('')}</div></section>`;
+  }).join('')}</div>`;
+}
+
+function bindGroupSplitForm(el,g){
+  const form = el.querySelector('#group-split-form');
+  form?.addEventListener('input',e => {
+    const d = groupSplitDraft; if(!d) return;
+    if(e.target.name === 'title' || e.target.name === 'amount') d[e.target.name] = e.target.value;
+    if(e.target.name === 'member') { if(e.target.checked) d.members.add(e.target.value); else d.members.delete(e.target.value); }
+  });
+  form?.addEventListener('submit',async e => {
+    e.preventDefault(); const d = groupSplitDraft; if(!d || d.busy) return;
+    const amount = FinanceDesk.amount(form.elements.amount.value);
+    try { GroupSplits.equalShares(amount,[...d.members]); }
+    catch(_) { showToast(t('groupSplitInvalid')); return; }
+    d.busy = true; renderGroupView();
+    try {
+      const saved = await GroupSplits.create(g.id,{clientId:d.clientId,title:d.title,amount,members:[...d.members]});
+      if(!saved) return;
+      if(groupViewId === g.id && groupSplitDraft === d) { groupSplitDraft = null; renderGroupView(); }
+      showToast(t('groupSplitSent'));
+    } catch(_) { d.busy = false; if(groupViewId === g.id) renderGroupView(); showToast(t('saveFailed')); }
+  });
+  el.querySelectorAll('[data-split-decision]').forEach(button => button.addEventListener('click',async () => {
+    const controls = button.closest('.group-split-buttons').querySelectorAll('button'); controls.forEach(b => b.disabled = true);
+    try { await GroupSplits.decide(g.id,button.dataset.share,button.dataset.splitDecision); }
+    catch(_) { showToast(t('saveFailed')); controls.forEach(b => b.disabled = false); }
+  }));
 }
 
 function openGroupThreadMenu(anchor,g){

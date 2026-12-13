@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Group split bills: `demo/js/core/group-splits.js`, group thread UI, PHP `lib/group-splits.php` schema40 and Django `social/group_splits.py` migration0009. Confirmed shares reuse the durable bilateral debt ledger; proposals never move account balances. Owner-confirmed UI preferences: `skills/toojibee-ui/SKILL.md` (also installed locally for discovery).
+
 - Alarm delivery: `demo/js/core/alarm.js` and `demo/css/alarm.css` own the foreground web screen; `android/.../AlarmDelivery.kt` owns phone tone/full-screen/snooze with `Reminders.kt` scheduling. Planning0015 stores the delivery mode.
 
 - Persian UI/motion: `demo/css/refinements.css` scopes content direction and
@@ -107,20 +109,23 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-14.1.
+- Workspace CSS: 2026-12-14.2.
 
-- Workspace and menu scripts: 2026-12-14.1.
+- Workspace and menu scripts: 2026-12-14.2.
 
-- Demo asset version: 2026-12-14.1 for demo assets and HTML partials.
+- Demo asset version: 2026-12-14.2 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
-- PHP schema: v39
-- Django latest migrations: core 0012, planning 0015, social 0008,
+- PHP schema: v40
+- Django latest migrations: core 0012, planning 0015, social 0009,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
-- Android source: 1.7.0 (versionCode 11; local debug APK built, not installed or published to marketing downloads)
+- Android source: 1.7.1 (versionCode 12; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-14 — Friends/group split and capsule update, assets2026-12-14.2: move Profile sharing beside the My desk pencil and swap Settings/Edit positions. Friends can be multi-selected with hold/context menu; circle checks and a morphing New group action reuse the existing member picker. Movement cancels hold/navigation. Each friend shows only their ID-matched approved remaining debts/receivables plus a capsule of shared tasks/habits/events. Respect masks, owner changes and pending/rejected decisions. Faint list/divider borders; no outer creation-dock frame. Search placeholder becomes the requested short Persian text. Choosers share capsule dimensions and quick bottom-up stagger; Finance options now overlay without layout padding, escape pane clipping, fit the viewport and track their trigger during scrolling. Compact Finance rows and matching Habit overview use shared height tokens. Group bills split integer tomans exactly including payer, require recipient decisions and materialize paired obligations idempotently; offline examples stay pending. Both clients, PHP40 and Django social0009 are in step, with real member IDs separated from display TJ codes. Design skill created/validated/installed. Verification and item map: `docs/social-capsules-2026-12-14.md`. Main host/API deployment remains deferred; GitHub Pages test only.
+
 
 - 2026-12-14 — Profile widget capsule theme and scroll handoff, assets2026-12-14.1: bring the remaining W01–W07/W11 frames onto the existing source capsule background, two-pixel border and XL radius, with muted titles cleanly masking the frame. Remove the oversized minimum height in view mode; source finance/habit capsules and stored layout documents remain intact. Change inner widget bodies from overscroll containment to native chaining: Profile now scrolls when a list fits, and after a genuinely overflowing list reaches its edge. Drag capture remains limited to explicit edit handles. Reproduced the old wheel trap with equal client/scroll heights. Verified real touch and wheel scrolling, nested-edge handoff, editor scrolling and 48 theme/language/width combinations (six palettes, light/dark, fa/en,360/1280px); no page errors or external requests. Regression: `tests/widget-theme-scroll-ui.cjs`. Frontend/WebView CSS only; no API/schema/native launcher change. Publish to the authorized GitHub Pages test surface only.
 

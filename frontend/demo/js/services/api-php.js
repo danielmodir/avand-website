@@ -520,6 +520,9 @@
     // cycles friends show me.
     // Group planning (lib/groups.php); the changes answer with the whole list.
     groups: function () { return request('GET', '/groups'); },
+    groupSplits: function (id) { return request('GET', '/groups/' + encodeURIComponent(id) + '/splits'); },
+    createGroupSplit: function (id, body) { return request('POST', '/groups/' + encodeURIComponent(id) + '/splits', body); },
+    decideGroupSplit: function (id, share, decision) { return request('PATCH', '/groups/' + encodeURIComponent(id) + '/splits/shares/' + encodeURIComponent(share), {decision: decision}); },
     createGroup: function (b) { return request('POST', '/groups', b); },
     updateGroup: function (id, b) { return request('PATCH', '/groups/' + id, b); },
     deleteGroup: function (id) { return request('DELETE', '/groups/' + id); },
