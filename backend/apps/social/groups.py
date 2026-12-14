@@ -5,6 +5,7 @@ tasks, habits and events; each item is ticked by each member on their own
 items; everyone ticks. Every member picks the group's
 color for themselves. Only the owner deletes the group or edits its name
 and members; the others can leave. Same paths and shapes as the PHP API."""
+import hashlib
 import json
 import re
 import secrets
@@ -152,19 +153,39 @@ class GroupListView(APIView):
         group_type = request.data.get("group_type", "ordinary")
         if group_type not in ("ordinary", "supergroup"):
             raise ApiError("validation_error", extra={"fields": {"group_type": ["invalid"]}})
-        friends = _friend_ids(me, request.data.get("members", []))
-        if len(friends) + 1 > MEMBERS_MAX:
-            raise ApiError("too_many", extra={"max": MEMBERS_MAX})
-        if _groups_count(me) >= GROUPS_MAX:
-            raise ApiError("too_many_groups", 429, extra={"max": GROUPS_MAX})
+        client_id = request.data.get("clientId")
+        if client_id is not None and (not isinstance(client_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", client_id)):
+            raise ApiError("validation_error")
+        members, admins = request.data.get("members", []), request.data.get("admins", [])
+        if not isinstance(members, list) or not isinstance(admins, list) or any(not isinstance(x, str) for x in members + admins):
+            raise ApiError("validation_error")
+        fingerprint = hashlib.sha256(json.dumps([name, color, group_type, sorted(set(members)), sorted(set(admins))], separators=(",", ":")).encode()).hexdigest()
         with transaction.atomic(using=DB):
-            group = Group.objects.create(name=name, supergroup=group_type == "supergroup", owner_user_id=me, invite_token=_token())
+            previous = Group.objects.filter(owner_user_id=me, creation_client_id=client_id).first() if client_id else None
+            if previous:
+                if previous.creation_hash != fingerprint:
+                    raise ApiError("idempotency_conflict", 409)
+                return Response({**payload(me), "created": str(previous.id)}, status=200)
+            friends = _friend_ids(me, members)
+            if len(friends) + 1 > MEMBERS_MAX:
+                raise ApiError("too_many", extra={"max": MEMBERS_MAX})
+            if _groups_count(me) >= GROUPS_MAX:
+                raise ApiError("too_many_groups", 429, extra={"max": GROUPS_MAX})
+            fields = dict(name=name, supergroup=group_type == "supergroup", owner_user_id=me, invite_token=_token(), creation_hash=fingerprint)
+            if client_id:
+                group, created = Group.objects.get_or_create(owner_user_id=me, creation_client_id=client_id, defaults={k:v for k,v in fields.items() if k != "owner_user_id"})
+                if not created:
+                    if group.creation_hash != fingerprint:
+                        raise ApiError("idempotency_conflict", 409)
+                    return Response({**payload(me), "created": str(group.id)}, status=200)
+            else:
+                group = Group.objects.create(**fields)
             _add_member(group, me, color)
-            for f in friends:  # same color to start with; each can change their own
+            for f in friends:
                 if _groups_count(f) < GROUPS_MAX:
                     _add_member(group, f, color)
             if "admins" in request.data:
-                _set_admins(group, request.data["admins"])
+                _set_admins(group, admins)
         return Response({**payload(me), "created": str(group.id)}, status=201)
 
 

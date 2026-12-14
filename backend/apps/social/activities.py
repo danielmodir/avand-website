@@ -40,7 +40,7 @@ def present(item, user, people=None):
     if people is None:
         people = _people([peer])
     return dict(friendName=people.get(peer, {}).get("name", ""), id=str(item.pk), friendId=str(item.connection.other(user)), outgoing=item.sender == user,
-                clientId=item.client_id, kind=item.kind, title=item.title, date=item.date or "",
+                clientId=item.client_id, kind=item.kind, title=item.title, date=item.date,
                 amount=item.amount, debtDirection=item.debt_direction, debtStatus=item.debt_status if item.kind == "debt" else None, done=(timezone.localdate().isoformat() in item.completed_dates if item.kind == "habit" else item.done),
                 completedDates=item.completed_dates, createdAt=item.created_at)
 

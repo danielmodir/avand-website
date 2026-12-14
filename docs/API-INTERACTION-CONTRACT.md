@@ -1,0 +1,76 @@
+# Interaction and API contract
+
+Owner-approved requirements, 2026-12-14. Applies to the web app and its Android
+WebView assets; API changes are implemented in PHP and Django, not yet deployed
+to the main host. Marketing contact/order/payment features are not invented.
+
+## Shared client policy
+
+`demo/js/services/request-policy.js` loads before both API clients. Identical
+in-flight requests share one promise, scoped to backend, owner and session.
+This prevents parallel duplicate requests, not later intentional operations.
+401 retry stays inside the same operation. Queued private sends and received private responses reject after an owner switch. Multipart uploads and raw response
+streams keep their existing separate paths; a Response body cannot be consumed
+twice. Sensitive popup submission also locks its control synchronously;
+Profile save has an owner-scoped logical guard and ignores completion after an
+account switch. Existing Finance/auth/group/friend form guards remain in place.
+A local save may complete before remote sync: the existing offline queue and
+stable record IDs are retained, with no false server-success promise.
+
+## Durable server duplicate safety
+
+| Operation | Existing/new protection |
+|---|---|
+| Group creation | Names use the shared 60-character limit. New optional `clientId`, 1–80 ASCII alphanumeric/underscore/hyphen characters. New UI retains it in the current draft on network failure. Owner-scoped unique key plus original normalized payload hash; replay is 200 with the same created ID, different payload is 409 `idempotency_conflict`. First creation is 201. Legacy clients without ID remain compatible. |
+| Friend activity and debt proposal | Existing connection/sender/client ID uniqueness, payload comparison and transaction; confirmed debts are recorded once. |
+| Group split proposal/acceptance | Existing stable client ID, payload conflict and locked approval/ledger transaction. |
+| Account creation / money transactions / installment payments | Existing client/request IDs and payload-bound financial transaction guards; retain these, including offline queue IDs. |
+| Planning and settings | Existing record UUIDs, upserts and version checks; retries preserve their original record ID. |
+| Sign-up / refresh | Existing unique account identity and shared token-refresh operation. |
+
+Group replay does not rename/recreate an edited group. `clientId` is not a
+permanent tombstone after a group is deleted. Do not replay old group creation
+IDs after deliberate deletion. PHP schema41 adds nullable group creation ID/hash
+and uniqueness; Django social0010 mirrors it. Neither migration changes balances.
+
+## Search
+
+Friend search and username availability use the shared 350 ms delay. Friend
+search ignores composition input and stale responses; replies are checked against
+the authenticated owner. Explicit Search/Enter runs immediately. Toolbar search
+is local and remains immediate. Search/people responses are not reference-cached.
+
+## Public references
+
+Calendar API years and official Hijri-month starts use a 24-hour public cache.
+Self-hosted occasion rules, Hijri starts and occasion descriptions use URL plus
+asset version and the same expiry. Concurrent loaders are shared, fresh entries
+survive reload, and storage failure falls back to bounded memory caching.
+Expired entries are fetched again. The obsolete unversioned occasion preload is
+removed. No private API response enters this cache; existing owner-scoped offline
+stores and sensitive-data protections remain separate.
+
+## Empty values and JSON
+
+- Missing/undefined object field: omitted from JSON. In PATCH, leave unchanged.
+- `null`: no value / clear a nullable date, time or relation where its route allows it.
+- `""`: optional text explicitly empty, or legacy local form state. Never substitute
+  it for a nullable transport date. Required strings remain server-validated.
+- `false` and `0`: meaningful values, never removed by truthiness conversion.
+- Undefined array entries and non-finite numbers: reject before sending JSON.
+- Friend-activity creation: absent/blank optional `date` becomes `null` in both
+  clients. Both APIs return `date:null` when unset. Servers continue accepting
+  legacy blank dates on input. Local/offline documents retain their existing schema.
+
+A different route's optional field follows its serializer contract; do not
+recursively rewrite arbitrary nested strings or personal sync documents.
+
+## Verification
+
+Node policy tests exercise coalescing, owner isolation, rejection recovery,
+expiry/reload cache behavior, storage failure, personal-data cache exclusion,
+empty-value semantics and synchronous action locks. Browser cases exercise
+actual typing, IME input, stale responses, repeated task-submit clicks and
+calendar reloads. Django tests replay group creates, conflict on changed payload,
+isolate owners and preserve subsequent group edits; existing financial/debt tests
+cover their durable IDs. PHP has a matching SQLite endpoint test.

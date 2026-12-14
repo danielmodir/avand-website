@@ -29,12 +29,15 @@ function occasionRuleKey(calendar, month, day, title){
   return `${calendar}:${Number(month)}:${Number(day)}:${encodeURIComponent(String(title || '').trim())}`;
 }
 
+let occasionsLoading=null;
 function loadOccasionsData(){
-  if(OCCASIONS_DATA || OCCASIONS_BY_DATE) return;
+  if(OCCASIONS_DATA || OCCASIONS_BY_DATE) return Promise.resolve();
+  if(occasionsLoading)return occasionsLoading;
   // The PHP backend has no calendar API: it uses the same static files.
   const fromApi = Cloud.isConfigured() && Cloud.supportsCalendar !== false;
   const loaded = fromApi ? loadOccasionsFromApi() : loadOccasionsFromFiles();
-  loaded.then(render).catch(() => { OCCASIONS_DATA = []; });
+  occasionsLoading=loaded.then(render).catch(() => { OCCASIONS_DATA = []; }).finally(()=>{occasionsLoading=null});
+  return occasionsLoading;
 }
 
 async function loadOccasionsFromApi(){
@@ -53,9 +56,9 @@ async function loadOccasionsFromApi(){
 async function loadOccasionsFromFiles(){
   // Official Hijri month starts: from our own API on the live site (kept up
   // to date from the admin panel after each moon sighting), else the file.
-  const hijriFile = () => fetch('../assets/data/hijri-months.json').then(r => r.json()).catch(() => ({ months: [] }));
+  const hijriFile = () => publicCalendarFile('hijri-months.json').catch(() => ({ months: [] }));
   const [occasions, hijri] = await Promise.all([
-    fetch('../assets/data/occasions.json?v='+ASSET_VERSION).then(r => r.json()),
+    publicCalendarFile('occasions.json'),
     Cloud.hijriMonths ? Cloud.hijriMonths().then(d => (d && d.months && d.months.length) ? d : hijriFile()).catch(hijriFile) : hijriFile(),
   ]);
   setHijriMonthStarts(hijri.months);
@@ -194,4 +197,10 @@ function saveOccasionReminderList(key, list){
   setPref('occasionReminders', next);
   forgetItemReminders('occasion', key);
   return true;
+}
+
+function publicCalendarFile(name){
+  const url='../assets/data/'+name+'?v='+ASSET_VERSION;
+  const load=()=>fetch(url).then(r=>{if(!r.ok)throw Error('calendar reference');return r.json()});
+  return typeof RequestPolicy==='undefined'?load():RequestPolicy.reference(new URL(url,location.href).href,load);
 }

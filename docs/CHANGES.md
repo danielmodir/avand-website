@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Request reliability: `demo/js/services/request-policy.js` coalesces in-flight requests for both API clients, serializes explicit empty-value semantics, and caches public calendar references only. UI submit/Profile guards and existing form locks complement durable group creation IDs (PHP schema41 / Django social0010) and existing financial/social IDs. Contract/coverage: `docs/API-INTERACTION-CONTRACT.md`; reusable owner requirements: `skills/toojibee-ui/references/interaction-and-data.md`.
+
 - Student/group-expense scenario audit: `tests/student-life-scenarios.cjs`, Django `GroupTests.test_student_homework_each_and_project_shared_scenarios`, and `docs/qa/student-life-scenarios-2026-12-14.fa.md` plus the JSON evidence. Test-only; no runtime/UI/API or asset-version change.
 
 - Group split bills: `demo/js/core/group-splits.js`, group thread UI, PHP `lib/group-splits.php` schema40 and Django `social/group_splits.py` migration0009. Confirmed shares reuse the durable bilateral debt ledger; proposals never move account balances. Owner-confirmed UI preferences: `skills/toojibee-ui/SKILL.md` (also installed locally for discovery).
@@ -111,20 +113,22 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-14.7.
+- Workspace CSS: 2026-12-14.8.
 
-- Workspace and menu scripts: 2026-12-14.7.
+- Workspace and menu scripts: 2026-12-14.8.
 
-- Demo asset version: 2026-12-14.7 for demo assets and HTML partials.
+- Demo asset version: 2026-12-14.8 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
-- PHP schema: v40
-- Django latest migrations: core 0012, planning 0015, social 0009,
+- PHP schema: v41
+- Django latest migrations: core 0012, planning 0015, social 0010,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
 - Android source: 1.7.2 (versionCode 13; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-14 — Apply the owner's interaction/data requirements, assets2026-12-14.8. Both API adapters share pending request coalescing by backend/owner/session; raw response streams and multipart retain separate handling. Popup submit locks immediately, Profile save guards logical owner operations and ignores out-of-account completion. Friend and username server search share 350ms debounce; composition and stale/out-of-account replies are suppressed. Public calendar API/file/description loads share in-flight work and a versioned 24h persistent cache with memory fallback; remove the extra unversioned preload found by reload testing. Private responses are never reference-cached. Shared JSON serialization preserves false/zero/text semantics and rejects non-finite numbers/undefined array entries; friend activity dates normalize to null on both API surfaces while legacy local documents remain compatible. Group creation retains a stable draft clientId; PHP41 and social0010 add original-payload hashes/owner-scoped uniqueness so retries return the same group and changed-payload reuse conflicts. Existing debt/split/financial idempotency is preserved. Save reusable guidance in the project skill reference and the API contract document. Verification: 239 Node tests (including both real API adapters through token refresh), source/bundled browser debounce/IME/stale-reply/duplicate-click/cache-reload checks, 35 Django group/debt/finance cases, and PHP SQLite group/debt replay tests plus lint. Main host/API deployment remains deferred; test frontend only.
 
 - 2026-12-14 — Widget launcher refinement, assets2026-12-14.7: ordinary new widgets default to 2×1 cells, task/habit/period ring widgets to 1×1; explicit saved sizes remain intact. PHP/Django display validators now also accept square W11. Small Habit widgets retain only their accessible live donut. All four physical edges resize; remove decorative side grips, keep native scrolling and keyboard equivalents. The borderless toolbar-sized Save dock offers animated six-second Undo with a depleting circular stroke, preserving the original deadline across renders. Add opens an animated dark translucent shelf below +, with search, horizontally scrolling live privacy-filtered previews and names. Preview controls are inert and duplicate IDs stripped. Remove only the Period cycle/log outer card decoration; keep its inner controls and sensitive-data protections. Also animate the existing item Undo bar entrance. Verification: 232 Node regressions, five Django preference tests, actual Chrome pointer/touch launcher suite and new shelf/edge/preview cases at 360/1280px in fa/en and light/dark; no external runtime requests or page errors. Main host/API and APK publication remain deferred.
 

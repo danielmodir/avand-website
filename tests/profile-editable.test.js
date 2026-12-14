@@ -33,11 +33,11 @@ test('offline birthday saves need no set-once confirmation and saved gender cann
   const save=menu.slice(menu.indexOf('function saveProfileDraft(){'),menu.indexOf('function wireMenuInteractivity(){'));
   let confirms=0, saves=0;
   const c=vm.createContext({state:{profile:{dob:'1995-05-20',gender:'male',username:'sara'}},
-    profileDraft:{dob:'2001-01-01',gender:'male',username:'sara'},profileDirty:()=>true,
+    profileSaves:new Set(),profileDraft:{dob:'2001-01-01',gender:'male',username:'sara'},profileDirty:()=>true,
     USERNAME_RE:/^[a-z0-9_]+$/,PROFILE_DRAFT_FIELDS:['dob','gender','username'],
     REAL_LOGIN_DISABLED:true,scheduleLocalSave:()=>saves++,confirm:()=>{confirms++;return true;},
     document:{getElementById:()=>null},t:k=>k,showToast(){},syncProfileName(){},render(){}});
-  vm.runInContext(save,c); c.saveProfileDraft(); await Promise.resolve();
+  vm.runInContext(save,c); c.saveProfileDraft(); await new Promise(setImmediate);
   assert.equal(c.state.profile.dob,'2001-01-01'); assert.equal(confirms,0); assert.equal(saves,1);
   c.profileDraft={dob:'2001-01-01',gender:'female',username:'sara'};
   c.saveProfileDraft();

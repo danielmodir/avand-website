@@ -1,5 +1,13 @@
 # /demo/ — app prototype
 
+## Request policy (2026-12-14)
+
+`js/services/request-policy.js` loads before both API clients. It shares pending
+requests by owner/session, caches only public calendar references, and defines
+transport JSON/empty-date semantics. See `docs/API-INTERACTION-CONTRACT.md` for
+route coverage and durable backend operation IDs; do not cache private GETs or
+replace backend transactions with a frontend button lock.
+
 ## Profile widgets (2026-12-11)
 
 The full widget system inside Profile uses `js/core/dashboard-model.js`,

@@ -151,15 +151,33 @@ function tj_group_create(): void {
     if (!$color) tj_fail(400, 'validation_error', ['fields' => ['color' => ['invalid']]]);
     $groupType = $b['group_type'] ?? 'ordinary';
     if (!in_array($groupType, ['ordinary', 'supergroup'], true)) tj_fail(400, 'validation_error');
-    $friends = tj_group_friend_ids($me, $b['members'] ?? []);
-    if (count($friends) + 1 > TJ_GROUP_MEMBERS_MAX) tj_fail(400, 'too_many', ['max' => TJ_GROUP_MEMBERS_MAX]);
-    if (tj_group_count_for((int)$me['id']) >= TJ_GROUPS_MAX) tj_fail(429, 'too_many_groups', ['max' => TJ_GROUPS_MAX]);
+    $clientId = $b['clientId'] ?? null;
+    if ($clientId !== null && (!is_string($clientId) || !preg_match('/^[A-Za-z0-9_-]{1,80}$/D', $clientId))) tj_fail(400, 'validation_error');
+    $members = $b['members'] ?? []; $admins = $b['admins'] ?? [];
+    if (!is_array($members) || !is_array($admins)) tj_fail(400, 'validation_error');
+    foreach (array_merge($members,$admins) as $id) if (!is_string($id)) tj_fail(400, 'validation_error');
+    $canonicalMembers=array_values(array_unique($members));sort($canonicalMembers,SORT_STRING);
+    $canonicalAdmins=array_values(array_unique($admins));sort($canonicalAdmins,SORT_STRING);
+    $fingerprint=hash('sha256',json_encode([$name,$color,$groupType,$canonicalMembers,$canonicalAdmins],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
     $db = tj_db();
     tj_tx_begin($db);
     try {
+        // Serialize creates per owner before replay/cap checks; unique index is the final guard.
+        $lock=tj_driver()==='mysql'?' FOR UPDATE':'';
+        $q=$db->prepare('SELECT id FROM tj_users WHERE id=?'.$lock);$q->execute([$me['id']]);$q->fetch();
+        if($clientId!==null){
+            $q=$db->prepare('SELECT public_id,creation_hash FROM tj_groups WHERE owner_id=? AND creation_client_id=?');$q->execute([$me['id'],$clientId]);
+            if($previous=$q->fetch()){
+                if(!hash_equals($previous['creation_hash'],$fingerprint)){tj_tx_rollback($db);tj_fail(409,'idempotency_conflict');}
+                tj_tx_commit($db);tj_json(tj_groups_payload($me)+['created'=>$previous['public_id']],200);
+            }
+        }
+        $friends = tj_group_friend_ids($me, $b['members'] ?? []);
+        if (count($friends) + 1 > TJ_GROUP_MEMBERS_MAX) tj_fail(400, 'too_many', ['max' => TJ_GROUP_MEMBERS_MAX]);
+        if (tj_group_count_for((int)$me['id']) >= TJ_GROUPS_MAX) tj_fail(429, 'too_many_groups', ['max' => TJ_GROUPS_MAX]);
         $pid = tj_new_public_id();
-        $db->prepare('INSERT INTO tj_groups (public_id, name, owner_id, invite_token, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
-            ->execute([$pid, $name, $me['id'], tj_group_new_token(), tj_now(), tj_now()]);
+        $db->prepare('INSERT INTO tj_groups (public_id, name, owner_id, invite_token, created_at, updated_at, creation_client_id, creation_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+            ->execute([$pid, $name, $me['id'], tj_group_new_token(), tj_now(), tj_now(), $clientId, $fingerprint]);
         $gid = (int)$db->lastInsertId();
         if ($groupType === 'supergroup') {
             $db->prepare('INSERT INTO tj_supergroups (group_id) VALUES (?)')->execute([$gid]);

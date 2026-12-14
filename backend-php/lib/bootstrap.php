@@ -727,6 +727,13 @@ function tj_migrate(PDO $db): void {
         )$tail");
         $db->exec('INSERT INTO tj_schema (version) VALUES (40)');
     }
+    if ($v < 41) {
+        $db->exec('ALTER TABLE tj_groups ADD COLUMN creation_client_id VARCHAR(80) NULL');
+        $db->exec("ALTER TABLE tj_groups ADD COLUMN creation_hash VARCHAR(64) NOT NULL DEFAULT ''");
+        $db->exec('CREATE UNIQUE INDEX tj_group_creation_uq ON tj_groups(owner_id,creation_client_id)');
+        $db->exec('INSERT INTO tj_schema (version) VALUES (41)');
+    }
+
 
 }
 

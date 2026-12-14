@@ -100,25 +100,37 @@
     return refreshing;
   }
 
-  async function request(method, path, body, opts) {
+  function request(method,path,body,opts){
+    body=global.RequestPolicy?RequestPolicy.body(path,body):body;
+    const session=loadSession(),scope=BASE+'|'+(session?.user_id||'anonymous')+'|'+(session?.access_token||'');
+    const send=()=>{
+      if(opts?.auth!==false&&(loadSession()?.user_id||'')!==(session?.user_id||''))throw ApiError(401,{error:'session_changed'});
+      return sendRequest(method,path,body,opts);
+    };
+    if(opts?.raw)return send();
+    return global.RequestPolicy?RequestPolicy.dispatch(method,path,body,scope,send):send();
+  }
+  async function sendRequest(method, path, body, opts) {
     opts = opts || {};
     var headers = {};
     var s = loadSession();
     if (s && opts.auth !== false) headers.Authorization = 'Bearer ' + s.access_token;
     var payload;
     if (body instanceof FormData) payload = body;
-    else if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
+    else if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = global.RequestPolicy?RequestPolicy.stringify(body):JSON.stringify(body); }
     var res = await fetch(BASE + path, { method: method, headers: headers, body: payload });
+    if(opts.auth!==false&&s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});
     if (res.status === 401 && opts.auth !== false && !opts.retried && s) {
       if (loadSession()?.user_id !== s.user_id) throw ApiError(401, {error:"session_changed"});
       var refreshed = await refresh();
       if (loadSession()?.user_id !== s.user_id) throw ApiError(401, {error:"session_changed"});
-      if (refreshed) return request(method, path, body, Object.assign({}, opts, { retried: true }));
+      if (refreshed) return sendRequest(method, path, body, Object.assign({}, opts, { retried: true }));
       clearSession();
       if (api.onSessionExpired) api.onSessionExpired();
     }
     if (opts.raw) return res;
     var text = await res.text();
+    if(opts.auth!==false&&s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});
     var data = text ? JSON.parse(text) : null;
     if (!res.ok) throw ApiError(res.status, data);
     return data;

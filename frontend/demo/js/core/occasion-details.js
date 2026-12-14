@@ -3,8 +3,7 @@ const occasionDescriptionLoads=new Map(), occasionDescriptionReady=new Set();
 function loadOccasionDescriptions(calendar){
   if(!['jalali','hijri','gregorian'].includes(calendar)) return;
   if(occasionDescriptionLoads.has(calendar)) return occasionDescriptionLoads.get(calendar);
-  const request = fetch('../assets/data/occasion-descriptions-'+calendar+'.json?v='+ASSET_VERSION)
-    .then(r=>{if(!r.ok) throw Error('occasion descriptions');return r.json();})
+  const request = publicCalendarFile('occasion-descriptions-'+calendar+'.json')
     .then(data=>{occasionDescriptions={...(occasionDescriptions||{}),...(data.entries||{})};occasionDescriptionReady.add(calendar);render();})
     .catch(()=>{occasionDescriptions=occasionDescriptions||{};occasionDescriptionReady.add(calendar);occasionDescriptionLoads.delete(calendar);render();});
   occasionDescriptionLoads.set(calendar,request);return request;

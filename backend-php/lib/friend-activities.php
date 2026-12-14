@@ -9,7 +9,7 @@ function tj_friend_activity_row(array $row, int $viewer): array {
         'friendName' => $row['peer_username'] ? '@' . $row['peer_username'] : 'TJ-' . $row['peer_display'],
         'completedDates' => json_decode($row['completed_dates'] ?? '[]', true) ?: [],
         'outgoing' => (int)$row['sender_id'] === $viewer, 'kind' => $row['kind'],
-        'title' => $row['title'], 'date' => $row['activity_date'] ?? '',
+        'title' => $row['title'], 'date' => ($row['activity_date'] ?? null) ?: null,
         'amount' => (int)$row['amount'], 'done' => $row['kind'] === 'habit' ? in_array(tj_friend_day(), json_decode($row['completed_dates'] ?? '[]', true) ?: [], true) : (bool)$row['done'],
         'createdAt' => str_replace(' ', 'T', $row['created_at']) . 'Z',
     ];

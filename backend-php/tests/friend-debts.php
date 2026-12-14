@@ -55,7 +55,7 @@ $debts=$db->query('SELECT * FROM tj_finance_debts ORDER BY user_id')->fetchAll()
 check_debt(count($debts)===2 && $debts[0]['kind']==='receivable' && $debts[1]['kind']==='debt');
 check_debt($debts[0]['friend_id']==='bob-public' && $debts[1]['friend_id']==='alice-public');
 foreach ($debts as $debt) check_debt((int)$debt['principal_toman']===500 && $debt['subject']==='Lunch' && $debt['due_date']==='2026-12-12' && !(bool)$debt['remind'] && $debt['client_id']==='peer-'.$key);
-$actor=1;$request['clientId']='request-2';$request['date']='';$rejected=invoke_debt($request);
+$actor=1;$request['clientId']='request-2';$request['date']='';$rejected=invoke_debt($request);check_debt($rejected['date']===null);
 $actor=2;invoke_debt(['decision'=>'reject'],$rejected['id']);invoke_debt(['decision'=>'reject'],$rejected['id']);
 expect_debt_error(['decision'=>'accept'],$rejected['id'],'409:decision_conflict');
 check_debt((int)$db->query('SELECT COUNT(*) FROM tj_finance_debts')->fetchColumn()===2);

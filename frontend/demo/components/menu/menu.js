@@ -406,17 +406,18 @@ function scheduleFriendSearch(){
   if(!q){ state.friendSearchResults = []; state.friendSearchBusy = false; refreshFriendList(); return; }
   state.friendSearchBusy = true;
   state.friendSearchResults = [];
-  friendSearchTimer = setTimeout(() => finishFriendSearch(q, version), 350);
+  friendSearchTimer = setTimeout(() => finishFriendSearch(q, version), RequestPolicy.SEARCH_DELAY);
 }
 
 async function finishFriendSearch(query, version){
+  const searchOwner=String(state.profile.userId||'');
   let rows = [];
   try{
     rows = REAL_LOGIN_DISABLED
       ? state.connections.filter(c => [c.username || c.name, c.userId].some(value => normalizeFriendQuery(String(value || '')).replace(/^@+/, '').toLowerCase().includes(query.replace(/^@+/, '').toLowerCase())))
       : await Cloud.searchUser(query);
   }catch(error){ rows = []; }
-  if(version !== friendSearchVersion) return;
+  if(version !== friendSearchVersion || String(state.profile.userId||'')!==searchOwner) return;
   state.friendSearchResults = rows;
   state.friendSearchBusy = false;
   if(state.menuSubView === 'friend-add' && friendAddTab === 'people') refreshFriendList();
@@ -552,7 +553,7 @@ function wireFriendsUI(){
       const creatingOwner=String(state.profile.userId||'');
       const members = state.connections.filter(c => c.status === 'accepted' && draft.selected.has(String(c.id)));
       if(!members.length) return;
-      const name = (draft.name.trim() || members.map(c => String(c.username || c.name).replace(/^@+/, '')).join('، ')).slice(0,80);
+      const name = (draft.name.trim() || members.map(c => String(c.username || c.name).replace(/^@+/, '')).join('، ')).slice(0,60);
       const color = groupColorChoices()[0] || ITEM_COLOR_CHOICES[0];
       draft.busy = true; draft.error = ''; render();
       try{
@@ -561,7 +562,7 @@ function wireFriendsUI(){
           state.groups = [...previous, {id:'local-group-' + uid(),name,color,owner:true,admin:true,supergroup:false,token:'',members:[{id:state.profile.userId,name:state.profile.name || t('friendYou'),me:true,admin:true},...members.map(c => ({id:String(c.id),name:c.username || c.name,me:false,admin:false}))]}];
           if(!saveLocalData()){ state.groups = previous; throw new Error(t('saveFailed')); }
         }else{
-          const response=await Cloud.createGroup({name,color,members:members.map(c => String(c.id)),admins:[],group_type:'ordinary'});
+          const response=await Cloud.createGroup({clientId:draft.clientId||(draft.clientId=uid()),name,color,members:members.map(c => String(c.id)),admins:[],group_type:'ordinary'});
           if(String(state.profile.userId||'')!==creatingOwner)return;
           if(!response?.groups)throw new Error(t('saveFailed'));
           applyGroupsPayload(response);
@@ -675,7 +676,7 @@ function renderAddFriendPage(){
     const draft = friendGroupDraft;
     return `${subHeader(t('friendCreateGroup'))}${tabs}<form id="friend-group-create" class="friend-group-create">
       <label class="field-label" for="friend-group-name">${t('groupName')}</label>
-      <input class="dt-num" id="friend-group-name" value="${escapeAttr(draft.name)}" maxlength="80" autocomplete="off">
+      <input class="dt-num" id="friend-group-name" value="${escapeAttr(draft.name)}" maxlength="60" autocomplete="off">
       <div class="friend-group-people">${friends.map(peer => {
         const name = String(peer.username || peer.name || '').replace(/^@+/, '');
         return `<label class="friend-group-person"><span class="menu-avatar" aria-hidden="true">${escapeHtml(initials(name))}</span><span class="friend-person-info"><b dir="auto">${escapeHtml(name)}</b><small dir="ltr">${escapeHtml(peer.userId || '')}</small></span><input type="checkbox" data-group-friend="${escapeAttr(String(peer.id))}" aria-label="${escapeAttr(name)}" ${draft.selected.has(String(peer.id)) ? 'checked' : ''} ${draft.busy ? 'disabled' : ''}></label>`;
@@ -1105,7 +1106,7 @@ window.addEventListener('beforeunload', e => {
 function refreshProfileSave(){
   const btn = document.getElementById('profile-save');
   const s = usernameCheck.state;
-  if(btn) btn.disabled = !profileDirty() || s === 'taken' || s === 'invalid' || s === 'checking';
+  if(btn){const busy=profileSaves.has(String(state.profile.userId||''));btn.disabled=busy||!profileDirty()||s==='taken'||s==='invalid'||s==='checking';if(busy)btn.setAttribute('aria-busy','true');else btn.removeAttribute('aria-busy')}
   const slot = document.getElementById('username-status-slot');
   if(slot){
     slot.innerHTML = s === 'checking' ? `<div class="username-status">…</div>`
@@ -1119,6 +1120,8 @@ function refreshProfileSave(){
    whether someone else already has it — the server checks again on save. */
 let usernameTimer = null;
 function checkUsernameSoon(name){
+  const checkingOwner=String(state.profile.userId||'');
+  const stillCurrent=()=>String(state.profile.userId||'')===checkingOwner&&usernameCheck.name===name;
   clearTimeout(usernameTimer);
   if(name === (state.profile.username || '')) usernameCheck = { name, state: '' };
   else if(!USERNAME_RE.test(name)) usernameCheck = { name, state: 'invalid' };
@@ -1127,16 +1130,19 @@ function checkUsernameSoon(name){
     usernameCheck = { name, state: 'checking' };
     usernameTimer = setTimeout(() => {
       Cloud.usernameAvailable(name)
-        .then(free => { if(usernameCheck.name === name) usernameCheck = { name, state: free ? 'free' : 'taken' }; })
-        .catch(() => { if(usernameCheck.name === name) usernameCheck = { name, state: '' }; })
+        .then(free => { if(stillCurrent()) usernameCheck = { name, state: free ? 'free' : 'taken' }; })
+        .catch(() => { if(stillCurrent()) usernameCheck = { name, state: '' }; })
         .finally(refreshProfileSave);
-    }, 400);
+    }, RequestPolicy.SEARCH_DELAY);
   }
   refreshProfileSave();
 }
 
 /* "Save changes": only now does anything reach the account. */
+const profileSaves=new Set();
 function saveProfileDraft(){
+  const operationOwner=String(state.profile.userId||'');
+  if(profileSaves.has(operationOwner))return;
   if(!profileDraft || !profileDirty()) return;
   const d = profileDraft;
   if(d.username !== (state.profile.username || '') && !USERNAME_RE.test(d.username)){ showToast(t('usernameInvalid')); return; }
@@ -1149,24 +1155,28 @@ function saveProfileDraft(){
   Object.assign(state.profile, d);
   syncProfileName();
   const btn = document.getElementById('profile-save');
-  if(btn) btn.disabled = true;
+  if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true')}
+  profileSaves.add(operationOwner);
+  const savingOwner=String(state.profile.userId||'');
   // No backend: kept on this device (local-store.js), same as cloudSync().
   const save = REAL_LOGIN_DISABLED ? (scheduleLocalSave(), Promise.resolve())
     : !Cloud.hasSession() ? Promise.reject(new Error('no_session'))
     : Promise.resolve().then(()=>Cloud.saveProfile(state.profile));
   save.then(() => {
+    if(String(state.profile.userId||'')!==savingOwner)return;
     profileDraft = null;
     state.menuSubView='profile';
     showToast(t('profileSaved'));
     render();
   }).catch(err => {
+    if(String(state.profile.userId||'')!==savingOwner)return;
     // Put the account back as it was; the draft stays so it can be fixed.
     Object.assign(state.profile, before);
     syncProfileName();
     if(err && err.code === 'username_taken') usernameCheck = { name: d.username, state: 'taken' };
     showToast(err && err.code === 'username_taken' ? t('errUsernameTaken') : t('saveFailed'));
     render();
-  });
+  }).finally(()=>{profileSaves.delete(operationOwner);if(btn?.isConnected){btn.removeAttribute('aria-busy');btn.disabled=!profileDirty()}});
 }
 
 function wireMenuInteractivity(){
@@ -1246,9 +1256,11 @@ function wireMenuInteractivity(){
   });
   document.getElementById('friend-search')?.addEventListener('input', e => {
     state.friendSearch = e.target.value;
+    if(e.isComposing){clearTimeout(friendSearchTimer);friendSearchVersion++;state.friendSearchBusy=false;state.friendSearchResults=[];refreshFriendList();return;}
     scheduleFriendSearch(); // the field itself is left alone while typing
     refreshFriendList();
   });
+  document.getElementById('friend-search')?.addEventListener('compositionend',e=>{state.friendSearch=e.target.value;scheduleFriendSearch();refreshFriendList()});
   document.getElementById('friend-search-btn')?.addEventListener('click', runFriendSearchNow);
   document.getElementById('friend-search')?.addEventListener('keydown', e => {
     if(e.key === 'Enter') runFriendSearchNow();

@@ -249,7 +249,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'toggle-menu-maximize'){ state.menuMaximized = !state.menuMaximized; render(); return; }
   if(action === 'home-pick-month'){ state.homeDate = setMonthOf(state.homeDate, Number(el.dataset.month)); state.monthDropdownOpen=false; render(); return; }
   if(action === 'home-pick-year'){ state.homeDate = setYearOf(state.homeDate, Number(el.dataset.year)); state.yearDropdownOpen=false; render(); return; }
-  if(action === 'submit-popup'){ submitPopup(); return; }
+  if(action === 'submit-popup'){ RequestPolicy.action('popup:'+String(state.profile.userId||''),el,submitPopup).catch(()=>showToast(t('saveFailed'))); return; }
   if(action === 'notification-coming-soon'){ showToast(t('notificationComingSoon')); return; }
   if(action === 'open-subview' && el.dataset.sub === 'calendar'){
     // The item's date (or a range: press and drag) in the small date picker.

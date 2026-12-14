@@ -123,6 +123,12 @@ class Group(models.Model):
     owner_user_id = models.UUIDField(db_index=True)
     supergroup = models.BooleanField(default=False)
     invite_token = models.CharField(max_length=20, unique=True)
+    creation_client_id = models.CharField(max_length=80, null=True, blank=True)
+    creation_hash = models.CharField(max_length=64, default="", blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["owner_user_id", "creation_client_id"], name="social_group_creation_uq")]
+
     created_at = models.DateTimeField(default=timezone.now, editable=False)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -1,6 +1,6 @@
 ---
 name: toojibee-ui
-description: Apply the Toojibee owner's established Persian app UI preferences when changing its widgets, friends, forms, menus or workspace capsules. Use only for the Toojibee project.
+description: Apply the Toojibee owner's established Persian app UI preferences when changing its widgets, friends, forms, menus, workspace capsules or request reliability. Use only for the Toojibee project.
 ---
 
 # Toojibee UI preferences
@@ -73,3 +73,8 @@ ordinary widgets are 2×1, circular charts 1×1; a small Habit widget keeps only
 ring. Preserve explicit saved sizes. The + picker is an anchored translucent
 dark shelf with search and horizontally scrolling visual previews/names. Keep
 Save borderless and animate Undo entry with its original countdown deadline.
+
+For submit locks, duplicate-safe operations, search debounce, reference caching
+and empty API values, read [interaction and data requirements](references/interaction-and-data.md).
+Keep later owner prompts that establish reusable behavior in that reference;
+keep one-off visual corrections scoped in this file.

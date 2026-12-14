@@ -154,3 +154,22 @@ class GroupTests(ApiTestCase):
         self.assertEqual(self.sara.put(url, task, format="json").status_code, 200)
         self.assertEqual(self.ali.put(url + "/progress", {"progress": "done"}, format="json").status_code, 404)
         self.assertEqual(self.ali.put(url + "/marks", {"status": "done", "key": "once"}, format="json").status_code, 200)
+
+    def test_creation_retry_is_owner_scoped_and_payload_bound(self):
+        data = {"name": "Study", "color": "#3E63DD", "members": [self.ids[self.ali]], "clientId": "retry-group-1"}
+        first = self.sara.post("/api/v1/groups", data, format="json")
+        self.assertEqual(first.status_code, 201, first.content)
+        retry = self.sara.post("/api/v1/groups", data, format="json")
+        self.assertEqual(retry.status_code, 200, retry.content)
+        self.assertEqual(first.json()["created"], retry.json()["created"])
+        self.assertEqual(len(retry.json()["groups"]), 1)
+        conflict = self.sara.post("/api/v1/groups", {**data, "name": "Different"}, format="json")
+        self.assertEqual(conflict.status_code, 409)
+        self.assertEqual(conflict.json()["error"], "idempotency_conflict")
+        peer = self.ali.post("/api/v1/groups", {**data, "members": [self.ids[self.sara]]}, format="json")
+        self.assertEqual(peer.status_code, 201, peer.content)
+        self.assertNotEqual(first.json()["created"], peer.json()["created"])
+        self.sara.patch("/api/v1/groups/"+first.json()["created"], {"name": "Renamed"}, format="json")
+        replay = self.sara.post("/api/v1/groups", data, format="json")
+        self.assertEqual(replay.status_code, 200)
+        self.assertEqual(replay.json()["groups"][0]["name"], "Renamed")

@@ -103,3 +103,13 @@ class DebtApprovalTests(ApiTestCase):
         self.assertEqual(AcceptedDebt.objects.count(), 1)
         self.assertEqual(self.decide(self.b, url, "accept").status_code, 200)
         self.assertEqual(Debt.objects.count(), 2)
+
+    def test_unset_activity_dates_have_one_nullable_contract(self):
+        for i, date in enumerate((None, "")):
+            body = dict(friendId=self.bid, clientId=f"empty-date-{i}", kind="task", title="Read", amount=0, date=date)
+            response = self.a.post(self.url, body, format="json")
+            self.assertEqual(response.status_code, 201, response.content)
+            self.assertIsNone(response.json()["date"])
+            replay = self.a.post(self.url, body, format="json")
+            self.assertEqual(replay.status_code, 200)
+            self.assertIsNone(replay.json()["date"])
