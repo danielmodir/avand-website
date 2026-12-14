@@ -87,3 +87,6 @@ preferences, read [UI robustness requirements](references/usability.md).
 
 For alignment, metadata, palette shades/shadows, focus, motion, viewport units and
 code typography, read [visual-quality requirements](references/visual-quality.md).
+
+For privacy/terms, storage consent, minors, verified business details, deletion,
+licenses and accessibility, read [privacy and accessibility requirements](references/privacy-and-accessibility.md).

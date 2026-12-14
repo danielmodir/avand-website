@@ -41,6 +41,7 @@ function trackEvent(event, once){
 
 /* Coming back 1, 7 and 30 days after this device was first used (each once). */
 function trackReturn(){
+  if(!statsOn())return;
   loadPerformanceDiagnostics(true);
   let first = null;
   try{ first = localStorage.getItem(STATS_FIRST_KEY); if(!first){ first = dateKey(today); localStorage.setItem(STATS_FIRST_KEY, first); } }catch(e){ return; }

@@ -20,3 +20,8 @@ test('diagnostic code is lazy and its request is shared only after opt-in',async
  let enabled=false;const scripts=[];const c=vm.createContext({pref:()=>enabled,TOOJIBEE_CONFIG:{backend:'php',apiBase:'/api/v1'},ASSET_VERSION:'test',document:{createElement:()=>({dataset:{}}),head:{appendChild:script=>{scripts.push(script);queueMicrotask(()=>script.onload())}}}});c.window=c;vm.runInContext(fs.readFileSync('frontend/demo/js/core/stats.js','utf8'),c);
  assert.equal(await c.loadPerformanceDiagnostics(),false);assert.equal(scripts.length,0);enabled=true;const first=c.loadPerformanceDiagnostics(),second=c.loadPerformanceDiagnostics();assert.equal(first,second);await first;assert.equal(scripts.length,1);assert.equal(scripts[0].src,'js/core/performance.js?v=test');
 });
+
+test('optional return statistics do not write first-use markers before opt-in',()=>{
+ let writes=0;const c=vm.createContext({pref:()=>false,TOOJIBEE_CONFIG:{backend:'php',apiBase:'/api/v1'},localStorage:{getItem:()=>null,setItem:()=>writes++}});c.window=c;
+ vm.runInContext(fs.readFileSync('frontend/demo/js/core/stats.js','utf8'),c);c.trackReturn();assert.equal(writes,0);
+});
