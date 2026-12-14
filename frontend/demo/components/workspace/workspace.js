@@ -9,7 +9,7 @@ function renderHome(){
    `d`, not hardcoded to today, so paging the home date updates it too. */
 function renderOccasionsPane(d, events){
   const items = visibleOccasionsForDate(d); // null while still loading
-  const occasionsHtml = items === null ? `<div class="empty-hint">…</div>` : (() => {
+  const occasionsHtml = items === null ? loadingSkeleton(2) : (() => {
     return items.length ? items.map(it => {
       const open = state.occasionEditorKey === it.key;
       return `<article class="occasion-card ${open?'expanded':''}" data-occasion-card="${escapeAttr(it.key)}"><button type="button" class="occasion-row occasion-open ${it.is_holiday?'holiday':''}" data-action="occasion-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}</span></button>${open ? renderOccasionDetails(it,d) : ''}</article>`;
@@ -150,6 +150,7 @@ function renderDesktops(d, data){
       return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
       ${renderDeskAddButton('task')}
+      ${!state.tasks?.length&&!shownTasks.length&&!shownEvents.length?`<p class="workspace-empty-hint">${t('firstTaskHint')}</p>`:''}
       ${renderItemSections(deskPlanningTasks(shownTasks,d), [], shownEvents, d, 'home-planning')}
     ` };
     }

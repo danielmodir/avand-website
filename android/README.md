@@ -1,5 +1,12 @@
 # Toojibee for Android
 
+Source 1.7.3/code14 respects the user's text preference through an Android
+SP-to-DP body-text reference mapped into WebView textZoom, refreshed on resume
+and configuration changes. Pinch zoom is enabled without decorative zoom buttons.
+It is a single WebView text percentage, not exact per-size nonlinear SP rendering.
+These native changes require a new APK; the 2026-12-15.2 web preview alone cannot
+change an already-installed APK. Keyboard/text behavior still needs device QA.
+
 The Android app is the web app (`frontend/demo/`) in a WebView, plus a thin
 native layer (Kotlin, no AndroidX / Firebase / other libraries, ~1 MB APK).
 Package `ir.toojibee.app`, Android 7.0+ (API 24).

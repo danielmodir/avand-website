@@ -5,6 +5,10 @@ const FinanceDesk = (function () {
   let data = null, owner = null, syncing = null, busy = false, error = '';
   let accountsExpanded = false, selectedAccount = null;
   let transactionBefore=null,transactionsLoading=false,transactionGeneration=0,ledgerLimit=100;
+  function financeErrorMessage(){
+    const known=['finance_decrypt_failed','finance_storage_mode_changed','invalid_finance_data','invalid_amount','validation_error','account_not_found','balance_limit','request_conflict','financeInsufficientFunds','financeSaveError','financeSyncError','financeAccountPending'];
+    return t(known.includes(error)?error:'financeSaveError');
+  }
   let entryMenuOpen = false;
   let entryMenuAnchor = null;
   const AMOUNTS_KEY = 'toojibee-finance-hide-amounts';
@@ -319,7 +323,7 @@ const FinanceDesk = (function () {
       if(overlay.querySelector('form') !== form || !state.financeEntryOpen) return;
       if(saved){ closeEntryDialog(); showToast(t(debt?'friendDebtPending':'financeEntrySaved')); return; }
       const message = form.querySelector('.finance-error');
-      message.textContent = t(error || 'financeSaveError'); message.hidden = false;
+      message.textContent = financeErrorMessage(); message.hidden = false;
       submit.disabled = false;
     };
     overlay.onkeydown = e => {
@@ -369,7 +373,7 @@ const FinanceDesk = (function () {
         : await createAccount(form.querySelector('#finance-account-name').value, form.querySelector('#finance-account-kind').value, form.querySelector('#finance-opening').value);
       if(saved){ closeAccountDialog(); return; }
       const message = form.querySelector('.finance-error');
-      message.textContent = t(error || 'financeSaveError'); message.hidden = false;
+      message.textContent = financeErrorMessage(); message.hidden = false;
       button.disabled = false;
     };
     overlay.onkeydown = e => {
@@ -843,7 +847,7 @@ const FinanceDesk = (function () {
     const overlay=groupOverlay('finance-entry-overlay',closeEntryDialog);
     overlay.innerHTML=`<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="installment-title" dir="${lang()==='fa'?'rtl':'ltr'}"><div class="popup-topbar"><b id="installment-title">${t(paying?'financeInstallmentPay':'financeInstallmentCreate')}</b><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div><form class="finance-form">${paying?`<p>${escapeHtml(plan.name)}</p><label class="finance-field">${t('financeAccount')}<select name="account" required>${accounts.map(a=>`<option value="${escapeAttr(a.client_id)}">${escapeHtml(a.name)}</option>`).join('')}</select></label>`:`<label class="finance-field">${t('financeName')}<input name="name" maxlength="100" required></label><label class="finance-field">${t('financeInstallmentAmount')}<input name="perPayment" class="finance-money-input" inputmode="numeric" required></label><label class="finance-field">${t('financeInstallmentCount')}<input name="count" type="number" min="1" max="360" value="12" required></label><label class="finance-field">${t('financeInstallmentFirstDue')}<input name="first" type="date" value="${dateKey(today)}" required></label><p class="finance-hint">${t('financeInstallmentHint')}</p>`}<p class="finance-error" role="alert" hidden></p><button class="btn btn-primary" type="submit" ${paying&&!accounts.length?'disabled':''}>${t(paying?'financeInstallmentPay':'add')}</button></form></div>`;
     overlay.querySelector('.popup-close').onclick=closeEntryDialog;
-    overlay.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;try{const values=new FormData(form),body=paying?{client_id:clientId,index:Number(index),account_client_id:values.get('account')}:{client_id:Cloud.uuid(),name:String(values.get('name')).trim(),total_toman:FinanceInstallments.principal(amount(values.get('perPayment')),Number(values.get('count'))),count:Number(values.get('count')),first_due_date:values.get('first')};const ok=await changeInstallment(paying?'installmentPay':'installment',body);if(ok){closeEntryDialog();showToast(t(paying?'financeInstallmentPaid':'financeInstallmentSaved'));}else{button.disabled=false;const alert=form.querySelector('[role=alert]');alert.hidden=false;alert.textContent=t(error||'financeSaveError');}}catch(e){button.disabled=false;const alert=form.querySelector('[role=alert]');alert.hidden=false;alert.textContent=t(e.message==='invalid_amount'?'invalid_amount':'financeSaveError');}};
+    overlay.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;try{const values=new FormData(form),body=paying?{client_id:clientId,index:Number(index),account_client_id:values.get('account')}:{client_id:Cloud.uuid(),name:String(values.get('name')).trim(),total_toman:FinanceInstallments.principal(amount(values.get('perPayment')),Number(values.get('count'))),count:Number(values.get('count')),first_due_date:values.get('first')};const ok=await changeInstallment(paying?'installmentPay':'installment',body);if(ok){closeEntryDialog();showToast(t(paying?'financeInstallmentPaid':'financeInstallmentSaved'));}else{button.disabled=false;const alert=form.querySelector('[role=alert]');alert.hidden=false;alert.textContent=financeErrorMessage();}}catch(e){button.disabled=false;const alert=form.querySelector('[role=alert]');alert.hidden=false;alert.textContent=t(e.message==='invalid_amount'?'invalid_amount':'financeSaveError');}};
     overlay.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeEntryDialog();}if(e.key==='Tab'){const fields=[...overlay.querySelectorAll('button:not(:disabled),input,select')],first=fields[0],last=fields[fields.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};
     requestAnimationFrame(()=>{overlay.classList.add('show');overlay.querySelector('input,select')?.focus();});syncBackSteps();
   }
@@ -920,7 +924,7 @@ const FinanceDesk = (function () {
       }
       return `<section class="finance-desk">
         <div class="section-title">${t('financeDesktop')}</div>
-        ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
+        ${error ? `<p class="finance-error" role="alert">${financeErrorMessage()}</p>` : ''}
         <button type="button" class="btn btn-primary" data-action="finance-unlock">${t('retryBtn')}</button>
       </section>`;
     }
@@ -940,7 +944,7 @@ const FinanceDesk = (function () {
       ${renderInstallments()}
       ${renderDeskLedger()}
       ${data.pending.length ? `<p class="finance-hint">${t('financePending')}: ${dig(data.pending.length)}</p>` : ''}
-      ${error ? `<p class="finance-error" role="alert">${t(error) || t('financeSaveError')}</p>` : ''}
+      ${error ? `<p class="finance-error" role="alert">${financeErrorMessage()}</p>` : ''}
     </section>`;
   }
   /* Dashboard reads only an already-open wallet belonging to this account.

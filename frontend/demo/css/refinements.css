@@ -139,3 +139,24 @@
 
 @media(max-width:959px){.device #page-home>.home-cal-widget:not(.home-cal-full){position:sticky;top:var(--space-4);background:var(--surface-solid);}}
 .workspace-share:hover,.workspace-share:active{background:transparent;box-shadow:none;}
+
+/* Readable form text can grow without imposing larger decorative frames. */
+.device input:not([type=checkbox]):not([type=radio]),.device textarea,.device select{font-size:var(--font-size-base);line-height:1.5;}
+.device .field input:not([type=checkbox]):not([type=radio]),.device .field textarea,.device .float-field input{font-size:var(--font-size-base);}
+.device .field-label,.device .popup-option-title,.device .auth-field-error,.device .finance-error{font-size:var(--font-size-sm);line-height:1.5;overflow-wrap:anywhere;}
+.device .popup-icon-row{flex-wrap:wrap;}
+.device .popup-icon-row .popup-icon-btn{flex:1 1 5rem;height:auto;min-height:calc(var(--space-7) - var(--space-1));white-space:normal;}
+.device .popup-icon-btn span{min-width:0;overflow-wrap:anywhere;}
+.device .popup-close,.device .popup-back,.device .remove-x{min-width:calc(var(--space-7) - var(--space-1));min-height:calc(var(--space-7) - var(--space-1));}
+.device .tj-option{min-height:calc(var(--space-7) - var(--space-1));white-space:normal;overflow-wrap:anywhere;}
+.device .popup-body{min-height:0;scroll-padding-block:var(--space-4);}
+.device .popup-body :is(input,textarea){scroll-margin-block:var(--space-4);}
+.device .profile-header-new,.device .profile-header-text{min-width:0;}
+.device .profile-header-text{overflow-wrap:anywhere;}
+.device .field,.device .finance-field{min-width:0;}
+.workspace-empty-hint{margin-block:var(--space-3);color:var(--text-muted);font-size:var(--font-size-sm);line-height:1.6;}
+html.input-viewport-open body{min-height:0;align-items:flex-start;}
+html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--input-viewport-top);}
+.device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):not(:disabled){transition:transform .12s ease-out,opacity .12s ease-out;}
+.device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):not(:disabled):active{transform:scale(.97);}
+@media(prefers-reduced-motion:reduce){.device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):not(:disabled){transition:none;}.device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):active{transform:none;}}

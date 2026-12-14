@@ -572,7 +572,7 @@ function wireFriendsUI(){
           friendGroupDraft = {name:'',selected:new Set(),busy:false,error:''};
         }
         showToast(t('groupCreated'));
-      }catch(error){ if(String(state.profile.userId||'')===creatingOwner)draft.error = error.message || t('saveFailed'); }
+      }catch(error){ if(String(state.profile.userId||'')===creatingOwner)draft.error = error.status!==undefined||error.code==='request_timeout'?authErrorMessage(error):t('saveFailed'); }
       finally{ draft.busy = false; render(); }
     };
   }

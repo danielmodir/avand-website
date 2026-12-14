@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "checks": [
+    "new-user task action hint",
+    "pinch zoom permitted",
+    "360/1280 fa/en light/dark at 100% and 200% root text",
+    "readable inputs",
+    "44px form actions",
+    "no popup horizontal overflow",
+    "simulated 420px keyboard viewport",
+    "pinch zoom not constrained",
+    "preferences survive immediate pagehide/reload"
+  ],
+  "errors": [],
+  "external": []
+}

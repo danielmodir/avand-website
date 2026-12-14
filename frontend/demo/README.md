@@ -1,5 +1,15 @@
 # /demo/ — app prototype
 
+## UI robustness (2026-12-15.2)
+
+`initInputViewport` in util.js follows focused text fields and visual-viewport
+keyboard changes while allowing pinch zoom. Form sizing/reflow lives in
+refinements.css. local-store.js flushes initialized offline state on suspension
+and keeps its startup preference copy aligned with direct widget edits. Unknown
+auth/group/wallet errors map to safe local text. Coverage and remaining device
+limits: `docs/qa/usability-2026-12-15.fa.md`; reusable owner requirements live in
+`skills/toojibee-ui/references/usability.md`.
+
 ## Performance (2026-12-15)
 
 Finance state uses bounded date/ID cursor pages and batched ledger entries on

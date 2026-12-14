@@ -212,3 +212,8 @@ test('load-more merges transaction pages without duplicates or replacing current
  context.Cloud.financeBudgets=async()=>({budgets:[]});context.Cloud.financeSavings=async()=>({goals:[],movements:[]});context.Cloud.financeDebts=async()=>({debts:[]});context.Cloud.financeRecurrences=async()=>({schedules:[],history:[]});context.Cloud.financeInstallments=async()=>({plans:[],payments:[]});
  await desk.sync();await Promise.all([desk.loadMoreTransactions(),desk.loadMoreTransactions()]);assert.deepEqual(requests,[undefined,2]);assert.equal(wallet.transactions.length,3);assert.equal(wallet.accounts[0].balance_toman,77);assert.doesNotMatch(desk.renderDesk(),/finance-more-transactions/);
 });
+
+test('unexpected wallet failures show a localized fallback instead of raw exception text',async()=>{
+ const {desk,context}=await fixture();desk.lock(false);context.FinanceVault.open=async()=>{throw Error('SQLSTATE private-path secret')};await desk.unlock();
+ const html=desk.renderDesk();assert.doesNotMatch(html,/SQLSTATE|private-path|secret/);assert.match(html,/financeSaveError/);
+});

@@ -147,6 +147,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        AppWeb.applyTextScale(web)
         if (leftAt > 0 && System.currentTimeMillis() - leftAt > LOCK_AFTER_MS) unlocked = false
         if (lockOn() && !unlocked) askUnlock()
         Reminders.appOnScreen = true
@@ -160,6 +161,11 @@ class MainActivity : Activity() {
         leftAt = 0
         financeSmsChanged()
         WebFiles.checkForUpdate()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppWeb.applyTextScale(web)
     }
 
     override fun onPause() {

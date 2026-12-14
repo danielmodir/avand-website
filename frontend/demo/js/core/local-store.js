@@ -9,6 +9,7 @@
    debounced so a burst of edits writes once. */
 const LOCAL_DATA_KEY = 'toojibee-local-data-v1';
 let localSaveTimer = null;
+let localDataReady = false;
 
 function scheduleLocalSave(){
   if(!REAL_LOGIN_DISABLED) return;
@@ -20,11 +21,15 @@ function saveLocalData(){
   try{
     const { tasks, habits, events, profile, settings, period, groups } = state;
     localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({ v:1, tasks, habits, events, profile, settings, period, groups }));
+    // Widget editors also update prefs directly. Keep the startup preference
+    // copy aligned so an older secondary copy cannot undo a saved layout.
+    if(REAL_LOGIN_DISABLED){try{localStorage.setItem('toojibee-prefs',JSON.stringify(settings.prefs||{}))}catch(e){}}
     return true;
   }catch(e){ return false; }
 }
 
 function loadLocalData(){
+  localDataReady = true;
   let saved = null;
   try{ saved = JSON.parse(localStorage.getItem(LOCAL_DATA_KEY) || 'null'); }catch(e){}
   if(!saved || saved.v !== 1) return;
@@ -40,8 +45,18 @@ function loadLocalData(){
   // Device-level choices (palette, language, prefs) were already restored
   // in start(); keep those, take the rest of the saved settings.
   if(saved.settings){
-    const keep = { palette: state.settings.palette, language: state.settings.language, prefs: state.settings.prefs, theme: state.settings.theme };
+    const restoredPrefs=saved.settings.prefs && !Array.isArray(saved.settings.prefs) && typeof saved.settings.prefs==='object'?saved.settings.prefs:{};
+    const keep = { palette: state.settings.palette, language: state.settings.language, prefs: Object.assign({},restoredPrefs,state.settings.prefs), theme: state.settings.theme };
     state.settings = Object.assign({}, state.settings, saved.settings, keep);
   }
   if(saved.period) state.period = Object.assign({}, state.period, saved.period);
 }
+
+/* A mobile app can be suspended before the 400ms debounce fires. Never flush
+   the uninitialized document or another account's server-backed session. */
+function flushLocalData(){
+  if(!REAL_LOGIN_DISABLED || !localDataReady)return;
+  clearTimeout(localSaveTimer);localSaveTimer=null;saveLocalData();
+}
+window.addEventListener('pagehide',flushLocalData);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushLocalData()});

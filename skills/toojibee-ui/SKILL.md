@@ -81,3 +81,6 @@ keep one-off visual corrections scoped in this file.
 
 For loading, caching, pagination, query/render budgets, optional diagnostics and
 infrastructure decisions, read [performance requirements](references/performance.md).
+
+For keyboard/zoom, readable targets, empty states, friendly errors and preserving
+preferences, read [UI robustness requirements](references/usability.md).

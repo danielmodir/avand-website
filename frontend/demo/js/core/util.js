@@ -1,5 +1,32 @@
 let toastTimer = null;
 
+/* The visual viewport shrinks independently of layout on some phone keyboards.
+   Resize only during text entry at normal zoom; never fight pinch zoom. */
+let inputViewportInitialized=false;
+function initInputViewport(){
+  if(inputViewportInitialized)return;
+  inputViewportInitialized=true;
+  let frame=null;
+  const viewport=window.visualViewport,root=document.documentElement;
+  const editable=el=>el?.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=range]):not([type=color]),[contenteditable="true"]');
+  function update(){
+    frame=null;const field=document.activeElement,device=document.getElementById('device');if(!device)return;
+    const normalZoom=!viewport||Math.abs(viewport.scale-1)<.05;
+    const constrained=!!(editable(field)&&normalZoom&&viewport&&innerHeight-viewport.height>80);
+    root.classList.toggle('input-viewport-open',constrained);
+    if(constrained){device.style.setProperty('--input-viewport-height',viewport.height+'px');device.style.setProperty('--input-viewport-top',viewport.offsetTop+'px')}
+    else{device.style.removeProperty('--input-viewport-height');device.style.removeProperty('--input-viewport-top')}
+    if(!editable(field)||!normalZoom)return;
+    const r=field.getBoundingClientRect(),top=viewport?.offsetTop||0,bottom=top+(viewport?.height||innerHeight);
+    const footer=field.closest('#add-popup')?.querySelector('.pop-submit-bar');
+    const boundary=Math.min(bottom,footer?.getBoundingClientRect().top||bottom);
+    if(r.bottom>boundary||r.top<top)field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
+  }
+  function schedule(){if(frame===null)frame=requestAnimationFrame(update)}
+  document.addEventListener('focusin',schedule);document.addEventListener('focusout',schedule);
+  window.addEventListener('resize',schedule);viewport?.addEventListener('resize',schedule);viewport?.addEventListener('scroll',schedule);
+}
+
 /* Display switches behind each Management card's gear. Same keys and
    defaults as UserSettings.PREFERENCE_DEFAULTS on the server (camelCase
    here, snake_case there — api.js maps them). */

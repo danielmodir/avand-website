@@ -126,9 +126,10 @@ function authErrorMessage(err){
     google_sign_in_disabled: 'errGoogleDisabled',
     google_cancelled: 'errGoogleCancelled',
   };
-  if(err.code === 'weak_password' && err.body?.reasons?.length) return err.body.reasons.join(' ');
+  if(err.code === 'weak_password') return t('errWeakPassword');
   if(byCode[err.code]) return t(byCode[err.code]);
-  return err.status >= 500 ? t('errServer') : (err.message || t('errServer'));
+  if(err.status === 0)return t('errNetwork');
+  return err.status >= 500 ? t('errServer') : t('validation_error');
 }
 
 function renderAuthScreen(){

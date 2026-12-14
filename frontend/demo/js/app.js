@@ -306,6 +306,7 @@ async function start(){
     return;
   }
   initFabAndMenuInteractions();
+  initInputViewport();
   initHomeScrollExpand();
   initCalendarWheelSwipe();
   attachItemSelection();

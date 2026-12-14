@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- UI robustness: `initInputViewport` in util.js keeps focused fields in the visual viewport without constraining pinch zoom; refinements.css owns readable/rem form text and form targets. local-store.js flushes initialized offline state on suspension and aligns preference copies. Auth/group/Finance UI errors use local allowlisted copy. Android AppWeb/MainActivity map system text size and refresh on resume/configuration. Coverage: `tests/usability-policy.test.js`, `tests/usability-ui.cjs`, `docs/qa/usability-2026-12-15.fa.md`; reusable owner policy: `skills/toojibee-ui/references/usability.md`.
+
 - Performance: Finance date/ID cursor paging and batched reads in both APIs; request-policy deadlines cover response bodies. Background render coalescing/render-pass date cache; consent-gated lazy `demo/js/core/performance.js` and shared skeleton. Coverage/evidence: `docs/qa/performance-2026-12-15.fa.md`, `tests/performance-*.cjs`, `backend/apps/common/test_performance.py`, `backend/apps/finance/test_performance.py`, PHP finance-pagination regression. Reusable requirements: `skills/toojibee-ui/references/performance.md`.
 
 - Real-user failure scenarios: `tests/real-user-scenarios-ui.cjs`, `backend/apps/core/test_real_user_scenarios.py`, the Finance queue regression in `tests/finance-summary.test.js`, and `docs/qa/real-user-scenarios-2026-12-14.fa.md` plus timezone/load JSON evidence. Loopback-only load harness: `tests/real-user-load.cjs`, `tests/run-load-server.py`, isolated `config.settings.load_test` (never deploy). PHP Unicode/alias endpoint regression: `backend-php/tests/profile-editable.php`.
@@ -117,20 +119,22 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-15.1.
+- Workspace CSS: 2026-12-15.2.
 
-- Workspace and menu scripts: 2026-12-15.1.
+- Workspace and menu scripts: 2026-12-15.2.
 
-- Demo asset version: 2026-12-15.1 for demo assets and HTML partials.
+- Demo asset version: 2026-12-15.2 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v41
 - Django latest migrations: core 0012, planning 0015, social 0010,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
-- Android source: 1.7.2 (versionCode 13; local debug APK built, not installed or published to marketing downloads)
+- Android source: 1.7.3 (versionCode 14; Kotlin compile checked; latest APK remains older and is not republished)
 
 ## Log (newest first)
+
+- 2026-12-15 — Audit the 15 common UI robustness problems, web assets2026-12-15.2, Android source1.7.3/code14. Remove viewport zoom lock; add focused-field VisualViewport handling with pinch-zoom escape and flexible scrolling form bodies. Use rem form text, readable labels/errors, wrapping option pills and 44px key form targets without changing brand palettes or compact capsules. Add a short first-task hint and skeleton for loading occasions. Replace raw unknown auth/group/wallet errors with localized safe copy. Flush initialized offline saves on background/pagehide, merge restored valid preferences and preserve false/zero, and align secondary startup preferences after direct layout edits. Preserve existing reference caching, duplicate-safe operations and shared motion; save all reusable rules in the project skill. Native WebView now allows zoom and maps an Android SP body reference to textZoom, refreshed on resume/configuration; compiled offline only, no APK distribution. Verification: 254 Node tests; source and packaged 360/1280 fa/en light/dark forms at 100/200% root text, simulated keyboard viewport, immediate preference/layout reload and existing request policy checks. Physical-device keyboard/font behavior remains unverified. No main-host/API/DB change.
 
 - 2026-12-15 — Audit all 31 performance requests, assets2026-12-15.1. Batch financial ledger reads (50 transactions: Django 54 to at most 5 queries; PHP first page 5), add owner-scoped date/ID cursor pages and progressive history DOM (1000 to 100 initial rows). Preserve full-ledger balances and durable write IDs. Add complete-response API deadlines, accessible reduced-motion skeletons, background render coalescing and render-pass date filtering. Load own-server aggregate diagnostics only after existing statistics consent, with no identity/content/URL; default off. Add Django gzip/private no-store while preserving public cache and Vary; prepare optional Apache Brotli fallback. Lazy-decode dynamic thumbnails, parallelize independent Django boot reads and omit inactive fonts from staged packages. Preserve vanilla/offline/zero-third-party runtime rules. Report all 31 items individually, including unconfigured infrastructure and remaining large initial bundle; do not claim production speed/capacity from local measurements. Save reusable policy in project/installed skill. Verified 250 Node, 93 Django, PHP paging/lint and packaged browser mobile/language/theme/privacy/reliability checks; slow-network raw before/after evidence retained. No main-host/API deployment, schema migration or new APK.
 
