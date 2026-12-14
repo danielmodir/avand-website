@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-15",
+  "profile": "360px, 4x CPU slowdown, 150ms latency, 200KiB/s down, 80KiB/s up; local HTTP transfer without gzip",
+  "bootMs": 8985,
+  "transferredBytes": 1602725,
+  "fcpMs": 4124,
+  "renderMs": [
+    45.80000001192093,
+    63.69999998807907,
+    66.09999996423721,
+    43.60000002384186,
+    38.80000001192093,
+    62.09999996423721,
+    51.40000003576279,
+    41.89999997615814
+  ],
+  "historyRecords": 1000,
+  "historyHtmlMs": [
+    149.10000002384186,
+    191,
+    226.5999999642372,
+    257.10000002384186,
+    245.30000001192093
+  ],
+  "historyDomRows": 100,
+  "errors": []
+}

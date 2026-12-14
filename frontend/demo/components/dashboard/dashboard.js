@@ -155,6 +155,7 @@ const MainDashboard = (() => {
     if(w.type==='W08'&&['ready','empty'].includes(data?.status)&&typeof renderHabitSummary==='function')return renderHabitSummary(today,'profile-'+w.id,data);
     if(!data || data.status!=='ready'){
       const status=data?.status||'empty';
+      if(status==='loading')return loadingSkeleton(3);
       return `<div class="dashboard-state" ${status==='loading'?'role="status" aria-busy="true"':''}><p>${esc(t('dashState_'+status))}</p></div>`;
     }
     if(data.masked) return `<div class="dashboard-state"><strong>••••</strong><p>${esc(t('dashHidden'))}</p></div>`;

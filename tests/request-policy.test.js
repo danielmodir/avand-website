@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const source=fs.readFileSync('frontend/demo/js/services/request-policy.js','utf8');
-function fixture(store=new Map()){let now=1000;const c=vm.createContext({localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},Date:{now:()=>now}});vm.runInContext(source,c);return{p:c.RequestPolicy,store,tick:n=>now+=n};}
+function fixture(store=new Map()){let now=1000;const c=vm.createContext({setTimeout,clearTimeout,AbortController,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},Date:{now:()=>now}});vm.runInContext(source,c);return{p:c.RequestPolicy,store,tick:n=>now+=n};}
 test('pending mutations share one request per authenticated owner and recover after errors',async()=>{
  const {p}=fixture();let calls=0,release;const send=()=>{calls++;return new Promise(r=>release=r)};
  const a=p.dispatch('POST','/groups',{clientId:'x'},'base|a|session',send),b=p.dispatch('POST','/groups',{clientId:'x'},'base|a|session',send);
@@ -31,4 +31,14 @@ test('sensitive control locks synchronously until work settles and unlocks after
  const a=p.action('popup:a',button,()=>{calls++;return new Promise(r=>finish=r)}),b=p.action('popup:a',button,()=>calls++);
  assert.equal(button.disabled,true);assert.equal(attributes.get('aria-busy'),'true');await Promise.resolve();assert.equal(calls,1);finish();await Promise.all([a,b]);assert.equal(button.disabled,false);
  await assert.rejects(p.action('popup:a',button,async()=>{throw Error('offline')}));assert.equal(button.disabled,false);
+});
+
+test('deadline aborts a hung request, reports unknown result and permits a later explicit retry',async()=>{
+ const {p}=fixture();let calls=0,aborted=false;
+ await assert.rejects(p.deadline(signal=>{calls++;signal.addEventListener('abort',()=>aborted=true);return new Promise(()=>{})},5),error=>error.code==='request_timeout'&&error.unknownResult===true);
+ assert.equal(calls,1);assert.equal(aborted,true);assert.equal(await p.deadline(async()=>42,100),42);
+});
+test('caller cancellation before dispatch does not start work',async()=>{
+ const {p}=fixture(),controller=new AbortController();let calls=0;
+ const work=p.deadline(async()=>++calls,100,controller.signal);controller.abort();await assert.rejects(work,error=>error.name==='AbortError');assert.equal(calls,0);
 });

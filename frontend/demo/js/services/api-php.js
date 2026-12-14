@@ -60,11 +60,11 @@
   var refreshing = null;
   function refresh() {
     if (!refreshing) {
-      refreshing = (async function () {
+      var rotate = async function (signal) {
         var s = loadSession();
         if (!s || !s.refresh_token) return false;
         var res = await fetch(BASE + '/auth/refresh', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal:signal,
           body: JSON.stringify({ refresh_token: s.refresh_token }),
         }).catch(function () { return null; });
         if (!res || !res.ok) return false;
@@ -72,7 +72,8 @@
         if (loadSession()?.refresh_token !== s.refresh_token) return false;
         storeSession(tokens);
         return true;
-      })().finally(function () { setTimeout(function () { refreshing = null; }, 0); });
+      };
+      refreshing = (global.RequestPolicy?RequestPolicy.deadline(rotate,15000):rotate()).finally(function () { setTimeout(function () { refreshing = null; }, 0); });
     }
     return refreshing;
   }
@@ -82,7 +83,8 @@
     const session=loadSession(),scope=BASE+'|'+(session?.user_id||'anonymous')+'|'+(session?.access_token||'');
     const send=()=>{
       if(opts?.auth!==false&&(loadSession()?.user_id||'')!==(session?.user_id||''))throw ApiError(401,{error:'session_changed'});
-      return sendRequest(method,path,body,opts);
+      const execute=signal=>sendRequest(method,path,body,{...opts,signal});
+      return global.RequestPolicy?RequestPolicy.deadline(execute,opts?.timeoutMs||((opts?.raw||opts?.blob||(typeof FormData!=='undefined'&&body instanceof FormData))?60000:method==='GET'?15000:30000),opts?.signal):execute(opts?.signal);
     };
     if(opts?.raw)return send();
     return global.RequestPolicy?RequestPolicy.dispatch(method,path,body,scope,send):send();
@@ -93,7 +95,7 @@
     var s = loadSession();
     if (s && opts.auth !== false) headers.Authorization = 'Bearer ' + s.access_token;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    var res = await fetch(BASE + path, { method: method, headers: headers, body: body === undefined ? undefined : (global.RequestPolicy?RequestPolicy.stringify(body):JSON.stringify(body)) });
+    var res = await fetch(BASE + path, { method: method, headers: headers, signal:opts.signal, body: body === undefined ? undefined : (global.RequestPolicy?RequestPolicy.stringify(body):JSON.stringify(body)) });
     if(opts.auth!==false&&s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});
     if (res.status === 401 && opts.auth !== false && !opts.retried && s) {
       if (loadSession()?.user_id !== s.user_id) throw ApiError(401, {error:"session_changed"});
@@ -453,7 +455,7 @@
     friendActivities: function () { return request('GET', '/social/friend-activities/'); },
     createFriendActivity: function (body) { return request('POST', '/social/friend-activities/', body); },
     updateFriendActivity: function (id, body) { return request('PATCH', '/social/friend-activities/' + encodeURIComponent(id) + '/', body); },
-    financeState: function () { return request('GET', '/finance/state'); },
+    financeState: function (beforeId) { return request('GET', '/finance/state'+(beforeId?'?before_id='+encodeURIComponent(beforeId):'')); },
     financeCreateAccount: function (body) { return request('POST', '/finance/accounts', body); },
     financeUpdateAccount: function (id, body) { return request('PATCH', '/finance/accounts/' + encodeURIComponent(id), body); },
     financeCreateCategory: function (body) { return request('POST', '/finance/categories', body); },

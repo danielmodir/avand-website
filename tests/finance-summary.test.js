@@ -12,7 +12,7 @@ async function fixture(storage = new Map()) {
   const saves = {fail:false, last:null};
   let sequence = 0;
   const context = vm.createContext({
-    state:{profile:{userId:'owner'},settings:{prefs:{}}}, lang:()=> 'en',
+    state:{profile:{userId:'owner'},settings:{prefs:{}}}, lang:()=> 'en',dateKey:d=>d.toISOString().slice(0,10),
     window:{addEventListener(){}},
     document:{addEventListener(){}, querySelector(){return null;}},
     localStorage:{getItem:key=>storage.get(key)||null, setItem:(key,value)=>storage.set(key,value)},
@@ -199,4 +199,16 @@ test('lost payment acknowledgement keeps the same durable request ID and retries
  assert.equal(calls,1);assert.equal(serverBalance,750);assert.equal(wallet.pending.length,1);
  const key=wallet.pending[0].body.request_id;assert.ok(key);assert.equal(saves.last.pending[0].body.request_id,key,'queued before the network response was lost');
  await desk.sync();assert.equal(calls,2);assert.equal(ledger.size,1);assert.equal(serverBalance,750);assert.equal(wallet.pending.length,0);assert.equal(ledger.has(key),true);
+});
+
+test('financial history is initially bounded without removing offline source records',async()=>{
+ const {desk,wallet}=await fixture();wallet.transactions=Array.from({length:500},(_,i)=>({id:i+1,request_id:'history-'+i,kind:'expense',amount_toman:1,occurred_at:'2026-12-14T09:00:00Z',note:'History '+i,entries:[]}));
+ assert.equal((desk.renderDesk().match(/class="finance-ledger-row"/g)||[]).length,100);await desk.loadMoreTransactions();assert.equal((desk.renderDesk().match(/class="finance-ledger-row"/g)||[]).length,200);assert.equal(wallet.transactions.length,500);
+});
+test('load-more merges transaction pages without duplicates or replacing current balances',async()=>{
+ const {desk,wallet,context}=await fixture();context.Cloud.isConfigured=()=>true;context.Cloud.hasSession=()=>true;const requests=[];
+ const row=(id,key)=>({id,request_id:key,kind:'income',amount_toman:1,occurred_at:'2026-12-14T09:00:00Z',note:key,entries:[]});
+ context.Cloud.financeState=async before=>{requests.push(before);return{accounts:[{id:1,client_id:'bank',name:'Bank',kind:'bank',balance_toman:77}],transactions:before?[row(2,'two'),row(1,'one')]:[row(3,'three'),row(2,'two')],transaction_page:{next_before_id:before?null:2}}};
+ context.Cloud.financeBudgets=async()=>({budgets:[]});context.Cloud.financeSavings=async()=>({goals:[],movements:[]});context.Cloud.financeDebts=async()=>({debts:[]});context.Cloud.financeRecurrences=async()=>({schedules:[],history:[]});context.Cloud.financeInstallments=async()=>({plans:[],payments:[]});
+ await desk.sync();await Promise.all([desk.loadMoreTransactions(),desk.loadMoreTransactions()]);assert.deepEqual(requests,[undefined,2]);assert.equal(wallet.transactions.length,3);assert.equal(wallet.accounts[0].balance_toman,77);assert.doesNotMatch(desk.renderDesk(),/finance-more-transactions/);
 });

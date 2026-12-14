@@ -32,6 +32,17 @@ Copy-Item -Recurse -Force (Join-Path $repo 'backend-php\*') $api
 Get-ChildItem (Join-Path $repo 'backend-php') -Force -Filter '.htaccess' | Copy-Item -Destination $api -Force
 Get-ChildItem $stage -Recurse -Force -File | Where-Object { $_.Name -eq 'config.php' -or $_.FullName -match '\\tests\\' -or $_.Name -like '_*.html' } | Remove-Item -Force
 
+# Only the active, OFL-licensed font family is shipped. Historical source files stay in frontend/.
+$fontRoot = [IO.Path]::GetFullPath((Join-Path $stage 'assets\fonts'))
+$stageAbsolute = [IO.Path]::GetFullPath($stage)
+if (-not $fontRoot.StartsWith($stageAbsolute + [IO.Path]::DirectorySeparatorChar)) { throw 'Unsafe staged font root' }
+if ((Get-Item -LiteralPath $fontRoot).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Linked staged font root' }
+Get-ChildItem -LiteralPath $fontRoot -Directory | Where-Object { $_.Name -ne 'baloo-bhaijaan-2' } | ForEach-Object {
+  $fontPath = [IO.Path]::GetFullPath($_.FullName)
+  if (-not $fontPath.StartsWith($fontRoot + [IO.Path]::DirectorySeparatorChar) -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Unsafe staged font directory' }
+  Remove-Item -LiteralPath $fontPath -Recurse -Force
+}
+
 # 2. Minify JS and CSS in place (stage only).
 Push-Location $stage
 try {
@@ -107,7 +118,7 @@ if ($cssFiles.Count -lt 10 -or $jsFiles.Count -lt 20) { throw "bundling found to
 #     same as WebFiles.kt), so an installed app downloads only the files
 #     that changed. deploy/build-android.ps1 puts the same files in the APK.
 $appFiles = @(
-  'demo/index.html', 'demo/css/bundle.css', 'demo/js/bundle.js',
+  'demo/index.html', 'demo/css/bundle.css', 'demo/js/bundle.js', 'demo/js/core/performance.js',
   'assets/fonts/baloo-bhaijaan-2/BalooBhaijaan2-Arabic-VF.woff2',
   'assets/fonts/baloo-bhaijaan-2/BalooBhaijaan2-Latin-VF.woff2',
   'assets/data/occasions.json', 'assets/data/hijri-months.json',

@@ -4,8 +4,8 @@ function loadOccasionDescriptions(calendar){
   if(!['jalali','hijri','gregorian'].includes(calendar)) return;
   if(occasionDescriptionLoads.has(calendar)) return occasionDescriptionLoads.get(calendar);
   const request = publicCalendarFile('occasion-descriptions-'+calendar+'.json')
-    .then(data=>{occasionDescriptions={...(occasionDescriptions||{}),...(data.entries||{})};occasionDescriptionReady.add(calendar);render();})
-    .catch(()=>{occasionDescriptions=occasionDescriptions||{};occasionDescriptionReady.add(calendar);occasionDescriptionLoads.delete(calendar);render();});
+    .then(data=>{occasionDescriptions={...(occasionDescriptions||{}),...(data.entries||{})};occasionDescriptionReady.add(calendar);scheduleRender();})
+    .catch(()=>{occasionDescriptions=occasionDescriptions||{};occasionDescriptionReady.add(calendar);occasionDescriptionLoads.delete(calendar);scheduleRender();});
   occasionDescriptionLoads.set(calendar,request);return request;
 }
 function renderOccasionDetails(item,d){

@@ -21,7 +21,7 @@ function fixture(when = '2026-12-04') {
     Date: Clock,
     state: { settings: { prefs: { occasionCountdowns: {} } }, events: [] },
     Cloud: { isConfigured: () => false },
-    render() {},
+    render() {}, scheduleRender() {},
     pref: () => true,
     ASSET_VERSION: 'fixture',
     isItemPendingDeletion: (kind, id) => kind === 'event' && id === 'pending',

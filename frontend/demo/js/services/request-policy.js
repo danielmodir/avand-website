@@ -42,11 +42,22 @@
     if(typeof global.FormData==='function'&&value instanceof global.FormData)return send();
     return once(pending,key,send);
   }
+  function deadline(work,ms=15000,parentSignal){
+    const controller=typeof global.AbortController==='function'?new global.AbortController():null;
+    let timer,abort;
+    const timeout=new Promise((_,reject)=>{
+      timer=setTimeout(()=>{const error=new Error('Request timed out; the server result may be unknown');error.code='request_timeout';error.status=0;error.unknownResult=true;reject(error);controller?.abort()},ms);
+      abort=()=>{controller?.abort();const error=new Error('Request cancelled');error.name='AbortError';error.code='request_cancelled';reject(error)};
+      if(parentSignal?.aborted)abort();else parentSignal?.addEventListener('abort',abort,{once:true});
+    });
+    const running=Promise.resolve().then(()=>{if(parentSignal?.aborted){const error=new Error('Request cancelled');error.name='AbortError';throw error}return work(controller?.signal||parentSignal)});
+    return Promise.race([running,timeout]).finally(()=>{clearTimeout(timer);parentSignal?.removeEventListener('abort',abort)});
+  }
   function action(key,control,work){
     if(actions.has(key))return actions.get(key);
     const wasDisabled=control?.disabled;
     if(control){control.disabled=true;control.setAttribute('aria-busy','true')}
     return once(actions,key,work).finally(()=>{if(control?.isConnected){control.disabled=!!wasDisabled;control.removeAttribute('aria-busy')}});
   }
-  global.RequestPolicy={SEARCH_DELAY,stringify,body,dispatch,reference,action};
+  global.RequestPolicy={SEARCH_DELAY,stringify,body,dispatch,reference,deadline,action};
 })(typeof window==='undefined'?globalThis:window);

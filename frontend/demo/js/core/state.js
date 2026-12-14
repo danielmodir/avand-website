@@ -221,13 +221,19 @@ function habitOccursOnDate(habit, date){
 
 function daysBetween(a,b){ return Math.round((new Date(dateKey(b)) - new Date(dateKey(a))) / 86400000); }
 
+let itemsRenderCache=null;
+function beginItemsRenderCache(){const previous=itemsRenderCache;itemsRenderCache=new Map();return previous}
+function endItemsRenderCache(previous){itemsRenderCache=previous}
 function itemsForDate(date){
+  const key=dateKey(date),copy=row=>({tasks:row.tasks.slice(),habits:row.habits.slice(),events:row.events.slice()});
+  if(itemsRenderCache?.has(key))return copy(itemsRenderCache.get(key));
   const pending = typeof isItemPendingDeletion === 'function' ? isItemPendingDeletion : () => false;
-  return {
+  const result={
     tasks: state.tasks.filter(t => !pending('task', t.id) && occursOnDate(t, date)).concat(globalThis.FriendActivity?.forDate('task', dateKey(date)) || []),
     habits: state.habits.filter(h => !pending('habit', h.id) && habitOccursOnDate(h, date)).concat(globalThis.FriendActivity?.forDate('habit', dateKey(date)) || []),
     events: state.events.filter(e => !pending('event', e.id) && occursOnDate(e, date)).concat(globalThis.FriendActivity?.forDate('event', dateKey(date)) || [])
   };
+  if(itemsRenderCache)itemsRenderCache.set(key,result);return copy(result);
 }
 
 /* A missing flag is an older event: it remains visible on both desks.

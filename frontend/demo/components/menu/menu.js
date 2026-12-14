@@ -711,7 +711,7 @@ function friendListHtml(search = true){
   return `
     ${q ? `
       <div class="section-title">${t('searchResults')}</div>
-      ${state.friendSearchBusy ? `<div class="empty-hint">…</div>`
+      ${state.friendSearchBusy ? loadingSkeleton(3)
         : state.friendSearchResults.length ? state.friendSearchResults.map(friendRow).join('') : ''}
     ` : `
       ${incoming.length ? `<div class="section-title">${t('incomingRequests')} <span class="count">${dig(incoming.length)}</span></div>${incoming.map(friendRow).join('')}` : ''}

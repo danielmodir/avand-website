@@ -36,7 +36,7 @@ function loadOccasionsData(){
   // The PHP backend has no calendar API: it uses the same static files.
   const fromApi = Cloud.isConfigured() && Cloud.supportsCalendar !== false;
   const loaded = fromApi ? loadOccasionsFromApi() : loadOccasionsFromFiles();
-  occasionsLoading=loaded.then(render).catch(() => { OCCASIONS_DATA = []; }).finally(()=>{occasionsLoading=null});
+  occasionsLoading=loaded.then(()=>scheduleRender()).catch(() => { OCCASIONS_DATA = []; }).finally(()=>{occasionsLoading=null});
   return occasionsLoading;
 }
 

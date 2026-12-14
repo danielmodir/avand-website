@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Performance: Finance date/ID cursor paging and batched reads in both APIs; request-policy deadlines cover response bodies. Background render coalescing/render-pass date cache; consent-gated lazy `demo/js/core/performance.js` and shared skeleton. Coverage/evidence: `docs/qa/performance-2026-12-15.fa.md`, `tests/performance-*.cjs`, `backend/apps/common/test_performance.py`, `backend/apps/finance/test_performance.py`, PHP finance-pagination regression. Reusable requirements: `skills/toojibee-ui/references/performance.md`.
+
 - Real-user failure scenarios: `tests/real-user-scenarios-ui.cjs`, `backend/apps/core/test_real_user_scenarios.py`, the Finance queue regression in `tests/finance-summary.test.js`, and `docs/qa/real-user-scenarios-2026-12-14.fa.md` plus timezone/load JSON evidence. Loopback-only load harness: `tests/real-user-load.cjs`, `tests/run-load-server.py`, isolated `config.settings.load_test` (never deploy). PHP Unicode/alias endpoint regression: `backend-php/tests/profile-editable.php`.
 
 - Request reliability: `demo/js/services/request-policy.js` coalesces in-flight requests for both API clients, serializes explicit empty-value semantics, and caches public calendar references only. UI submit/Profile guards and existing form locks complement durable group creation IDs (PHP schema41 / Django social0010) and existing financial/social IDs. Contract/coverage: `docs/API-INTERACTION-CONTRACT.md`; reusable owner requirements: `skills/toojibee-ui/references/interaction-and-data.md`.
@@ -115,11 +117,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-14.9.
+- Workspace CSS: 2026-12-15.1.
 
-- Workspace and menu scripts: 2026-12-14.9.
+- Workspace and menu scripts: 2026-12-15.1.
 
-- Demo asset version: 2026-12-14.9 for demo assets and HTML partials.
+- Demo asset version: 2026-12-15.1 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v41
 - Django latest migrations: core 0012, planning 0015, social 0010,
@@ -129,6 +131,8 @@ Update these with every change.
 - Android source: 1.7.2 (versionCode 13; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-15 — Audit all 31 performance requests, assets2026-12-15.1. Batch financial ledger reads (50 transactions: Django 54 to at most 5 queries; PHP first page 5), add owner-scoped date/ID cursor pages and progressive history DOM (1000 to 100 initial rows). Preserve full-ledger balances and durable write IDs. Add complete-response API deadlines, accessible reduced-motion skeletons, background render coalescing and render-pass date filtering. Load own-server aggregate diagnostics only after existing statistics consent, with no identity/content/URL; default off. Add Django gzip/private no-store while preserving public cache and Vary; prepare optional Apache Brotli fallback. Lazy-decode dynamic thumbnails, parallelize independent Django boot reads and omit inactive fonts from staged packages. Preserve vanilla/offline/zero-third-party runtime rules. Report all 31 items individually, including unconfigured infrastructure and remaining large initial bundle; do not claim production speed/capacity from local measurements. Save reusable policy in project/installed skill. Verified 250 Node, 93 Django, PHP paging/lint and packaged browser mobile/language/theme/privacy/reliability checks; slow-network raw before/after evidence retained. No main-host/API deployment, schema migration or new APK.
 
 - 2026-12-14 — Audit/apply ten real-user failure scenarios, assets2026-12-14.9. Fix image conversion retaining undecodable originals: browser-supported photos become standard images; unsupported HEIC/HEIF and corrupt files show localized errors, and stale photo callbacks cannot attach to another form/account. Preserve Unicode/apostrophes/plus and Apple email aliases under the existing case-insensitive identity policy, verified through API, PHP handler and actual browser HTML output. Fix Django email worker treating zero accepted messages as SENT; it now retries, retaining the one-time payload until successful local delivery. Test reset email/code/token/password/new login, reuse prevention and session revocation with local mail only. Preserve stable payment IDs through a simulated lost acknowledgement in the real Finance queue and backend ledger; duplicate clicks/retries debit once. Return/show Django's actual scheduled deletion date instead of claiming immediate purge; keep existing PHP immediate versus Django grace policy. Expose existing MySQL connection lifetime as DB_CONN_MAX_AGE without changing its 60s default. Run four-zone/DST browser checks and a bounded 10,000-GET/32-concurrent local workload: baseline 96 connection refusals, preserved; explicit test-server queue128 yields 10,000 HTTP200/zero errors, p95~120ms. This is not a 10,000-simultaneous-user or production-MySQL capacity claim. Add reusable scenario guidance to the existing installed/project skill, retain delivery/relay/retention/deployment limitations in the full QA report. No real payment/email to users, no main-host/API deployment, and no DB migration. Verification: 240 Node tests, 89 Django core/finance/notification tests, PHP profile/alias handler checks, actual four-zone browser scenarios and preserved baseline/tuned load reports.
 

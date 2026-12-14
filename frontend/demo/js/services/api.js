@@ -83,11 +83,11 @@
     // otherwise the second would present an already-rotated token and the
     // server would (correctly) sign the user out everywhere.
     if (!refreshing) {
-      refreshing = (async function () {
+      var rotate = async function (signal) {
         var s = loadSession();
         if (!s || !s.refresh_token) return false;
         var res = await fetch(BASE + '/auth/refresh', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal:signal,
           body: JSON.stringify({ refresh_token: s.refresh_token }),
         }).catch(function () { return null; });
         if (!res || !res.ok) return false;
@@ -95,7 +95,8 @@
         if (loadSession()?.refresh_token !== s.refresh_token) return false;
         storeSession(tokens);
         return true;
-      })().finally(function () { setTimeout(function () { refreshing = null; }, 0); });
+      };
+      refreshing = (global.RequestPolicy?RequestPolicy.deadline(rotate,15000):rotate()).finally(function () { setTimeout(function () { refreshing = null; }, 0); });
     }
     return refreshing;
   }
@@ -105,7 +106,8 @@
     const session=loadSession(),scope=BASE+'|'+(session?.user_id||'anonymous')+'|'+(session?.access_token||'');
     const send=()=>{
       if(opts?.auth!==false&&(loadSession()?.user_id||'')!==(session?.user_id||''))throw ApiError(401,{error:'session_changed'});
-      return sendRequest(method,path,body,opts);
+      const execute=signal=>sendRequest(method,path,body,{...opts,signal});
+      return global.RequestPolicy?RequestPolicy.deadline(execute,opts?.timeoutMs||((opts?.raw||opts?.blob||(typeof FormData!=='undefined'&&body instanceof FormData))?60000:method==='GET'?15000:30000),opts?.signal):execute(opts?.signal);
     };
     if(opts?.raw)return send();
     return global.RequestPolicy?RequestPolicy.dispatch(method,path,body,scope,send):send();
@@ -118,7 +120,7 @@
     var payload;
     if (body instanceof FormData) payload = body;
     else if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = global.RequestPolicy?RequestPolicy.stringify(body):JSON.stringify(body); }
-    var res = await fetch(BASE + path, { method: method, headers: headers, body: payload });
+    var res = await fetch(BASE + path, { method: method, headers: headers, body: payload, signal: opts.signal });
     if(opts.auth!==false&&s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});
     if (res.status === 401 && opts.auth !== false && !opts.retried && s) {
       if (loadSession()?.user_id !== s.user_id) throw ApiError(401, {error:"session_changed"});
@@ -128,6 +130,7 @@
       clearSession();
       if (api.onSessionExpired) api.onSessionExpired();
     }
+    if(opts.blob&&res.ok){const blob=await res.blob();if(s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});return blob;}
     if (opts.raw) return res;
     var text = await res.text();
     if(opts.auth!==false&&s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});
@@ -307,8 +310,8 @@
   async function loadAll() {
     var loadingOwner = loadSession() && loadSession().user_id;
     resetCaches();
-    var me = await request('GET', '/me');
-    var sync = await request('GET', '/planning/sync');
+    var initial=await Promise.all([request('GET','/me'),request('GET','/planning/sync')]);
+    var me=initial[0],sync=initial[1];
     if (!loadSession() || loadSession().user_id !== loadingOwner) throw ApiError(401, { error: 'session_changed' });
     meVersions = { profile: me.profile.version, settings: me.settings.version };
     avatarFileId = me.profile.avatar_file_id;
@@ -441,9 +444,8 @@
   /* Files are private (served only with the owner's token), so they are
      fetched as blobs and shown through object URLs. */
   async function fileUrl(fileId) {
-    var res = await request('GET', '/files/' + fileId, undefined, { raw: true });
-    if (!res.ok) return null;
-    var url = URL.createObjectURL(await res.blob());
+    var blob = await request('GET', '/files/' + fileId, undefined, { blob: true });
+    var url = URL.createObjectURL(blob);
     photoFiles[url] = fileId;
     return url;
   }
@@ -900,7 +902,7 @@
   function noticesSeen(ids) { return request('POST', '/me/notices/seen', ids ? { ids: ids } : {}); }
 
   Object.assign(api, {
-    financeState: function () { return request('GET', '/finance/state'); },
+    financeState: function (beforeId) { return request('GET', '/finance/state'+(beforeId?'?before_id='+encodeURIComponent(beforeId):'')); },
     financeCreateAccount: function (body) { return request('POST', '/finance/accounts', body); },
     financeUpdateAccount: function (id, body) { return request('PATCH', '/finance/accounts/' + encodeURIComponent(id), body); },
     financeCreateCategory: function (body) { return request('POST', '/finance/categories', body); },

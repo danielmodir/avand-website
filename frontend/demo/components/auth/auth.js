@@ -112,6 +112,7 @@ function validateAuth(){
 
 /* Server error codes (apps/common/exceptions.py) -> friendly text. */
 function authErrorMessage(err){
+  if(err?.code==='request_timeout')return t('requestTimedOut');
   if(!err || err.status === undefined) return t('errNetwork');   // fetch failed: server unreachable
   const byCode = {
     invalid_credentials: 'errInvalidCredentials',

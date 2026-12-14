@@ -4,6 +4,7 @@ const FinanceDesk = (function () {
   'use strict';
   let data = null, owner = null, syncing = null, busy = false, error = '';
   let accountsExpanded = false, selectedAccount = null;
+  let transactionBefore=null,transactionsLoading=false,transactionGeneration=0,ledgerLimit=100;
   let entryMenuOpen = false;
   let entryMenuAnchor = null;
   const AMOUNTS_KEY = 'toojibee-finance-hide-amounts';
@@ -45,7 +46,7 @@ const FinanceDesk = (function () {
     if (owner && owner !== currentOwner()) lock(false);
     return currentOwner();
   }
-  function lock(shouldRender) { closeAccountDialog(); closeEntryDialog(); closeEntryMenu(); data = null; owner = null; debtFriends = []; error = ''; selectedAccount = null; accountsExpanded = false; FinanceVault.lock(); if (shouldRender !== false) render(); }
+  function lock(shouldRender) { transactionBefore=null;transactionsLoading=false;transactionGeneration++;ledgerLimit=100;closeAccountDialog(); closeEntryDialog(); closeEntryMenu(); data = null; owner = null; debtFriends = []; error = ''; selectedAccount = null; accountsExpanded = false; FinanceVault.lock(); if (shouldRender !== false) render(); }
   function amount(value) {
     const raw = String(value || '').replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776))
       .replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[\s,٬]/g, '');
@@ -784,6 +785,7 @@ const FinanceDesk = (function () {
         data.accounts = remote.accounts;
         data.categories = remote.categories || [];
         data.transactions = remote.transactions;
+        transactionBefore=remote.transaction_page?.next_before_id||null;transactionsLoading=false;transactionGeneration++;ledgerLimit=100;
         data.budgets = budgets.budgets || [];
         data.savingsGoals = savings.goals;
         data.savingsMovements = savings.movements;
@@ -879,13 +881,31 @@ const FinanceDesk = (function () {
       return `<details class="finance-debt-capsule"><summary><span class="finance-debt-label">${t('financeEntry'+kind)}</span><strong dir="auto">${displayMoney(total)}</strong><svg class="finance-debt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="finance-debt-people">${people.size?`<ul>${[...people].map(([name,value])=>`<li><span>${escapeHtml(name)}</span><b dir="auto">${displayMoney(value)}</b></li>`).join('')}</ul>`:`<p class="finance-hint">${t('financeNoDebts')}</p>`}</div></details>`;
     }).join('')}</div>`;
   }
-  function renderDeskLedger(){
+  async function loadMoreTransactions(){
+    if(transactionsLoading||!data||owner!==currentOwner())return;
+    if(deskLedgerRows().length>ledgerLimit){ledgerLimit+=100;render();return;}
+    if(!transactionBefore||!Cloud.hasSession())return;
+    transactionsLoading=true;const opened=data,startedOwner=owner,before=transactionBefore,generation=transactionGeneration;render();
+    try{
+      const page=await Cloud.financeState(before);
+      if(data!==opened||owner!==startedOwner||owner!==currentOwner()||generation!==transactionGeneration)return;
+      const seen=new Set(data.transactions.map(row=>row.request_id||String(row.id)));
+      data.transactions.push(...(page.transactions||[]).filter(row=>!seen.has(row.request_id||String(row.id))));
+      transactionBefore=page.transaction_page?.next_before_id||null;ledgerLimit+=100;await save();
+    }catch(e){if(data===opened&&owner===currentOwner())error='financeSyncError';}
+    finally{if(generation===transactionGeneration){transactionsLoading=false;if(data===opened&&owner===currentOwner())render();}}
+  }
+  function deskLedgerRows(){
     const debts=new Set(visibleDeskDebts().map(r=>r.client_id));
     const rows=searchEntries().filter(r=>r.kind==='debt'?debts.has(r.id):r.kind==='transaction'&&['income','expense'].includes(r.transactionKind));
-    rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-    return `<section class="finance-ledger"><div class="section-title">${t('financeTransactions')}</div>${rows.length?rows.map(r=>`<button type="button" class="finance-ledger-row" data-finance-record-kind="${r.kind}" data-finance-record-id="${escapeAttr(r.id)}"><span class="finance-ledger-copy"><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.meta)}</small>${r.date?`<small dir="auto">${escapeHtml(typeof formatDateLabel==='function'?formatDateLabel(r.date):r.date)}</small>`:''}</span><span class="finance-ledger-type">${t(r.installmentPayment?'financeInstallmentPayment':'financeEntry'+(r.debtKind||r.transactionKind))}</span></button>`).join(''):`<p class="finance-hint">${t('financeNoTransactions')}</p>`}</section>`;
+    rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));return rows;
+  }
+  function renderDeskLedger(){
+    const rows=deskLedgerRows();
+    return `<section class="finance-ledger"><div class="section-title">${t('financeTransactions')}</div>${rows.length?rows.slice(0,ledgerLimit).map(r=>`<button type="button" class="finance-ledger-row" data-finance-record-kind="${r.kind}" data-finance-record-id="${escapeAttr(r.id)}"><span class="finance-ledger-copy"><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.meta)}</small>${r.date?`<small dir="auto">${escapeHtml(typeof formatDateLabel==='function'?formatDateLabel(r.date):r.date)}</small>`:''}</span><span class="finance-ledger-type">${t(r.installmentPayment?'financeInstallmentPayment':'financeEntry'+(r.debtKind||r.transactionKind))}</span></button>`).join(''):`<p class="finance-hint">${t('financeNoTransactions')}</p>`}${transactionBefore||rows.length>ledgerLimit?`<button type="button" class="btn btn-outline finance-more" data-action="finance-more-transactions" ${transactionsLoading?'disabled aria-busy="true"':''}>${t('loadMore')}</button>`:''}</section>`;
   }
   document.addEventListener('click',e=>{
+    if(e.target.closest('[data-action="finance-more-transactions"]')){loadMoreTransactions();return;}
     const button=e.target.closest('[data-finance-record-id]');if(!button)return;
     const row=searchEntries().find(r=>r.id===button.dataset.financeRecordId&&r.kind===button.dataset.financeRecordKind);
     if(row)openSearchResult(row);
@@ -896,7 +916,7 @@ const FinanceDesk = (function () {
     if (!data) {
       if(!error){
         if(!busy) queueMicrotask(() => unlock());
-        return '<section class="finance-desk" aria-busy="true"><div class="empty-hint">…</div></section>';
+        return '<section class="finance-desk" aria-busy="true">'+(typeof loadingSkeleton==='function'?loadingSkeleton(2):'<div class="empty-hint">…</div>')+'</section>';
       }
       return `<section class="finance-desk">
         <div class="section-title">${t('financeDesktop')}</div>
@@ -990,7 +1010,7 @@ const FinanceDesk = (function () {
     createInstallmentPlan:body=>changeInstallment('installment',body),
     toggleAccounts, toggleAmounts, selectAccount, openAccountDialog, closeAccountDialog, newEntry, chooseEntry, closeEntryDialog, closeEntryMenu,
     updateAccount, requestAccountDeletion, accountMenu, topUp:clientId=>openEntryDialog('income',clientId), formatMoneyInput,
-    post: post, sync: sync, amount: amount, smsSetEnabled: smsSetEnabled,
+    post: post, sync: sync, loadMoreTransactions, amount: amount, smsSetEnabled: smsSetEnabled,
     createDebt, settleDebt, debtReminderSlots, recurrenceAction,
     recurrenceReminderSlots: day => data && owner === currentOwner() ? FinanceRecurrences.reminderSlots(day, data) : [],
     smsDismiss: smsDismiss, smsConfirm: smsConfirm,

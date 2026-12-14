@@ -35,6 +35,7 @@ function pref(key){
 }
 function setPref(key, value){
   state.settings.prefs = Object.assign({}, state.settings.prefs, { [key]: value });
+  if(key==='statsOptIn'){if(value&&typeof loadPerformanceDiagnostics==='function')loadPerformanceDiagnostics(false);else window.PerformanceDiagnostics?.clearConsent()}
   // The offline demo (no backend) keeps them on this device; with an
   // account the server copy wins on the next load.
   try{

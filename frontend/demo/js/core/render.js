@@ -114,7 +114,21 @@ function labelControls(){
   });
 }
 
+let backgroundRenderFrame=null;
+function scheduleRender(){
+  if(backgroundRenderFrame!==null)return;
+  backgroundRenderFrame=requestAnimationFrame(()=>{backgroundRenderFrame=null;render()});
+}
+function loadingSkeleton(count=3){
+  return `<div class="loading-skeleton" role="status" aria-busy="true" aria-label="${escapeAttr(t('dashState_loading'))}">${Array.from({length:Math.min(count,5)},()=>'<span aria-hidden="true"></span>').join('')}</div>`;
+}
 function render(){
+  if(backgroundRenderFrame!==null){cancelAnimationFrame(backgroundRenderFrame);backgroundRenderFrame=null;}
+  const start=typeof performance!=='undefined'?performance.now():0;
+  const previous=typeof beginItemsRenderCache==='function'?beginItemsRenderCache():null;
+  try{return renderNow()}finally{if(typeof endItemsRenderCache==='function')endItemsRenderCache(previous);if(window.PerformanceDiagnostics)PerformanceDiagnostics.rendered(performance.now()-start)}
+}
+function renderNow(){
   if(typeof AppAlarm!=='undefined')AppAlarm.syncOwner();
   if(typeof MainDashboard!=='undefined') MainDashboard.ensureDefault();
   scheduleLocalSave(); // no-backend mode: keep this device's data (local-store.js)

@@ -2,6 +2,7 @@
 bearer-token auth (no cookies), so no credentials header is sent."""
 from django.conf import settings
 from django.http import HttpResponse
+from django.utils.cache import patch_vary_headers
 
 ALLOWED_HEADERS = "Authorization, Content-Type, If-Match"
 ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
@@ -23,5 +24,7 @@ class CorsMiddleware:
             response["Access-Control-Allow-Headers"] = ALLOWED_HEADERS
             response["Access-Control-Allow-Methods"] = ALLOWED_METHODS
             response["Access-Control-Max-Age"] = "600"
-            response["Vary"] = "Origin"
+            patch_vary_headers(response,["Origin"])
+        if request.path.startswith("/api/") and "Cache-Control" not in response:
+            response["Cache-Control"] = "no-store"
         return response

@@ -1,0 +1,24 @@
+<?php
+declare(strict_types=1);
+class ReadResult extends RuntimeException{function __construct(public array $body){parent::__construct();}}
+class CountStatement extends PDOStatement{protected function __construct(){}public function execute(?array $params=null):bool{$GLOBALS['queryCount']++;return parent::execute($params);}}
+function tj_json(array $body,int $status=200):void{throw new ReadResult($body);}
+function tj_fail(int $status,string $code,array $extra=[]):void{throw new RuntimeException("$status:$code");}
+function tj_require_user():array{return ['id'=>17];}
+function tj_db():PDO{return $GLOBALS['db'];}
+function check(bool $value,string $message):void{if(!$value)throw new RuntimeException($message);}
+$db=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);$db->setAttribute(PDO::ATTR_STATEMENT_CLASS,[CountStatement::class,[]]);$queryCount=0;
+$db->exec('CREATE TABLE tj_finance_accounts(id INTEGER PRIMARY KEY,user_id INT,client_id TEXT,name TEXT,kind TEXT,color TEXT,icon TEXT,archived_at TEXT)');
+$db->exec('CREATE TABLE tj_finance_categories(id INTEGER PRIMARY KEY,user_id INT,client_id TEXT,name TEXT,kind TEXT,parent_id INT,color TEXT,icon TEXT,archived_at TEXT)');
+$db->exec('CREATE TABLE tj_finance_transactions(id INTEGER PRIMARY KEY,user_id INT,request_id TEXT,kind TEXT,amount_toman INT,occurred_at TEXT,category_id INT,note TEXT,source_id TEXT)');
+$db->exec('CREATE TABLE tj_finance_entries(id INTEGER PRIMARY KEY,user_id INT,transaction_id INT,account_id INT,amount_toman INT)');
+$db->exec("INSERT INTO tj_finance_accounts VALUES(1,17,'cash','Cash','cash','','',NULL)");
+for($i=1;$i<=20;$i++){$db->prepare('INSERT INTO tj_finance_transactions VALUES(?,17,?,\'income\',1,\'2026-12-14 09:00:00\',NULL,\'\',\'\')')->execute([$i,'request-'.$i]);$db->prepare('INSERT INTO tj_finance_entries VALUES(?,17,?,1,1)')->execute([$i,$i]);}
+$db->exec("INSERT INTO tj_finance_transactions VALUES(99,22,'foreign','income',999,'2026-12-14 09:00:00',NULL,'','')");
+require __DIR__.'/../lib/finance.php';
+function read_state(array $params):array{$_GET=$params;$GLOBALS['queryCount']=0;try{tj_finance_state();}catch(ReadResult $result){return $result->body;}throw new RuntimeException('no response');}
+$all=read_state([]);check(count($all['transactions'])===20,'transactions missing');check($queryCount===5,'queries grow with accounts/transactions');check($all['wallet_balance_toman']===20,'balance changed');
+$ids=[];$before=null;do{$params=['limit'=>'7'];if($before!==null)$params['before_id']=(string)$before;$page=read_state($params);check($queryCount<=6,'page queries not batched');check($page['wallet_balance_toman']===20,'balance limited to page');foreach($page['transactions'] as $row){$ids[]=$row['id'];check(count($row['entries'])===1,'entries missing');}$before=$page['transaction_page']['next_before_id'];}while($page['transaction_page']['has_more']);
+check(count($ids)===20&&count(array_unique($ids))===20,'cursor lost or repeated rows');check($ids===range(20,1),'stable timestamp ordering');
+foreach([['limit'=>'0'],['before_id'=>'bad'],['before_id'=>'99']] as $invalid){try{read_state($invalid);throw new RuntimeException('invalid page accepted');}catch(RuntimeException $e){check(in_array($e->getMessage(),['400:validation_error','404:not_found'],true),'unexpected cursor error');}}
+echo "PASS PHP batched finance queries, page ordering, balances and owner isolation\n";

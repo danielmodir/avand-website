@@ -78,3 +78,6 @@ For submit locks, duplicate-safe operations, search debounce, reference caching
 and empty API values, read [interaction and data requirements](references/interaction-and-data.md).
 Keep later owner prompts that establish reusable behavior in that reference;
 keep one-off visual corrections scoped in this file.
+
+For loading, caching, pagination, query/render budgets, optional diagnostics and
+infrastructure decisions, read [performance requirements](references/performance.md).

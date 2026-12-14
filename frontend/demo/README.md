@@ -1,5 +1,15 @@
 # /demo/ — app prototype
 
+## Performance (2026-12-15)
+
+Finance state uses bounded date/ID cursor pages and batched ledger entries on
+both APIs. The UI initially renders 100 history rows and offers Load more.
+Request deadlines include response parsing; keep existing durable write IDs
+after a timeout. Background render requests coalesce and date filtering is
+memoized only for the active render pass. Optional `js/core/performance.js` is
+loaded separately after statistics consent, included in the OTA manifest, and
+never added to the initial bundle. See `docs/qa/performance-2026-12-15.fa.md`.
+
 ## Request policy (2026-12-14)
 
 `js/services/request-policy.js` loads before both API clients. It shares pending

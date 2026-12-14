@@ -18,6 +18,7 @@ const TJ_STAT_EVENTS = [
     'first_habit',      // the first habit on this device
     'return_d1', 'return_d7', 'return_d30', // opened again 1, 7, 30 days after first use
     'share',            // something was shared (a day, an invite, a group)
+    'perf_lcp_good','perf_lcp_mid','perf_lcp_slow','perf_render_good','perf_render_slow',
     'invite_accepted',  // a friend's invite link was used
 ];
 const TJ_STAT_DAYS = 30;

@@ -2,7 +2,7 @@
 from datetime import datetime
 
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Prefetch, Q, Sum
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rest_framework.response import Response
@@ -48,18 +48,28 @@ class FinanceStateView(APIView):
         categories = list(Category.objects.using(DB).filter(user_id=uid).order_by("id"))
         balances = dict(LedgerEntry.objects.using(DB).filter(user_id=uid).values("account_id")
                         .annotate(balance=Sum("amount_toman")).values_list("account_id", "balance"))
-        txs = MoneyTransaction.objects.using(DB).filter(user_id=uid).order_by("-occurred_at", "-id")[:100]
-        transactions = []
-        for row in txs:
-            entries = list(row.entries.values("account_id", "amount_toman"))
-            transactions.append({"id": row.id, "request_id": row.request_id, "kind": row.kind,
-                                 "amount_toman": row.amount_toman, "occurred_at": row.occurred_at.isoformat(),
-                                 "category_id": row.category_id, "note": row.note, "source_id": row.source_id,
-                                 "entries": entries})
-        return Response({"currency": "TOMAN", "wallet_balance_toman": sum(balances.values()),
-                         "accounts": [_account_row(a, balances) for a in accounts],
-                         "categories": [_category_row(c) for c in categories],
-                         "transactions": transactions})
+        try:
+            limit=int(request.query_params.get("limit", "100"))
+            before=int(request.query_params["before_id"]) if "before_id" in request.query_params else None
+        except (ValueError,TypeError):
+            raise ApiError("validation_error")
+        if not 1<=limit<=100 or (before is not None and before<1):
+            raise ApiError("validation_error")
+        txs=MoneyTransaction.objects.using(DB).filter(user_id=uid)
+        if before is not None:
+            anchor=txs.only("occurred_at").filter(pk=before).first()
+            if anchor is None:raise ApiError("not_found",404)
+            txs=txs.filter(Q(occurred_at__lt=anchor.occurred_at)|Q(occurred_at=anchor.occurred_at,id__lt=before))
+        txs=list(txs.only("id","request_id","kind","amount_toman","occurred_at","category_id","note","source_id")
+            .order_by("-occurred_at","-id").prefetch_related(Prefetch("entries",
+                queryset=LedgerEntry.objects.using(DB).filter(user_id=uid).only("transaction_id","account_id","amount_toman"),to_attr="page_entries"))[:limit+1])
+        has_more=len(txs)>limit;txs=txs[:limit]
+        transactions=[{"id":row.id,"request_id":row.request_id,"kind":row.kind,"amount_toman":row.amount_toman,
+            "occurred_at":row.occurred_at.isoformat(),"category_id":row.category_id,"note":row.note,"source_id":row.source_id,
+            "entries":[{"account_id":entry.account_id,"amount_toman":entry.amount_toman} for entry in row.page_entries]} for row in txs]
+        return Response({"currency":"TOMAN","wallet_balance_toman":sum(balances.values()),
+            "accounts":[_account_row(a,balances) for a in accounts],"categories":[_category_row(c) for c in categories],
+            "transactions":transactions,"transaction_page":{"limit":limit,"has_more":has_more,"next_before_id":txs[-1].id if has_more else None}})
 
 
 class AccountsView(APIView):

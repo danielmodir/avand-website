@@ -171,7 +171,7 @@ function itemDetailsHtml(type, item, day){
     ${!g ? `<div class="occ-share-row">${type === 'habit' || (type === 'event' && item.kind) ? shareCardBtn(type, item.id) : ''}<button type="button" class="btn btn-outline btn-small share-card-btn" data-action="share-item-link" data-kind="${type}" data-id="${escapeAttr(item.id)}">${ICONS.shareIcon}<span>${t('itemShareLink')}</span></button></div>` : ''}
     <div class="section-title">${t('description')}</div>
     ${item.description ? `<p class="details-desc">${escapeHtml(item.description)}</p>` : `<p class="details-desc empty">${t('detailsNoDescription')}</p>`}
-    ${(item.photos || []).length ? `<div class="photo-add-row">${item.photos.map(p => `<div class="photo-thumb"><img src="${p}" alt=""></div>`).join('')}</div>` : ''}
+    ${(item.photos || []).length ? `<div class="photo-add-row">${item.photos.map(p => `<div class="photo-thumb"><img loading="lazy" decoding="async" src="${p}" alt=""></div>`).join('')}</div>` : ''}
     ${subs ? `<div class="section-title">${t('subtasksLabel')}</div><ul class="details-subtasks">${subs}</ul>` : ''}`;
 }
 
@@ -224,7 +224,7 @@ function descriptionBlock(withPhotos = true){
       ${withPhotos ? `<button type="button" class="desc-clip-btn ${formPhotos.length?'has-files':''}" id="desc-clip-btn" aria-label="${escapeAttr(t('formAttachPhoto'))}">${ICONS.paperclip}</button>
       <input type="file" id="f-photo-input" accept="image/*" multiple style="display:none;">` : ''}
     </div>
-    ${withPhotos && formPhotos.length ? `<div class="photo-add-row" style="margin-top:8px;">${formPhotos.map((p,i) => `<div class="photo-thumb"><img src="${p}"><button type="button" class="rm" data-rmphoto="${i}" aria-label="${escapeAttr(t('removePhoto'))}">×</button></div>`).join('')}</div>` : ''}
+    ${withPhotos && formPhotos.length ? `<div class="photo-add-row" style="margin-top:8px;">${formPhotos.map((p,i) => `<div class="photo-thumb"><img loading="lazy" decoding="async" src="${p}"><button type="button" class="rm" data-rmphoto="${i}" aria-label="${escapeAttr(t('removePhoto'))}">×</button></div>`).join('')}</div>` : ''}
   `;
 }
 

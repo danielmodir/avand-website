@@ -158,3 +158,17 @@ explicit in the report. Apple relay sender registration is a separate deployment
 check, not email validation. No real mail or provider settings were changed in
 this audit. Account retention must follow the approved policy; the current PHP
 immediate versus Django 30-day grace distinction remains unchanged.
+# Performance deployment notes (2026-12-15)
+
+The Apache frontend configuration negotiates Brotli when installed, otherwise
+Deflate; GitHub Pages does not execute `.htaccess`. Django uses GZipMiddleware
+with private no-store/public-reference cache separation. Verify real response
+headers on the eventual host before claiming compression or immutable caching.
+
+Keep assets self-hosted. A same-origin infrastructure CDN is an optional future
+deployment choice, not permission to load third-party fonts/scripts. Redis needs
+an available service and the appropriate Python client dependency; existing
+configuration alone does not enable it. DB_CONN_MAX_AGE is a persistent connection
+lifetime, not a connection pool. Pooling, load balancing, tracing collectors and
+app/database placement need deployment-specific measurement and configuration.
+No production infrastructure was changed for the 2026-12-15 test release.

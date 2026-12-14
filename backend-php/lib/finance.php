@@ -59,37 +59,49 @@ function tj_finance_balance(PDO $db, int $uid, int $accountId): int {
 
 function tj_finance_state(): void {
     $me = tj_require_user(); $db = tj_db(); $uid = (int)$me['id'];
+    $limit=filter_var($_GET['limit']??'100',FILTER_VALIDATE_INT);
+    if($limit===false||$limit<1||$limit>100)tj_fail(400,'validation_error');
+    $before=null;
+    if(isset($_GET['before_id'])){
+        $before=filter_var($_GET['before_id'],FILTER_VALIDATE_INT);
+        if($before===false||$before<1)tj_fail(400,'validation_error');
+    }
+    $q=$db->prepare('SELECT account_id,SUM(amount_toman) AS balance FROM tj_finance_entries WHERE user_id=? GROUP BY account_id');
+    $q->execute([$uid]);$balances=[];foreach($q->fetchAll() as $row)$balances[(int)$row['account_id']]=(int)$row['balance'];
     $q = $db->prepare('SELECT id,client_id,name,kind,color,icon,archived_at FROM tj_finance_accounts WHERE user_id=? ORDER BY id');
     $q->execute([$uid]); $accounts = [];
     foreach ($q->fetchAll() as $a) {
         $a['id'] = (int)$a['id']; $a['archived'] = $a['archived_at'] !== null;
-        unset($a['archived_at']); $a['balance_toman'] = tj_finance_balance($db, $uid, $a['id']);
+        unset($a['archived_at']); $a['balance_toman'] = $balances[$a['id']]??0;
         $accounts[] = $a;
     }
     $q = $db->prepare('SELECT id,client_id,name,kind,parent_id,color,icon,archived_at FROM tj_finance_categories WHERE user_id=? ORDER BY id');
     $q->execute([$uid]); $categories = [];
     foreach ($q->fetchAll() as $c) {
-        $c['id'] = (int)$c['id'];
-        $c['parent_id'] = $c['parent_id'] === null ? null : (int)$c['parent_id'];
-        $c['archived'] = $c['archived_at'] !== null;
-        unset($c['archived_at']); $categories[] = $c;
+        $c['id'] = (int)$c['id'];$c['parent_id'] = $c['parent_id'] === null ? null : (int)$c['parent_id'];
+        $c['archived'] = $c['archived_at'] !== null;unset($c['archived_at']);$categories[] = $c;
     }
-    $q = $db->prepare('SELECT id,request_id,kind,amount_toman,occurred_at,category_id,note,source_id
-        FROM tj_finance_transactions WHERE user_id=? ORDER BY occurred_at DESC,id DESC LIMIT 100');
-    $q->execute([$uid]); $transactions = [];
-    $entries = $db->prepare('SELECT account_id,amount_toman FROM tj_finance_entries WHERE user_id=? AND transaction_id=? ORDER BY id');
-    foreach ($q->fetchAll() as $t) {
-        $t['id'] = (int)$t['id']; $t['amount_toman'] = (int)$t['amount_toman'];
-        $t['category_id'] = $t['category_id'] === null ? null : (int)$t['category_id'];
-        $t['occurred_at'] = str_replace(' ', 'T', $t['occurred_at']) . 'Z';
-        $entries->execute([$uid, $t['id']]); $t['entries'] = [];
-        foreach ($entries->fetchAll() as $entry) $t['entries'][] = [
-            'account_id' => (int)$entry['account_id'], 'amount_toman' => (int)$entry['amount_toman']];
-        $transactions[] = $t;
+    $where='user_id=?';$args=[$uid];
+    if($before!==null){
+        $q=$db->prepare('SELECT occurred_at FROM tj_finance_transactions WHERE user_id=? AND id=?');$q->execute([$uid,$before]);$anchor=$q->fetch();
+        if(!$anchor)tj_fail(404,'not_found');
+        $where.=' AND (occurred_at<? OR (occurred_at=? AND id<?))';array_push($args,$anchor['occurred_at'],$anchor['occurred_at'],$before);
     }
-    tj_json(['currency'=>'TOMAN',
-        'wallet_balance_toman'=>array_sum(array_column($accounts, 'balance_toman')),
-        'accounts'=>$accounts, 'categories'=>$categories, 'transactions'=>$transactions]);
+    $q=$db->prepare('SELECT id,request_id,kind,amount_toman,occurred_at,category_id,note,source_id FROM tj_finance_transactions WHERE '.$where.' ORDER BY occurred_at DESC,id DESC LIMIT '.($limit+1));
+    $q->execute($args);$rows=$q->fetchAll();$hasMore=count($rows)>$limit;$rows=array_slice($rows,0,$limit);$entries=[];
+    if($rows){
+        $ids=array_column($rows,'id');$placeholders=implode(',',array_fill(0,count($ids),'?'));
+        $q=$db->prepare('SELECT transaction_id,account_id,amount_toman FROM tj_finance_entries WHERE user_id=? AND transaction_id IN ('.$placeholders.') ORDER BY id');
+        $q->execute(array_merge([$uid],$ids));foreach($q->fetchAll() as $entry)$entries[$entry['transaction_id']][]=['account_id'=>(int)$entry['account_id'],'amount_toman'=>(int)$entry['amount_toman']];
+    }
+    $transactions=[];
+    foreach($rows as $t){
+        $t['id']=(int)$t['id'];$t['amount_toman']=(int)$t['amount_toman'];$t['category_id']=$t['category_id']===null?null:(int)$t['category_id'];
+        $t['occurred_at']=str_replace(' ','T',$t['occurred_at']).'Z';$t['entries']=$entries[$t['id']]??[];$transactions[]=$t;
+    }
+    tj_json(['currency'=>'TOMAN','wallet_balance_toman'=>array_sum(array_column($accounts,'balance_toman')),
+        'accounts'=>$accounts,'categories'=>$categories,'transactions'=>$transactions,
+        'transaction_page'=>['limit'=>$limit,'has_more'=>$hasMore,'next_before_id'=>$hasMore?(int)end($rows)['id']:null]]);
 }
 
 function tj_finance_category_create(): void {

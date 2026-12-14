@@ -13,6 +13,16 @@ function statsOn(){
   return pref('statsOptIn') && typeof TOOJIBEE_CONFIG !== 'undefined' && TOOJIBEE_CONFIG.backend === 'php' && !!TOOJIBEE_CONFIG.apiBase;
 }
 
+let diagnosticsLoading=null;
+function loadPerformanceDiagnostics(buffered=false){
+  if(!statsOn())return Promise.resolve(false);
+  if(window.PerformanceDiagnostics)return Promise.resolve(true);
+  if(diagnosticsLoading)return diagnosticsLoading;
+  diagnosticsLoading=new Promise(resolve=>{
+    const script=document.createElement('script');script.src='js/core/performance.js?v='+ASSET_VERSION;script.dataset.buffered=String(buffered);script.async=true;
+    script.onload=()=>resolve(true);script.onerror=()=>{diagnosticsLoading=null;resolve(false)};document.head.appendChild(script);
+  });return diagnosticsLoading;
+}
 function trackEvent(event, once){
   if(!statsOn()) return;
   if(once){
@@ -31,6 +41,7 @@ function trackEvent(event, once){
 
 /* Coming back 1, 7 and 30 days after this device was first used (each once). */
 function trackReturn(){
+  loadPerformanceDiagnostics(true);
   let first = null;
   try{ first = localStorage.getItem(STATS_FIRST_KEY); if(!first){ first = dateKey(today); localStorage.setItem(STATS_FIRST_KEY, first); } }catch(e){ return; }
   const days = daysBetween(parseDateKey(first), today);

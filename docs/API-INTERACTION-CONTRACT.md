@@ -74,3 +74,27 @@ actual typing, IME input, stale responses, repeated task-submit clicks and
 calendar reloads. Django tests replay group creates, conflict on changed payload,
 isolate owners and preserve subsequent group edits; existing financial/debt tests
 cover their durable IDs. PHP has a matching SQLite endpoint test.
+# Performance additions — 2026-12-15
+
+Both API adapters apply a deadline to complete JSON response consumption: GET
+15 seconds, mutations 30 seconds, file/multipart operations 60 seconds. Refresh
+has its own 15-second deadline. Private Django photo Blob consumption is inside
+the deadline and retains the owner check. A timeout has `request_timeout` and
+`unknownResult: true`; it must not trigger a new financial operation ID. Existing
+pending operations reconcile/retry under the original durable key.
+
+`GET /finance/state` accepts `limit` (1–100, default 100) and `before_id`. Ordering
+is `occurred_at DESC, id DESC`; the anchor must belong to the caller. Metadata:
+`transaction_page: {limit, has_more, next_before_id}`. Balances always aggregate
+the whole owner ledger, independently of page size. Invalid input returns 400,
+missing/foreign anchors 404. PHP and Django share this contract. The UI starts
+with at most 100 ledger rows and exposes an explicit Load more action.
+
+Django private API responses default to `Cache-Control: no-store`; public calendar
+responses retain their explicit one-hour cache. Gzip preserves both CORS and
+encoding Vary headers. PHP already uses no-store for private JSON responses.
+
+Optional performance diagnostics reuse the PHP opt-in anonymous statistics path.
+Only fixed LCP-candidate/render-duration bucket names are transmitted; no content,
+URLs or identifiers. The module is fetched from the app origin only after consent.
+This does not constitute a complete Core Web Vitals or distributed-tracing system.

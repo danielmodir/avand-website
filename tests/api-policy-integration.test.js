@@ -18,3 +18,14 @@ for(const backend of ['django','php'])test(backend+' client shares pending write
  store.set('toojibee_session',JSON.stringify({user_id:'other',access_token:'other',refresh_token:'other'}));
  await assert.rejects(outdated,error=>error.code==='session_changed');assert.equal(calls.length,4,'old queued write must never reach the next account');
 });
+for(const backend of ['django','php'])test(backend+' deadline covers a stalled response body and releases pending request',async()=>{
+ const session=JSON.stringify({user_id:'owner',access_token:'token'}),calls=[];
+ let stalled=true;
+ const c=vm.createContext({TOOJIBEE_CONFIG:{apiBase:'https://own.example/api/v1',backend},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},sessionStorage:{getItem:()=>session,setItem(){},removeItem(){}},FormData:class{},AbortController,setTimeout:(fn,ms)=>setTimeout(fn,Math.min(ms,25)),clearTimeout,setInterval,clearInterval,URL,URLSearchParams,crypto:require('node:crypto').webcrypto,navigator:{},document:{addEventListener(){},hidden:false},addEventListener(){},fetch:async(url,options)=>{calls.push(options);return{ok:true,status:200,text:()=>stalled?new Promise(()=>{}):Promise.resolve('{"id":"saved"}')}}});c.window=c;
+ for(const name of ['request-policy.js','api.js',...(backend==='php'?['api-php.js']:[])])vm.runInContext(fs.readFileSync('frontend/demo/js/services/'+name,'utf8'),c);
+ const body={friendId:'peer',clientId:'stable-timeout',kind:'task',title:'Read',date:null};
+ await assert.rejects(c.Cloud.createFriendActivity(body),error=>error.code==='request_timeout'&&error.unknownResult===true);
+ assert.equal(calls.length,1);assert.equal(calls[0].signal.aborted,true);
+ stalled=false;await c.Cloud.createFriendActivity(body);assert.equal(calls.length,2);
+ assert.equal(JSON.parse(calls[1].body).clientId,'stable-timeout');
+});
