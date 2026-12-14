@@ -109,11 +109,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-14.3.
+- Workspace CSS: 2026-12-14.4.
 
-- Workspace and menu scripts: 2026-12-14.3.
+- Workspace and menu scripts: 2026-12-14.4.
 
-- Demo asset version: 2026-12-14.3 for demo assets and HTML partials.
+- Demo asset version: 2026-12-14.4 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v40
 - Django latest migrations: core 0012, planning 0015, social 0009,
@@ -123,6 +123,8 @@ Update these with every change.
 - Android source: 1.7.2 (versionCode 13; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-14 — Habit overview balance, assets2026-12-14.4: enlarge the progress ring to nearly the capsule content height; add completed/remaining counts and a compact seven-day trend in the collapsed overview. Reuse real report data in both the Habit desk and Profile W08, keep expanded reports collapsed by default, future/empty values honest and reduced-motion behavior intact. No data/API/native change. Verified 13 focused Node tests and 8 fa/en × light/dark × 360/1280 browser cases for empty/partial/complete values, ring size, expansion, Profile parity and reduced motion; no page errors or external runtime requests.
 
 - 2026-12-14 — Launcher-style Profile editor, assets2026-12-14.3: normal widgets have no wrapper/header; edit mode uses temporary outlines, whole-card hold, supported-size edge resizing, fixed Save/Delete dock, Undo, edge autoscroll and keyboard equivalents. Cancel/navigation/owner changes clear gestures. Debt/receivable capsules have eye actions; in-app cycle widget has no individual hide control while native privacy and discreet/app lock remain intact. Workspace dots and fixed RTL caption sit outside pane scrolling. Compact calendar title uses an outline notch without covering day circles; outer calendar is transparent. Personal events match occasion cards. Habit goal has short localized help. Isolated opt-in example fixtures cover all active desks, groups and Profile, preserve edits and roll unchanged sample dates. Counter/timer and checklist samples remain independently usable. See `docs/widget-editor-2026-12-14.md` for validation/release details. Main host/API deployment remains deferred.
 
