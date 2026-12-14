@@ -606,6 +606,9 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'menu-back'){
+    if(state.menuSubView==='friends'&&friendSelectionState().size){friendSelection.clear();syncFriendsSelectionUI();return;}
+    if(state.menuSubView==='friend-add'&&friendGroupDraft.origin==='selection'){friendTab='people';friendSelection=new Set(friendGroupDraft.selected);}
+
     /* Profile/Store/Management have no parent (MENU_PARENT maps them to
        null) since each is its own entry point from the bottom bar now —
        falling back to null used to show a root "menu home" list, but

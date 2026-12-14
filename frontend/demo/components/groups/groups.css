@@ -197,3 +197,16 @@
 .group-split-pick input{accent-color:var(--primary)}
 
 .group-view-actions{border:0;background:transparent;}
+
+/* Group creation actions share the friend thread's bottom dock. */
+.group-thread-dock{flex:0 0 auto;min-height:0;display:flex;flex-direction:column;gap:var(--space-2);}
+.group-thread-dock .group-view-actions{margin-top:0;padding:var(--space-1);border:0;background:transparent;}
+.group-thread-dock .group-view-actions .btn{flex:0 0 auto;min-height:36px;padding:var(--space-1) var(--space-3);border:1px solid var(--border);background:var(--primary);color:var(--on-primary);}
+.group-thread-dock .group-view-actions [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--text);}
+.group-thread-dock .group-split-form{max-height:55dvh;overflow-y:auto;margin:0;border:1px solid var(--divider);border-radius:var(--radius-xl);padding:var(--space-3);}
+.group-thread-dock .group-split-form input:not([type=checkbox]){border-radius:var(--radius-full);}
+.group-thread-dock .group-split-form fieldset{border:0;padding:0;}
+.group-thread-dock .group-split-pick{border-bottom:1px solid var(--divider);padding-block:var(--space-2);}
+.group-thread-dock .group-split-form{animation:anchor-item .2s ease-out;}
+.group-splits:empty{display:none;}
+@media(prefers-reduced-motion:reduce){.group-thread-dock .group-split-form{animation:none;}}

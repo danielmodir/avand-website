@@ -60,7 +60,7 @@ def validate_main_dashboard(value):
             seen.add(rid)
             if any(type(row[k]) is not int for k in ("x", "y", "w", "h")) or not 0 <= row["x"] < columns or not 0 <= row["y"] <= 1000 or (row["w"], row["h"]) not in ((1, 1), (2, 1), (2, 2)) or row["x"] + row["w"] > columns:
                 fail()
-            if (row["w"], row["h"]) == (1, 1) and widget_types[rid] not in {"W02", "W06", "W08", "W09"} or (row["w"], row["h"]) == (2, 2) and widget_types[rid] == "W09":
+            if (row["w"], row["h"]) == (1, 1) and widget_types[rid] not in {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09"} or (row["w"], row["h"]) == (2, 2) and widget_types[rid] == "W09":
                 fail()
     return value
 

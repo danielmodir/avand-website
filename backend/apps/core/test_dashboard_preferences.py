@@ -42,7 +42,7 @@ class DashboardValidationTests(SimpleTestCase):
             lambda d: d["layouts"]["shared"][0].update(id="unknown"),
             lambda d: d["layouts"]["shared"][0].update(x=True),
             lambda d: d["layouts"]["shared"][0].update(y=1001),
-            lambda d: d["layouts"]["shared"][0].update(w=1),
+            lambda d: (d["widgets"][0].update(type="W10"), d["layouts"]["shared"][0].update(w=1)),
             lambda d: d["layouts"].update(mobile=[{"id": "tasks", "x": 1, "y": 0, "w": 2, "h": 1}]),
         ):
             value = dashboard()
@@ -53,7 +53,7 @@ class DashboardValidationTests(SimpleTestCase):
                 self.assertFalse(self.valid(value))
 
     def test_every_registry_size_matches_server_rules(self):
-        small = {"W02", "W06", "W08", "W09"}
+        small = {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09"}
         for n in range(1, 12):
             for w, h in ((1, 1), (2, 1), (2, 2)):
                 value = dashboard()

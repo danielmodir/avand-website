@@ -19,6 +19,7 @@ function openLayers(){
     const chain = [];
     for(let sub = state.menuSubView || 'profile'; sub; sub = MENU_PARENT[sub]) chain.unshift('menu:' + sub);
     layers.push(...chain);
+    if(state.menuSubView==='friends'&&typeof friendSelectionState==='function'&&friendSelectionState().size)layers.push('friend-selection');
   }
   if(state.deskFull) layers.push('deskfull');
   if(state.calFull) layers.push('calfull');
@@ -26,7 +27,7 @@ function openLayers(){
   if(state.daySheetOpen) layers.push('daysheet');
   if(state.navExpanded) layers.push('fab');
   if(document.getElementById('period-quiz-sheet')?.classList.contains('show')) layers.push('quiz');
-  if(typeof groupViewId!=='undefined' && groupViewId) layers.push('group-view');
+  if(typeof groupViewId!=='undefined' && groupViewId){layers.push('group-view');if(typeof groupSplitDraft!=='undefined'&&groupSplitDraft)layers.push('group-split-form');}
   if(state.popupOpen){
     layers.push('popup');
     if(state.popupSubView) layers.push('popup-sub');
@@ -41,6 +42,9 @@ function openLayers(){
 }
 
 function closeLayer(layer){
+  if(layer==='friend-selection'){friendSelection.clear();syncFriendsSelectionUI();return;}
+  if(layer==='group-split-form'){if(groupSplitDraft?.busy)return;groupSplitDraft=null;renderGroupView();return;}
+
   if(layer==='group-view') return closeGroupView();
   if(layer==='group-dialog') return closeGroupDialog();
   if(layer === 'finance-entry-menu') return FinanceDesk.closeEntryMenu();
@@ -59,6 +63,7 @@ function closeLayer(layer){
   if(layer.startsWith('menu:')){
     // Unsaved profile edits: stay unless the person confirms (Back is re-armed by syncBackSteps).
     if(layer === 'menu:profile-edit' && !leaveProfileEditOk()) return;
+    if(layer==='menu:friend-add'&&typeof friendGroupDraft!=='undefined'&&friendGroupDraft.origin==='selection'){friendTab='people';friendSelection=new Set(friendGroupDraft.selected);}
     const parent = MENU_PARENT[layer.slice(5)];
     if(parent) state.menuSubView = parent;
     else { state.menuPanelOpen = false; state.menuSubView = null; }

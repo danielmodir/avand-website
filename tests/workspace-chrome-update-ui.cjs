@@ -10,7 +10,7 @@ const {chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/
  const header=page.locator('.workspace-header'),before=await header.evaluate(e=>e.getBoundingClientRect().top);
  await page.locator('[data-desk=occasionsDesktop]').evaluate(e=>{e.style.scrollBehavior='auto';e.scrollTop=300});
  assert.ok(Math.abs((await header.evaluate(e=>e.getBoundingClientRect().top))-before)<1);
- assert.equal(await page.locator('#page-home').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.equal(await page.locator('#page-home').evaluate(e=>getComputedStyle(e).backgroundColor),await page.locator('#page-menu').evaluate(e=>getComputedStyle(e).backgroundColor));
  assert.equal(await page.locator('.home-cal-topbar').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
  assert.notEqual(await page.locator('#home-cal-widget').evaluate(e=>getComputedStyle(e,'::before').clipPath),'none');
  const cards=await page.evaluate(()=>{const a=document.querySelector('[data-desk=occasionsDesktop] .occasion-card:not(.user-event-card)'),b=document.querySelector('[data-desk=occasionsDesktop] .user-event-card'),s=e=>{const c=getComputedStyle(e);return [c.backgroundColor,c.borderTopColor,c.borderRadius]};return {occasion:s(a),event:s(b),aFont:getComputedStyle(a.querySelector('.occasion-name')).fontSize,bFont:getComputedStyle(b.querySelector('.occasion-name')).fontSize}});

@@ -79,7 +79,6 @@ function groupTile(g){
 let groupViewId = null;
 let groupViewMembers = false;
 let groupViewOpener = null;
-let groupViewTab = 'planning';
 let groupSplitDraft = null;
 
 function openGroupView(id){
@@ -87,7 +86,7 @@ function openGroupView(id){
   groupViewOpener = document.activeElement;
   groupViewId = id;
   groupViewMembers = false;
-  groupViewTab = 'planning'; groupSplitDraft = null;
+  groupSplitDraft = null;
   document.getElementById('device').classList.add('group-thread-open');
   const el = groupOverlay('group-view-overlay', closeGroupView);
   placeGroupThread();
@@ -133,8 +132,7 @@ function renderGroupView(){
     if(!b) return;
     if(b.dataset.gv === 'close') closeGroupView();
     else if(b.dataset.gv === 'more') openGroupThreadMenu(b,g);
-    else if(b.dataset.gv === 'planning' || b.dataset.gv === 'splits') { groupViewTab = b.dataset.gv; groupSplitDraft = null; renderGroupView(); }
-    else if(b.dataset.gv === 'split-new') { groupSplitDraft = {clientId:uid(),title:'',amount:'',members:new Set(g.members.map(m => GroupSplits.memberId(m))),busy:false}; renderGroupView(); }
+    else if(b.dataset.gv === 'splits') { groupSplitDraft=groupSplitDraft?null:{clientId:uid(),title:'',amount:'',members:new Set(g.members.map(m=>GroupSplits.memberId(m))),busy:false};renderGroupView(); }
     else if(b.dataset.gv === 'split-cancel') { groupSplitDraft = null; renderGroupView(); }
     else if(b.dataset.gvKind) openGroupItem(b.dataset.gvKind,b,g.id);
   });
@@ -154,34 +152,29 @@ function groupThreadMarkup(g,d){
       <span class="group-thread-name" id="group-view-title">${escapeHtml(g.name)}</span>
       <button type="button" class="group-thread-more" data-gv="more" aria-label="${escapeAttr(t('groupManage'))}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </div>
-    <div class="group-thread-tabs" role="group" aria-label="${escapeAttr(t('groupView'))}">
-      <button type="button" class="btn btn-outline" data-gv="planning" aria-pressed="${groupViewTab === 'planning'}">${t('groupPlanningTab')}</button>
-      <button type="button" class="btn btn-outline" data-gv="splits" aria-pressed="${groupViewTab === 'splits'}">${t('groupSplits')}</button>
-    </div>
     <div class="group-dialog-body group-view-body">
       ${groupViewMembers ? `<section class="group-thread-members" aria-label="${escapeAttr(t('groupMembers'))}"><div class="section-title">${t('groupMembers')}</div><div class="group-member-list">${g.members.map(m => groupMemberChip(m)).join('')}</div></section>` : ''}
-      ${groupViewTab === 'splits' ? groupSplitsMarkup(g) : `<div class="group-view-day">${formatDateLabel(key)}</div>${body || `<div class="empty-hint">${t('groupNothingToday')}</div>`}`}
+      ${body?`<div class="group-view-day">${formatDateLabel(key)}</div>${body}`:''}${groupSplitsMarkup(g)}
     </div>
-    ${groupViewTab === 'splits' ? `<div class="group-view-actions"><button type="button" class="btn btn-primary" data-gv="split-new" ${groupSplitDraft ? 'disabled' : ''}>${t('groupSplitNew')}</button></div>` : groupCanAdd(g) ? `<div class="group-view-actions" aria-label="${escapeAttr(t('groupAddItem'))}">${['task','habit','event'].map(kind => `<button type="button" class="btn btn-primary" data-gv-kind="${kind}">${t(kind)}</button>`).join('')}</div>` : ''}
+    <div class="group-thread-dock">${groupSplitDraft?groupSplitFormMarkup(g):''}<div class="group-view-actions" aria-label="${escapeAttr(t('groupAddItem'))}">${groupCanAdd(g)?['task','habit','event'].map(kind=>`<button type="button" class="btn btn-primary" data-gv-kind="${kind}">${t(kind)}</button>`).join(''):''}<button type="button" class="btn btn-primary" data-gv="splits" aria-pressed="${!!groupSplitDraft}" ${groupSplitDraft?.busy?'disabled':''}>${t('friendDebt')}</button></div></div>
   </div>`;
 }
 
-function groupSplitsMarkup(g){
-  if(typeof GroupSplits === 'undefined') return '';
-  const rows = GroupSplits.list(g.id);
-  const money = value => `${dig(Number(value).toLocaleString('en-US'))} ${t('financeToman')}`;
-  let form = '';
-  if(groupSplitDraft){
-    const d = groupSplitDraft;
-    form = `<form class="group-split-form" id="group-split-form">
+function groupSplitFormMarkup(g){
+  const d=groupSplitDraft;
+  return `<form class="group-split-form" id="group-split-form">
       <label class="finance-field">${t('groupSplitTitle')}<input name="title" required maxlength="160" value="${escapeAttr(d.title)}"></label>
       <label class="finance-field">${t('financeAmount')}<input class="finance-money-input" name="amount" inputmode="numeric" required value="${escapeAttr(d.amount)}"></label>
-      <fieldset><legend>${t('groupSplitMembers')}</legend>${g.members.map(m => `<label class="group-split-pick"><input type="checkbox" name="member" value="${escapeAttr(GroupSplits.memberId(m))}" ${d.members.has(GroupSplits.memberId(m)) ? 'checked' : ''} ${m.me ? 'disabled' : ''}>${escapeHtml(m.name)}${m.me ? ` · ${t('groupSplitPayer')}` : ''}</label>`).join('')}</fieldset>
+      <fieldset><legend>${t('groupSplitMembers')}</legend>${g.members.map(m => `<label class="group-split-pick"><input type="checkbox" name="member" value="${escapeAttr(GroupSplits.memberId(m))}" ${d.members.has(GroupSplits.memberId(m)) ? 'checked' : ''} ${m.me ? 'disabled' : ''}>${escapeHtml(String(m.name||'').replace(/^@+/,''))}${m.me ? ` · ${t('groupSplitPayer')}` : ''}</label>`).join('')}</fieldset>
       <p class="profile-hint">${t('groupSplitHint')}</p>
       <div class="group-split-buttons"><button type="submit" class="btn btn-primary" ${d.busy ? 'disabled' : ''}>${t('groupSplitSend')}</button><button type="button" class="btn btn-outline" data-gv="split-cancel" ${d.busy ? 'disabled' : ''}>${t('groupCancel')}</button></div>
     </form>`;
-  }
-  return `<div class="group-splits">${form}${!rows.length && !form ? `<p class="empty-hint">${t('groupSplitsEmpty')}</p>` : ''}${rows.map(bill => {
+}
+function groupSplitsMarkup(g){
+  if(typeof GroupSplits === 'undefined') return '';
+  const rows=GroupSplits.list(g.id);
+  const money=value=>`${dig(Number(value).toLocaleString('en-US'))} ${t('financeToman')}`;
+  return `<div class="group-splits">${rows.map(bill => {
     const payer = bill.shares.find(s => s.recipientId === bill.senderId);
     return `<section class="group-split-capsule"><h3>${escapeHtml(bill.title)}</h3><div class="group-split-total"><span>${escapeHtml(payer?.name || bill.senderId)} · ${t('groupSplitPayer')}</span><strong>${money(bill.amount)}</strong></div>
       <div class="group-split-shares">${bill.shares.map(s => `<div class="group-split-share"><span>${escapeHtml(s.name)}<small>${t({payer:'groupSplitOwnShare',pending:'groupSplitPending',accepted:'groupSplitAccepted',rejected:'groupSplitRejected'}[s.status] || 'groupSplitPending')}</small></span><b>${money(s.amount)}</b>

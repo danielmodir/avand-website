@@ -30,6 +30,10 @@ coverage, validation and release status. Existing profile summaries are retained
 
 Normal Profile widgets have no extra frame/header; source capsules remain. Edit mode shows temporary titles, frames and side grips. Hold anywhere on a widget to lift it, drag to reorder, or resize at an edge to supported S/M/L sizes. The fixed Save capsule becomes a muted Delete target during movement. Edge autoscroll stops on release, cancellation, navigation or owner change. Removing a widget changes display preferences only and offers Undo. Space lifts/drops, arrows move, Shift+arrows resize, Delete removes and Escape cancels. Source content is inert only during editing, so ordinary scrolling remains available. W10 has eye actions; W11 has no in-app per-widget hide action, while discreet/app lock and native launcher privacy remain enforced.
 
+## Follow-up corrections (2026-12-14.5)
+
+Removal densely packs the remaining explicit device layouts in visible order; inherited empty overrides stay empty and Undo restores the prior document. The display widget flies into the bottom Delete target. Save/Delete uses the horizontal dimensions of the toolbar (also when the desktop toolbar is vertical). W01–W08 now support S/M/L; W09 S/M; W10–W11 M/L. The PHP and Django display validators accept the same size matrix. S renders list text and Habit summaries within a single column. No source records are removed or resized.
+
 ## Existing architecture and integration
 
 | Area | Existing source | Integration |

@@ -42,9 +42,12 @@ test('friend summary isolates stable peer IDs, approved remaining amounts and pr
   {client_id:'e',friend_id:'peer-a',kind:'debt',remaining_toman:0},
  ];
  const result=desk.friendSnapshot(context.state.connections[0]);
- assert.equal(result.receivable,200);assert.equal(result.debt,50);assert.equal(result.rows.length,2);
+ assert.equal(result.receivable,200);assert.equal(result.debt,50);assert.equal(result.net,150);assert.equal(result.rows.length,2);
+ wallet.debts[0].remaining_toman=20;assert.equal(desk.friendSnapshot(context.state.connections[0]).net,-30);
+ wallet.debts[0].remaining_toman=50;assert.equal(desk.friendSnapshot(context.state.connections[0]).net,0);
+ wallet.debts[0].remaining_toman=200;
  desk.toggleAmounts();const hidden=desk.friendSnapshot(context.state.connections[0]);
- assert.equal(hidden.masked,true);assert.equal(hidden.rows.length,0);assert.equal('debt' in hidden,false);
+ assert.equal(hidden.masked,true);assert.equal(hidden.rows.length,0);assert.equal('debt' in hidden,false);assert.equal('net' in hidden,false);
  context.state.profile.userId='different';assert.equal(desk.friendSnapshot(context.state.connections[0]).status,'restricted');
 });
 

@@ -865,7 +865,7 @@ const FinanceDesk = (function () {
     const rows=visibleDeskDebts().filter(row=>ids.has(String(row.friend_id))&&Number(row.remaining_toman)>0);
     const totals={debt:0,receivable:0};rows.forEach(row=>totals[row.kind]+=Number(row.remaining_toman));
     if(amountsHidden)return {status:'ready',masked:true,rows:[]};
-    return {status:rows.length?'ready':'empty',masked:false,...totals,rows:rows.map(row=>({kind:row.kind,subject:row.subject||'',remaining:Number(row.remaining_toman)}))};
+    return {status:rows.length?'ready':'empty',masked:false,...totals,net:totals.receivable-totals.debt,rows:rows.map(row=>({kind:row.kind,subject:row.subject||'',remaining:Number(row.remaining_toman)}))};
   }
   function renderDebtCapsules(){
     const rows=visibleDeskDebts();

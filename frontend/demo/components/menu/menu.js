@@ -429,17 +429,19 @@ let friendThread = null;
 let friendSelection = new Set(), friendSelectionOwner = null, friendSelectionSuppress = null;
 function friendSelectionState(){
   const current=String(state.profile.userId||'');
-  if(friendSelectionOwner!==current){friendSelectionOwner=current;friendSelection.clear();friendGroupDraft={name:'',selected:new Set(),busy:false,error:''};}
+  if(friendSelectionOwner!==current){friendSelectionOwner=current;friendSelection.clear();friendSelectionSuppress=null;friendGroupDraft={name:'',selected:new Set(),busy:false,error:''};}
   const valid=new Set(state.connections.filter(c=>c.status==='accepted').map(c=>String(c.id)));
   for(const id of friendSelection)if(!valid.has(id))friendSelection.delete(id);
   return friendSelection;
 }
 function syncFriendsSelectionUI(){
   const selected=friendSelectionState(),view=document.querySelector('.friends-view');if(!view)return;
-  view.classList.toggle('is-selecting',selected.size>0);
+  view.classList.toggle('is-selecting',selected.size>0);if(!selected.size)friendSelectionSuppress=null;
   view.querySelectorAll('[data-friend-peer]').forEach(row=>row.setAttribute('aria-pressed',String(selected.has(row.dataset.friendPeer))));
-  const count=view.querySelector('.friends-selection-count');if(count)count.textContent=dig(selected.size);
-  const fab=view.querySelector('.friends-fab');if(fab)fab.setAttribute('aria-label',t(selected.size?'friendCreateGroup':'connect'));
+  const count=view.querySelector('.friends-selection-count');if(count)count.textContent=t('friendsSelectedCount').replace('{n}',dig(selected.size));
+  const nav=view.querySelector('.friends-nav');if(nav){nav.inert=selected.size>0;nav.setAttribute('aria-hidden',String(selected.size>0));}
+  if(typeof queueBackSync==='function')queueBackSync();
+  const fab=view.querySelector('.friends-fab');if(fab)fab.setAttribute('aria-label',t(selected.size||friendTab==='groups'?'friendCreateGroup':'connect'));
 }
 function toggleFriendSelection(id){
   const selected=friendSelectionState();
@@ -450,16 +452,22 @@ function toggleFriendSelection(id){
 function wireFriendSelection(panel){
   if(panel._friendSelectionWired)return;panel._friendSelectionWired=true;
   let hold=null;
-  const cancel=()=>{if(hold)clearTimeout(hold.timer);hold=null;};
+  const cancel=()=>{if(hold){clearTimeout(hold.timer);if(hold.activated)friendSelectionSuppress={id:hold.id,until:Date.now()+600};}hold=null;};
   panel.addEventListener('pointerdown',e=>{
     cancel();const row=e.target.closest('.friends-list [data-friend-peer]');
     if(!row||state.menuSubView!=='friends'||friendTab!=='people'||e.button!==0)return;
-    hold={id:row.dataset.friendPeer,pointer:e.pointerId,x:e.clientX,y:e.clientY};
-    hold.timer=setTimeout(()=>{if(!hold||!row.isConnected||state.menuSubView!=='friends')return;const id=hold.id;toggleFriendSelection(id);friendSelectionSuppress={id,until:Date.now()+700};cancel();},450);
+    friendSelectionSuppress=null;
+    const pending={id:row.dataset.friendPeer,pointer:e.pointerId,x:e.clientX,y:e.clientY,owner:String(state.profile.userId||''),activated:false};hold=pending;
+    pending.timer=setTimeout(()=>{
+      if(hold!==pending||!row.isConnected||!state.menuPanelOpen||state.menuSubView!=='friends'||friendTab!=='people'||pending.owner!==String(state.profile.userId||'')){cancel();return;}
+      pending.activated=true;toggleFriendSelection(pending.id);friendSelectionSuppress={id:pending.id,until:Infinity};
+    },450);
   });
-  panel.addEventListener('pointermove',e=>{if(hold&&hold.pointer===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>10){friendSelectionSuppress={id:hold.id,until:Date.now()+700};cancel();}});
+  panel.addEventListener('pointermove',e=>{if(hold&&hold.pointer===e.pointerId&&!hold.activated&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>10){friendSelectionSuppress={id:hold.id,until:Date.now()+600};cancel();}});
   panel.addEventListener('pointerup',cancel);panel.addEventListener('pointercancel',cancel);
-  panel.addEventListener('contextmenu',e=>{const row=e.target.closest('.friends-list [data-friend-peer]');if(!row||state.menuSubView!=='friends')return;e.preventDefault();cancel();if(friendSelectionSuppress?.id===row.dataset.friendPeer&&Date.now()<friendSelectionSuppress.until)return;toggleFriendSelection(row.dataset.friendPeer);friendSelectionSuppress={id:row.dataset.friendPeer,until:Date.now()+700};});
+  panel.addEventListener('scroll',()=>{if(hold&&!hold.activated)cancel();},true);
+  window.addEventListener('blur',cancel);
+  panel.addEventListener('contextmenu',e=>{const row=e.target.closest('.friends-list [data-friend-peer]');if(!row||state.menuSubView!=='friends'||friendTab!=='people')return;e.preventDefault();const already=friendSelectionSuppress?.id===row.dataset.friendPeer&&Date.now()<friendSelectionSuppress.until;if(already){if(!hold?.activated)cancel();return;}cancel();toggleFriendSelection(row.dataset.friendPeer);friendSelectionSuppress={id:row.dataset.friendPeer,until:Date.now()+600};});
   panel.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.menuSubView==='friends'&&friendSelectionState().size){e.preventDefault();e.stopPropagation();friendSelection.clear();syncFriendsSelectionUI();}});
 }
 
@@ -468,8 +476,8 @@ const FRIEND_KIND_LABEL = { message:'friendMessage', task:'task', habit:'habit',
 function renderFriendsPage(){
   const groups=friendTab==='groups';
   const tabs=['people','groups'].map(key=>`<button type="button" data-friend-tab="${key}" aria-pressed="${friendTab===key}">${t(key==='people'?'friendPeople':'friendGroups')}</button>`).join('');
-  return `${subHeader(t('connections'))}<div class="friends-view ${friendSelectionState().size?'is-selecting':''}" data-groups="${groups}"><div class="friends-selection-toolbar"><span class="friends-selection-count" role="status">${dig(friendSelectionState().size)}</span><button type="button" class="friends-selection-clear" aria-label="${t('cancelSelection')}">${ICONS.close}</button></div><div class="friends-nav">${tabs}</div><div class="friends-window"><div class="friends-track"><section ${groups?'inert':''}><div class="friends-list">${friendListHtml(false)}</div></section><section ${groups?'':'inert'}>${renderGroupsPane(state.homeDate||today)}</section></div></div>
-    <button type="button" class="friends-fab" data-friends-compose aria-label="${t(friendSelection.size?'friendCreateGroup':'connect')}"><span class="friends-fab-people">${ICONS.peopleIcon}</span><span class="friends-fab-label">${t('friendCreateGroup')}</span><span class="friends-fab-plus" aria-hidden="true">${ICONS.plus||GROUP_PLUS}</span></button></div>`;
+  return `${subHeader(t('connections'))}<div class="friends-view ${friendSelectionState().size?'is-selecting':''}" data-groups="${groups}"><div class="friends-selection-toolbar"><span class="friends-selection-count" role="status">${t('friendsSelectedCount').replace('{n}',dig(friendSelectionState().size))}</span><button type="button" class="friends-selection-clear" aria-label="${t('cancelSelection')}">${ICONS.close}</button></div><div class="friends-nav" ${friendSelection.size?'inert aria-hidden="true"':''}>${tabs}</div><div class="friends-window"><div class="friends-track"><section ${groups?'inert':''}><div class="friends-list">${friendListHtml(false)}</div></section><section ${groups?'':'inert'}>${renderGroupsPane(state.homeDate||today)}</section></div></div>
+    <button type="button" class="friends-fab" data-friends-compose aria-label="${t(friendSelection.size||groups?'friendCreateGroup':'connect')}"><span class="friends-fab-people">${ICONS.peopleIcon}</span><span class="friends-fab-label">${t('friendCreateGroup')}</span><span class="friends-fab-plus" aria-hidden="true">${ICONS.plus||GROUP_PLUS}</span></button></div>`;
 }
 
 function friendHistory(peer,kinds){
@@ -492,8 +500,9 @@ function friendHistory(peer,kinds){
 
 function friendFinanceCapsules(peer){
   const snapshot=FinanceDesk.friendSnapshot(peer),masked=snapshot.masked||snapshot.status==='restricted';
+  const net=Number(snapshot.net||0),label=masked?'friendBalance':net>0?'friendNetCreditor':net<0?'friendNetDebtor':'friendNetSettled';
   const money=value=>masked?'••••':dig(Number(value||0).toLocaleString('en-US'))+' '+t('financeToman');
-  return `<div class="finance-debt-capsules friend-finance-capsules">${['receivable','debt'].map(kind=>`<details class="finance-debt-capsule"><summary><span class="finance-debt-label">${t('financeEntry'+kind)}</span><strong dir="auto">${escapeHtml(money(snapshot[kind]))}</strong>${ICONS.chevronDown.replace('<svg ','<svg class="finance-debt-chevron" ')}</summary><div class="finance-debt-people">${!masked?(snapshot.rows||[]).filter(row=>row.kind===kind).map(row=>`<div class="friend-balance-row"><span>${escapeHtml(row.subject||t('friendDebt'))}</span><b dir="auto">${escapeHtml(money(row.remaining))}</b></div>`).join(''):''}</div></details>`).join('')}</div>`;
+  return `<div class="friend-finance-capsules"><details class="finance-debt-capsule friend-net-balance"><summary><span class="finance-debt-label">${t(label)}</span><strong dir="auto">${escapeHtml(money(Math.abs(net)))}</strong>${ICONS.chevronDown.replace('<svg ','<svg class="finance-debt-chevron" ')}</summary><div class="finance-debt-people">${!masked?(snapshot.rows||[]).map(row=>`<div class="friend-balance-row"><span>${escapeHtml(row.subject||t('friendDebt'))}<small>${t(row.kind==='receivable'?'friendNetCreditor':'friendNetDebtor')}</small></span><b dir="auto">${escapeHtml(money(row.remaining))}</b></div>`).join(''):''}</div></details></div>`;
 }
 
 function renderFriendThread(){
@@ -598,8 +607,8 @@ function wireFriendsUI(){
     if(e.target.closest('.friends-selection-clear')){friendSelection.clear();syncFriendsSelectionUI();return;}
     if(e.target.closest('[data-friends-compose]')){
       const selected=new Set(friendSelectionState());
-      friendAddTab=selected.size?'groups':'people';
-      if(selected.size)friendGroupDraft={name:'',selected,busy:false,error:''};
+      friendAddTab=selected.size||friendTab==='groups'?'groups':'people';
+      friendGroupDraft={name:'',selected,busy:false,error:'',origin:selected.size?'selection':friendTab};
       friendSelection.clear();state.menuSubView='friend-add';render();return;
     }
     const btn = e.target.closest('[data-friend-peer]');
@@ -664,7 +673,7 @@ function renderAddFriendPage(){
   if(friendAddTab === 'groups'){
     const friends = state.connections.filter(c => c.status === 'accepted');
     const draft = friendGroupDraft;
-    return `${subHeader(t('connect'))}${tabs}<form id="friend-group-create" class="friend-group-create">
+    return `${subHeader(t('friendCreateGroup'))}${tabs}<form id="friend-group-create" class="friend-group-create">
       <label class="field-label" for="friend-group-name">${t('groupName')}</label>
       <input class="dt-num" id="friend-group-name" value="${escapeAttr(draft.name)}" maxlength="80" autocomplete="off">
       <div class="friend-group-people">${friends.map(peer => {

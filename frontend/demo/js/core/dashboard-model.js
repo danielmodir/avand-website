@@ -5,13 +5,13 @@ const DashboardModel = (() => {
   const devices = { shared:6, mobile:2, tablet:4, desktop:6 };
   const dimensions = { S:[1,1], M:[2,1], L:[2,2] };
   const specs = [
-    ['W01','occasions','occasionsDesktop','ML'],
+    ['W01','occasions','occasionsDesktop','SML'],
     ['W02','occasions','occasionsDesktop','SML'],
-    ['W03','occasions','occasionsDesktop','ML'],
-    ['W04','occasions','occasionsDesktop','ML'],
-    ['W05','tasks','planning','ML'],
+    ['W03','occasions','occasionsDesktop','SML'],
+    ['W04','occasions','occasionsDesktop','SML'],
+    ['W05','tasks','planning','SML'],
     ['W06','tasks','planning','SML'],
-    ['W07','habits','habitsDesktop','ML'],
+    ['W07','habits','habitsDesktop','SML'],
     ['W08','habits','habitsDesktop','SML'],
     ['W09','finance','financeDesktop','SM'],
     ['W10','finance','financeDesktop','ML'],
@@ -102,8 +102,22 @@ const DashboardModel = (() => {
   }
   function remove(input,id) {
     const doc=normalize(input);
+    if(!doc.widgets.some(widget=>widget.id===id))return doc;
+    const previous={};
+    Object.keys(devices).forEach(device=>{if(doc.layouts[device].length)previous[device]=pack(doc,device,devices[device]).filter(row=>row.id!==id).sort((a,b)=>a.y-b.y||a.x-b.x);});
     doc.widgets=doc.widgets.filter(widget=>widget.id!==id);
-    Object.keys(devices).forEach(device=>{doc.layouts[device]=doc.layouts[device].filter(row=>row.id!==id);});
+    Object.keys(devices).forEach(device=>{
+      if(!previous[device])return;
+      const placed=[];
+      previous[device].forEach(row=>{
+        let found=false;
+        for(let y=0;y<=1000&&!found;y++)for(let x=0;x<=devices[device]-row.w;x++){
+          const candidate={id:row.id,x,y,w:row.w,h:row.h};
+          if(!placed.some(other=>overlaps(candidate,other))){placed.push(candidate);found=true;break;}
+        }
+      });
+      doc.layouts[device]=placed;
+    });
     doc.updatedAt=now(); return doc;
   }
   function place(input,id,device,x,y,size,columns) {

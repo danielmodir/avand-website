@@ -187,7 +187,7 @@ function renderDesktops(d, data){
   `;
 }
 function workspaceCaption(key){
-  return `<span>${t(key)}</span><button type="button" class="workspace-share" data-action="share-card" data-kind="${key==='occasionsDesktop'?'day':'desk'}" data-id="${escapeAttr(key)}" aria-label="${t('cardShare')}">${ICONS.shareIcon}</button>`;
+  return `<span>${t(key)}</span><button type="button" class="workspace-share" data-action="share-card" data-kind="${key==='occasionsDesktop'?'day':'desk'}" data-id="${escapeAttr(key)}" aria-label="${t('cardShare')}">${ICONS.shareOutlineIcon||ICONS.shareIcon}</button>`;
 }
 
 /* Updates the box title + prev/next arrow disabled state to match pane

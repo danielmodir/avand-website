@@ -54,3 +54,16 @@ turn one-off geometry feedback into a universal numeric rule for unrelated UI.
 Use a transparent compact calendar label with an outline gap instead of an
 opaque strip over day circles. Keep workspace dots/title above the scrolling
 pane. Habit goal fields may have a short muted explanation when requested.
+
+Friends use a single net balance capsule (confirmed remaining receivables minus
+debts), with creditor/debtor/settled labels and a neutral masked label. Group
+splits belong beside the other bottom creation actions, with their composer
+above the dock. A long selection hold must stay selected on finger release,
+and selection must not move the row under the finger.
+
+Selection replaces the People/Groups tab row without shifting peer rows. Keep
+workspace and calendar surroundings on the prior surface-solid canvas, with
+only the calendar capsule sticky during whole-page overflow. Navigation dots
+are small and close together. Desk edit/share use thin outline icons with no
+hover fill. Compact the widget layout after deletion, animate into the Delete
+target, and keep the Save dock comparable to the toolbar size.

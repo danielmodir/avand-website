@@ -1219,3 +1219,6 @@ Object.assign(STRINGS.fa,{habitWeeklyGoalHelp:'تعداد روزهایی که م
 
 Object.assign(STRINGS.en,{habitOverviewCompleted:'Completed',habitOverviewRemaining:'Remaining'});
 Object.assign(STRINGS.fa,{habitOverviewCompleted:'انجام‌شده',habitOverviewRemaining:'باقی‌مانده'});
+
+Object.assign(STRINGS.en,{friendsSelectedCount:'{n} selected',friendBalance:'Shared balance',friendNetCreditor:'You are owed',friendNetDebtor:'You owe',friendNetSettled:'Settled'});
+Object.assign(STRINGS.fa,{friendsSelectedCount:'{n} نفر انتخاب شده',friendBalance:'حساب مشترک',friendNetCreditor:'طلبکار',friendNetDebtor:'بدهکار',friendNetSettled:'تسویه'});

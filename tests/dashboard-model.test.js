@@ -119,3 +119,15 @@ test('adversarial overlapping layouts, repeated moves and resizes remain bounded
     valid(model.layout(doc,device,cols),cols);
   }
 });
+
+test('removing a widget fills gaps in existing layouts and keeps inherited overrides empty',()=>{
+ let doc=model.defaults(['W01','W05','W07']);
+ doc=model.place(doc,'W01','mobile',0,0,'M',2);doc=model.place(doc,'W05','mobile',0,1,'M',2);doc=model.place(doc,'W07','mobile',0,2,'M',2);
+ const before=JSON.stringify(doc),removed=model.remove(doc,'W05');
+ assert.equal(model.layout(removed,'mobile',2).find(row=>row.id==='W07').y,1);
+ assert.equal(removed.layouts.tablet.length,0);assert.equal(JSON.stringify(doc),before);valid(model.layout(removed,'mobile',2),2);
+});
+test('list widgets can shrink to one column while complex finance/cycle pairs stay wide',()=>{
+ for(const id of ['W01','W03','W04','W05','W07']){const doc=model.resize(model.defaults([id]),id,'mobile','S',2);assert.equal(model.layout(doc,'mobile',2)[0].w,1);}
+ for(const id of ['W10','W11']){const doc=model.resize(model.defaults([id]),id,'mobile','S',2);assert.equal(model.layout(doc,'mobile',2)[0].w,2);}
+});
