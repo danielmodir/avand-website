@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Student/group-expense scenario audit: `tests/student-life-scenarios.cjs`, Django `GroupTests.test_student_homework_each_and_project_shared_scenarios`, and `docs/qa/student-life-scenarios-2026-12-14.fa.md` plus the JSON evidence. Test-only; no runtime/UI/API or asset-version change.
+
 - Group split bills: `demo/js/core/group-splits.js`, group thread UI, PHP `lib/group-splits.php` schema40 and Django `social/group_splits.py` migration0009. Confirmed shares reuse the durable bilateral debt ledger; proposals never move account balances. Owner-confirmed UI preferences: `skills/toojibee-ui/SKILL.md` (also installed locally for discovery).
 
 - Alarm delivery: `demo/js/core/alarm.js` and `demo/css/alarm.css` own the foreground web screen; `android/.../AlarmDelivery.kt` owns phone tone/full-screen/snooze with `Reminders.kt` scheduling. Planning0015 stores the delivery mode.
@@ -123,6 +125,8 @@ Update these with every change.
 - Android source: 1.7.2 (versionCode 13; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-14 — Audit the owner’s six student/group-expense scenarios against assets2026-12-14.6. Isolated browser test records 10M income, persisted personal/class reminders, selected dinner participants, real group-recipient approval clicks, opposed debts and three different payers. Separate authenticated two-user Django test verifies each-person homework and shared project marks/reminder payloads. Found gaps: offline each/shared selector hidden, forced payer participation/minimum two equal consumers prevents single-consumer soda/dessert, group bills require a separate wallet expense, pairwise net lacks one-step reconciliation and the group has no simplified settlement plan. Reference cases verify a 210K pairwise net and an exactly two-payment multi-payer plan. Browser errors/external requests: none. Phone delivery and deployed cross-device sync not tested. Full Persian report and machine evidence: `docs/qa/student-life-scenarios-2026-12-14.fa.md`. No product changes or deployment in this audit; current versions stay unchanged.
 
 - 2026-12-14 — Direct horizontal widget resizing, assets2026-12-14.6: recheck the requested restored canvas, light/close dots, capsule-only sticky behavior, thin hover-free edit/share, compact Save dock, removal animation and gap compaction from14.5. Fix the remaining edge gesture: horizontal shrinking goes directly from L to single-column S rather than first changing only height to M; horizontal expansion does not turn M into taller L. Vertical dragging changes height within supported sizes. Lock the gesture axis after initial travel to prevent diagonal jitter. Tests use a real 72px touch shrink from tall to half-width and repeated horizontal growth that preserves height; the launcher suite and 12 visual correction cases pass in fa/en, light/dark and mobile/desktop. No page errors or external runtime requests. No preferences/API/schema change.
 

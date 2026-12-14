@@ -60,6 +60,31 @@ class GroupTests(ApiTestCase):
         self.sara.delete(url)
         self.assertEqual(self.ali.get("/api/v1/groups").json()["items"], [])
 
+    def test_student_homework_each_and_project_shared_scenarios(self):
+        gid, _ = self.create()
+        homework_id = "0193e7a0-aaaa-7bbb-8ccc-000000009001"
+        project_id = "0193e7a0-aaaa-7bbb-8ccc-000000009002"
+        root = f"/api/v1/groups/{gid}/items/"
+        reminder = {"type": "time", "time": "09:00", "delivery": "notification"}
+        for item_id, mode, title in ((homework_id, "each", "Individual class homework"),
+                                     (project_id, "shared", "One submission for the group")):
+            saved = self.sara.put(root + item_id, {"kind": "task", "done_mode": mode,
+                "data": {"title": title, "date": "2026-12-15", "notification": reminder}}, format="json")
+            self.assertEqual(saved.status_code, 200, saved.content)
+            changed = self.ali.put(root + item_id + "/marks", {"key": "once", "status": "done"}, format="json")
+            self.assertEqual(changed.status_code, 200, changed.content)
+            for client in (self.sara, self.ali):
+                item = next(row for row in client.get("/api/v1/groups").json()["items"] if row["id"] == item_id)
+                self.assertEqual(item["done_mode"], mode)
+                self.assertEqual(item["data"]["notification"], reminder)
+                completed = any(mark["status"] == "done" and (mode == "shared" or mark["me"])
+                                for mark in item["marks"] if mark["key"] == "once")
+                self.assertEqual(completed, mode == "shared" or client is self.ali)
+        # A classmate's completion never completes the owner's individual homework.
+        owner_items = self.sara.get("/api/v1/groups").json()["items"]
+        homework = next(row for row in owner_items if row["id"] == homework_id)
+        self.assertFalse(any(mark["me"] and mark["status"] == "done" for mark in homework["marks"]))
+
     def test_admins_add_items_members_only_tick(self):
         gid, body = self.create()
         url = f"/api/v1/groups/{gid}/items/0193e7a0-aaaa-7bbb-8ccc-000000000003"
