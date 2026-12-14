@@ -80,7 +80,9 @@ def send_pending(limit=100):
             item.save(update_fields=["status", "attempts"])
         try:
             subject, body = render(item)
-            send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [item.to_email])
+            delivered=send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [item.to_email])
+            if delivered != 1:
+                raise RuntimeError("Email backend did not accept the message")
         except Exception as exc:  # noqa: BLE001 - any delivery error is retried
             item.last_error = str(exc)[:500]
             if item.attempts >= MAX_ATTEMPTS:

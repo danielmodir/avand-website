@@ -664,8 +664,10 @@ function wireMainFormInteractivity(){
     if(oversized) showToast(t('fileTooLarge'));
     let remaining = files.length;
     if(remaining === 0) return;
-    files.forEach(file => imageToWebp(file, 1280, url => {
-      if(url) formPhotos.push(url);
+    const photoDraft=formDraft,photoOwner=String(state.profile.userId||'');
+    files.forEach(file => imageToWebp(file, 1280, (url,error) => {
+      if(formDraft!==photoDraft||String(state.profile.userId||'')!==photoOwner||!state.popupOpen)return;
+      if(url) formPhotos.push(url);else showToast(t(error||'photoReadFailed'));
       remaining--; if(remaining===0) renderPopupBody();
     }));
   });

@@ -831,9 +831,10 @@
   // The Django API schedules deletion (30 days, signing in cancels it)
   // and signs every device out; the password is checked on the PHP API.
   async function deleteAccount() {
-    await request('POST', '/auth/account/deletion');
+    const result=await request('POST', '/auth/account/deletion');
     clearSession();
     resetCaches();
+    return result;
   }
 
   function usernameAvailable(name) {

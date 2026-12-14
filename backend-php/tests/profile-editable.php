@@ -23,7 +23,12 @@ function tj_db() {
         }
     };
 }
-require __DIR__ . '/../lib/auth.php';
+const TJ_MIN_AGE=9;
+$source=file_get_contents(__DIR__.'/../lib/auth.php');
+foreach(['tj_update_me','tj_public_user','tj_valid_email','tj_valid_username','tj_valid_birth_date'] as $name){
+    if(!preg_match('/function '.preg_quote($name,'/').'\(.*?\n\}/s',$source,$match))throw new RuntimeException('Handler missing');
+    eval($match[0]);
+}
 $body = ['birth_date'=>'2001-01-01','first_name'=>'Updated','gender'=>'male','email'=>'unverified@example.com','id'=>99];
 try { tj_update_me(); }
 catch (ProfileResult $result) {
@@ -42,4 +47,8 @@ foreach ([['gender'=>'female'],['birth_date'=>'invalid'],['birth_date'=>'2999-01
     }
     throw new RuntimeException('Invalid profile update accepted');
 }
+$name="O'Brien ژیلا 李 <b>x</b>";$body=['first_name'=>$name];$writes=[];
+try{tj_update_me();}catch(ProfileResult $result){if($result->row['first_name']!==$name)throw new RuntimeException('Unicode/apostrophe name changed');}
+if(!in_array($name,$writes[0][1],true))throw new RuntimeException('Name was not preserved as a bound value');
+foreach(['Student+Alias@ICLOUD.COM','relay.test@privaterelay.appleid.com','alias@private.icloud.com'] as $email){if(!tj_valid_email($email))throw new RuntimeException('Valid relay/plus email rejected');}
 echo "Editable profile: PASS\n";

@@ -118,7 +118,7 @@ def mysql_databases():
             "USER": env("DB_MIGRATOR_USER", "tj_migrator") if as_migrator else env(f"{prefix}_USER", f"tj_{module}"),
             "PASSWORD": env("DB_MIGRATOR_PASSWORD", required=True) if as_migrator else env(f"{prefix}_PASSWORD", required=True),
             "OPTIONS": dict(options),
-            "CONN_MAX_AGE": 60,
+            "CONN_MAX_AGE": max(0, int(env("DB_CONN_MAX_AGE", "60"))),
             "CONN_HEALTH_CHECKS": True,
             "TEST": {"CHARSET": "utf8mb4", "COLLATION": "utf8mb4_0900_ai_ci"},
         }

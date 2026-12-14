@@ -28,3 +28,36 @@ ones. Read the actual implementation map in `docs/CHANGES.md` first.
 Current transport implementation and endpoint coverage:
 `docs/API-INTERACTION-CONTRACT.md`. Extend that contract and meaningful tests
 when adding routes, rather than inventing a second transport helper.
+
+
+## Real-user failure scenarios (owner, 2026-12-14)
+
+Use these as regression scenarios when changing affected flows:
+
+- Duplicate submit plus lost acknowledgement: replay the same durable operation
+  ID and reconcile its recorded result; never generate a fresh payment ID just
+  because the network failed. Test both the local queue and backend ledger.
+- Email identity follows this app's existing case-insensitive policy. Preserve
+  plus-tags, dots and relay aliases; do not strip/merge them to guess identity.
+  Accept Apple aliases as addresses without claiming Sign in with Apple exists.
+- Preserve apostrophes, Unicode and punctuation in names. Escape at HTML output
+  and bind SQL parameters; do not alter people's names as a sanitization shortcut.
+- iPhone photos: decode/convert where the browser supports the input, otherwise
+  explain how to choose JPEG/PNG. Never save an undecodable HEIC or broken data
+  URL as a successful image. Ignore stale photo callbacks after navigation/account changes.
+- Password reset tests cover queued mail, actual local backend delivery, code
+  exchange, expiry/reuse, password change, old-session revocation and new login.
+  A provider returning zero deliveries is failure. Local tests do not establish
+  SMTP inbox delivery, spam placement or Apple's relay sender configuration.
+- Test date-only values and wall-clock reminders in multiple zones and across
+  DST changes. Date-only values stay dates; instants carry a zone/UTC offset.
+- Account/data deletion must stay discoverable. Show actual immediate versus
+  scheduled deletion behavior; do not claim data is already purged when merely
+  scheduled. Do not invent legal retention periods or remove another party's
+  records without an agreed policy.
+- Load tests are isolated and bounded. Record workload, concurrency, failures,
+  latency, cache and database/server profile. Preserve failing baselines. Ten
+  thousand total requests are not proof of ten thousand simultaneous users.
+  Production capacity requires the actual deployment and database resources.
+
+Evidence and open deployment checks: `docs/qa/real-user-scenarios-2026-12-14.fa.md`.

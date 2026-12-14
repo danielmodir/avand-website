@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Real-user failure scenarios: `tests/real-user-scenarios-ui.cjs`, `backend/apps/core/test_real_user_scenarios.py`, the Finance queue regression in `tests/finance-summary.test.js`, and `docs/qa/real-user-scenarios-2026-12-14.fa.md` plus timezone/load JSON evidence. Loopback-only load harness: `tests/real-user-load.cjs`, `tests/run-load-server.py`, isolated `config.settings.load_test` (never deploy). PHP Unicode/alias endpoint regression: `backend-php/tests/profile-editable.php`.
+
 - Request reliability: `demo/js/services/request-policy.js` coalesces in-flight requests for both API clients, serializes explicit empty-value semantics, and caches public calendar references only. UI submit/Profile guards and existing form locks complement durable group creation IDs (PHP schema41 / Django social0010) and existing financial/social IDs. Contract/coverage: `docs/API-INTERACTION-CONTRACT.md`; reusable owner requirements: `skills/toojibee-ui/references/interaction-and-data.md`.
 
 - Student/group-expense scenario audit: `tests/student-life-scenarios.cjs`, Django `GroupTests.test_student_homework_each_and_project_shared_scenarios`, and `docs/qa/student-life-scenarios-2026-12-14.fa.md` plus the JSON evidence. Test-only; no runtime/UI/API or asset-version change.
@@ -113,11 +115,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-14.8.
+- Workspace CSS: 2026-12-14.9.
 
-- Workspace and menu scripts: 2026-12-14.8.
+- Workspace and menu scripts: 2026-12-14.9.
 
-- Demo asset version: 2026-12-14.8 for demo assets and HTML partials.
+- Demo asset version: 2026-12-14.9 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v41
 - Django latest migrations: core 0012, planning 0015, social 0010,
@@ -127,6 +129,8 @@ Update these with every change.
 - Android source: 1.7.2 (versionCode 13; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-14 — Audit/apply ten real-user failure scenarios, assets2026-12-14.9. Fix image conversion retaining undecodable originals: browser-supported photos become standard images; unsupported HEIC/HEIF and corrupt files show localized errors, and stale photo callbacks cannot attach to another form/account. Preserve Unicode/apostrophes/plus and Apple email aliases under the existing case-insensitive identity policy, verified through API, PHP handler and actual browser HTML output. Fix Django email worker treating zero accepted messages as SENT; it now retries, retaining the one-time payload until successful local delivery. Test reset email/code/token/password/new login, reuse prevention and session revocation with local mail only. Preserve stable payment IDs through a simulated lost acknowledgement in the real Finance queue and backend ledger; duplicate clicks/retries debit once. Return/show Django's actual scheduled deletion date instead of claiming immediate purge; keep existing PHP immediate versus Django grace policy. Expose existing MySQL connection lifetime as DB_CONN_MAX_AGE without changing its 60s default. Run four-zone/DST browser checks and a bounded 10,000-GET/32-concurrent local workload: baseline 96 connection refusals, preserved; explicit test-server queue128 yields 10,000 HTTP200/zero errors, p95~120ms. This is not a 10,000-simultaneous-user or production-MySQL capacity claim. Add reusable scenario guidance to the existing installed/project skill, retain delivery/relay/retention/deployment limitations in the full QA report. No real payment/email to users, no main-host/API deployment, and no DB migration. Verification: 240 Node tests, 89 Django core/finance/notification tests, PHP profile/alias handler checks, actual four-zone browser scenarios and preserved baseline/tuned load reports.
 
 - 2026-12-14 — Apply the owner's interaction/data requirements, assets2026-12-14.8. Both API adapters share pending request coalescing by backend/owner/session; raw response streams and multipart retain separate handling. Popup submit locks immediately, Profile save guards logical owner operations and ignores out-of-account completion. Friend and username server search share 350ms debounce; composition and stale/out-of-account replies are suppressed. Public calendar API/file/description loads share in-flight work and a versioned 24h persistent cache with memory fallback; remove the extra unversioned preload found by reload testing. Private responses are never reference-cached. Shared JSON serialization preserves false/zero/text semantics and rejects non-finite numbers/undefined array entries; friend activity dates normalize to null on both API surfaces while legacy local documents remain compatible. Group creation retains a stable draft clientId; PHP41 and social0010 add original-payload hashes/owner-scoped uniqueness so retries return the same group and changed-payload reuse conflicts. Existing debt/split/financial idempotency is preserved. Save reusable guidance in the project skill reference and the API contract document. Verification: 239 Node tests (including both real API adapters through token refresh), source/bundled browser debounce/IME/stale-reply/duplicate-click/cache-reload checks, 35 Django group/debt/finance cases, and PHP SQLite group/debt replay tests plus lint. Main host/API deployment remains deferred; test frontend only.
 

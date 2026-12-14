@@ -133,3 +133,28 @@ Settings → Pages، گزینه‌ی Source روی **GitHub Actions** باشه.
 **بک‌اند جنگو:** روی هاست اشتراکی فقط وقتی شدنیه که پنل بخش «Setup Python App»
 (Passenger) و «MySQL Databases» داشته باشه؛ وگرنه یه سرور مجازی لازمه.
 تا اون موقع `demo/js/config.js` با `apiBase` خالی می‌مونه و اپ آفلاین کار می‌کنه.
+
+
+## Capacity and real-user regression checks (2026-12-14)
+
+See `docs/qa/real-user-scenarios-2026-12-14.fa.md`. The loopback load profile and
+`tests/run-load-server.py` are test tools, never deployment entrypoints. The
+10,000-request result used at most 32 concurrent GETs, SQLite and locmem; it does
+not certify 10,000 simultaneous users or private writes. Preserve the failing
+default-server baseline when comparing results. Django documents `runserver`
+as unsuitable for production: https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/.
+
+Budget connections across all module databases and web workers. Set
+`DB_CONN_MAX_AGE` based on that budget (default 60 retained; 0 closes at request
+end); this is connection lifetime, not a connection pool. A multi-worker Django
+setup needs the already supported shared `REDIS_URL` cache for consistent rate
+limits/cache behavior. Re-test on the actual WSGI/ASGI server and MySQL limits
+before promising capacity; loopback throughput is not a production SLO.
+
+Reset mail must be tested with the configured provider, worker/cron, inbox and
+SPF/DKIM. A zero delivery result is an error/retry in Django. PHP mail() failure
+currently logs rather than queuing durable retries; that production gap remains
+explicit in the report. Apple relay sender registration is a separate deployment
+check, not email validation. No real mail or provider settings were changed in
+this audit. Account retention must follow the approved policy; the current PHP
+immediate versus Django 30-day grace distinction remains unchanged.

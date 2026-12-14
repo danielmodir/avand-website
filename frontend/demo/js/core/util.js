@@ -165,29 +165,35 @@ function showLanguageLoading(newLang){
 
 /* A picked photo as a WebP data URL (every image is WebP, the owner's
    request 2026-10-25), at most `maxSide` px on its long side — lighter on
-   a slow network too. Calls back with the original if the browser can't
-   read it or can't write WebP. */
+   a slow network too. Fall back to an encoded PNG/JPEG if WebP is unavailable;
+   report a readable error instead of storing an undecodable original. */
 function imageToWebp(file, maxSide, done){
+  let finished=false;
+  const complete=(value,error)=>{if(!finished){finished=true;done(value,error)}};
+  const unsupported=()=>complete(null,/\.(heic|heif)$/i.test(file.name||'')||/image\/hei[cf]/i.test(file.type||'')?'photoHeicUnsupported':'photoReadFailed');
   const reader = new FileReader();
   reader.onload = () => {
-    const original = reader.result;
     const img = new Image();
     img.onload = () => {
       try{
+        if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>64000000){complete(null,'photoReadFailed');return;}
         const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(img.naturalWidth * k));
         c.height = Math.max(1, Math.round(img.naturalHeight * k));
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        const webp = c.toDataURL('image/webp', 0.82);
-        done(webp.startsWith('data:image/webp') ? webp : original);
-      }catch(e){ done(original); }
+        let encoded = c.toDataURL('image/webp', 0.82);
+        if(!/^data:image\/(webp|png|jpeg);/i.test(encoded))encoded=c.toDataURL('image/jpeg',.85);
+        if(!/^data:image\/(webp|png|jpeg);/i.test(encoded))throw Error('image encoding');
+        complete(encoded);
+      }catch(e){unsupported();}
     };
-    img.onerror = () => done(original);
-    img.src = original;
+    img.onerror = unsupported;
+    img.src = reader.result;
   };
-  reader.onerror = () => done(null);
-  reader.readAsDataURL(file);
+  reader.onerror = () => complete(null,'photoReadFailed');
+  reader.onabort = () => complete(null,'photoReadFailed');
+  try{reader.readAsDataURL(file)}catch(e){complete(null,'photoReadFailed')}
 }
 
 function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }

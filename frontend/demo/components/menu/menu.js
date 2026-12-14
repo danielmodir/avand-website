@@ -1217,12 +1217,12 @@ function wireMenuInteractivity(){
       showToast(t('passwordChangedToast'));
     }).catch(err => showToast(authErrorMessage(err)));
   });
-  document.getElementById('account-delete')?.addEventListener('click', () => {
+  document.getElementById('account-delete')?.addEventListener('click', e => {
     const pw = prompt(t('deleteAccountPrompt'));
     if(pw === null) return;
-    Cloud.deleteAccount(pw).then(() => {
+    RequestPolicy.action('delete-account:'+String(state.profile.userId||''),e.currentTarget,()=>Cloud.deleteAccount(pw)).then(result => {
       enterGuestMode(); state.menuPanelOpen = false; state.menuSubView = null; render();
-      showToast(t('accountDeleted'));
+      showToast(result?.purge_on?t('accountDeletionScheduled').replace('{date}',result.purge_on):t('accountDeleted'));
     }).catch(err => showToast(authErrorMessage(err)));
   });
   wireDateTools();
@@ -1247,8 +1247,10 @@ function wireMenuInteractivity(){
     if(!file) return;
     if(file.size > MAX_UPLOAD_BYTES){ showToast(t('fileTooLarge')); e.target.value = ''; return; }
     // On the edit page the new photo waits for "Save changes" like the rest.
-    imageToWebp(file, 512, url => {
-      if(!url) return;
+    const photoOwner=String(state.profile.userId||''),photoDraft=profileDraft,photoView=state.menuSubView;
+    imageToWebp(file, 512, (url,error) => {
+      if(String(state.profile.userId||'')!==photoOwner||photoDraft!==profileDraft||!state.menuPanelOpen||state.menuSubView!==photoView)return;
+      if(!url){e.target.value='';showToast(t(error||'photoReadFailed'));return;}
       if(profileDraft) profileDraft.photo = url;
       else { state.profile.photo = url; cloudSync(() => Cloud.saveProfile(state.profile)); }
       render();

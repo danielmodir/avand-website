@@ -187,3 +187,16 @@ test('debt payment cannot spend beyond the selected balance or enqueue a failed 
  await desk.settleDebt('loan','bank','21');assert.equal(saves.last,null);assert.equal(wallet.pending.length,0);
  await desk.settleDebt('loan','bank','20');assert.equal(saves.last.accounts[0].balance_toman,0);assert.equal(saves.last.debts[0].remaining_toman,1980);assert.equal(saves.last.pending.length,1);
 });
+
+test('lost payment acknowledgement keeps the same durable request ID and retries without another debit',async()=>{
+ const {desk,wallet,saves,context}=await fixture();wallet.accounts[0].id=1;wallet.accounts[1].id=2;
+ context.Cloud.isConfigured=()=>true;context.Cloud.hasSession=()=>true;
+ const ledger=new Map();let calls=0,serverBalance=1000,drop=true;
+ context.Cloud.financePostTransaction=async body=>{calls++;if(!ledger.has(body.request_id)){ledger.set(body.request_id,{...body});serverBalance-=body.amount_toman;}if(drop){drop=false;throw TypeError('lost signal after commit')}return{id:1}};
+ context.Cloud.financeState=async()=>({accounts:[{id:1,client_id:'bank',name:'Bank',kind:'bank',balance_toman:serverBalance}],categories:[],transactions:[]});
+ context.Cloud.financeBudgets=async()=>({budgets:[]});context.Cloud.financeSavings=async()=>({goals:[],movements:[]});context.Cloud.financeDebts=async()=>({debts:[]});context.Cloud.financeRecurrences=async()=>({schedules:[],history:[]});context.Cloud.financeInstallments=async()=>({plans:[],payments:[]});
+ await Promise.all([desk.post('expense',250,'bank',null,'Lunch'),desk.post('expense',250,'bank',null,'Lunch')]);
+ assert.equal(calls,1);assert.equal(serverBalance,750);assert.equal(wallet.pending.length,1);
+ const key=wallet.pending[0].body.request_id;assert.ok(key);assert.equal(saves.last.pending[0].body.request_id,key,'queued before the network response was lost');
+ await desk.sync();assert.equal(calls,2);assert.equal(ledger.size,1);assert.equal(serverBalance,750);assert.equal(wallet.pending.length,0);assert.equal(ledger.has(key),true);
+});
