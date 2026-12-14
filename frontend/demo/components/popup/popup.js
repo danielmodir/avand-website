@@ -609,8 +609,8 @@ function renderPopupBody(){
 function habitGoalFields(){
   const goal = formDraft.goal || {period:'daily',target:1};
   const limit = goal.period === 'weekly' ? 7 : 31;
-  return `${goal.period !== 'daily' ? `<div class="field"><label for="f-habit-goal-target">${t(goal.period === 'weekly' ? 'habitWeeklyGoalSessions' : 'habitGoalSessions')}</label>
-      <input id="f-habit-goal-target" type="number" inputmode="numeric" min="1" max="${limit}" step="1" value="${goal.target}"></div>` : ''}`;
+  return `${goal.period !== 'daily' ? `<div class="field"><label for="f-habit-goal-target">${t(goal.period === 'weekly' ? 'habitWeeklyGoalSessions' : 'habitGoalSessions')}</label><small class="habit-goal-help" id="habit-goal-help">${t(goal.period==='weekly'?'habitWeeklyGoalHelp':'habitMonthlyGoalHelp')}</small>
+      <input id="f-habit-goal-target" aria-describedby="habit-goal-help" type="number" inputmode="numeric" min="1" max="${limit}" step="1" value="${goal.target}"></div>` : ''}`;
 }
 
 /* The group drop-down (only with groups, never for a subtask) and, for a

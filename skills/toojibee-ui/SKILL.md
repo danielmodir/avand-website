@@ -16,6 +16,13 @@ these preferences. This skill does not authorize publishing or API changes.
 - Favor floating capsule frames using the current theme's soft surface, subtle
   border and XL/full radius. Avoid black outer bands, nested decorative boxes,
   and empty minimum heights. Match source widgets to their in-app counterparts.
+- Profile/My desk widgets have no extra wrapper frame or visible heading in normal
+  view; retain the source capsule only when it is the widget content itself. In
+  edit mode show a temporary frame/title and side grips. Whole-surface hold lifts
+  a widget, edge drag snaps its size, and a fixed Save capsule becomes a muted
+  Delete drop zone during movement. Scroll near viewport edges while dragging;
+  stop on release/cancel/navigation/account change. Preserve source records and
+  provide keyboard equivalents and Undo for removing a display widget.
 - Frame titles sit in a clean gap along the upper edge. Mask just the stroke
   under the title with the adjacent surfaces; a transparent label must not let
   the border cross the letters. Keep secondary labels muted.
@@ -43,3 +50,7 @@ these preferences. This skill does not authorize publishing or API changes.
 
 Record future confirmed design corrections here, scoped to this app. Do not
 turn one-off geometry feedback into a universal numeric rule for unrelated UI.
+
+Use a transparent compact calendar label with an outline gap instead of an
+opaque strip over day circles. Keep workspace dots/title above the scrolling
+pane. Habit goal fields may have a short muted explanation when requested.

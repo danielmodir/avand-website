@@ -4,8 +4,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/Top/.cache/cod
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true});
  const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage();
- const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!/^http:\/\/127\.0\.0\.1:8765\//.test(r.url())&&!/^(data:|blob:)/.test(r.url()))external.push(r.url());});
- await page.goto('http://127.0.0.1:8765/demo/');await page.waitForFunction(()=>typeof MainDashboard!=='undefined'&&!document.querySelector('#app-splash'));
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!/^http:\/\/127\.0\.0\.1:\d+\//.test(r.url())&&!/^(data:|blob:)/.test(r.url()))external.push(r.url());});
+ await page.goto(process.env.DASHBOARD_TEST_URL||'http://127.0.0.1:8765/demo/');await page.waitForFunction(()=>typeof MainDashboard!=='undefined'&&!document.querySelector('#app-splash'));
  await page.evaluate(()=>{endQuickStart();state.menuPanelOpen=false;state.menuPanelOpen=true;state.menuSubView='profile';render();});
  assert.equal(await page.evaluate(()=>deskKeys().includes('mainDashboardDesktop')),false);
  assert.equal(await page.locator('#page-home .main-dashboard').count(),0);
@@ -22,13 +22,11 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/Top/.cache/cod
  assert.equal(await page.locator('.dashboard-widget').count(),5);
  assert.equal(await page.locator('[data-dash="add"][data-type="W06"]').isDisabled(),true);
  await page.locator('[data-dash="close-library"]').click();
- await page.locator('[data-dash-scope]').selectOption('mobile');
- await page.locator('[data-dash-size][data-id="W06"]').selectOption('L');
- await page.locator('[data-dash="move"][data-id="W06"][data-dir="down"]').click();
+ const report=page.locator('[data-widget-id="W06"]');await report.focus();await report.press('Space');await report.press('Shift+ArrowUp');await report.press('ArrowDown');await report.press('Space');
  await page.locator('[data-dash="save"]').click();
  let saved=await page.evaluate(()=>state.settings.prefs.mainDashboard);
- assert.equal(saved.widgets.length,5);assert.ok(saved.layouts.mobile.length);assert.equal(saved.layouts.tablet.length,0);
- await page.locator('[data-dash="edit"]').click();await page.locator('[data-dash="remove"][data-id="W05"]').click();await page.locator('[data-dash="cancel"]').click();
+ assert.equal(saved.widgets.length,5);assert.ok(saved.layouts.desktop.length);assert.equal(saved.layouts.tablet.length,0);
+ await page.locator('[data-dash="edit"]').click();await page.locator('[data-widget-id="W05"]').focus();await page.locator('[data-widget-id="W05"]').press('Delete');await page.locator('[data-dash="cancel"]').click();
  assert.equal(await page.locator('.dashboard-widget').count(),5);
  await page.evaluate(()=>{state.settings.prefs.mainDesk='dashboard';localStorage.setItem('toojibee-prefs',JSON.stringify(state.settings.prefs));saveLocalData();});
  await page.reload();await page.waitForFunction(()=>typeof MainDashboard!=='undefined'&&!document.querySelector('#app-splash'));

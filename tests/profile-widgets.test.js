@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8');
 function fixture(){
- const storage={};const c=vm.createContext({console,Date,Map,Set,JSON,CSS:{escape:String},navigator:{onLine:true},
+ const storage={};const c=vm.createContext({console,Date,Map,Set,JSON,clearTimeout(){},CSS:{escape:String},navigator:{onLine:true},
   window:{innerWidth:1280,addEventListener(){}},document:{activeElement:null,addEventListener(){},getElementById(){return {clientWidth:420};},querySelector(){return null;},querySelectorAll(){return [];}},getComputedStyle(){return {paddingLeft:'24px',paddingRight:'24px'};},
   state:{guest:false,profile:{userId:'alice'},settings:{prefs:{}},groups:[],activeDesktopIndex:0,menuPanelOpen:false},
   localStorage:{getItem:key=>storage[key]||null,setItem(key,value){storage[key]=value;},removeItem(key){delete storage[key];}},REAL_LOGIN_DISABLED:true,

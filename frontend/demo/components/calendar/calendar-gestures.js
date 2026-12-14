@@ -557,6 +557,8 @@ function positionHomeCalGrid(){
   const clip = document.getElementById('home-cal-grid-clip');
   const grid = document.getElementById('home-cal-grid');
   if(!clip || !grid || !grid.children.length) return;
+  const widget=clip.closest('.home-cal-widget'),bar=widget?.querySelector('.home-cal-topbar');
+  if(widget&&bar)widget.style.setProperty('--cal-title-width',bar.offsetWidth+'px');
   const rowGap = parseFloat(getComputedStyle(grid).rowGap) || 0;
   const rowH = grid.children[0].getBoundingClientRect().height;
   if(!rowH) return;

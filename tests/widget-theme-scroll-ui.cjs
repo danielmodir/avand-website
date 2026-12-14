@@ -3,7 +3,7 @@ const {chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/
 (async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
  const page=await browser.newPage({viewport:{width:360,height:800},hasTouch:true}),errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:8742/'))external.push(r.url())});
- await page.goto('http://127.0.0.1:8742/demo/?examples=1');await page.waitForFunction(()=>localStorage.getItem('examples-ui-v3')==='1');
+ await page.goto('http://127.0.0.1:8742/demo/?examples=1');await page.waitForFunction(()=>localStorage.getItem('examples-complete-v4')==='1');
  await page.evaluate(()=>{endQuickStart();state.settings.prefs.mainDashboard=DashboardModel.defaults(DashboardModel.registry.map(w=>w.type));state.menuPanelOpen=true;state.menuSubView='profile';render()});
  const panel=page.locator('#page-menu'),body=page.locator('[data-widget-type=W01] .dashboard-widget-body');
  await panel.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished.catch(()=>{}))));
@@ -25,13 +25,13 @@ const {chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/
  let combinations=0;const palettes=await page.evaluate(()=>AppThemes.palettes.map(p=>p.id));
  for(const width of [360,1280])for(const language of ['fa','en'])for(const palette of palettes)for(const mode of ['light','dark']){
   await page.setViewportSize({width,height:800});await page.evaluate(({language,palette,mode})=>{state.settings.language=language;AppThemes.apply(palette,mode);render()},{language,palette,mode});
-  const styles=await page.evaluate(()=>{const card=document.querySelector('[data-widget-type=W01]'),frame=document.querySelector('.dashboard-wallet'),s=getComputedStyle(card),f=getComputedStyle(frame),header=card.querySelector('.dashboard-widget-header'),r=card.getBoundingClientRect(),h=header.getBoundingClientRect();return {background:s.backgroundColor,reference:f.backgroundColor,radius:s.borderTopRightRadius,referenceRadius:f.borderTopRightRadius,border:s.borderTopWidth,referenceBorder:f.borderTopWidth,titleCrosses:h.top<r.top&&h.bottom>r.top,overflow:document.querySelector('.dashboard-grid').scrollWidth>document.querySelector('.dashboard-grid').clientWidth+1}});
-  assert.equal(styles.background,styles.reference);assert.equal(styles.radius,styles.referenceRadius);assert.equal(styles.border,styles.referenceBorder);assert.equal(styles.titleCrosses,true);assert.equal(styles.overflow,false);combinations++;
+  const styles=await page.evaluate(()=>{const card=document.querySelector('[data-widget-type=W01]'),frame=document.querySelector('.dashboard-wallet'),s=getComputedStyle(card),f=getComputedStyle(frame),header=card.querySelector('.dashboard-widget-header'),r=card.getBoundingClientRect(),h=header?.getBoundingClientRect();return {background:s.backgroundColor,reference:f.backgroundColor,radius:s.borderTopRightRadius,referenceRadius:f.borderTopRightRadius,border:s.borderTopWidth,referenceBorder:f.borderTopWidth,titleCrosses:h? h.top<r.top&&h.bottom>r.top:false,overflow:document.querySelector('.dashboard-grid').scrollWidth>document.querySelector('.dashboard-grid').clientWidth+1}});
+  assert.equal(styles.background,'rgba(0, 0, 0, 0)');assert.equal(styles.border,'0px');assert.equal(styles.referenceBorder,'2px');assert.equal(styles.overflow,false);combinations++;
  }
  await page.setViewportSize({width:360,height:800});await page.evaluate(()=>{state.settings.language='fa';AppThemes.apply(AppThemes.defaultId,'dark');render()});
- await page.locator('[data-dash=edit]').click();await body.scrollIntoViewIfNeeded();start=await panel.evaluate(e=>e.scrollTop);await body.hover();await page.mouse.wheel(0,180);await page.waitForFunction(start=>document.getElementById('page-menu').scrollTop>start+30,start);
- assert.equal(await page.locator('[data-dash-drag]').count(),11);await page.locator('[data-dash=cancel]').click();
+ await page.locator('[data-dash=edit]').click();await body.scrollIntoViewIfNeeded();start=await panel.evaluate(e=>e.scrollTop);await page.locator('[data-widget-type=W01]').hover();await page.mouse.wheel(0,180);await page.waitForFunction(start=>document.getElementById('page-menu').scrollTop>start+30,start);
+ assert.equal(await page.locator('[data-widget-id]').count(),11);assert.equal(await page.locator('[data-dash-drag]').count(),0);await page.locator('[data-dash=cancel]').click();
  assert.equal(await page.locator('.dashboard-widget').count(),11);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  if(process.env.WIDGET_SCREENSHOT){await panel.evaluate(e=>e.scrollTop=220);await page.screenshot({path:process.env.WIDGET_SCREENSHOT})}
- console.log(JSON.stringify({themeCombinations:combinations,wheelScroll:true,touchScroll:true,innerEdgeHandoff:true,editorScroll:true,sourceCapsulesRetained:true,errors,external}));
+ console.log(JSON.stringify({themeCombinations:combinations,wheelScroll:true,touchScroll:true,overflowContinuesPageScroll:true,editorScroll:true,sourceCapsulesRetained:true,errors,external}));
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

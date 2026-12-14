@@ -1213,3 +1213,6 @@ Object.assign(STRINGS.fa,{"groupPlanningTab": "برنامه‌ریزی", "groupS
 
 Object.assign(STRINGS.en,{friendCreateGroup:"Create group"});
 Object.assign(STRINGS.fa,{friendCreateGroup:"ساخت گروه"});
+
+Object.assign(STRINGS.en,{habitWeeklyGoalHelp:'How many days per week you aim to complete this habit (1–7).',habitMonthlyGoalHelp:'How many days per month you aim to complete this habit.',dashLauncherHint:'Hold a widget to move it. Drag either side to resize.',dashKeyboardHint:'Space picks up or drops; arrows move; Shift + arrows resize; Delete removes; Escape cancels.',dashDeleteDrop:'Drop to remove',dashWidgetRemoved:'Widget removed',dashUndo:'Undo'});
+Object.assign(STRINGS.fa,{habitWeeklyGoalHelp:'تعداد روزهایی که می‌خواهی این عادت را در هفته انجام بدهی؛ از ۱ تا ۷ روز.',habitMonthlyGoalHelp:'تعداد روزهایی که می‌خواهی این عادت را در ماه انجام بدهی.',dashLauncherHint:'برای جابه‌جایی، ویجت را نگه دار؛ برای تغییر اندازه، لبه‌اش را بکش.',dashKeyboardHint:'فاصله: گرفتن و گذاشتن؛ فلش‌ها: جابه‌جایی؛ شیفت و فلش: تغییر اندازه؛ حذف: برداشتن؛ اسکیپ: لغو.',dashDeleteDrop:'برای حذف اینجا رها کن',dashWidgetRemoved:'ویجت برداشته شد',dashUndo:'بازگرداندن'});

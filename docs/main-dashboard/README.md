@@ -3,7 +3,7 @@
 ## Current product surface (owner correction, 2026-12-11)
 
 The widget system now lives only under the existing **Profile** details, titled
-My widgets / ویجت‌های من. There is no separate dashboard workspace, Management
+My desk / میزکار من. There is no separate dashboard workspace, Management
 card or chooser entry. `renderProfileDashboard()` embeds the full widget system.
 All eleven types, library, per-source switches, layouts, editing and privacy
 controls remain available. The old `mainDashboard` JSON key is retained for
@@ -25,6 +25,10 @@ this section supersedes it for the hosting surface and navigation.
 Audit completed: 2026-12-11. This implements the approved Main Dashboard/widget brief.
 See [Persian implementation report](REPORT.fa.md) for user instructions, widget
 coverage, validation and release status. Existing profile summaries are retained.
+
+## Launcher-style editor (2026-12-14)
+
+Normal Profile widgets have no extra frame/header; source capsules remain. Edit mode shows temporary titles, frames and side grips. Hold anywhere on a widget to lift it, drag to reorder, or resize at an edge to supported S/M/L sizes. The fixed Save capsule becomes a muted Delete target during movement. Edge autoscroll stops on release, cancellation, navigation or owner change. Removing a widget changes display preferences only and offers Undo. Space lifts/drops, arrows move, Shift+arrows resize, Delete removes and Escape cancels. Source content is inert only during editing, so ordinary scrolling remains available. W10 has eye actions; W11 has no in-app per-widget hide action, while discreet/app lock and native launcher privacy remain enforced.
 
 ## Existing architecture and integration
 

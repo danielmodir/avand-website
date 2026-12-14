@@ -109,20 +109,22 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-14.2.
+- Workspace CSS: 2026-12-14.3.
 
-- Workspace and menu scripts: 2026-12-14.2.
+- Workspace and menu scripts: 2026-12-14.3.
 
-- Demo asset version: 2026-12-14.2 for demo assets and HTML partials.
+- Demo asset version: 2026-12-14.3 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v40
 - Django latest migrations: core 0012, planning 0015, social 0009,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS cache version: 2026-11-23.1
-- Android source: 1.7.1 (versionCode 12; local debug APK built, not installed or published to marketing downloads)
+- Android source: 1.7.2 (versionCode 13; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-14 — Launcher-style Profile editor, assets2026-12-14.3: normal widgets have no wrapper/header; edit mode uses temporary outlines, whole-card hold, supported-size edge resizing, fixed Save/Delete dock, Undo, edge autoscroll and keyboard equivalents. Cancel/navigation/owner changes clear gestures. Debt/receivable capsules have eye actions; in-app cycle widget has no individual hide control while native privacy and discreet/app lock remain intact. Workspace dots and fixed RTL caption sit outside pane scrolling. Compact calendar title uses an outline notch without covering day circles; outer calendar is transparent. Personal events match occasion cards. Habit goal has short localized help. Isolated opt-in example fixtures cover all active desks, groups and Profile, preserve edits and roll unchanged sample dates. Counter/timer and checklist samples remain independently usable. See `docs/widget-editor-2026-12-14.md` for validation/release details. Main host/API deployment remains deferred.
 
 - 2026-12-14 — Friends/group split and capsule update, assets2026-12-14.2: move Profile sharing beside the My desk pencil and swap Settings/Edit positions. Friends can be multi-selected with hold/context menu; circle checks and a morphing New group action reuse the existing member picker. Movement cancels hold/navigation. Each friend shows only their ID-matched approved remaining debts/receivables plus a capsule of shared tasks/habits/events. Respect masks, owner changes and pending/rejected decisions. Faint list/divider borders; no outer creation-dock frame. Search placeholder becomes the requested short Persian text. Choosers share capsule dimensions and quick bottom-up stagger; Finance options now overlay without layout padding, escape pane clipping, fit the viewport and track their trigger during scrolling. Compact Finance rows and matching Habit overview use shared height tokens. Group bills split integer tomans exactly including payer, require recipient decisions and materialize paired obligations idempotently; offline examples stay pending. Both clients, PHP40 and Django social0009 are in step, with real member IDs separated from display TJ codes. Design skill created/validated/installed. Verification and item map: `docs/social-capsules-2026-12-14.md`. Main host/API deployment remains deferred; GitHub Pages test only.
 

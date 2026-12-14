@@ -261,10 +261,9 @@ function eventColor(e){ return e && /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.
 function eventCard(e){
   if(e.friendActivity) return FriendActivity.row(e, e.date || '');
   const time = e.startTime ? itemTimeLabel(e) : (eventTime(e) || '');
-  return `<div class="event-card ${e.groupId ? 'in-group' : ''}" data-action="view-item" data-type="event" data-id="${e.id}"${e.groupId ? groupStyleAttr(e) : eventColor(e) ? ` style="--event-color:${eventColor(e)}"` : ''}>
-    ${time?`<span class="event-time">${time}</span>`:''}
-    <p class="event-title">${eventIconHtml(e)}${escapeHtml(e.title)}</p>${eventBadgeHtml(e)}
-  </div>`;
+  return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" data-event-id="${escapeAttr(e.id)}" data-id="${escapeAttr(e.id)}"${e.groupId ? groupStyleAttr(e) : ''}>
+    <button type="button" class="occasion-row occasion-open" data-action="view-item" data-type="event" data-id="${escapeAttr(e.id)}"><span class="occasion-name">${escapeHtml(e.title)}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
+  </article>`;
 }
 
 /* An empty section renders nothing at all — not even a title — on both

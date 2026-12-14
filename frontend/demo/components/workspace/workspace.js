@@ -176,15 +176,13 @@ function renderDesktops(d, data){
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
-      <div class="workspace-caption" id="desktop-box-title" aria-live="polite">${workspaceCaption(activeKey)}</div>
+      <div class="workspace-header"><div class="workspace-caption" id="desktop-box-title" aria-live="polite">${workspaceCaption(activeKey)}</div><nav class="desktop-dots" id="desktop-dots" aria-label="${t('workspace')}">${panes.map((p,i)=>`<button type="button" class="desktop-dot ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-current="${i===state.activeDesktopIndex?'page':'false'}" aria-label="${escapeAttr(t(p.key))}"><span aria-hidden="true"></span></button>`).join('')}</nav></div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
           ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}" data-desk="${p.key}">${p.key==='mainDashboardDesktop'?'':MainDashboard.sourceAction(p.key)}${p.html}</div>`).join('')}
         </div>
       </div>
-      <div class="desktop-dots" id="desktop-dots" hidden aria-hidden="true" style="display:none">
-        ${panes.map((p,i) => `<span class="${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-label="${t(p.key)}"></span>`).join('')}
-      </div>
+
     </div>
   `;
 }
@@ -201,6 +199,7 @@ function syncDesktopTopbar(i){
   if(!dots) return;
   const dotEls = Array.from(dots.children);
   const key = dotEls[i]?.dataset.key;
+  dotEls.forEach((dot,index)=>{dot.classList.toggle('active',index===i);dot.setAttribute('aria-current',index===i?'page':'false');});
   const titleEl = document.getElementById('desktop-box-title');
   if(titleEl && key) titleEl.innerHTML = workspaceCaption(key);
   // The period desk has its own palette, frame included (period.css).
@@ -217,7 +216,7 @@ function goToDesktopIndex(i){
   if(wrap){ desktopPagerProgrammatic = true; wrap.scrollTo({ left: i * wrap.clientWidth, behavior:'smooth' }); }
   // Title, arrows and dots go straight to the target (the scroll listener
   // stays quiet until the animation settles).
-  document.querySelectorAll('#desktop-dots span').forEach((el, idx) => el.classList.toggle('active', idx === i));
+  document.querySelectorAll('#desktop-dots button').forEach((el, idx) => el.classList.toggle('active', idx === i));
   syncDesktopTopbar(i);
   tourWatch();
 }
