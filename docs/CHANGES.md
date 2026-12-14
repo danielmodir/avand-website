@@ -109,11 +109,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-14.5.
+- Workspace CSS: 2026-12-14.6.
 
-- Workspace and menu scripts: 2026-12-14.5.
+- Workspace and menu scripts: 2026-12-14.6.
 
-- Demo asset version: 2026-12-14.5 for demo assets and HTML partials.
+- Demo asset version: 2026-12-14.6 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v40
 - Django latest migrations: core 0012, planning 0015, social 0009,
@@ -123,6 +123,8 @@ Update these with every change.
 - Android source: 1.7.2 (versionCode 13; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-14 — Direct horizontal widget resizing, assets2026-12-14.6: recheck the requested restored canvas, light/close dots, capsule-only sticky behavior, thin hover-free edit/share, compact Save dock, removal animation and gap compaction from14.5. Fix the remaining edge gesture: horizontal shrinking goes directly from L to single-column S rather than first changing only height to M; horizontal expansion does not turn M into taller L. Vertical dragging changes height within supported sizes. Lock the gesture axis after initial travel to prevent diagonal jitter. Tests use a real 72px touch shrink from tall to half-width and repeated horizontal growth that preserves height; the launcher suite and 12 visual correction cases pass in fa/en, light/dark and mobile/desktop. No page errors or external runtime requests. No preferences/API/schema change.
 
 - 2026-12-14 — Correct Friends/group flow, assets2026-12-14.5: group split creation joins task/habit/event in the bottom dock, with its composer directly above and existing proposals in thread history; remove upper Planning/Splits tabs and separate New split action. A friend has one net balance capsule: approved remaining receivables minus debts, with creditor/debtor/settled labels and original obligation details retained. Pending/rejected/disputed entries, unrelated people and hidden values remain excluded. Long holds suppress release clicks for the full gesture, scroll/movement cancels early holds, selection does not move rows, and Back clears selection or the split composer before leaving. Groups-tab compose opens group creation; selected members survive return from creation. Also restore the pre-transparency workspace/calendar canvas; compact/lighten navigation dots; use thin hover-free edit/share icons; keep only the calendar capsule sticky during whole-page overflow. Management cards use about 40% of the former square height with a readable small-screen floor. Widget removal compacts explicit layouts without materializing inherited overrides, flies the removed display card into the compact toolbar-sized Save/Delete dock and preserves Undo. List widgets W01–W09 support horizontal one-column sizes (W09 remains S/M); PHP/Django display validators match. W10/W11 retain their wider minimum. No ledger rewrite, schema migration or native change; shared web UI reaches Android packaging. API deployment remains deferred. Verification: 231 Node tests, 5 Django dashboard tests, 48 social theme/layout cases with real-touch selection and two-account approval, 12 visual correction cases and the touch/keyboard launcher suite including horizontal shrinking. The social and visual correction suites also pass against both the minified package and public GitHub Pages preview. Pages run49314411552 succeeded for b594190 after a fresh dispatch avoided transient/duplicate artifact metadata on the original run. Responsive visual verification waits for the existing resize debounce before manipulating test-only overflow. No browser errors or external runtime requests.
 

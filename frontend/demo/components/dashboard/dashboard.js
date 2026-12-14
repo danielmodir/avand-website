@@ -307,7 +307,16 @@ const MainDashboard = (() => {
     if(drag.edge){
       const grid=drag.card.closest('.dashboard-grid'),r=grid.getBoundingClientRect(),gap=parseFloat(getComputedStyle(grid).columnGap)||0,cell=(r.width+gap)/editingColumns();
       const pos=DashboardModel.layout(drag.snapshot,scope,editingColumns()).find(p=>p.id===drag.id),sizes=reg(draft.widgets.find(w=>w.id===drag.id).type).sizes;
-      const dx=(e.clientX-drag.x)*(drag.edge==='right'?1:-1),dy=e.clientY-drag.y,delta=Math.abs(dy)>Math.abs(dx)?dy:dx,step=Math.round(delta/Math.max(48,Math.min(80,cell*.55))),size=sizes[Math.max(0,Math.min(sizes.length-1,sizes.indexOf(pos.size)+step))];
+      const dx=(e.clientX-drag.x)*(drag.edge==='right'?1:-1),dy=e.clientY-drag.y,threshold=Math.max(32,Math.min(64,cell*.3));
+      if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>10)drag.axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
+      let size=pos.size;
+      if(drag.axis==='x'){
+        if(dx<-threshold&&sizes.includes('S'))size='S';
+        else if(dx>threshold&&pos.w===1)size=sizes.includes('M')?'M':sizes[sizes.length-1];
+      }else if(drag.axis==='y'){
+        if(dy>threshold&&sizes.includes('L'))size='L';
+        else if(dy<-threshold&&pos.h>1)size=sizes.includes('M')?'M':sizes[0];
+      }
       draft=DashboardModel.resize(drag.snapshot,drag.id,scope,size,editingColumns());
       DashboardModel.layout(draft,scope,editingColumns()).forEach(p=>{const el=[...grid.children].find(el=>el.dataset.widgetId===p.id);if(el){el.dataset.widgetSize=p.size;el.style.gridColumn=`${p.x+1} / span ${p.w}`;el.style.gridRow=`${p.y+1} / span ${p.h}`;}});
     }else paintDrag();
