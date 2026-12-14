@@ -127,7 +127,13 @@ test('removing a widget fills gaps in existing layouts and keeps inherited overr
  assert.equal(model.layout(removed,'mobile',2).find(row=>row.id==='W07').y,1);
  assert.equal(removed.layouts.tablet.length,0);assert.equal(JSON.stringify(doc),before);valid(model.layout(removed,'mobile',2),2);
 });
-test('list widgets can shrink to one column while complex finance/cycle pairs stay wide',()=>{
- for(const id of ['W01','W03','W04','W05','W07']){const doc=model.resize(model.defaults([id]),id,'mobile','S',2);assert.equal(model.layout(doc,'mobile',2)[0].w,1);}
- for(const id of ['W10','W11']){const doc=model.resize(model.defaults([id]),id,'mobile','S',2);assert.equal(model.layout(doc,'mobile',2)[0].w,2);}
+test('list and circular widgets shrink to one column while finance pairs stay wide',()=>{
+ for(const id of ['W01','W03','W04','W05','W07','W08','W11']){const doc=model.resize(model.defaults([id]),id,'mobile','S',2);assert.equal(model.layout(doc,'mobile',2)[0].w,1);}
+ for(const id of ['W10']){const doc=model.resize(model.defaults([id]),id,'mobile','S',2);assert.equal(model.layout(doc,'mobile',2)[0].w,2);}
+});
+
+test('new circular widgets default to squares and ordinary widgets to two columns',()=>{
+ for(const row of model.registry){const placed=model.layout(model.defaults([row.type]),'mobile',2)[0];assert.equal(placed.w,['W06','W08','W11'].includes(row.type)?1:2);assert.equal(placed.h,1);}
+ let doc=model.place(model.defaults(['W08']),'W08','mobile',0,0,'L',2);
+ assert.equal(model.layout(model.normalize(doc),'mobile',2)[0].size,'L','saved user size is retained');
 });

@@ -15,12 +15,12 @@ const DashboardModel = (() => {
     ['W08','habits','habitsDesktop','SML'],
     ['W09','finance','financeDesktop','SM'],
     ['W10','finance','financeDesktop','ML'],
-    ['W11','period','periodDesktop','ML']
+    ['W11','period','periodDesktop','SML']
   ];
   const registry = Object.freeze(specs.map(row => Object.freeze({
     type:row[0], category:row[1], desk:row[2], titleKey:'dash'+row[0],
     descriptionKey:'dashDesc'+row[0], sizes:Object.freeze(row[3].split('')),
-    defaultSize:row[3].includes('M') ? 'M' : 'S', sensitive:row[1]==='finance'||row[1]==='period'
+    defaultSize:['W06','W08','W11'].includes(row[0]) ? 'S' : 'M', sensitive:row[1]==='finance'||row[1]==='period'
   })));
   const lookup = type => registry.find(row => row.type===type);
   const object = value => value && typeof value==='object' && !Array.isArray(value) ? value : {};

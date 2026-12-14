@@ -53,7 +53,7 @@ class DashboardValidationTests(SimpleTestCase):
                 self.assertFalse(self.valid(value))
 
     def test_every_registry_size_matches_server_rules(self):
-        small = {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09"}
+        small = {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W11"}
         for n in range(1, 12):
             for w, h in ((1, 1), (2, 1), (2, 2)):
                 value = dashboard()

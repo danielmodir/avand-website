@@ -43,7 +43,7 @@ function tj_validate_main_dashboard($data): void {
             $seen[$row->id] = true;
             foreach (['x','y','w','h'] as $key) if (!is_int($row->$key)) $fail();
             if ($row->x < 0 || $row->x >= $columns || $row->y < 0 || $row->y > 1000 || $row->x + $row->w > $columns || !in_array([$row->w,$row->h], [[1,1],[2,1],[2,2]], true)) $fail();
-            if (($row->w === 1 && !in_array($ids[$row->id], ['W01','W02','W03','W04','W05','W06','W07','W08','W09'], true)) || ($row->h === 2 && $ids[$row->id] === 'W09')) $fail();
+            if (($row->w === 1 && !in_array($ids[$row->id], ['W01','W02','W03','W04','W05','W06','W07','W08','W09','W11'], true)) || ($row->h === 2 && $ids[$row->id] === 'W09')) $fail();
         }
     }
 }

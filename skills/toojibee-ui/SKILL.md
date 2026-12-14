@@ -18,7 +18,7 @@ these preferences. This skill does not authorize publishing or API changes.
   and empty minimum heights. Match source widgets to their in-app counterparts.
 - Profile/My desk widgets have no extra wrapper frame or visible heading in normal
   view; retain the source capsule only when it is the widget content itself. In
-  edit mode show a temporary frame/title and side grips. Whole-surface hold lifts
+  edit mode show a temporary frame/title and quiet edge targets. Whole-surface hold lifts
   a widget, edge drag snaps its size, and a fixed Save capsule becomes a muted
   Delete drop zone during movement. Scroll near viewport edges while dragging;
   stop on release/cancel/navigation/account change. Preserve source records and
@@ -67,3 +67,9 @@ only the calendar capsule sticky during whole-page overflow. Navigation dots
 are small and close together. Desk edit/share use thin outline icons with no
 hover fill. Compact the widget layout after deletion, animate into the Delete
 target, and keep the Save dock comparable to the toolbar size.
+
+Widget editing supports all four edges without thick decorative side bars. New
+ordinary widgets are 2×1, circular charts 1×1; a small Habit widget keeps only its
+ring. Preserve explicit saved sizes. The + picker is an anchored translucent
+dark shelf with search and horizontally scrolling visual previews/names. Keep
+Save borderless and animate Undo entry with its original countdown deadline.

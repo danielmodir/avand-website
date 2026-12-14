@@ -111,11 +111,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-14.6.
+- Workspace CSS: 2026-12-14.7.
 
-- Workspace and menu scripts: 2026-12-14.6.
+- Workspace and menu scripts: 2026-12-14.7.
 
-- Demo asset version: 2026-12-14.6 for demo assets and HTML partials.
+- Demo asset version: 2026-12-14.7 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v40
 - Django latest migrations: core 0012, planning 0015, social 0009,
@@ -125,6 +125,8 @@ Update these with every change.
 - Android source: 1.7.2 (versionCode 13; local debug APK built, not installed or published to marketing downloads)
 
 ## Log (newest first)
+
+- 2026-12-14 — Widget launcher refinement, assets2026-12-14.7: ordinary new widgets default to 2×1 cells, task/habit/period ring widgets to 1×1; explicit saved sizes remain intact. PHP/Django display validators now also accept square W11. Small Habit widgets retain only their accessible live donut. All four physical edges resize; remove decorative side grips, keep native scrolling and keyboard equivalents. The borderless toolbar-sized Save dock offers animated six-second Undo with a depleting circular stroke, preserving the original deadline across renders. Add opens an animated dark translucent shelf below +, with search, horizontally scrolling live privacy-filtered previews and names. Preview controls are inert and duplicate IDs stripped. Remove only the Period cycle/log outer card decoration; keep its inner controls and sensitive-data protections. Also animate the existing item Undo bar entrance. Verification: 232 Node regressions, five Django preference tests, actual Chrome pointer/touch launcher suite and new shelf/edge/preview cases at 360/1280px in fa/en and light/dark; no external runtime requests or page errors. Main host/API and APK publication remain deferred.
 
 - 2026-12-14 — Audit the owner’s six student/group-expense scenarios against assets2026-12-14.6. Isolated browser test records 10M income, persisted personal/class reminders, selected dinner participants, real group-recipient approval clicks, opposed debts and three different payers. Separate authenticated two-user Django test verifies each-person homework and shared project marks/reminder payloads. Found gaps: offline each/shared selector hidden, forced payer participation/minimum two equal consumers prevents single-consumer soda/dessert, group bills require a separate wallet expense, pairwise net lacks one-step reconciliation and the group has no simplified settlement plan. Reference cases verify a 210K pairwise net and an exactly two-payment multi-payer plan. Browser errors/external requests: none. Phone delivery and deployed cross-device sync not tested. Full Persian report and machine evidence: `docs/qa/student-life-scenarios-2026-12-14.fa.md`. No product changes or deployment in this audit; current versions stay unchanged.
 

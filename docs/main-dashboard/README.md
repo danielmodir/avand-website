@@ -28,7 +28,7 @@ coverage, validation and release status. Existing profile summaries are retained
 
 ## Launcher-style editor (2026-12-14)
 
-Normal Profile widgets have no extra frame/header; source capsules remain. Edit mode shows temporary titles, frames and side grips. Hold anywhere on a widget to lift it, drag to reorder, or resize at an edge to supported S/M/L sizes. The fixed Save capsule becomes a muted Delete target during movement. Edge autoscroll stops on release, cancellation, navigation or owner change. Removing a widget changes display preferences only and offers Undo. Space lifts/drops, arrows move, Shift+arrows resize, Delete removes and Escape cancels. Source content is inert only during editing, so ordinary scrolling remains available. W10 has eye actions; W11 has no in-app per-widget hide action, while discreet/app lock and native launcher privacy remain enforced.
+Normal Profile widgets have no extra frame/header; source capsules remain. Edit mode shows temporary titles, frames and quiet edge targets. Hold anywhere on a widget to lift it, drag to reorder, or resize at an edge to supported S/M/L sizes. The fixed Save capsule becomes a muted Delete target during movement. Edge autoscroll stops on release, cancellation, navigation or owner change. Removing a widget changes display preferences only and offers Undo. Space lifts/drops, arrows move, Shift+arrows resize, Delete removes and Escape cancels. Source content is inert only during editing, so ordinary scrolling remains available. W10 has eye actions; W11 has no in-app per-widget hide action, while discreet/app lock and native launcher privacy remain enforced.
 
 ## Follow-up corrections (2026-12-14.5)
 
@@ -161,3 +161,7 @@ PHP harness: `php backend-php/tests/dashboard-preferences.php` (requires PHP).
 No marketing claims or native home-screen widgets were changed. The deployed
 PHP host and native APK/OTA are separate releases. Static Pages cannot prove
 real multi-device production sync or native Android behavior.
+
+## Four-edge editor and preview shelf (2026-12-14.7)
+
+New circular W06/W08/W11 widgets use S (1×1); other types use M (2×1). Explicit saved placements retain their size. W11 now supports S/M/L on client and both preference validators. Small Habit widgets show only the live accessible donut. Edit cells are square relative to the actual profile column width. Left/right edges change width or height by gesture axis; top/bottom edges change height, including inward shrink from either side. The frame has no decorative grip bars. The fixed borderless Save dock retains its original six-second Undo deadline across renders and draws a depleting circle. The anchored dark translucent + shelf has search and horizontally scrolling live, inert, privacy-filtered widget previews with names; no preview IDs are duplicated.

@@ -402,7 +402,7 @@ function renderPeriodPage(headerHtml){
   ` : view.own && periodAbnormal(p) ? `<div class="store-card">${periodAbnormalHtml(periodAbnormal(p))}</div>` : (() => {
     const cats = periodDayCategories(p);
     return `
-      <div class="store-card">
+      <div class="store-card period-overview">
         ${owner}
         <div class="period-wheel-wrap">
           ${periodWheelSvg(p)}

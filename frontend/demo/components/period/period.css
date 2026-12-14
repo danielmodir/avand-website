@@ -155,3 +155,5 @@
 .period-data-actions{ display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 10px; }
 .period-data-actions .btn{ min-height:44px; }
 .period-delete-btn{ color:var(--danger); border-color:var(--danger); }
+
+.period-themed > .store-card.period-overview{background:transparent;border:0;box-shadow:none;padding-inline:0;border-radius:0}
