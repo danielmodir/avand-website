@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "checks": [
+    "aligned form gutters",
+    "single-line normal form labels",
+    "keyboard focus on both grouped searches",
+    "no unintended app/landing/download overflow at 360/1280 fa/en light/dark",
+    "local code font and zero feature",
+    "menu motion under CPU throttle"
+  ],
+  "motion": {
+    "profile": "Chrome local 360px, 4x CPU throttle, workspace menu opening",
+    "frames": 42,
+    "durationMs": 700.3000000000002,
+    "averageFps": 59.974296729972856,
+    "p95FrameMs": 16.800000000000182,
+    "maxFrameMs": 33.399999999999636
+  },
+  "errors": [],
+  "external": []
+}

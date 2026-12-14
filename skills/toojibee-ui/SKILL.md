@@ -84,3 +84,6 @@ infrastructure decisions, read [performance requirements](references/performance
 
 For keyboard/zoom, readable targets, empty states, friendly errors and preserving
 preferences, read [UI robustness requirements](references/usability.md).
+
+For alignment, metadata, palette shades/shadows, focus, motion, viewport units and
+code typography, read [visual-quality requirements](references/visual-quality.md).

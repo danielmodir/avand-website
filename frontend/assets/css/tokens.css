@@ -59,6 +59,8 @@
   /* One font for both languages (see the @font-face note at the end). */
   --font-sans-latin: 'Baloo Bhaijaan 2', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   --font-sans-fa: 'Baloo Bhaijaan 2', system-ui, Tahoma, sans-serif;
+  /* Code/checksums only: local system faces distinguish 0 from O. No download. */
+  --font-code: 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace;
 
   --font-size-xs: 0.8125rem;   /* 13px */
   --font-size-sm: 0.9375rem;   /* 15px */

@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Visual quality: generic noindex app OG/Twitter metadata plus complete root/marketing image alt tags; shared form gutters/intrinsic button sizing/focus capsules in refinements.css. Palette-derived shadows in themes.js, viewport fallbacks in base.css, and local code/checksum typography plus stable chooser height in site.css/tokens.css. Coverage: `tests/design-quality.test.js`, `tests/design-quality-ui.cjs`, `docs/qa/design-quality-2026-12-15.fa.md`; owner policy: `skills/toojibee-ui/references/visual-quality.md`.
+
 - UI robustness: `initInputViewport` in util.js keeps focused fields in the visual viewport without constraining pinch zoom; refinements.css owns readable/rem form text and form targets. local-store.js flushes initialized offline state on suspension and aligns preference copies. Auth/group/Finance UI errors use local allowlisted copy. Android AppWeb/MainActivity map system text size and refresh on resume/configuration. Coverage: `tests/usability-policy.test.js`, `tests/usability-ui.cjs`, `docs/qa/usability-2026-12-15.fa.md`; reusable owner policy: `skills/toojibee-ui/references/usability.md`.
 
 - Performance: Finance date/ID cursor paging and batched reads in both APIs; request-policy deadlines cover response bodies. Background render coalescing/render-pass date cache; consent-gated lazy `demo/js/core/performance.js` and shared skeleton. Coverage/evidence: `docs/qa/performance-2026-12-15.fa.md`, `tests/performance-*.cjs`, `backend/apps/common/test_performance.py`, `backend/apps/finance/test_performance.py`, PHP finance-pagination regression. Reusable requirements: `skills/toojibee-ui/references/performance.md`.
@@ -119,20 +121,22 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-15.2.
+- Workspace CSS: 2026-12-15.3.
 
-- Workspace and menu scripts: 2026-12-15.2.
+- Workspace and menu scripts: 2026-12-15.3.
 
-- Demo asset version: 2026-12-15.2 for demo assets and HTML partials.
+- Demo asset version: 2026-12-15.3 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v41
 - Django latest migrations: core 0012, planning 0015, social 0010,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
-- Marketing CSS cache version: 2026-11-23.1
+- Marketing CSS and shared tokens cache version: 2026-12-15.1
 - Android source: 1.7.3 (versionCode 14; Kotlin compile checked; latest APK remains older and is not republished)
 
 ## Log (newest first)
+
+- 2026-12-15 — Audit the 17 visual-quality rules, app assets2026-12-15.3 and marketing/shared-token CSS2026-12-15.1. Add generic app sharing metadata while retaining noindex; complete root Twitter copy and image alt metadata without exposing private state. Align form gutters, size option pills intrinsically, preserve large-text wrapping and restore explicit keyboard focus on search capsules/inputs. Derive shadow ink from the selected palette without changing brand anchors; retain contrast and semantic colors. Add svh chooser height and vh/svh/dvh app fallbacks. Use a code-only local monospace/zero-feature exception to the one-brand-font rule, wrap checksums, and correct the download paragraph inheriting an unintended three-column grid. Quote hanging is progressive only; existing group fades/intentional horizontal shelves and flat app surfaces remain. Record all 17 outcomes and reusable rules in the skill. Verify 256 Node tests, source/packaged 360/1280 fa/en light/dark focus/alignment/overflow/code behavior and a sampled real menu click under 4x CPU throttle (~59fps, not a device-wide guarantee); preserve raw timing report. Recheck packaged large-text/keyboard/preference regressions. No API/schema/native APK/main-host deployment.
 
 - 2026-12-15 — Audit the 15 common UI robustness problems, web assets2026-12-15.2, Android source1.7.3/code14. Remove viewport zoom lock; add focused-field VisualViewport handling with pinch-zoom escape and flexible scrolling form bodies. Use rem form text, readable labels/errors, wrapping option pills and 44px key form targets without changing brand palettes or compact capsules. Add a short first-task hint and skeleton for loading occasions. Replace raw unknown auth/group/wallet errors with localized safe copy. Flush initialized offline saves on background/pagehide, merge restored valid preferences and preserve false/zero, and align secondary startup preferences after direct layout edits. Preserve existing reference caching, duplicate-safe operations and shared motion; save all reusable rules in the project skill. Native WebView now allows zoom and maps an Android SP body reference to textZoom, refreshed on resume/configuration; compiled offline only, no APK distribution. Verification: 254 Node tests; source and packaged 360/1280 fa/en light/dark forms at 100/200% root text, simulated keyboard viewport, immediate preference/layout reload and existing request policy checks. Physical-device keyboard/font behavior remains unverified. No main-host/API/DB change.
 

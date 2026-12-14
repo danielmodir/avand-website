@@ -235,7 +235,7 @@ function tokens(id,mode){
  cardBackground:surface,inputBackground:surface,inputBorder:border,inputFocusBorder:focus,buttonBackground:primary,buttonText:on,iconPrimary:text,iconSecondary:muted,
  divider:mix(surface,text,.22),border:border,focusRing:focus,selectedBackground:primary,selectedText:on,hoverBackground:variant,disabledBackground:variant,
  success:success,onSuccess:ink(success),warning:warning,onWarning:ink(warning),error:error,onError:ink(error),info:info,onInfo:ink(info),
- shadow:dark?'#000000':'#302A20',overlay:'#141414',scrim:'#141414'};
+ shadow:dark?mix(bg,'#000000',.6):mix(text,primary,.12),overlay:'#141414',scrim:'#141414'};
  return t;
 }
 function kebab(s){return s.replace(/[A-Z]/g,function(c){return '-'+c.toLowerCase();});}

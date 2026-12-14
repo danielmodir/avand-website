@@ -1,5 +1,14 @@
 # /demo/ — app prototype
 
+## Visual quality (2026-12-15.3)
+
+The app's sharing metadata is generic and static; keep noindex and never inject
+private record/profile values. refinements.css shares form gutters and preserves
+keyboard focus on compound searches. themes.js derives shadow ink from the active
+palette. vh/svh/dvh fallbacks preserve dynamic input viewport behavior. Code-only
+system monospace is an explicit exception to the Baloo interface font, with no
+font download. See `docs/qa/design-quality-2026-12-15.fa.md` and the linked skill.
+
 ## UI robustness (2026-12-15.2)
 
 `initInputViewport` in util.js follows focused text fields and visual-viewport

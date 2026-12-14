@@ -160,3 +160,16 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):not(:disabled){transition:transform .12s ease-out,opacity .12s ease-out;}
 .device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):not(:disabled):active{transform:scale(.97);}
 @media(prefers-reduced-motion:reduce){.device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):not(:disabled){transition:none;}.device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):active{transform:none;}}
+
+/* One form alignment grid; intrinsic labels stay on one line when they fit. */
+.device .popup-topbar,.device .popup-body{padding-inline:var(--space-4);}
+.device .popup-icon-row .popup-icon-btn{flex:1 1 auto;}
+.device .popup-option-title{overflow-wrap:normal;word-break:normal;}
+/* Grouped search capsules keep the ring around the entire control. */
+.device input:focus-visible,.device textarea:focus-visible,.device select:focus-visible,.device a:focus-visible,.device [tabindex]:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;}
+.device .search-capsule:focus-within,.device .search-bar:focus-within{outline:2px solid var(--focus-ring);outline-offset:2px;}
+.device #friend-search:focus-visible,.device #search-input:focus-visible{outline:0;}
+.device .popup-option-title,.device .field-label,.device .finance-hint{font-weight:600;}
+.device code,.device pre{font-family:var(--font-code);font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero" 1;overflow-wrap:anywhere;}
+.device pre{white-space:pre-wrap;max-width:100%;}
+.device blockquote{hanging-punctuation:first last;}
