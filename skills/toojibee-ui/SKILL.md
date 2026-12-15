@@ -110,3 +110,7 @@ code typography, read [visual-quality requirements](references/visual-quality.md
 
 For privacy/terms, storage consent, minors, verified business details, deletion,
 licenses and accessibility, read [privacy and accessibility requirements](references/privacy-and-accessibility.md).
+
+Management cards must remain separated in RTL: border-box sizing, wider grid
+gutters and enough height for descriptions and switches. Show small muted
+equivalent dates below calendar headings, controlled in Calendar Settings.

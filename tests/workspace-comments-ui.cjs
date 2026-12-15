@@ -16,11 +16,19 @@ const assert=require('node:assert/strict');
   await page.evaluate(()=>{state.menuPanelOpen=true;state.menuSubView='admin';render();});await page.waitForTimeout(700);
   assert.equal(await page.locator('.enter-admin .section-title').filter({hasText:language==='fa'?'میزکارهای فعال':'Enabled desktops'}).count(),0);
   const cards=page.locator('.enter-admin .desktop-manage-card');
-  assert.ok(await cards.count()>1);{const a=await cards.nth(0).boundingBox(),b=await cards.nth(1).boundingBox();assert.ok(Math.abs(a.y-b.y)<2);assert.ok(Math.abs(a.x-b.x)>50);}
+  assert.ok(await cards.count()>1);{const a=await cards.nth(0).boundingBox(),b=await cards.nth(1).boundingBox();assert.ok(Math.abs(a.y-b.y)<2);assert.ok(Math.abs(a.x-b.x)>50);assert.ok(a.height>=128);assert.ok(a.x+a.width<=b.x||b.x+b.width<=a.x);}
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   await page.evaluate(()=>{state.menuPanelOpen=false;render();goToDesktopIndex(1);});await page.waitForTimeout(650);
   assert.equal(await page.locator('#device').evaluate(e=>e.classList.contains('profile-desk-active')),false);
   assert.equal(await page.locator(width<960?'#page-home>.home-cal-widget':'#page-calendar').isVisible(),true);
+  await page.evaluate(()=>{state.settings.prefs.calendarSecondaryDates=true;setCalDensity('full');render();});await page.waitForTimeout(300);
+  assert.ok(await page.locator('.cal-secondary-heading').count()>0);
+  assert.ok(await page.locator('.cal-secondary-heading').first().textContent());
+  await page.evaluate(()=>{state.menuPanelOpen=true;state.menuSubView='settings-calendar';render();});
+  await page.locator('.menu-panel-content [data-key="calendarSecondaryDates"]').click();
+  assert.equal(await page.evaluate(()=>pref('calendarSecondaryDates')),false);
+  assert.equal(await page.locator('.cal-secondary-heading').count(),0);
+  await page.evaluate(()=>{state.settings.prefs.calendarSecondaryDates=true;});
  }
  assert.deepEqual(errors,[]);await browser.close();console.log('PASS 12 viewport/language/theme cases: profile calendar, navigation, logos and management');
 })().catch(e=>{console.error(e);process.exit(1);});

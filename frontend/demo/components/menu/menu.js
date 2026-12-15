@@ -983,6 +983,7 @@ function renderCalendarSettings(){
   const weekdayLabels = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
   return `
     ${subHeader(t('calendarSettings'))}
+    <div class="settings-row"><span class="lbl">${t('prefSecondaryDates')}</span><button type="button" class="switch ${pref('calendarSecondaryDates')?'on':''}" data-action="toggle-pref" data-key="calendarSecondaryDates" role="switch" aria-checked="${!!pref('calendarSecondaryDates')}" aria-label="${escapeAttr(t('prefSecondaryDates'))}"><span class="knob"></span></button></div>
     <div class="section-title">${t('calendarSystemsShown')}</div>
     <div class="sub" style="margin:-6px 2px 10px 2px;">${t('calendarSystemsShownSub')}</div>
     ${['gregorian','jalali','hijri'].map(sys => `

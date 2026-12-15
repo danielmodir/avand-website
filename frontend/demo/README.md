@@ -1,6 +1,6 @@
 # /demo/ — app prototype
 
-## Personalization (2026-12-15.8)
+## Personalization (2026-12-15.9)
 
 Profile is the first animated pane, without calendar or navigation dot; `profileAsDesk:false` restores
 the previous overlay. The same widget document is rendered once. W12 (market
@@ -12,6 +12,9 @@ never stores location in preferences. Django core0014/planning0016 and PHP JSON
 validation support the new fields. See `docs/qa/personalization-2026-12-15.fa.md`
 and the API interaction contract. Loopback preview with public-data proxies:
 `python deploy/preview-demo.py 8743`. No host/APK release was performed.
+
+Calendar Settings can hide equivalent dates below both the title and day numbers.
+Management cards keep two columns, separate gutters and a128px minimum height.
 
 ## Google and PWA (2026-12-15.4)
 

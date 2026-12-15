@@ -127,11 +127,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-15.8 (personalization layer).
+- Workspace CSS: 2026-12-15.9 (personalization layer).
 
-- Workspace and menu scripts: 2026-12-15.8.
+- Workspace and menu scripts: 2026-12-15.9.
 
-- Demo asset version: 2026-12-15.8 for demo assets and HTML partials.
+- Demo asset version: 2026-12-15.9 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
 - Django latest migrations: core 0014, planning 0016, social 0010,
@@ -141,6 +141,12 @@ Update these with every change.
 - Android source: 1.7.4 (versionCode 15; Kotlin compile checked; latest APK remains older and is not republished)
 
 ## Log (newest first)
+
+### 2026-12-15 — Management card spacing and secondary calendar heading, assets2026-12-15.9
+
+- Narrow management cards using grid gutters; increase minimum height to128px and override Persian aspect-ratio rules with border-box sizing to prevent overlap.
+- Display small muted equivalent dates below the calendar title in regular and expanded calendars. Existing secondary-dates preference now appears in Calendar Settings, governs title/day dates, and respects enabled systems. Compact one-row calendar retains its small title.
+- Verification: isolated browser matrix at360/471/1280px, fa/en and light/dark checks card separation, height, secondary dates and settings toggle. Frontend-only; existing synced preference reused, no schema/API/native changes.
 
 ### 2026-12-15 — Browser feedback and restored app logo, assets2026-12-15.8
 

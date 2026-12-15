@@ -108,6 +108,19 @@ function dayDotsHtml(day){
 
 /* fullScreen: every workspace desktop is off (phone only) — the widget is
    the whole page, always the full month, with no expand/collapse handle. */
+function calendarSecondaryHeading(d){
+  if(!pref('calendarSecondaryDates')) return '';
+  const y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate();
+  const j=toJalali(y,m,day),h=toHijri(y,m,day);
+  const dates={
+    gregorian:`${toSysDigits(day,'gregorian')} ${monthName(m-1)} ${toSysDigits(y,'gregorian')}`,
+    jalali:`${toSysDigits(j.jd,'jalali')} ${jalaliMonthName(j.jm-1)} ${toSysDigits(j.jy,'jalali')}`,
+    hijri:`${toSysDigits(h.hd,'hijri')} ${hijriMonthName(h.hm-1)} ${toSysDigits(h.hy,'hijri')}`
+  };
+  const others=['gregorian','jalali','hijri'].filter(s=>s!==primarySystem()&&state.settings.calendarEnabled[s]);
+  return others.length?`<div class="cal-secondary-heading">${others.map(s=>`<span>${escapeHtml(dates[s])}</span>`).join('<span aria-hidden="true"> · </span>')}</div>`:'';
+}
+
 function renderHomeCalWidget(fullScreen){
   const d = state.homeDate;
   const disp = displayMonthYear(d);
@@ -142,6 +155,7 @@ function renderHomeCalWidget(fullScreen){
         ${calFullBtnHtml()}
         ${monthDropdown}${yearDropdown}
       </div>
+      ${calendarSecondaryHeading(d)}
       <div class="weekday-header">${weekdayOrder().map(calendarWeekdayHeader).join('')}</div>
       <div class="home-cal-grid-clip" id="home-cal-grid-clip">
         <div id="home-cal-slide">
@@ -247,6 +261,7 @@ function renderCalendar(){
         ${calFullBtnHtml()}
         ${monthDropdown}${yearDropdown}
       </div>
+      ${calendarSecondaryHeading(c)}
       <div class="cal-mode-tabs">
         <button class="${state.calMode==='day'?'active':''}" data-action="set-cal-mode" data-mode="day">${t('day')}</button>
         <button class="${state.calMode==='week'?'active':''}" data-action="set-cal-mode" data-mode="week">${t('week')}</button>
@@ -316,6 +331,7 @@ function renderCalFull(){
         </div>
         <button type="button" class="cf-today" data-action="cal-full-today">${t('today')}</button>
       </div>
+      ${calendarSecondaryHeading(c)}
       <div class="weekday-header cf-weekdays">${weekdayOrder().map(calendarWeekdayHeader).join('')}</div>
       <div class="cf-grid" id="cf-grid" style="grid-template-rows:repeat(${rows}, minmax(0, 1fr));">${cells.map(cellHtml).join('')}</div>
     </div>`;
