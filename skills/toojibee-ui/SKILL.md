@@ -82,9 +82,12 @@ Task/Habit personalization has four explicit priority levels with readable
 semantic color/on-color pairs. Events use their own selected color on the
 physical right edge. Offer eight local filled vector stickers next to the title.
 Calendar activity indicators default to one inward ring per scheduled task,
-habit or event. Keep the prior dot/color/section/overlay styles selectable.
+or event; habits have no calendar marks. Keep the prior dot/color/section/overlay styles selectable.
 Every small section label can collapse its contents with reduced-motion-safe
-animation. Keep the canonical logo drawing consistent across in-app surfaces.
+animation. Use previous theme-aware app logos without an added cream backing.
+Profile keeps pager animation without a calendar, dot or chooser entry. Keep
+workspace headings outside vertical pane scrolling; calendar resizing may move
+them. Management shows two cards per row without the active-desks heading.
 Finance display may use rial or toman without converting stored ledger values;
 unit text is small, muted and slightly below the amount baseline. Installments
 use less-rounded cards and circular paid-progress by default. Public price

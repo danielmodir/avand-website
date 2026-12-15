@@ -179,7 +179,7 @@ function renderDesktops(d, data){
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
-      <div class="workspace-header"><div class="workspace-caption" id="desktop-box-title" aria-live="polite">${workspaceCaption(activeKey)}</div><nav class="desktop-dots" id="desktop-dots" aria-label="${t('workspace')}">${panes.map((p,i)=>`<button type="button" class="desktop-dot ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-current="${i===state.activeDesktopIndex?'page':'false'}" aria-label="${escapeAttr(t(p.key))}"><span aria-hidden="true"></span></button>`).join('')}</nav></div>
+      <div class="workspace-header"><div class="workspace-caption" id="desktop-box-title" aria-live="polite">${workspaceCaption(activeKey)}</div><nav class="desktop-dots" id="desktop-dots" aria-label="${t('workspace')}">${panes.map((p,i)=>p.key==='profile'?'':`<button type="button" class="desktop-dot ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-current="${i===state.activeDesktopIndex?'page':'false'}" aria-label="${escapeAttr(t(p.key))}"><span aria-hidden="true"></span></button>`).join('')}</nav></div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
           ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}" data-desk="${p.key}">${p.key==='mainDashboardDesktop'?'':MainDashboard.sourceAction(p.key)}${p.html}</div>`).join('')}
@@ -193,6 +193,20 @@ function workspaceCaption(key){
   return `<span>${t(key)}</span><button type="button" class="workspace-share" data-action="share-card" data-kind="${key==='occasionsDesktop'?'day':'desk'}" data-id="${escapeAttr(key)}" aria-label="${t('cardShare')}">${ICONS.shareOutlineIcon||ICONS.shareIcon}</button>`;
 }
 
+/* Profile uses the pager's transition, but has no calendar or desk-navigation dot.
+   Preserve the fractional scroll position when the desktop calendar column changes width. */
+function syncProfileDeskPresentation(key){
+  const device=document.getElementById('device');if(!device)return;
+  const profile=key==='profile'&&!state.guest&&pref('profileAsDesk');
+  if(device.classList.contains('profile-desk-active')===profile)return;
+  const wrap=document.getElementById('desktop-wrap'),width=wrap?.clientWidth||0;
+  const progress=width?wrap.scrollLeft/width:0;
+  device.classList.toggle('profile-desk-active',profile);
+  const home=document.getElementById('page-home');if(home)home.scrollTop=0;
+  if(wrap&&width&&wrap.clientWidth)wrap.scrollLeft=progress*wrap.clientWidth;
+  requestAnimationFrame(()=>{if(typeof positionHomeCalGrid==='function')positionHomeCalGrid();});
+}
+
 /* Updates the box title + prev/next arrow disabled state to match pane
    `i`, without a full render() — used both for click navigation and for
    the live drag/swipe sync below, neither of which should pay for a
@@ -201,8 +215,9 @@ function syncDesktopTopbar(i){
   const dots = document.getElementById('desktop-dots');
   if(!dots) return;
   const dotEls = Array.from(dots.children);
-  const key = dotEls[i]?.dataset.key;
-  dotEls.forEach((dot,index)=>{dot.classList.toggle('active',index===i);dot.setAttribute('aria-current',index===i?'page':'false');});
+  const key = deskKeys()[i];
+  syncProfileDeskPresentation(key);
+  dotEls.forEach(dot=>{const active=Number(dot.dataset.i)===i;dot.classList.toggle('active',active);dot.setAttribute('aria-current',active?'page':'false');});
   const titleEl = document.getElementById('desktop-box-title');
   if(titleEl && key) titleEl.innerHTML = workspaceCaption(key);
   // The period desk has its own palette, frame included (period.css).
@@ -210,22 +225,25 @@ function syncDesktopTopbar(i){
   syncPeriodDeskOnCalendar(key);
   const arrows = document.querySelectorAll('.desktop-nav-arrow');
   if(arrows[0]) arrows[0].classList.toggle('disabled', i <= 0);
-  if(arrows[1]) arrows[1].classList.toggle('disabled', i >= dotEls.length - 1);
+  if(arrows[1]) arrows[1].classList.toggle('disabled', i >= deskKeys().length - 1);
 }
 
 function goToDesktopIndex(i){
-  state.activeDesktopIndex = i;
+  state.activeDesktopIndex = Math.max(0,Math.min(deskKeys().length-1,i));
+  i=state.activeDesktopIndex;
+  syncDesktopTopbar(i);
   const wrap = document.getElementById('desktop-wrap');
   if(wrap){
     desktopPagerProgrammatic=true;
     const start=wrap.scrollLeft,end=i*wrap.clientWidth,at=performance.now();
-    if(i===0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(Math.abs(start-end)<1){desktopPagerProgrammatic=false;}
+    else if(i===0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const step=now=>{if(!wrap.isConnected||state.activeDesktopIndex!==i)return;const p=Math.min(1,(now-at)/280);wrap.scrollLeft=start+(end-start)*(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);
     }else wrap.scrollTo({left:end,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   }
   // Title, arrows and dots go straight to the target (the scroll listener
   // stays quiet until the animation settles).
-  document.querySelectorAll('#desktop-dots button').forEach((el, idx) => el.classList.toggle('active', idx === i));
+  document.querySelectorAll('#desktop-dots button').forEach(el => el.classList.toggle('active', Number(el.dataset.i) === i));
   syncDesktopTopbar(i);
   tourWatch();
 }
@@ -234,7 +252,8 @@ function attachDesktopPager(){
   const wrap = document.getElementById('desktop-wrap');
   const dots = document.getElementById('desktop-dots');
   if(!wrap || !dots) return;
-  const dotEls = Array.from(dots.children);
+  const dotEls = Array.from(dots.children), paneCount=deskKeys().length;
+  syncProfileDeskPresentation(deskKeys()[state.activeDesktopIndex||0]);
   /* render() rebuilds this whole pager from scratch on every call (any
      action anywhere re-renders), which would otherwise reset a fresh
      #desktop-wrap's scrollLeft to 0 — snapping the user back to the
@@ -256,10 +275,10 @@ function attachDesktopPager(){
       raf = requestAnimationFrame(() => {
         raf = null;
         if(!wrap.isConnected || !wrap.clientWidth)return;
-        const i = Math.max(0, Math.min(dotEls.length - 1, Math.round(Math.abs(wrap.scrollLeft) / wrap.clientWidth)));
+        const i = Math.max(0, Math.min(paneCount - 1, Math.round(Math.abs(wrap.scrollLeft) / wrap.clientWidth)));
         if(i === shownIndex) return; // only when it actually changes
         shownIndex = i;
-        dotEls.forEach((el, idx) => el.classList.toggle('active', idx === i));
+        dotEls.forEach(el => el.classList.toggle('active', Number(el.dataset.i) === i));
         syncDesktopTopbar(i);
       });
     }
@@ -311,7 +330,7 @@ function attachDesktopPager(){
     gestureIdleTimer = setTimeout(() => {
       const dir = gestureDeltaX > 0 ? 1 : -1;
       gestureDeltaX = 0;
-      const i = Math.max(0, Math.min(dotEls.length - 1, Math.round(wrap.scrollLeft / wrap.clientWidth) + dir));
+      const i = Math.max(0, Math.min(paneCount - 1, Math.round(wrap.scrollLeft / wrap.clientWidth) + dir));
       if(i === state.activeDesktopIndex){ return; }
       navigating = true;
       goToDesktopIndex(i);
@@ -338,7 +357,7 @@ function initHomeScrollExpand(){
   const paneOf = target => target && target.closest ? target.closest('.desktop-pane') : null;
   const scrolledFrom = target => (paneOf(target)?.scrollTop || 0) + el.scrollTop;
   el.addEventListener('scroll', (e) => {
-    if(pullDragging) return;
+    if(pullDragging || e.target?.dataset?.desk === 'profile') return;
     const t = e.target;
     if(t !== el && !(t.classList && t.classList.contains('desktop-pane'))) return; // the horizontal pager, tips, etc.
     if(t.scrollTop > 4 && state.calDensity !== 'compact'){
@@ -347,7 +366,7 @@ function initHomeScrollExpand(){
   }, { passive: true, capture: true });
 
   pullSurface.addEventListener('wheel', (e) => {
-    if(!e.target.closest('#page-home, .app-banner') || e.target.closest('.home-cal-widget')) return;
+    if(!e.target.closest('#page-home, .app-banner') || e.target.closest('.home-cal-widget, .profile-desk')) return;
     // Horizontal scroll here no longer changes the day at all (removed
     // per explicit request — it was firing on any left/right scroll
     // over the page, which read as a bug, not a gesture).
@@ -363,7 +382,7 @@ function initHomeScrollExpand(){
   let pullStartY = null, pullStartX = null;
   let pullMetrics = null, pullRows = 1, pullStartRows = 1;
   pullSurface.addEventListener('touchstart', e => {
-    if(e.touches.length !== 1 || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget, .dashboard-editing')){
+    if(e.touches.length !== 1 || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget, .profile-desk, .dashboard-editing')){
       pullStartY = null; return;
     }
     pullStartY = e.touches[0].clientY;
@@ -420,7 +439,7 @@ function initHomeScrollExpand(){
     mouseStartY = null; mouseMetrics = null; pullDragging = false;
   };
   pullSurface.addEventListener('pointerdown', e => {
-    if(window.innerWidth >= 960 || e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest('#page-home, .app-banner') || e.target.closest('button, a, input, textarea, select, .home-cal-widget') || scrolledFrom(e.target) > 1 || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
+    if(window.innerWidth >= 960 || e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest('#page-home, .app-banner') || e.target.closest('button, a, input, textarea, select, .home-cal-widget, .profile-desk') || scrolledFrom(e.target) > 1 || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
     mouseStartY = e.clientY; mouseStartX = e.clientX;
   }, {passive:true});
   pullSurface.addEventListener('pointermove', e => {

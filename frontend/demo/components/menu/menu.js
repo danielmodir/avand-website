@@ -774,7 +774,6 @@ function renderStorePage(){
 function renderAdminPanel(){
   return `
     ${subHeader(t('adminPanel'))}
-    <div class="section-title">${t('enabledDesktops')}</div>
     <div class="sub" style="margin:-6px 2px 10px 2px;">${t('enabledDesktopsSub')}</div>
     <div class="desktop-manage-grid">
     <div class="desktop-manage-card">
@@ -1324,7 +1323,7 @@ function updateNav(){
   const deskMenu = document.getElementById('fab-menu');
   deskMenu.classList.remove('labels-hidden');
   deskMenu.setAttribute('aria-hidden', String(!state.navExpanded));
-  deskMenu.innerHTML = deskKeys().map((key, i, keys) => '<button type="button" style="--menu-delay:' + ((keys.length-i-1)*25) + 'ms" class="nav-add-item" data-action="goto-desktop" data-i="' + i + '" aria-pressed="' + (i === state.activeDesktopIndex) + '"><span>' + t(key) + '</span></button>').join('');
+  deskMenu.innerHTML = deskKeys().map((key, i, keys) => key==='profile'?'':'<button type="button" style="--menu-delay:' + ((keys.length-i-1)*25) + 'ms" class="nav-add-item" data-action="goto-desktop" data-i="' + i + '" aria-pressed="' + (i === state.activeDesktopIndex) + '"><span>' + t(key) + '</span></button>').join('');
 
   const avatarBtn = document.getElementById('toolbar-avatar-btn');
   if(state.profile.photo){

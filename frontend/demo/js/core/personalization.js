@@ -25,8 +25,8 @@ function itemPriorityCss(item,kind){
 function itemCustomizationHtml(type){
  return `<details class="item-customization"><summary>${t('itemCustomize')}</summary><div class="item-sticker-options" role="group" aria-label="${t('itemSticker')}"><button type="button" data-item-sticker="" aria-pressed="${!formDraft.sticker}">${t('itemNoSticker')}</button>${ITEM_STICKERS.map(id=>`<button type="button" data-item-sticker="${id}" aria-label="${t('sticker_'+id)}" aria-pressed="${formDraft.sticker===id}">${itemStickerHtml({sticker:id})}</button>`).join('')}</div>${type==='event'?eventColorRow():`<label class="item-priority-label" for="f-priority">${t('itemPriority')}</label><select class="pop-field" id="f-priority">${[1,2,3,4].map(n=>`<option value="${n}" ${formDraft.priority===n?'selected':''}>${t('itemPriority'+n)}</option>`).join('')}</select>`}</details>`;
 }
-function calendarItemRings(tasks,habits,events){
- const rows=tasks.map(item=>({item,color:itemPriorityColor(item)})).concat(habits.map(item=>({item,color:itemPriorityColor(item,'habit')})),events.map(item=>({item,color:eventColor(item)||'var(--event-color)'})));
+function calendarItemRings(tasks,events){
+ const rows=tasks.map(item=>({item,color:itemPriorityColor(item)})).concat(events.map(item=>({item,color:eventColor(item)||'var(--event-color)'})));
  if(!rows.length)return '';
  // Every record has its own ring, including on crowded days. Scale stroke/spacing together.
  const step=Math.min(3,19/rows.length),stroke=Math.min(1.6,step*.65);

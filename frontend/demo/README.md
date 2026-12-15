@@ -1,12 +1,12 @@
 # /demo/ — app prototype
 
-## Personalization (2026-12-15.7)
+## Personalization (2026-12-15.8)
 
-Profile is the first swipeable desk by default; `profileAsDesk:false` restores
+Profile is the first animated pane, without calendar or navigation dot; `profileAsDesk:false` restores
 the previous overlay. The same widget document is rendered once. W12 (market
 carousel, S/M) and W13 (opt-in city weather, S) extend the library to thirteen;
 native launcher widgets remain W01–W11. `personalization.js` and its CSS own
-record stickers/priorities, per-item calendar rings and reversible display
+record stickers/priorities, per-task/event calendar rings and reversible display
 preferences. `live-widgets.js` calls only own-origin public server routes and
 never stores location in preferences. Django core0014/planning0016 and PHP JSON
 validation support the new fields. See `docs/qa/personalization-2026-12-15.fa.md`

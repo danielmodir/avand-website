@@ -127,11 +127,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-15.7 (personalization layer).
+- Workspace CSS: 2026-12-15.8 (personalization layer).
 
-- Workspace and menu scripts: 2026-12-15.7.
+- Workspace and menu scripts: 2026-12-15.8.
 
-- Demo asset version: 2026-12-15.7 for demo assets and HTML partials.
+- Demo asset version: 2026-12-15.8 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
 - Django latest migrations: core 0014, planning 0016, social 0010,
@@ -141,6 +141,13 @@ Update these with every change.
 - Android source: 1.7.4 (versionCode 15; Kotlin compile checked; latest APK remains older and is not republished)
 
 ## Log (newest first)
+
+### 2026-12-15 — Browser feedback and restored app logo, assets2026-12-15.8
+
+- Restore previous theme-aware app logos without the added cream backing. Classic palettes reuse default brand assets.
+- Profile remains an animated internal pane without a calendar, navigation dot or chooser entry. Preserve real desk indices. Keep the title row above scrolling pane content while allowing calendar expansion to move it; shrink dashboard action icons.
+- Management uses two cards per row without the redundant active-desks heading. Habits no longer contribute calendar rings; tasks and events still do.
+- Validation: 280 Node tests and isolated browser checks across fa/en, light/dark and mobile/desktop. No API, database or native change; no deployment.
 
 ### 2026-12-15 — Complete personalization transport and verification, assets2026-12-15.7
 

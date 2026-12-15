@@ -526,8 +526,7 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'desktop-step'){
-    const dots = document.getElementById('desktop-dots');
-    const count = dots ? dots.children.length : 1;
+    const count = deskKeys().length;
     const i = Math.max(0, Math.min(count - 1, (state.activeDesktopIndex || 0) + Number(el.dataset.dir)));
     goToDesktopIndex(i);
     return;

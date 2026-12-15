@@ -35,7 +35,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
    const saved=await page.evaluate(type=>state[type+'s'].find(r=>r.title==='Personalization '+type),type);
    assert.equal(saved.sticker,'cake');if(type!=='event')assert.equal(saved.priority,1);else assert.ok(saved.color);
   }
-  const counts=await page.evaluate(()=>{const d=itemsForDate(today);return{rings:document.querySelector('.day-cell.today .calendar-item-rings')?.children.length,expected:d.tasks.length+d.habits.length+d.events.length};});assert.equal(counts.rings,counts.expected);
+  const counts=await page.evaluate(()=>{const d=itemsForDate(today);return{rings:document.querySelector('.day-cell.today .calendar-item-rings')?.children.length,expected:d.tasks.length+d.events.length};});assert.equal(counts.rings,counts.expected);
   await page.evaluate(()=>{state.menuPanelOpen=true;state.menuSubView='settings-general';render();});
   assert.equal(await page.locator('[data-action=set-palette]').count(),8);
   for(const id of ['classic-1','classic-2']){await page.locator('[data-action=set-palette][data-val='+id+']').click();assert.equal(await page.evaluate(()=>document.documentElement.dataset.palette),id);}

@@ -24,9 +24,9 @@
 .dashboard-widget.owner-collapsed .dashboard-widget-body{display:none}
 .dashboard-widget[data-widget-type=W08][data-widget-size=S] .dashboard-ring{width:100%;max-width:var(--space-24,96px);margin:auto}
 .finance-money-unit{font-size:var(--font-size-xs);color:var(--text-muted);font-weight:400;display:inline-block;transform:translateY(var(--space-1));margin-inline-start:var(--space-1)}
-.device .desktop-manage-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start;gap:var(--space-3)}
+.device .desktop-manage-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:var(--space-3)}
 .device .desktop-manage-grid .desktop-manage-card{aspect-ratio:auto;min-height:var(--space-24,96px);height:auto;position:relative;padding:var(--space-4);gap:var(--space-2)}
-.device .desktop-manage-grid .desktop-manage-title{padding-inline-end:var(--space-8)}
+.device .desktop-manage-grid .desktop-manage-title{padding-inline-end:var(--space-6)}
 .device .desktop-manage-grid .desktop-manage-desc{overflow:visible;display:block;flex:1;line-height:1.6}
 .installment-progress-ring{width:var(--space-10);height:var(--space-10);transform:rotate(-90deg);fill:none;stroke:var(--border);stroke-width:3}
 .installment-progress-ring circle+circle{stroke:var(--primary);stroke-linecap:round}
@@ -55,7 +55,7 @@
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.calendar-item-rings circle{animation:none}}
 
-[data-theme-logo],.auth-logo img,.brand-mark-img{background:var(--color-cream);border-radius:var(--radius-full)}
+
 
 .main-dashboard .dashboard-widget.owner-framed:not(.dashboard-widget-capsule){background:var(--bg-soft)}
 .dashboard-widget-body>.live-market{padding:var(--space-3) var(--space-4) var(--space-1);margin-block-start:var(--space-2)}
@@ -68,3 +68,18 @@
 .dashboard-widget[data-widget-type=W12][data-widget-size=S] .live-market-footer .live-data-source{width:100%;text-align:center}
 .dashboard-widget[data-widget-type=W13][data-widget-size=S] .live-weather{height:auto;aspect-ratio:1;box-sizing:border-box;overflow:auto;line-height:1.2}
 .live-data-source a{color:inherit}
+
+/* Only desk contents scroll; the caption follows calendar resizing, never page scrolling. */
+.device #page-home{overflow-y:hidden;min-height:0;display:flex;flex-direction:column}
+.device #page-home>.desktop-box{min-height:var(--space-7);flex:1 1 0;overflow:hidden}
+.device .workspace-header{position:relative;flex:0 0 auto;background:var(--surface-solid)}
+.device .desktop-wrap{min-height:0}
+.profile-desk .main-dashboard>.dashboard-section-heading .dashboard-edit-icon svg{width:var(--space-4);height:var(--space-4)}
+.device.profile-desk-active #page-home>.home-cal-widget,
+.device.profile-desk-active #page-calendar,
+.device.profile-desk-active #back-today-btn{display:none!important}
+.device.profile-desk-active .workspace-header #desktop-dots{visibility:hidden;pointer-events:none}
+@media(min-width:960px){.device.profile-desk-active .pager{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:959px){
+ .device #page-home>.home-cal-widget:not(.home-cal-full){position:relative;top:auto;max-height:calc(100% - var(--space-9));overflow-y:auto}
+}
