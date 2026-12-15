@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "360/1280 fa/en light/dark settings and sync",
+    "read-only escaped event overlay",
+    "disconnect removes imported events",
+    "persistent session across closed/new tabs and authenticated offline restart",
+    "first-install offline shell including versioned partials"
+  ],
+  "errors": [],
+  "external": []
+}
