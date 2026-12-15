@@ -16,9 +16,13 @@ these preferences. This skill does not authorize publishing or API changes.
 - Favor floating capsule frames using the current theme's soft surface, subtle
   border and XL/full radius. Avoid black outer bands, nested decorative boxes,
   and empty minimum heights. Match source widgets to their in-app counterparts.
-- Profile/My desk widgets have no extra wrapper frame or visible heading in normal
-  view; retain the source capsule only when it is the widget content itself. In
-  edit mode show a temporary frame/title and quiet edge targets. Whole-surface hold lifts
+- Profile is the first swipeable desk by default; the toolbar avatar quickly
+  returns along the pager. Retain the former overlay through Settings. Normal
+  widgets default to no extra frame, with a small muted source-desk title and
+  disclosure arrow. Persist each disclosure; hiding titles or enabling frames
+  restores visible contents. Offer frames in the editor and respect Save/Cancel;
+  existing Finance capsules never receive a second frame. In edit mode show a
+  temporary frame/title and quiet edge targets. Whole-surface hold lifts
   a widget, edge drag snaps its size, and a fixed Save capsule becomes a muted
   Delete drop zone during movement. Scroll near viewport edges while dragging;
   stop on release/cancel/navigation/account change. Preserve source records and
@@ -73,6 +77,19 @@ ordinary widgets are 2×1, circular charts 1×1; a small Habit widget keeps only
 ring. Preserve explicit saved sizes. The + picker is an anchored translucent
 dark shelf with search and horizontally scrolling visual previews/names. Keep
 Save borderless and animate Undo entry with its original countdown deadline.
+
+Task/Habit personalization has four explicit priority levels with readable
+semantic color/on-color pairs. Events use their own selected color on the
+physical right edge. Offer eight local filled vector stickers next to the title.
+Calendar activity indicators default to one inward ring per scheduled task,
+habit or event. Keep the prior dot/color/section/overlay styles selectable.
+Every small section label can collapse its contents with reduced-motion-safe
+animation. Keep the canonical logo drawing consistent across in-app surfaces.
+Finance display may use rial or toman without converting stored ledger values;
+unit text is small, muted and slightly below the amount baseline. Installments
+use less-rounded cards and circular paid-progress by default. Public price
+widgets retain source/time/stale state; weather location is explicit opt-in,
+city-scale and never part of synced preferences.
 
 For submit locks, duplicate-safe operations, search debounce, reference caching
 and empty API values, read [interaction and data requirements](references/interaction-and-data.md).

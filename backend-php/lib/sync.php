@@ -7,6 +7,7 @@
  */
 declare(strict_types=1);
 require_once __DIR__ . '/dashboard-preferences.php';
+require_once __DIR__ . '/item-decoration.php';
 
 const TJ_SYNC_KEYS = ['profile', 'settings', 'tasks', 'habits', 'events', 'period'];
 
@@ -50,7 +51,7 @@ function tj_validate_desk_preferences($data): void {
     if (isset($prefs->periodCalendarMode) && !in_array($prefs->periodCalendarMode,['off','desk','always'],true)) tj_fail(400,'validation_error');
     foreach (['planningShowCompleted','planningSortByTitle','habitsShowCompleted','habitsShowReport',
         'financeShowCombinedSavings','financeSortAccountsByName','groupsSortByName','groupsShowMemberCount',
-        'formOptionHints','hapticsEnabled','occasionsIranian','occasionsInternational','occasionsAncient','occasionsReligious'] as $key) {
+        'calendarItemRings','calendarSecondaryDates','itemPriorityColors','eventRightBorder','collapsibleSections','profileAsDesk','installmentRing','financeInRial','widgetFrames','widgetSourceTitles','formOptionHints','hapticsEnabled','occasionsIranian','occasionsInternational','occasionsAncient','occasionsReligious'] as $key) {
         if (property_exists($prefs, $key) && !is_bool($prefs->$key)) tj_fail(400, 'validation_error', ['field'=>$key]);
     }
 }
@@ -118,6 +119,7 @@ function tj_sync_put(): void {
     $incoming = $b['data'] ?? null;
     if (!is_int($base) || !is_array($incoming)) tj_fail(400, 'validation_error');
     tj_validate_reminder_windows($incoming);
+    tj_validate_item_decorations($incoming);
     tj_validate_task_subtasks($incoming);
     tj_validate_subhabits($incoming);
 

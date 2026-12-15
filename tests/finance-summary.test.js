@@ -4,6 +4,14 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(require.resolve('../frontend/demo/js/core/finance.js'), 'utf8');
 
+test('rial presentation preserves the exact integer at the largest supported balances',()=>{
+  const c=vm.createContext({});vm.runInContext(source.slice(0,source.indexOf('const FinanceDesk')),c);
+  assert.equal(c.financeDisplayNumber(8999999999999999,true),'89,999,999,999,999,990');
+  assert.equal(c.financeDisplayNumber(-12345,true),'-123,450');
+  assert.equal(c.financeDisplayNumber(0,true),'0');
+  assert.equal(c.financeDisplayNumber(12345,false),'12,345');
+});
+
 async function fixture(storage = new Map()) {
   const wallet = { accounts: [
     {client_id:'bank', name:'Bank', kind:'bank', balance_toman:1000},

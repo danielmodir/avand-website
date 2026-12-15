@@ -1,6 +1,6 @@
 /* Public reference data only, requested from our own server. No provider SDKs. */
 const LiveWidgets=(()=>{
- let market=null,weather=null,marketBusy=false,weatherBusy=false,marketChecked=0,weatherChecked=0,location=null,locationError='',index=0,paused=false,gesture=null;
+ let market=null,weather=null,marketBusy=false,weatherBusy=false,marketChecked=0,weatherChecked=0,location=null,locationError='',index=0,paused=false,gesture=null,weatherOwner=null,locationEpoch=0;
  const ids=['usd','eur','silver-999','gold-18k'];
  const api=()=>TOOJIBEE_CONFIG.publicDataBase||TOOJIBEE_CONFIG.apiBase||'';
  const esc=value=>escapeHtml(String(value??''));
@@ -8,10 +8,14 @@ const LiveWidgets=(()=>{
  async function get(path){
   const base=api();if(!base)throw Error('offline');
   const url=new URL(base+path,locationOrigin());if(url.origin!==locationOrigin())throw Error('origin');
-  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
-  try{const response=await fetch(url.href,{signal:ctrl.signal,credentials:'omit',cache:'no-store'});if(!response.ok)throw Error('unavailable');return await response.json();}finally{clearTimeout(timer);}
+  const ctrl=typeof AbortController==='function'?new AbortController():null;let timer;
+  const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{if(ctrl)ctrl.abort();reject(Error('timeout'));},10000);});
+  const request=(async()=>{const response=await fetch(url.href,{...(ctrl?{signal:ctrl.signal}:{}),credentials:'omit',cache:'no-store'});if(!response.ok)throw Error('unavailable');return await response.json();})();
+  try{return await Promise.race([request,deadline]);}finally{clearTimeout(timer);}
  }
  function locationOrigin(){return window.location.origin;}
+ const currentOwner=()=>String(state.profile.userId||'')+'|'+!!state.guest;
+ function syncWeatherOwner(){if(weatherOwner!==currentOwner()){weatherOwner=currentOwner();locationEpoch++;location=null;weather=null;weatherBusy=false;weatherChecked=0;locationError='';}}
  async function refreshMarket(){
   if(marketBusy||Date.now()-marketChecked<600000||!api())return;
   marketBusy=true;marketChecked=Date.now();
@@ -20,20 +24,23 @@ const LiveWidgets=(()=>{
  async function refreshWeather(){
   if(weatherBusy||!location||!api()||Date.now()-weatherChecked<900000)return;
   const point=location;weatherBusy=true;weatherChecked=Date.now();
-  try{const response=await get('/public/weather?lat='+point.lat+'&lon='+point.lon);if(typeof response.temperature!=='number'||!Number.isFinite(response.temperature)||!Number.isFinite(Date.parse(response.updated_at)))throw Error('invalid');if(point===location){weather=response;locationError='';}}catch(e){if(point===location){locationError='liveUnavailable';if(weather)weather.stale=true;}}finally{weatherBusy=false;MainDashboard.refresh();}
+  try{const response=await get('/public/weather?lat='+point.lat+'&lon='+point.lon);if(typeof response.temperature!=='number'||!Number.isFinite(response.temperature)||!Number.isFinite(Date.parse(response.updated_at)))throw Error('invalid');if(point===location&&weatherOwner===currentOwner()){weather=response;locationError='';}}catch(e){if(point===location&&weatherOwner===currentOwner()){locationError='liveUnavailable';if(weather)weather.stale=true;}}finally{if(point===location&&weatherOwner===currentOwner())weatherBusy=false;MainDashboard.refresh();}
  }
  function locate(){
+  syncWeatherOwner();
+  if(!api()){locationError='liveNeedsConnection';MainDashboard.refresh();return;}
   if(weatherBusy)return;
   if(!navigator.geolocation){locationError='weatherDenied';MainDashboard.refresh();return;}
-  weatherBusy=true;locationError='';MainDashboard.refresh();
-  navigator.geolocation.getCurrentPosition(pos=>{weatherBusy=false;location={lat:Math.round(pos.coords.latitude*10)/10,lon:Math.round(pos.coords.longitude*10)/10};weather=null;weatherChecked=0;refreshWeather();},()=>{weatherBusy=false;locationError='weatherDenied';MainDashboard.refresh();},{enableHighAccuracy:false,timeout:10000,maximumAge:900000});
+  weatherBusy=true;locationError='';const epoch=locationEpoch,owner=weatherOwner;MainDashboard.refresh();
+  navigator.geolocation.getCurrentPosition(pos=>{if(epoch!==locationEpoch||owner!==currentOwner())return;weatherBusy=false;location={lat:Math.round(pos.coords.latitude*10)/10,lon:Math.round(pos.coords.longitude*10)/10};weather=null;weatherChecked=0;refreshWeather();},()=>{if(epoch!==locationEpoch||owner!==currentOwner())return;weatherBusy=false;locationError='weatherDenied';MainDashboard.refresh();},{enableHighAccuracy:false,timeout:10000,maximumAge:900000});
  }
  function marketHtml(){
   Promise.resolve().then(refreshMarket);
   const row=market?.items.find(r=>r.id===ids[index]);
-  return `<section class="live-market finance-wallet" data-live-market tabindex="0" aria-label="${t('dashW12')}"><div class="live-market-slide"><span class="live-market-name">${t('market_'+ids[index])}</span><strong dir="auto">${row?esc(dig(Math.round(row.price_toman*(pref('financeInRial')?10:1)).toLocaleString('en-US'))):'—'}<small class="finance-money-unit">${t(pref('financeInRial')?'financeRial':'financeToman')}</small></strong><small class="live-data-status">${row?esc(t(market.stale||row.stale?'liveStale':'liveUpdated')+' '+when(row.updated_at)):t(api()?'liveUnavailable':'liveNeedsConnection')}</small></div><div class="live-market-dots" role="group" aria-label="${t('dashW12')}">${ids.map((id,i)=>`<button type="button" data-market-index="${i}" aria-label="${t('market_'+id)}" aria-pressed="${i===index}"><span></span></button>`).join('')}</div><button type="button" class="live-pause" data-market-pause aria-label="${t(paused?'livePlay':'livePause')}">${paused?'▶':'Ⅱ'}</button><small class="live-data-source">${t('liveSource')} · <a href="https://nerkhara.com/" target="_blank" rel="noopener">NerkhAra</a></small></section>`;
+  return `<section class="live-market finance-wallet" data-live-market tabindex="0" aria-label="${t('dashW12')}"><span class="live-market-name">${t('market_'+ids[index])}</span><div class="live-market-slide"><strong dir="auto">${row?esc(dig(financeDisplayNumber(Math.round(row.price_toman),pref('financeInRial')))):'—'}<small class="finance-money-unit">${t(pref('financeInRial')?'financeRial':'financeToman')}</small></strong><small class="live-data-status">${row?esc(t(market.stale||row.stale?'liveStale':'liveUpdated')+' '+when(row.updated_at)):t(api()?'liveUnavailable':'liveNeedsConnection')}</small></div><div class="live-market-footer"><small class="live-data-source"><a href="https://nerkhara.com/" target="_blank" rel="noopener">NerkhAra</a></small><div class="live-market-dots" role="group" aria-label="${t('dashW12')}">${ids.map((id,i)=>`<button type="button" data-market-index="${i}" aria-label="${t('market_'+id)}" aria-pressed="${i===index}"><span></span></button>`).join('')}</div><button type="button" class="live-pause" data-market-pause aria-label="${t(paused?'livePlay':'livePause')}">${paused?'▶':'Ⅱ'}</button></div></section>`;
  }
  function weatherHtml(){
+  syncWeatherOwner();
   if(location)Promise.resolve().then(refreshWeather);
   const code=weather?.code,condition=code===0?'weatherClear':code<=3?'weatherCloud':code<=48?'weatherFog':code<=67?'weatherRain':code<=77?'weatherSnow':code<=86?'weatherRain':'weatherStorm';
   return `<section class="live-weather" aria-label="${t('dashW13')}"><span class="live-weather-symbol" aria-hidden="true">${code===0?'☀':code<=3?'☁':weather?'☂':'☁'}</span><strong dir="ltr">${weather?esc(dig(Math.round(weather.temperature)))+'°':'—'}</strong><small>${weather?esc(t(condition)):t(weatherBusy?'weatherLoading':locationError||'weatherLocationHint')}</small><button type="button" class="link-btn" data-weather-locate ${weatherBusy?'disabled':''}>${t(weather?'weatherChangeLocation':'weatherLocate')}</button>${weather?`<small class="live-data-status">${esc(t(weather.stale?'liveStale':'liveUpdated')+' '+when(weather.updated_at))}</small>`:''}<small class="live-data-source"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></small></section>`;

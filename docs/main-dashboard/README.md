@@ -1,5 +1,19 @@
 # Main Dashboard — architecture and source audit
 
+## Current update (2026-12-15.7)
+
+Profile and its existing widget document now occupy the first swipeable desk.
+`profileAsDesk:false` restores the former overlay; there is still only one
+Profile/widget system. A toolbar avatar press moves quickly to the first desk.
+Frame choice is edited as a draft and respects Save/Cancel. Without frames,
+quiet source titles have persistent disclosure arrows; source Finance capsules
+never receive a second frame. The library now has thirteen types: W12 public
+currency/metals (S/M, Finance) and W13 opt-in weather (S, Occasions). The display
+schema remains1 and widget `settings.collapsed` is a boolean; coordinates are
+never stored in it. Native launcher providers remain W01–W11. The sections below
+describe earlier integration stages; this paragraph supersedes their hosting,
+frame/header and registry-count statements.
+
 ## Current product surface (owner correction, 2026-12-11)
 
 The widget system now lives only under the existing **Profile** details, titled

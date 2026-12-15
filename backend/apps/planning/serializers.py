@@ -17,6 +17,13 @@ SYNC_FIELDS = ["id", "version", "created_at", "updated_at", "deleted_at"]
 READ_ONLY = ["id", "created_at", "updated_at", "deleted_at"]
 
 
+def validate_item_decoration(value):
+    if "sticker" in value and value["sticker"] not in ("", "cake", "book", "star", "heart", "gift", "work", "music", "leaf"):
+        raise ApiError("invalid_sticker")
+    if "priority" in value and (type(value["priority"]) is not int or not 1 <= value["priority"] <= 4):
+        raise ApiError("invalid_priority")
+
+
 def merged(attrs, instance, field, default=None):
     if field in attrs:
         return attrs[field]
@@ -105,7 +112,7 @@ class TaskSerializer(OwnedSerializer):
 
     class Meta:
         model = Task
-        fields = SYNC_FIELDS + ["parent_id", "category_id", "title", "description", "pinned", "sort_order", "start_date", "end_date",
+        fields = SYNC_FIELDS + ["parent_id", "category_id", "title", "description", "sticker", "priority", "pinned", "sort_order", "start_date", "end_date",
                                 "start_time", "end_time"] \
             + RECURRENCE_FIELDS + REMINDER_FIELDS + ["reminder_date", "origin_task_id", "origin_date"]
         read_only_fields = READ_ONLY
@@ -160,7 +167,7 @@ class HabitSerializer(OwnedSerializer):
 
     class Meta:
         model = Habit
-        fields = SYNC_FIELDS + ["category_id", "title", "description", "start_date", "end_date", "sort_order", "tracker", "goal", "subhabits"] + RECURRENCE_FIELDS + REMINDER_FIELDS
+        fields = SYNC_FIELDS + ["category_id", "title", "description", "sticker", "priority", "start_date", "end_date", "sort_order", "tracker", "goal", "subhabits"] + RECURRENCE_FIELDS + REMINDER_FIELDS
         read_only_fields = READ_ONLY
 
     def validate_category_id(self, category):
@@ -233,7 +240,7 @@ class EventSerializer(OwnedSerializer):
 
     class Meta:
         model = Event
-        fields = SYNC_FIELDS + ["category_id", "title", "description", "show_in_planning", "show_in_occasions", "location", "meeting_url", "start_date", "end_date", "all_day", "start_time", "end_time"] \
+        fields = SYNC_FIELDS + ["category_id", "title", "description", "sticker", "show_in_planning", "show_in_occasions", "location", "meeting_url", "start_date", "end_date", "all_day", "start_time", "end_time"] \
             + RECURRENCE_FIELDS + REMINDER_FIELDS + ["reminder_minutes_before", "kind", "color", "origin_event_id", "origin_date"]
         read_only_fields = READ_ONLY
 

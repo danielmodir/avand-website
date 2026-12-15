@@ -7,11 +7,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await page.goto('http://127.0.0.1:8742/demo/');await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('#app-splash'));
  await page.evaluate(()=>{endQuickStart();state.menuPanelOpen=false;state.activeDesktopIndex=0;state.settings.prefs.mainDashboard=DashboardModel.defaults(['W01','W06','W08','W09','W12','W13']);state.settings.prefs.mainDesk='profile';MainDashboard.restoreDefault();render();});
  for(const width of [360,1280])for(const language of ['fa','en'])for(const theme of ['light','dark']){
-  await page.setViewportSize({width,height:900});await page.evaluate(({language,theme})=>{state.settings.language=language;state.settings.theme=theme;state.menuPanelOpen=false;state.activeDesktopIndex=0;applyAppearance();render();},{language,theme});
+  await page.setViewportSize({width,height:900});await page.evaluate(({language,theme})=>{state.settings.language=language;state.settings.theme=theme;state.settings.prefs.widgetFrames=false;state.settings.prefs.mainDashboard.widgets.forEach(w=>{w.settings.collapsed=false;});state.menuPanelOpen=false;state.activeDesktopIndex=0;applyAppearance();render();},{language,theme});
   await page.waitForTimeout(100);
   assert.equal(await page.locator('.profile-desk').count(),1);
+  await page.locator('[data-widget-type=W08] [data-dash=collapse]').click();
+  await page.waitForFunction(()=>state.settings.prefs.mainDashboard.widgets.find(w=>w.type==='W08').settings.collapsed===true);
+  assert.equal(await page.locator('[data-widget-type=W08] .dashboard-widget-body').isVisible(),false);
+  await page.locator('[data-widget-type=W08] [data-dash=collapse]').click();
+  assert.equal(await page.locator('[data-widget-type=W08] .dashboard-widget-body').isVisible(),true);
   assert.equal(await page.locator('[data-live-market]').count(),1);
   assert.equal(await page.locator('.live-weather').count(),1);
+  const capsule=await page.locator('[data-live-market]').boundingBox();assert.ok(capsule.height<=160,'market uses a compact finance capsule');
+  await page.locator('[data-market-index="3"]').click();
+  assert.equal(await page.locator('[data-market-index="3"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('[data-widget-type=W08] .dashboard-ring').count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   for(const type of ['task','habit','event']){
@@ -32,6 +40,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   assert.equal(await page.locator('[data-action=set-palette]').count(),8);
   for(const id of ['classic-1','classic-2']){await page.locator('[data-action=set-palette][data-val='+id+']').click();assert.equal(await page.evaluate(()=>document.documentElement.dataset.palette),id);}
   await page.evaluate(()=>{state.menuPanelOpen=false;state.activeDesktopIndex=0;render();});
+  await page.locator('[data-dash=edit]').click();
+  await page.locator('[data-dash=frames]').check();
+  await page.locator('[data-dash=cancel]').click();
+  assert.equal(await page.evaluate(()=>!!state.settings.prefs.widgetFrames),false);
   await page.locator('[data-dash=edit]').click();
   await page.locator('[data-dash=frames]').check();
   assert.equal(await page.locator('.owner-framed').count(),6);

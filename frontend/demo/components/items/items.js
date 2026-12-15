@@ -138,7 +138,7 @@ function taskRow(task, key, scope='items'){
   const revealId = checklistRevealId('task',task.id,key,scope);
   return `<div class="swipe-wrap task-wrap ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
-    <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" style="--task-color:${itemPriorityColor(task)}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
+    <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" style="${itemPriorityCss(task,'task')}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
       ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" data-item-title="${escapeAttr(task.title)}" aria-label="${escapeAttr(checkboxLabel(task.title, done, skipped))}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
       <div class="task-title-wrap" data-action="view-item" data-type="task" data-id="${task.id}">
         <p class="item-title">${itemStickerHtml(task)}${escapeHtml(task.title)}</p>
@@ -159,9 +159,9 @@ function taskRow(task, key, scope='items'){
 function subtaskRow(task, s){
   const title = subTitle(s);
   const sel = isSelected('subtask', s.id);
-  return `<div class="subtask-row ${s.done?'done':''} ${s.skipped?'skipped':''} ${sel?'is-selected':''}" data-task-id="${task.id}" data-sub-id="${s.id}" data-select-type="subtask" data-select-id="${s.id}">
+  return `<div class="subtask-row ${s.done?'done':''} ${s.skipped?'skipped':''} ${sel?'is-selected':''}" style="${itemPriorityCss(s,'task')}" data-task-id="${task.id}" data-sub-id="${s.id}" data-select-type="subtask" data-select-id="${s.id}">
     ${task.groupProgress ? '' : `<div class="checkbox ${s.done?'checked':''} ${s.skipped?'skipped':''}" data-action="toggle-subtask" data-task-id="${task.id}" data-sub-id="${s.id}" role="checkbox" aria-checked="${!!s.done}" data-item-title="${escapeAttr(title)}" aria-label="${escapeAttr(checkboxLabel(title, s.done, s.skipped))}" tabindex="0">${s.done?ICONS.check:s.skipped?ICONS.close:''}</div>`}
-    <p class="item-title" data-action="view-item" data-type="task" data-id="${s.id}">${escapeHtml(title)}</p>
+    <p class="item-title" data-action="view-item" data-type="task" data-id="${s.id}">${itemStickerHtml(s)}${escapeHtml(title)}</p>
   </div>`;
 }
 
@@ -174,7 +174,7 @@ function habitRow(h, date, scope='items'){
   const skipped = !checked && (h.skippedDates||[]).includes(key);
   return `<div class="swipe-wrap ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
-    <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" style="--habit-color:${itemPriorityColor(h)}" data-select-type="habit" data-select-id="${h.id}">
+    <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" style="${itemPriorityCss(h,'habit')}" data-select-type="habit" data-select-id="${h.id}">
       <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
       <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${itemStickerHtml(h)}${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</p>
       ${(h.subhabits||[]).length?'':trackerHtml(h, key)}
@@ -735,8 +735,8 @@ function attachItemSelection(){
    ticks, photos, group or reminders' own text); whoever opens it is asked,
    and gets a copy of their own with a new id. Nothing goes through our
    server: the data is in the link itself. */
-const SHARE_FIELDS = { task: ['title', 'description', 'timeMode', 'date', 'endDate', 'startTime', 'endTime', 'recurrence'],
-  habit: ['title', 'startDate', 'recurrence', 'tracker'], event: ['title', 'description', 'kind', 'color', 'timeMode', 'date', 'endDate', 'startTime', 'endTime', 'recurrence'] };
+const SHARE_FIELDS = { task: ['title', 'description', 'sticker', 'priority', 'timeMode', 'date', 'endDate', 'startTime', 'endTime', 'recurrence'],
+  habit: ['title', 'sticker', 'priority', 'startDate', 'recurrence', 'tracker'], event: ['title', 'description', 'sticker', 'kind', 'color', 'timeMode', 'date', 'endDate', 'startTime', 'endTime', 'recurrence'] };
 function shareItemLink(kind, id){
   const it = findItem(kind, id); if(!it) return;
   const d = { k: kind };
@@ -757,6 +757,8 @@ function takeItemFromLink(){
   if(!fields || typeof d.title !== 'string' || !d.title.trim()) return;
   const key = /^\d{4}-\d{2}-\d{2}$/, hm = /^\d{2}:\d{2}$/;
   const it = { id: uid(), title: d.title.trim().slice(0, 300), notification: { type: null } };
+  it.sticker=ITEM_STICKERS.includes(d.sticker)?d.sticker:'';
+  if(kind!=='event')it.priority=Number.isInteger(d.priority)&&d.priority>=1&&d.priority<=4?d.priority:4;
   if(typeof d.description === 'string') it.description = d.description.slice(0, 5000);
   ['date', 'endDate', 'startDate'].forEach(f => { if(key.test(d[f] || '')) it[f] = d[f]; });
   ['startTime', 'endTime'].forEach(f => { it[f] = hm.test(d[f] || '') ? d[f] : null; });

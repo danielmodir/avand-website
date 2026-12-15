@@ -107,3 +107,47 @@ Optional performance diagnostics reuse the PHP opt-in anonymous statistics path.
 Only fixed LCP-candidate/render-duration bucket names are transmitted; no content,
 URLs or identifiers. The module is fetched from the app origin only after consent.
 This does not constitute a complete Core Web Vitals or distributed-tracing system.
+
+## Personalization and public widgets (2026-12-15.7)
+
+Tasks and habits accept `priority` (integer 1–4, default4). Tasks, habits and
+events accept `sticker` (`""`, `cake`, `book`, `star`, `heart`, `gift`, `work`,
+`music`, `leaf`; default empty). Omitted fields on an update preserve their
+values. Events retain their existing optional HEX `color`. Django planning0016
+adds the five columns; core0014 admits `classic-1` and `classic-2`. PHP preserves
+these additive fields in its existing JSON document and validates their types;
+group JSON writes apply the same decoration checks. No PHP schema bump is needed.
+
+Boolean display preferences (camelCase on PHP/client, snake_case on Django):
+`calendarItemRings`, `calendarSecondaryDates`, `itemPriorityColors`,
+`eventRightBorder`, `collapsibleSections`, `profileAsDesk`, `installmentRing`,
+`financeInRial`, `widgetFrames`, `widgetSourceTitles`. The two false defaults are
+`financeInRial` and `widgetFrames`; all others default true. Rial conversion is
+presentation only; financial inputs/ledger still explicitly use integer toman.
+The display widget document keeps schemaVersion1, allows thirteen unique types,
+and admits the boolean widget setting `collapsed`. W12 (public markets) allows
+S/M; W13 (weather) allows only S. No coordinates belong in the synced document.
+
+Public, unauthenticated server routes used by `live-widgets.js`:
+
+| Route | Response |
+|---|---|
+| `GET /public/market` | `{items:[{id,price_toman,updated_at,stale}],source,source_url,stale}`; ids USD=`usd`, EUR=`eur`, silver999/g=`silver-999`, gold18K/g=`gold-18k` |
+| `GET /public/weather?lat=…&lon=…` | `{temperature,code,updated_at,source,source_url,stale}`; Celsius and WMO weather code |
+
+Both implementations call only fixed HTTPS providers from the server. Market
+cache: ten minutes; city-scale weather cache: fifteen minutes; bounded cache of
+128 public keys and at most one-day fallback, explicitly flagged stale. Data
+keeps provider timestamps. Invalid coordinates return400; unavailable providers
+return503. Weather HTTP responses use `no-store`; market may cache for60s.
+Open-Meteo commercial access requires the server-only `OPEN_METEO_API_KEY`
+environment value, or PHP config `open_meteo_api_key`. Never send it to the client.
+The loopback-only preview server may use the noncommercial weather endpoint.
+
+Location is acquired only on explicit user action, rounded to0.1° before the
+request, held only for that page/account, and cleared when the owner changes.
+Late geolocation/network completions are ignored after an account switch.
+The Android visible WebView requests foreground coarse permission for the
+trusted app origin only; hidden PhoneActions views keep geolocation disabled.
+Production access logs should redact weather query strings; the preview already
+does. No private finance/account data enters either public route or its cache.

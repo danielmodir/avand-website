@@ -331,12 +331,25 @@ class UserSettings(models.Model):
         EARTHY = "earthy-harmony", "Earthy Harmony"
         APRICOT = "organic-apricot", "Organic Apricot"
         MIDNIGHT = "midnight-luxe", "Midnight Luxe"
+        CLASSIC1 = "classic-1", "Classic 1"
+        CLASSIC2 = "classic-2", "Classic 2"
 
     # Per-desktop display options (the gear on each Management card).
     # Stored as one JSON object so a new switch needs no migration; only
     # these keys are accepted (SettingsSerializer.validate_preferences)
     # and missing keys read as these defaults.
     PREFERENCE_DEFAULTS = {
+        'calendar_item_rings': True,
+        'calendar_secondary_dates': True,
+        'item_priority_colors': True,
+        'event_right_border': True,
+        'collapsible_sections': True,
+        'profile_as_desk': True,
+        'installment_ring': True,
+        'finance_in_rial': False,
+        'widget_frames': False,
+        'widget_source_titles': True,
+
         # Display-only weekend selection, independent of week_start/scheduling.
         "weekend_sunday": False, "weekend_monday": False, "weekend_tuesday": False,
         "weekend_wednesday": False, "weekend_thursday": False,

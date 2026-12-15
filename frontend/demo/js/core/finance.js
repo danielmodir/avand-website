@@ -1,5 +1,11 @@
 /* One private wallet. The rendered cache and queued writes are sealed by
    FinanceVault; the general account sync and local-store never see them. */
+function financeDisplayNumber(value,inRial){
+  const number=Number(value)||0;
+  let text=number.toFixed(0);
+  if(inRial&&number!==0)text+='0';
+  return text.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+}
 const FinanceDesk = (function () {
   'use strict';
   let data = null, owner = null, syncing = null, busy = false, error = '';
@@ -57,7 +63,7 @@ const FinanceDesk = (function () {
     const n = Number(raw);
     return /^\d+$/.test(raw) && Number.isSafeInteger(n) && n > 0 && n <= MAX_AMOUNT ? n : null;
   }
-  function money(n) { return dig((Number(n || 0)*(pref('financeInRial')?10:1)).toLocaleString('en-US')) + ' ' + t(pref('financeInRial')?'financeRial':'financeToman'); }
+  function money(n) { return dig(financeDisplayNumber(n,pref('financeInRial'))) + ' ' + t(pref('financeInRial')?'financeRial':'financeToman'); }
   function accountByClient(id) { return data.accounts.find(a => a.client_id === id); }
   function accountById(id) { return data.accounts.find(a => String(a.id) === String(id)); }
   function smsBridge() {

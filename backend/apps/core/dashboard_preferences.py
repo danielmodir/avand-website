@@ -23,19 +23,19 @@ def validate_main_dashboard(value):
     if type(value["schemaVersion"]) is not int or value["schemaVersion"] != 1 or type(value["onboardingCompleted"]) is not bool or not valid_iso(value["updatedAt"]):
         fail()
     widgets, layouts = value["widgets"], value["layouts"]
-    if not isinstance(widgets, list) or len(widgets) > 11 or not isinstance(layouts, dict) or set(layouts) - {"shared", "mobile", "tablet", "desktop"}:
+    if not isinstance(widgets, list) or len(widgets) > 13 or not isinstance(layouts, dict) or set(layouts) - {"shared", "mobile", "tablet", "desktop"}:
         fail()
     ids, types, widget_types = set(), set(), {}
     for widget in widgets:
         if not isinstance(widget, dict) or set(widget) != {"id", "type", "settings"}:
             fail()
         wid, kind, settings = widget["id"], widget["type"], widget["settings"]
-        if not isinstance(wid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", wid) or wid in ids or not isinstance(kind, str) or kind not in {f"W{n:02}" for n in range(1, 12)} or kind in types:
+        if not isinstance(wid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", wid) or wid in ids or not isinstance(kind, str) or kind not in {f"W{n:02}" for n in range(1, 14)} or kind in types:
             fail()
         ids.add(wid)
         types.add(kind)
         widget_types[wid] = kind
-        if not isinstance(settings, dict) or set(settings) - {"period", "range", "accountId", "hidden", "details"}:
+        if not isinstance(settings, dict) or set(settings) - {"period", "range", "accountId", "hidden", "details", "collapsed"}:
             fail()
         for key, option in settings.items():
             if key == "period" and option not in ("daily", "weekly", "monthly"):
@@ -44,11 +44,11 @@ def validate_main_dashboard(value):
                 fail()
             if key == "accountId" and (not isinstance(option, str) or not re.fullmatch(r"[A-Za-z0-9_-]{0,64}", option)):
                 fail()
-            if key in ("hidden", "details") and type(option) is not bool:
+            if key in ("hidden", "details", "collapsed") and type(option) is not bool:
                 fail()
     for device, rows in layouts.items():
         columns = {"shared": 6, "mobile": 2, "tablet": 4, "desktop": 6}[device]
-        if not isinstance(rows, list) or len(rows) > 11:
+        if not isinstance(rows, list) or len(rows) > 13:
             fail()
         seen = set()
         for row in rows:
@@ -60,7 +60,9 @@ def validate_main_dashboard(value):
             seen.add(rid)
             if any(type(row[k]) is not int for k in ("x", "y", "w", "h")) or not 0 <= row["x"] < columns or not 0 <= row["y"] <= 1000 or (row["w"], row["h"]) not in ((1, 1), (2, 1), (2, 2)) or row["x"] + row["w"] > columns:
                 fail()
-            if (row["w"], row["h"]) == (1, 1) and widget_types[rid] not in {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W11"} or (row["w"], row["h"]) == (2, 2) and widget_types[rid] == "W09":
+            if widget_types[rid] == "W13" and (row["w"], row["h"]) != (1, 1):
+                fail()
+            if (row["w"], row["h"]) == (1, 1) and widget_types[rid] not in {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W11", "W12", "W13"} or (row["w"], row["h"]) == (2, 2) and widget_types[rid] in {"W09", "W12", "W13"}:
                 fail()
     return value
 

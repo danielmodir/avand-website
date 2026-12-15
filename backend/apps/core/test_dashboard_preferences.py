@@ -15,6 +15,20 @@ def dashboard():
 
 
 class DashboardValidationTests(SimpleTestCase):
+    def test_classic_palettes_and_public_widgets_round_trip_display_preferences(self):
+        value=dashboard()
+        value["widgets"]=[{"id":"market","type":"W12","settings":{"collapsed":True}}, {"id":"weather","type":"W13","settings":{}}]
+        value["layouts"]["shared"]=[{"id":"market","x":0,"y":0,"w":2,"h":1},{"id":"weather","x":2,"y":0,"w":1,"h":1}]
+        for palette in ("classic-1","classic-2"):
+            serializer=SettingsSerializer(UserSettings(),data={"palette":palette,"preferences":{"main_dashboard":value,"profile_as_desk":True,"widget_frames":False,"finance_in_rial":True}},partial=True)
+            self.assertTrue(serializer.is_valid(),serializer.errors)
+            self.assertTrue(serializer.validated_data["preferences"]["main_dashboard"]["widgets"][0]["settings"]["collapsed"])
+
+    def test_geolocation_and_nonboolean_disclosure_cannot_enter_synced_widgets(self):
+        for settings in ({"collapsed":"false"},{"latitude":35.7},{"longitude":51.4}):
+            value=dashboard();value["widgets"][0]["settings"]=settings
+            self.assertFalse(self.valid(value))
+
     def valid(self, value):
         serializer = SettingsSerializer(UserSettings(), data={"preferences": {"main_dashboard": value}}, partial=True)
         return serializer.is_valid()
@@ -53,14 +67,14 @@ class DashboardValidationTests(SimpleTestCase):
                 self.assertFalse(self.valid(value))
 
     def test_every_registry_size_matches_server_rules(self):
-        small = {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W11"}
-        for n in range(1, 12):
+        small = {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W11", "W12", "W13"}
+        for n in range(1, 14):
             for w, h in ((1, 1), (2, 1), (2, 2)):
                 value = dashboard()
                 kind = f"W{n:02}"
                 value["widgets"][0]["type"] = kind
                 value["layouts"]["shared"][0].update(w=w, h=h)
-                self.assertEqual(self.valid(value), (w != 1 or kind in small) and (h != 2 or kind != "W09"))
+                self.assertEqual(self.valid(value), (w != 1 or kind in small) and (h != 2 or kind not in {"W09", "W12", "W13"}) and (kind != "W13" or (w, h) == (1, 1)))
 
     def test_stars_preserve_legacy_titles_and_reject_private_records(self):
         key = "jalali:1:1:Nowruz"

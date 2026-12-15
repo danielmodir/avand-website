@@ -19,6 +19,7 @@ require __DIR__ . '/../lib/admin_system.php';
 require __DIR__ . '/../lib/content.php';
 require __DIR__ . '/../lib/articles.php';
 require __DIR__ . '/../lib/calendar.php';
+require __DIR__ . '/../lib/public-widgets.php';
 require __DIR__ . '/../lib/social.php';
 require __DIR__ . '/../lib/friend-activities.php';
 require __DIR__ . '/../lib/push.php';
@@ -45,6 +46,8 @@ $path = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PAT
 $path = preg_replace('#^.*?/api/v1#', '', $path) ?: '/';
 
 $routes = [
+    'GET /public/market' => 'tj_public_market',
+    'GET /public/weather' => 'tj_public_weather',
     'GET /integrations/google-calendar' => 'tj_gcal_get',
     'POST /integrations/google-calendar/connect' => 'tj_gcal_connect',
     'GET /integrations/google-calendar/callback' => 'tj_gcal_callback',

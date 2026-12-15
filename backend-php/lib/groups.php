@@ -8,6 +8,7 @@
  * deletes the group (or edits its name and members); the others can leave.
  * Same paths and shapes as the Django API's social module. */
 declare(strict_types=1);
+require_once __DIR__ . '/item-decoration.php';
 
 const TJ_GROUPS_MAX = 20;          // groups one person can be in
 const TJ_GROUP_MEMBERS_MAX = 30;
@@ -346,6 +347,7 @@ function tj_group_item_put(string $publicId, string $itemId): void {
     $data = $b['data'] ?? null;
     if (!is_array($data) || $data === array_values($data) && $data !== []) tj_fail(400, 'validation_error', ['fields' => ['data' => ['invalid']]]);
     $mode = ($b['done_mode'] ?? 'each') === 'shared' ? 'shared' : 'each';
+    tj_validate_item_decoration($data);
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if (strlen($json) > TJ_GROUP_ITEM_BYTES) tj_fail(413, 'too_large');
     $row = tj_group_item($g, $itemId);

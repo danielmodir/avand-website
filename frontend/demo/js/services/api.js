@@ -375,7 +375,7 @@
         statusByDate: recurrence.mode ? Object.assign({}, occ[row.id] || {}) : {},
         subtasks: subs.map(function (s) {
           return Object.assign({
-            id: s.id, title: s.title, text: s.title, description: s.description || '',
+            id: s.id, title: s.title, text: s.title, description: s.description || '', sticker: s.sticker || '', priority: s.priority || 4,
             photos: [], photoFileIds: photosByTask[s.id] || [],
             timeMode: s.end_date ? 'range' : 'single', date: s.start_date, endDate: s.end_date,
             notification: reminderFromApi(s),
@@ -557,7 +557,7 @@
         var s = subs[i];
         var title = s.title || s.text || '';
         await putVersioned('tasks', s.id, Object.assign({
-          parent_id: task.id, title: title, description: s.description || '', sort_order: i,
+          parent_id: task.id, title: title, description: s.description || '', sort_order: i, sticker: s.sticker || '', priority: s.priority || 4,
         }, datesToApi({ timeMode: s.timeMode, date: s.date || task.date, endDate: s.endDate }), { rec_mode: 'none' }, reminderToApi(s.notification)));
         await syncStatus(s.id, s.date || task.date, s.done ? 'done' : s.skipped ? 'not_done' : null);
         await syncPhotos(s.id, s.photos);

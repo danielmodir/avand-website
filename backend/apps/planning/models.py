@@ -1,4 +1,4 @@
-from django.core.validators import RegexValidator
+from django.core.validators import RegexValidator, MinValueValidator, MaxValueValidator
 """toojibee_planning: categories, tasks (one level of subtasks), habits,
 events, and one completion row per day.
 
@@ -118,6 +118,9 @@ class Category(UserOwnedSyncModel):
         return self.name
 
 
+STICKER_CHOICES = [(key, key) for key in ("", "cake", "book", "star", "heart", "gift", "work", "music", "leaf")]
+
+
 class Task(UserOwnedSyncModel, Recurrence, Reminder):
     """A subtask is a task with parent set: same fields and behavior, one
     level deep, never recurring on its own (enforced in serializers.py).
@@ -126,6 +129,8 @@ class Task(UserOwnedSyncModel, Recurrence, Reminder):
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE, related_name="subtasks")
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     title = models.CharField(max_length=300)
+    sticker = models.CharField(max_length=12, blank=True, default="", choices=STICKER_CHOICES)
+    priority = models.PositiveSmallIntegerField(default=4, validators=[MinValueValidator(1), MaxValueValidator(4)])
     description = models.TextField(blank=True)
     pinned = models.BooleanField(default=False)
     sort_order = models.IntegerField(default=0)
@@ -229,6 +234,8 @@ class Habit(UserOwnedSyncModel, Recurrence, Reminder):
 
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     title = models.CharField(max_length=300)
+    sticker = models.CharField(max_length=12, blank=True, default="", choices=STICKER_CHOICES)
+    priority = models.PositiveSmallIntegerField(default=4, validators=[MinValueValidator(1), MaxValueValidator(4)])
     description = models.TextField(blank=True)
     start_date = models.DateField()
     end_date = models.DateField(null=True, blank=True)
@@ -278,6 +285,7 @@ class Event(UserOwnedSyncModel, Recurrence, Reminder):
 
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     title = models.CharField(max_length=300)
+    sticker = models.CharField(max_length=12, blank=True, default="", choices=STICKER_CHOICES)
     description = models.TextField(blank=True)
     show_in_planning = models.BooleanField(default=True)
     show_in_occasions = models.BooleanField(default=True)

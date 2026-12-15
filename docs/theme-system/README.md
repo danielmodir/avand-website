@@ -1,6 +1,13 @@
 # Application theme system
 
-The owner approved six replacement palettes on 2026-11-16. Marketing colors remain independent.
+The owner approved six replacement palettes on 2026-11-16. On 2026-12-15,
+Classic 1 (the original navy/orange) and Classic 2 (olive/cream/orange) were
+added alongside them, each with light/dark appearance: eight palettes and
+sixteen schemes. Marketing colors remain independent. Existing stored palette
+IDs retain their meanings. The original six-palette audit below is historical;
+`tests/themes.test.js` now checks all sixteen configurations, including the two
+Classic palettes, normal/action/status text, focus and data inks. All in-app
+logo surfaces use the canonical tj9 drawing with a readable cream backing.
 
 ## Structure and state
 

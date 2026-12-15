@@ -1,5 +1,15 @@
 # Toojibee for Android
 
+Source 1.7.4/code15 adds optional foreground **approximate** location for the
+in-app weather widget. Only the visible trusted app WebView enables geolocation;
+`Chrome` requests `ACCESS_COARSE_LOCATION` after the page's explicit action and
+does not retain an origin permission. Navigation/destruction cancel pending
+callbacks. Hidden PhoneActions pages stay disabled; no fine/background location
+permission or background tracking is added. Kotlin compilation passed; physical
+permission/location behavior still needs device QA and a new APK. No APK was
+packaged or released in this change. W12/W13 are in-app widgets; the native
+launcher picker retains W01–W11.
+
 Source 1.7.3/code14 respects the user's text preference through an Android
 SP-to-DP body-text reference mapped into WebView textZoom, refreshed on resume
 and configuration changes. Pinch zoom is enabled without decorative zoom buttons.

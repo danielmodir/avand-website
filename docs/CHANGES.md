@@ -29,7 +29,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
-- Personalization: `demo/js/core/personalization.js`, `css/personalization.css`; public W12/W13 renderers in `live-widgets.js`. Local public-data preview: `deploy/preview-demo.py`; source contracts and 19-point coverage: `docs/qa/personalization-2026-12-15.fa.md`.
+- Personalization: `demo/js/core/personalization.js`, `css/personalization.css`; public W12/W13 renderers in `live-widgets.js`. Public routes: PHP `public-widgets.php` / Django `calendar_data/public_widget_views.py`; local public-data preview: `deploy/preview-demo.py`; source contracts and 19-point coverage: `docs/qa/personalization-2026-12-15.fa.md`.
 
 - Google/PWA integration: `demo/js/core/google-calendar.js` supplies an owner-bound, read-only primary-calendar overlay via `itemsForDate`, search and event widgets, outside personal sync/backups. PHP `lib/google-calendar.php` / schema42 and Django `core/google_calendar.py` / core0013 encrypt credentials/snapshots and expose matching integration endpoints; `google-calendar-cron.php` and `sync_google_calendars` run server refreshes. Shared API session policy persists web/PWA sign-in, coordinates cross-tab refresh and retains sessions on transient failure. `sw.js` precaches the first-install shell and versioned partials; bump its shell version with app assets. Setup, scope, verification and iOS/device limits: `docs/GOOGLE-INTEGRATION.md`.
 
@@ -58,7 +58,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
   `apps/finance/installments.py`; plans/payments stay in the sealed Finance cache.
   Native completion feedback is `MainActivity.Bridge.haptic`.
 
-- Profile widgets (no independent dashboard desk): `frontend/demo/js/core/dashboard-model.js` (W01–W11 registry,
+- Profile widgets (no independent dashboard desk): `frontend/demo/js/core/dashboard-model.js` (W01–W13 registry,
   display-only document and collision-free responsive layouts), `dashboard-adapters.js`
   (live source projections), `components/dashboard/dashboard.js/.css` (onboarding,
   library, editing, privacy and pointer/keyboard controls). Source Settings switches
@@ -89,7 +89,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
   university-gpa.js (academic desk and offline transcript),
   notify.js (reminders/push), android.js (bridge to Kotlin), local-store.js,
   example-storage.js / example-data.js (opt-in isolated example sandbox), search.js, profile-dashboard.js (unified synced Profile widgets plus legacy local extras), include.js (loads component partials), compat.js (old WebViews).
-- App themes: frontend/demo/js/core/themes.js (6 palettes × 2 appearances,
+- App themes: frontend/demo/js/core/themes.js (8 palettes × 2 appearances,
   semantic tokens and pre-paint storage); css/themes.css (states/selector);
   docs/theme-system/ (color audit and verification); tests/themes.test.js and
   tests/theme-ui.cjs. Old palette CSS and accent picker removed.
@@ -127,20 +127,27 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-15.6 (personalization layer).
+- Workspace CSS: 2026-12-15.7 (personalization layer).
 
-- Workspace and menu scripts: 2026-12-15.6.
+- Workspace and menu scripts: 2026-12-15.7.
 
-- Demo asset version: 2026-12-15.6 for demo assets and HTML partials.
+- Demo asset version: 2026-12-15.7 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
-- Django latest migrations: core 0013, planning 0015, social 0010,
+- Django latest migrations: core 0014, planning 0016, social 0010,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS and shared tokens cache version: 2026-12-15.1
-- Android source: 1.7.3 (versionCode 14; Kotlin compile checked; latest APK remains older and is not republished)
+- Android source: 1.7.4 (versionCode 15; Kotlin compile checked; latest APK remains older and is not republished)
 
 ## Log (newest first)
+
+### 2026-12-15 — Complete personalization transport and verification, assets2026-12-15.7
+
+- Complete PHP/Django public market/weather endpoints, thirteen-widget validation and persisted boolean disclosures; Django core0014/planning0016 add Classic choices and per-record decoration. Both API clients retain stickers/priorities, including child tasks; personal/group writes validate them and share links preserve them. PHP stays schema42 because these fields live in its JSON document. Document the complete contract in docs/API-INTERACTION-CONTRACT.md.
+- Refine saved frame titles and source-capsule exclusions, animated section/widget disclosure, Save/Cancel frame drafts, exact integer rial presentation and the compact market carousel. Preserve former item-kind colors when priority display is disabled. Guard public fetch deadlines and late weather callbacks across owner changes; never sync coordinates.
+- Android source1.7.4/code15 adds trusted-origin foreground coarse-location permission for the visible weather UI; hidden views stay disabled. `:app:compileDebugKotlin --offline` passed. No APK packaging, installation, OTA or production deployment.
+- Validation: 280 Node tests; 68 Django planning/calendar/group/dashboard tests; no migration drift; eight real Chromium language/theme/360-1280px cases, now including persistent 1×1 disclosure, frame Cancel/Save and compact market/dot controls, without page errors/external browser requests. Market provider response verified through the own-origin loopback proxy. Real local weather upstream returned503; mocked weather/denial/rounding/account-switch tests pass. Production Open-Meteo needs a server-only commercial key. PHP runtime/lint/integration and physical Android permission behavior were not verified in this environment. Evidence/limits: docs/qa/personalization-checks-2026-12-15.json and docs/qa/personalization-2026-12-15.fa.md. No remote push or live release.
 
 ### 2026-12-15 — Personalization demo, approved 19-point request (frontend step)
 

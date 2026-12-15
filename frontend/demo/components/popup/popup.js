@@ -910,6 +910,7 @@ async function submitPopup(){
     if(sub){
       Object.assign(sub, {
         title, text: title,
+        priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
         description: (formDraft.description||'').trim(),
         photos: [...formPhotos],
         timeMode: formDraft.timeMode,

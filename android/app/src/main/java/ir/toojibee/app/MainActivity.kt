@@ -20,6 +20,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.webkit.JavascriptInterface
+import android.webkit.GeolocationPermissions
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -42,6 +43,7 @@ class MainActivity : Activity() {
         private const val REQ_LOCK = 3
         private const val REQ_SAVE = 4
         private const val REQ_BANK_SMS = 5
+        private const val REQ_WEATHER_LOCATION = 6
         private const val LOCK_AFTER_MS = 60_000L
         private const val MAX_SAVE = 8_000_000 // characters of a saved file
         private const val RELOAD_AFTER_MS = 10 * 60_000L
@@ -55,6 +57,7 @@ class MainActivity : Activity() {
     /** A file waiting for the Save screen's answer (saveFile). */
     private var pendingSave: String? = null
     private var pendingSmsOwner: String? = null
+    private var pendingGeolocation: Pair<String, GeolocationPermissions.Callback>? = null
     private var pageReady = false
     private var pageVisible = false
     private var canvas = 0 // the theme's background color (status bar, splash, behind the page)
@@ -83,6 +86,8 @@ class MainActivity : Activity() {
         web.settings.offscreenPreRaster = true
         if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
         AppWeb.setup(web)
+        // The visible app may request approximate weather location. Hidden PhoneActions pages stay disabled.
+        web.settings.setGeolocationEnabled(true)
         web.addJavascriptInterface(Bridge(), "ToojibeeAndroid")
         current = java.lang.ref.WeakReference(this)
         web.webViewClient = Client()
@@ -182,6 +187,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         if (current?.get() === this) current = null
+        cancelGeolocation()
         web.destroy()
         super.onDestroy()
     }
@@ -230,7 +236,10 @@ class MainActivity : Activity() {
         }
 
         // Which page is open decides whether the bridge answers (AppWeb.trustedPage).
-        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) { AppWeb.pageChanged(url) }
+        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+            cancelGeolocation()
+            AppWeb.pageChanged(url)
+        }
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) { AppWeb.pageChanged(url) }
 
         override fun onPageFinished(view: WebView, url: String) {
@@ -255,6 +264,21 @@ class MainActivity : Activity() {
     }
 
     private inner class Chrome : WebChromeClient() {
+        override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+            cancelGeolocation()
+            if (origin.trimEnd('/') != "https://toojibee.ir" || !AppWeb.trustedPage || (lockOn() && !unlocked)) {
+                callback.invoke(origin, false, false); return
+            }
+            if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                callback.invoke(origin, true, false)
+            } else {
+                pendingGeolocation = origin to callback
+                requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), REQ_WEATHER_LOCATION)
+            }
+        }
+
+        override fun onGeolocationPermissionsHidePrompt() { pendingGeolocation = null }
+
         // <input type="file"> (profile photo, attachments)
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
             fileCallback?.onReceiveValue(null)
@@ -265,6 +289,11 @@ class MainActivity : Activity() {
                 fileCallback = null; false
             }
         }
+    }
+
+    private fun cancelGeolocation() {
+        val pending = pendingGeolocation; pendingGeolocation = null
+        pending?.second?.invoke(pending.first, false, false)
     }
 
     @Deprecated("Activity's own result callback; no AndroidX here")
@@ -286,6 +315,11 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_WEATHER_LOCATION) {
+            val pending = pendingGeolocation; pendingGeolocation = null
+            val allowed = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED && AppWeb.trustedPage && (!lockOn() || unlocked)
+            pending?.second?.invoke(pending.first, allowed, false)
+        }
         if (requestCode == REQ_NOTIFY) answerPermission()
         if (requestCode == REQ_BANK_SMS) {
             pendingSmsOwner?.let { BankSms.setEnabled(this, it, true) }

@@ -3,6 +3,8 @@
 
     <!-- The project's own API (toojibee.ir/api/v1) and app-file updates. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Weather widget: approximate foreground location, only after the user's action. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Optional bank transaction drafts from future SMS, after in-app opt-in. -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <!-- Reminders: shown by the phone, at their time, after a restart too. -->

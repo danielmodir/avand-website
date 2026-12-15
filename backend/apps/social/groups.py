@@ -303,6 +303,8 @@ class GroupItemView(APIView):
             raise ApiError("validation_error", extra={"fields": {"data": ["invalid"]}})
         if len(json.dumps(data, ensure_ascii=False).encode()) > ITEM_BYTES:
             raise ApiError("too_large", 413)
+        from apps.planning.serializers import validate_item_decoration
+        validate_item_decoration(data)
         mode = "shared" if request.data.get("done_mode") == "shared" else "each"
         workflow = _workflow(group, kind)
         if "progress" in request.data or ("assignee" in request.data and not workflow):

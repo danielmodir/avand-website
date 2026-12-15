@@ -317,6 +317,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'set-cal-mode'){ state.calMode = el.dataset.mode; state.daySheetOpen = false; render(); return; }
   if(action === 'toggle-section'){
     const key = el.dataset.section;
+    if(pref('collapsibleSections')){toggleItemSectionWithMotion(key,el);return;}
     if(window.innerWidth < 960||pref('collapsibleSections')) state.sectionCollapsed[key] = !state.sectionCollapsed[key];
     else state.sectionExpanded[key] = !state.sectionExpanded[key];
     render();

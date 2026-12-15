@@ -56,3 +56,15 @@
 @media(prefers-reduced-motion:reduce){.calendar-item-rings circle{animation:none}}
 
 [data-theme-logo],.auth-logo img,.brand-mark-img{background:var(--color-cream);border-radius:var(--radius-full)}
+
+.main-dashboard .dashboard-widget.owner-framed:not(.dashboard-widget-capsule){background:var(--bg-soft)}
+.dashboard-widget-body>.live-market{padding:var(--space-3) var(--space-4) var(--space-1);margin-block-start:var(--space-2)}
+.live-market-name{position:absolute;inset-block-start:calc(-1 * var(--space-2));inset-inline-start:var(--space-5);max-width:calc(100% - var(--space-8));padding-inline:var(--space-1);background:var(--bg-soft);line-height:var(--space-4)}
+.live-market-slide{gap:var(--space-1);line-height:1.25}
+.live-market-footer{display:flex;align-items:center;justify-content:space-between;gap:var(--space-1);margin-block-start:var(--space-1)}
+.live-market-footer .live-pause{position:static;min-width:var(--space-6);min-height:var(--space-6);padding:0;flex-shrink:0}
+.live-market-dots button{min-height:var(--space-6);width:var(--space-5);padding:0}
+.dashboard-widget[data-widget-type=W12][data-widget-size=S] .live-market-footer{flex-wrap:wrap;justify-content:center}
+.dashboard-widget[data-widget-type=W12][data-widget-size=S] .live-market-footer .live-data-source{width:100%;text-align:center}
+.dashboard-widget[data-widget-type=W13][data-widget-size=S] .live-weather{height:auto;aspect-ratio:1;box-sizing:border-box;overflow:auto;line-height:1.2}
+.live-data-source a{color:inherit}
