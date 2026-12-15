@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Google/PWA integration: `demo/js/core/google-calendar.js` supplies an owner-bound, read-only primary-calendar overlay via `itemsForDate`, search and event widgets, outside personal sync/backups. PHP `lib/google-calendar.php` / schema42 and Django `core/google_calendar.py` / core0013 encrypt credentials/snapshots and expose matching integration endpoints; `google-calendar-cron.php` and `sync_google_calendars` run server refreshes. Shared API session policy persists web/PWA sign-in, coordinates cross-tab refresh and retains sessions on transient failure. `sw.js` precaches the first-install shell and versioned partials; bump its shell version with app assets. Setup, scope, verification and iOS/device limits: `docs/GOOGLE-INTEGRATION.md`.
+
 - Legal/privacy intake (pending owner facts): `docs/qa/legal-privacy-intake-2026-12-15.fa.md` tracks all 20 items. Blank three-page/27-field PDF generators: `deploy/make-legal-intake.cjs` + `deploy/finish-legal-intake.py`; final local artifact under `output/pdf/` (never commit returned forms). Six public policy/contact sources remove the obsolete email and mark unresolved legal facts. stats.js skips first-use tracking markers until opt-in. Reusable owner decisions: `skills/toojibee-ui/references/privacy-and-accessibility.md`.
 
 - Visual quality: generic noindex app OG/Twitter metadata plus complete root/marketing image alt tags; shared form gutters/intrinsic button sizing/focus capsules in refinements.css. Palette-derived shadows in themes.js, viewport fallbacks in base.css, and local code/checksum typography plus stable chooser height in site.css/tokens.css. Coverage: `tests/design-quality.test.js`, `tests/design-quality-ui.cjs`, `docs/qa/design-quality-2026-12-15.fa.md`; owner policy: `skills/toojibee-ui/references/visual-quality.md`.
@@ -123,20 +125,22 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-15.3.
+- Workspace CSS: 2026-12-15.4 (cache version; styles unchanged).
 
-- Workspace and menu scripts: 2026-12-15.3.
+- Workspace and menu scripts: 2026-12-15.4.
 
-- Demo asset version: 2026-12-15.3 for demo assets and HTML partials.
+- Demo asset version: 2026-12-15.4 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
-- PHP schema: v41
-- Django latest migrations: core 0012, planning 0015, social 0010,
+- PHP schema: v42
+- Django latest migrations: core 0013, planning 0015, social 0010,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS and shared tokens cache version: 2026-12-15.1
 - Android source: 1.7.3 (versionCode 14; Kotlin compile checked; latest APK remains older and is not republished)
 
 ## Log (newest first)
+
+- 2026-12-15 — Implement the approved Google/PWA plan, assets2026-12-15.4. Persist web/PWA sessions and migrate the active tab; coordinate supported-browser token rotation across tabs, retain sessions on temporary network/server failure and clear old-owner views on cross-tab logout/account change. Preserve short-lived OAuth verifier across process restart, prevent duplicate Google-login redirects, reset restored Back-navigation buttons and explain existing-password-account conflicts. Use the existing server-side Google registration/login flow and document the missing deployment configuration. Add separate consent for read-only primary Google Calendar, a 30-day-past/365-day-future window, stable expanded-instance IDs, all-day exclusive-end and Tehran-time mapping, complete paginated replacement with bounded size, encrypted owner-bound credentials/snapshots, reconnect/disconnect and guarded late completion. Overlay events in calendar/planning/search/widgets without writing them to personal sync/backups; import no Google reminders. PHP42 and Django core0013 provide matching routes and CLI cron jobs. PWA gets stable manifest identity, PNG Apple icon and first-install precaching of source/bundled references and versioned partials; private APIs remain excluded. Validation: 275 Node tests; 64 Django core tests plus the final 7 focused calendar cases; PHP8.4.15 SQLite/schema/encryption/paging/manual-sync checks and lint; Chromium language/theme/viewport, closed-tab session, authenticated-offline restart and first-install offline checks are recorded in docs/GOOGLE-INTEGRATION.md and the browser JSON. Google Cloud keys/consent verification, actual provider traffic, production MySQL/cron/deployment and physical iPhone OAuth/BFCache behavior remain unverified; separate Safari/PWA storage transfer is not guaranteed. No production deployment or APK release.
 
 - 2026-12-15 — Begin the 20-point legal/privacy/accessibility audit and produce the owner-requested Persian intake PDF, 3 pages/27 blank interactive fields, with canonical-field/widget validation and visual review. Owner confirms old contact email is obsolete and age9 was a writing-ability choice, not a legal policy; do not invent replacement identity/contact or a new age threshold. Remove obsolete public email from six source pages, label policies under review, correct the absence-of-deletion/date-edit claims and the contradictory no-IP-storage claim. Guard optional first-use tracking markers before statistics consent (5 targeted tests pass). Record all 20 outcomes and blocked decisions; save reusable privacy/minors/license/accessibility guidance. Final terms/privacy/refund/storage consent, verified business details and guardian policy await the completed intake; no legal compliance claim. Preserve concurrent Google Calendar edits, no schema/API/APK/main-host deployment, and no new app asset version/release at this intake stage.
 

@@ -62,10 +62,22 @@ async function loadFromCloud(){
 
 let sessionJustExpired = false; // set true for the duration of a boot() that onSessionExpired fired during
 
+// Persistent sessions are shared across tabs. Clear the old owner's UI as soon
+// as another tab signs out or changes account; token rotation keeps the view.
+window.addEventListener('storage', event => {
+  if(event.key!=='toojibee_session')return;
+  let before=null,after=null;
+  try{before=JSON.parse(event.oldValue);after=JSON.parse(event.newValue);}catch(e){}
+  if(before?.user_id===after?.user_id)return;
+  enterGuestMode();render();
+  if(after?.user_id)boot().then(()=>GoogleCalendar.check());
+});
+
 /* Signed out with a backend available: browse the calendar and the
    occasions; everything else asks for an account (GUEST_ACTIONS in
    js/core/events.js). No sample data, nothing personal on screen. */
 function enterGuestMode(){
+  GoogleCalendar.clear();
   state.guest = true;
   if(state.settings.prefs){
     ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk'].forEach(key=>delete state.settings.prefs[key]);
@@ -316,6 +328,8 @@ async function start(){
   attachAuthPopupDismiss();
   initConnectionWatch();
   await boot();
+  GoogleCalendar.takeRedirect();
+  GoogleCalendar.check();
   if(window.TOOJIBEE_EXAMPLES) await seedExampleData();
   loadSiteContent();
   loadOccasionsData();

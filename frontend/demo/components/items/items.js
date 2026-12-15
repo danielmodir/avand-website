@@ -262,7 +262,7 @@ function eventCard(e){
   if(e.friendActivity) return FriendActivity.row(e, e.date || '');
   const time = e.startTime ? itemTimeLabel(e) : (eventTime(e) || '');
   return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" data-event-id="${escapeAttr(e.id)}" data-id="${escapeAttr(e.id)}"${e.groupId ? groupStyleAttr(e) : ''}>
-    <button type="button" class="occasion-row occasion-open" data-action="view-item" data-type="event" data-id="${escapeAttr(e.id)}"><span class="occasion-name">${escapeHtml(e.title)}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
+    <button type="button" class="occasion-row occasion-open" data-action="view-item" data-type="event" data-id="${escapeAttr(e.id)}"><span class="occasion-name">${escapeHtml(e.title)}${e.externalSource==='google'?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
   </article>`;
 }
 

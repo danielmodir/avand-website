@@ -156,6 +156,7 @@ GOOGLE_CLIENT_IDS = [c.strip() for c in env("GOOGLE_CLIENT_IDS", "").split(",") 
 GOOGLE_WEB_CLIENT_ID = env("GOOGLE_WEB_CLIENT_ID", "")
 GOOGLE_WEB_CLIENT_SECRET = env("GOOGLE_WEB_CLIENT_SECRET", "")
 GOOGLE_REDIRECT_URI = env("GOOGLE_REDIRECT_URI", "")
+GOOGLE_CALENDAR_REDIRECT_URI = env("GOOGLE_CALENDAR_REDIRECT_URI", "")
 
 # Links inside emails point at the web app.
 FRONTEND_URL = env("FRONTEND_URL", "http://localhost:8080/demo/")

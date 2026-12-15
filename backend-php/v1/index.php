@@ -8,6 +8,7 @@ require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/auth.php';
 require __DIR__ . '/../lib/auth-email.php';
 require __DIR__ . '/../lib/google_oauth.php';
+require __DIR__ . '/../lib/google-calendar.php';
 require __DIR__ . '/../lib/sync.php';
 require __DIR__ . '/../lib/task-shares.php';
 require __DIR__ . '/../lib/mail.php';
@@ -44,6 +45,11 @@ $path = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PAT
 $path = preg_replace('#^.*?/api/v1#', '', $path) ?: '/';
 
 $routes = [
+    'GET /integrations/google-calendar' => 'tj_gcal_get',
+    'POST /integrations/google-calendar/connect' => 'tj_gcal_connect',
+    'GET /integrations/google-calendar/callback' => 'tj_gcal_callback',
+    'POST /integrations/google-calendar/sync' => 'tj_gcal_sync',
+    'DELETE /integrations/google-calendar' => 'tj_gcal_disconnect',
     'GET /health'               => function () { tj_db(); tj_json(['ok' => true, 'backend' => 'php']); },
     'GET /university/state'     => 'tj_university_state',
     'POST /stats'               => 'tj_stats_post',        // anonymous, opt-in counts (lib/stats.php)

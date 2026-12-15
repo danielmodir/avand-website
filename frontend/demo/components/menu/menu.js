@@ -1,4 +1,5 @@
 const MENU_PARENT = {
+  'google-calendar':'settings', 'google-calendar-event':'google-calendar',
   'profile': null, 'profile-edit': 'profile', 'ai-connect': 'settings', 'share': 'settings', 'about': 'settings', 'contact': 'settings', 'notices': 'settings', 'articles': 'settings', 'tutorials': 'settings', 'date-tools': 'settings', 'settings': 'profile', 'friends': null, 'friend-add': 'friends', 'friend-thread': 'friends', 'store': null, 'admin': null,
   'settings-general': 'settings', 'settings-calendar': 'admin', 'settings-backup': 'settings', 'settings-avandmenu': 'settings',
   // Monthly-cycle settings live with the desks in Management (its gear), not in Settings.
@@ -20,6 +21,8 @@ function subHeader(title){
 
 function renderMenu(){
   const sub = state.menuSubView;
+  if(sub === 'google-calendar') return GoogleCalendar.page();
+  if(sub === 'google-calendar-event') return GoogleCalendar.detail();
   if(sub !== 'friends' || !state.menuPanelOpen) friendSelection.clear();
   if(sub !== 'profile-edit' || !state.menuPanelOpen) profileDraft = null; // left the edit page: unsaved edits are gone
   if((sub !== 'contact' || !state.menuPanelOpen) && !contactLoading) contactList = null; // fetched fresh each time the page opens
@@ -938,6 +941,7 @@ function renderSettingsList(){
   return `
     ${subHeader(t('settings'))}
     <div class="menu-list">
+      ${!REAL_LOGIN_DISABLED?`<button type="button" class="menu-item-row" data-action="menu-nav" data-sub="google-calendar"><div class="menu-item-icon">${ICONS.gearIcon}</div><div class="menu-item-label">${t('googleCalendar')}</div>${ICONS.chevronRightSmall}</button>`:''}
       <div class="menu-item-row" data-action="menu-nav" data-sub="settings-general"><div class="menu-item-icon">${ICONS.gearIcon}</div><div class="menu-item-label">${t('generalSettings')}</div>${ICONS.chevronRightSmall}</div>
       <div class="menu-item-row" data-action="menu-nav" data-sub="settings-backup"><div class="menu-item-icon">${ICONS.shareIcon}</div><div class="menu-item-label">${t('backupTitle')}</div>${ICONS.chevronRightSmall}</div>
     </div>

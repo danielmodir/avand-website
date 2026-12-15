@@ -49,7 +49,7 @@ function searchFind(q){
   if(!state.guest){
     deskKeys().forEach(key => add({kind:'workspace',deskKey:key,title:t(key)}));
     ['task','habit','event'].forEach(kind => {
-      (state[kind + 's'] || []).forEach(item => {
+      (kind==='event'&&typeof calendarEventRows==='function'?calendarEventRows():(state[kind + 's'] || [])).forEach(item => {
         if(typeof isItemPendingDeletion==='function'&&isItemPendingDeletion(kind,item.id))return;
         // Group data only belongs in search while membership is still cached.
         if(item.groupId && !(state.groups || []).some(g => g.id === item.groupId)) return;
@@ -181,7 +181,7 @@ function goToSearchResult(key, kind){
     state.menuPanelOpen = true; state.menuSubView = typeof friendThread !== 'undefined' ? 'friend-thread' : 'friends'; render(); return;
   }
   if(['task','habit','event'].includes(row.kind) && row.id){
-    const parent = (state[row.kind + 's'] || []).find(item => item.id === (row.parentId || row.id));
+    const parent = (row.kind==='event'&&typeof calendarEventRows==='function'?calendarEventRows():(state[row.kind + 's'] || [])).find(item => item.id === (row.parentId || row.id));
     if(!parent) return;
     const item = row.parentId ? (parent.subtasks || []).find(sub => sub.id === row.id) : parent;
     if(!item) return;

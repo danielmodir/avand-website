@@ -2,6 +2,20 @@ function lang(){ return state.settings.language; }
 
 const STRINGS = {
   en: {
+    errGoogleAccountExists:'This email already has a Toojibee account. Sign in with its password; Google has not been linked to that account.',
+    googleCalendar:"Google Calendar",
+    googleCalendarHint:"Read-only sync of your primary Google calendar, from 30 days ago to one year ahead. Updates every 15 minutes. Times are shown in Tehran time.",
+    googleCalendarSignIn:"Sign in to connect your calendar.",
+    googleCalendarConnected:"Connected",
+    googleCalendarDisconnected:"Disconnected",
+    googleCalendarConnect:"Connect Google Calendar",
+    googleCalendarDisconnect:"Disconnect and remove imported events",
+    googleCalendarSync:"Sync now",
+    googleCalendarLoading:"Please wait…",
+    googleCalendarError:"Calendar connection or sync failed. Try again; reconnect if access was revoked.",
+    googleCalendarDisabled:"Google Calendar is not configured on this server yet.",
+    googleCalendarReadOnly:"This event comes from Google Calendar. Edit it in Google; changes appear after the next sync.",
+
     taskPinned:'Pinned task',
     occasionCategories:'Occasion categories',occasionCategoryIranian:'Iranian occasions',occasionCategoryIranianSub:'National, historical and professional observances.',occasionCategoryInternational:'International and cultural occasions',occasionCategoryInternationalSub:'World days and cultural celebrations; public-holiday status varies by country.',occasionCategoryAncient:'Ancient Iranian festivals',occasionCategoryAncientSub:'Name-day entries use nominal traditional dates; community calendars may differ.',occasionCategoryReligious:'Lunar religious occasions',occasionCategoryReligiousSub:'Religious observances on the Hijri calendar.',
     dashLayoutUpdated:'Dashboard draft updated.',
@@ -579,6 +593,20 @@ const STRINGS = {
     tgrAddT:'Plan together', tgrAddX:'Add a task, habit or event to the group: everyone in it sees it, in the group\'s color.'
   },
   fa: {
+    errGoogleAccountExists:'این ایمیل از قبل حساب توجیبی دارد. با رمز همان حساب وارد شوید؛ گوگل هنوز به آن حساب متصل نشده است.',
+    googleCalendar:"تقویم گوگل",
+    googleCalendarHint:"همگام‌سازی فقط‌خواندنیِ تقویم اصلی گوگل، از ۳۰ روز گذشته تا یک سال آینده، هر ۱۵ دقیقه. ساعت‌ها به وقت تهران نمایش داده می‌شوند.",
+    googleCalendarSignIn:"برای اتصال تقویم وارد حساب شوید.",
+    googleCalendarConnected:"متصل",
+    googleCalendarDisconnected:"قطع اتصال",
+    googleCalendarConnect:"اتصال تقویم گوگل",
+    googleCalendarDisconnect:"قطع اتصال و حذف رویدادهای واردشده",
+    googleCalendarSync:"همگام‌سازی اکنون",
+    googleCalendarLoading:"لطفاً صبر کنید…",
+    googleCalendarError:"اتصال یا همگام‌سازی تقویم انجام نشد. دوباره تلاش کنید؛ اگر مجوز لغو شده، دوباره متصل شوید.",
+    googleCalendarDisabled:"تقویم گوگل هنوز روی سرور تنظیم نشده است.",
+    googleCalendarReadOnly:"این رویداد از تقویم گوگل آمده است. آن را در گوگل ویرایش کنید؛ تغییرات پس از همگام‌سازی نمایش داده می‌شوند.",
+
     taskPinned:'کار سنجاق‌شده',
     occasionCategories:'دسته‌بندی مناسبت‌ها',occasionCategoryIranian:'مناسبت‌های ایرانی',occasionCategoryIranianSub:'روزهای ملی، تاریخی و حرفه‌ای.',occasionCategoryInternational:'مناسبت‌های جهانی و فرهنگی',occasionCategoryInternationalSub:'روزهای جهانی و جشن‌های فرهنگی؛ تعطیلی به کشور بستگی دارد.',occasionCategoryAncient:'جشن‌های ایران باستان',occasionCategoryAncientSub:'مدخل‌های نام‌روز با تاریخ اسمی سنتی‌اند؛ گاه‌شماری جوامع مختلف می‌تواند متفاوت باشد.',occasionCategoryReligious:'مناسبت‌های مذهبی قمری',occasionCategoryReligiousSub:'مناسبت‌های مذهبی بر پایهٔ تقویم هجری قمری.',
     dashLayoutUpdated:'پیش‌نویس میزکار به‌روز شد.',

@@ -11,10 +11,37 @@
    the app doesn't show it again when it opens. */
 const SHOWN_CACHE = 'tj-shown-v1';
 
-const SHELL_CACHE = 'tj-shell-v1';
+const SHELL_CACHE = 'tj-shell-2026-12-15.4';
 const IN_ANDROID_APP = /ToojibeeAndroid/.test(self.navigator.userAgent);
+function shellPath(url){
+  return url.pathname.startsWith(new URL(self.registration.scope).pathname) || url.pathname.startsWith(new URL('../assets/',self.registration.scope).pathname);
+}
 
-self.addEventListener('install', () => self.skipWaiting());
+async function prepareShell(){
+  if(IN_ANDROID_APP)return;
+  const cache=await caches.open(SHELL_CACHE), seen=new Set(), scope=new URL(self.registration.scope);
+  async function add(path,base){
+    const url=new URL(path,base||scope);
+    if(url.origin!==scope.origin || !shellPath(url) || seen.has(url.href))return;
+    seen.add(url.href);
+    const response=await fetch(url.href,{cache:'reload'});
+    if(!response.ok)throw Error('offline_shell_incomplete');
+    await cache.put(url.href,response.clone());
+    if(/\.css$/.test(url.pathname)){
+      const css=await response.text();
+      for(const match of css.matchAll(/url\(\s*['"]?([^'"\s)]+)['"]?\s*\)/g))await add(match[1],url);
+    }else if(response.headers.get('Content-Type')?.includes('text/html')){
+      const html=await response.text(), paths=[];
+      const version=/js\/core\/include\.js\?v=([^"&]+)/.exec(html)?.[1];
+      for(const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g))paths.push(match[1]);
+      for(const match of html.matchAll(/data-include="([^"]+)"/g))paths.push(match[1]+(version?'?v='+version:''));
+      await Promise.all(paths.map(path=>add(path,url)));
+    }
+  }
+  await add(scope.href);
+  await Promise.all(['../assets/data/occasions.json','../assets/data/hijri-months.json'].map(path=>add(path)));
+}
+self.addEventListener('install', e => e.waitUntil(prepareShell().then(()=>self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('tj-shell-') && k !== SHELL_CACHE) await caches.delete(k);
   await self.clients.claim();
@@ -26,11 +53,11 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || url.pathname.includes('/api/') || url.pathname.includes('__shown/')) return;
   const page = req.mode === 'navigate';
-  if (!page && !/^\/(demo|assets)\//.test(url.pathname)) return;
+  if (!page && !shellPath(url)) return;
   // Network first; the copy only when offline. Pages fall back to the app's start page.
   const index = new URL('./', self.registration.scope).href;
   e.respondWith(fetch(req).then(res => {
-    if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(SHELL_CACHE).then(c => c.put(page ? index : req, copy)).catch(() => {}); }
+    if (res.ok && res.type === 'basic') { const copy = res.clone(); e.waitUntil(caches.open(SHELL_CACHE).then(c => c.put(page ? index : req, copy)).catch(() => {})); }
     return res;
   }).catch(async () => (await caches.match(page ? index : req)) || (page ? caches.match(index) : Response.error())));
 });

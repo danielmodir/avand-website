@@ -92,3 +92,13 @@ the general `/sync` document. Cards reference accounts and never add another
 balance. Transfers have two opposite ledger entries. The financial API is
 still being expanded beyond manual posting; SMS imports, budgets, debts and
 savings have no public endpoints yet.
+
+## Google login and calendar (2026-12-15)
+
+Google login already uses `/auth/google/start`, `/callback` and `/exchange`;
+`/auth/providers` reports availability from the private server configuration.
+Schema42 adds an encrypted owner-bound primary-calendar connection/snapshot.
+GET/DELETE `/integrations/google-calendar`, POST `/connect` and `/sync`, and
+GET `/callback` use the same path prefix. `google-calendar-cron.php` is CLI-only.
+See `docs/GOOGLE-INTEGRATION.md` for exact OAuth configuration, permission scope,
+cron, limits and pending real-provider/host/iPhone checks.

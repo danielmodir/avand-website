@@ -145,7 +145,7 @@ const DashboardData = (function(){
     if(row){
       const kind=row.kind;
       if(['event','task','habit'].includes(kind)){
-        const item=(state[kind+'s']||[]).find(i=>String(i.id)===String(row.id));if(!allowed(item,kind))return false;
+        const item=(kind==='event'&&typeof calendarEventRows==='function'?calendarEventRows():(state[kind+'s']||[])).find(i=>String(i.id)===String(row.id));if(!allowed(item,kind))return false;
         goToSearchResult({id:item.id,kind,date:row.date});return true;
       }
       if(kind==='occasion'){

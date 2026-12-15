@@ -21,6 +21,11 @@ const USERNAME_RE = /^[a-z0-9_.]{3,30}$/;   // same as the Django model / PHP AP
 const MIN_SIGNUP_AGE = 9;
 
 let authBusy = false;
+window.addEventListener('pageshow', event => {
+  // Returning from Google's page via iOS/browser Back can restore this page
+  // from BFCache with the old redirect button still disabled.
+  if(event.persisted && authBusy){authBusy=false;renderAuth();}
+});
 let authNotice = '';            // green confirmation line (reset link sent, password changed…)
 let authResetToken = null;      // set while the "choose a new password" view is open
 let authCode = '';              // what's typed in a code view
@@ -113,7 +118,7 @@ function validateAuth(){
 /* Server error codes (apps/common/exceptions.py) -> friendly text. */
 function authErrorMessage(err){
   if(err?.code==='request_timeout')return t('requestTimedOut');
-  if(!err || err.status === undefined) return t('errNetwork');   // fetch failed: server unreachable
+  if(!err) return t('errNetwork');
   const byCode = {
     invalid_credentials: 'errInvalidCredentials',
     email_taken: 'errEmailTaken',
@@ -125,9 +130,11 @@ function authErrorMessage(err){
     throttled: 'errTooManyTries',
     google_sign_in_disabled: 'errGoogleDisabled',
     google_cancelled: 'errGoogleCancelled',
+    google_account_exists: 'errGoogleAccountExists',
   };
   if(err.code === 'weak_password') return t('errWeakPassword');
   if(byCode[err.code]) return t(byCode[err.code]);
+  if(err.status === undefined) return t('errNetwork');
   if(err.status === 0)return t('errNetwork');
   return err.status >= 500 ? t('errServer') : t('validation_error');
 }
@@ -179,7 +186,7 @@ function renderAuthScreen(){
   } else {
     const isLogin = tab === 'login';
     const google = authProviders?.google ? `
-      <button type="button" class="auth-google" data-action="auth-google">${GOOGLE_G_ICON}${t('continueWithGoogle')}</button>
+      <button type="button" class="auth-google" data-action="auth-google" ${authBusy?'disabled':''}>${GOOGLE_G_ICON}${t('continueWithGoogle')}</button>
       <div class="auth-divider">${t('authOr')}</div>` : '';
     body = `
       <div class="auth-title">${t('welcomeTitle')}</div>
@@ -363,8 +370,10 @@ function goVerifyCode(email){
 
 /* After any successful sign-in: load the account and leave guest mode. */
 async function enterSignedIn(){
+  GoogleCalendar.clear();
   await loadFromCloud();
   state.guest = false;
+  GoogleCalendar.check();
   state.authOpen = false;
   state.authScreen = false;
   authDraft = { ...EMPTY_AUTH_DRAFT };

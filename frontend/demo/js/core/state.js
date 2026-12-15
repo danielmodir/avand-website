@@ -167,6 +167,7 @@ function occursOnDate(item, date){
   const dKey = dateKey(date);
   const rec = item.recurrence || {mode:null};
   if(item.timeMode === 'range' && !rec.mode){
+    if(item.externalSource==='google' && item.startTime && item.endTime==='00:00' && item.endDate>item.date) return dKey>=item.date && dKey<item.endDate;
     return dKey >= item.date && dKey <= item.endDate;
   }
   if(rec.mode === 'interval'){
@@ -231,7 +232,7 @@ function itemsForDate(date){
   const result={
     tasks: state.tasks.filter(t => !pending('task', t.id) && occursOnDate(t, date)).concat(globalThis.FriendActivity?.forDate('task', dateKey(date)) || []),
     habits: state.habits.filter(h => !pending('habit', h.id) && habitOccursOnDate(h, date)).concat(globalThis.FriendActivity?.forDate('habit', dateKey(date)) || []),
-    events: state.events.filter(e => !pending('event', e.id) && occursOnDate(e, date)).concat(globalThis.FriendActivity?.forDate('event', dateKey(date)) || [])
+    events: state.events.filter(e => !pending('event', e.id) && occursOnDate(e, date)).concat(typeof GoogleCalendar!=='undefined'?GoogleCalendar.forDate(date):[]).concat(globalThis.FriendActivity?.forDate('event', dateKey(date)) || [])
   };
   if(itemsRenderCache)itemsRenderCache.set(key,result);return copy(result);
 }

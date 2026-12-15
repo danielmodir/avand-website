@@ -15,6 +15,16 @@ LANG_CHOICES = [("fa", "فارسی"), ("en", "English")]
 CALENDAR_CHOICES = [("jalali", "Jalali"), ("gregorian", "Gregorian"), ("hijri", "Hijri")]
 
 
+class GoogleCalendarConnection(models.Model):
+    user = models.OneToOneField("User", primary_key=True, on_delete=models.CASCADE)
+    generation = models.CharField(max_length=64)
+    token_enc = models.BinaryField(default=bytes)
+    events_enc = models.BinaryField(default=bytes)
+    synced_at = models.DateTimeField(null=True)
+    sync_until = models.DateTimeField(null=True)
+    error_code = models.CharField(max_length=60, blank=True)
+
+
 # ── accounts ─────────────────────────────────────────────────────────────
 
 class UserManager(BaseUserManager):

@@ -114,3 +114,12 @@ Every admin change is recorded by Django's admin log.
 Gunicorn (`config.wsgi`, `DJANGO_SETTINGS_MODULE=config.settings.prod`)
 behind Nginx with HTTPS, Redis for the shared rate-limit cache, the jobs
 above in cron or systemd timers, `UPLOAD_DIR` on persistent storage.
+
+## Google Calendar (2026-12-15)
+
+`apps/core/google_calendar.py` mirrors the PHP read-only primary-calendar API;
+core0013 stores encrypted owner-bound refresh credentials/snapshots separately
+from planning data. Configure `GOOGLE_CALENDAR_REDIRECT_URI` in addition to the
+existing Google web client settings. Schedule `manage.py sync_google_calendars`
+every 15 minutes using the production settings. See `docs/GOOGLE-INTEGRATION.md`
+for setup, boundaries and verification status.

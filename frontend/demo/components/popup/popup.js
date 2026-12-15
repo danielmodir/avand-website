@@ -22,7 +22,7 @@ let popupPresetGroup = null;
 function findItem(type, id){
   if(type === 'task') return findTaskOrSub(id).item; // tasks and subtasks share the editor
   const key = type === 'task' ? 'tasks' : type === 'habit' ? 'habits' : 'events';
-  return state[key].find(x => x.id === id);
+  return state[key].find(x => x.id === id) || (type==='event' && typeof GoogleCalendar!=='undefined' ? GoogleCalendar.rows().find(x=>x.id===id) : null);
 }
 
 function resetFormDraft(type, existing){
@@ -82,6 +82,7 @@ function resetFormDraft(type, existing){
 }
 
 function openPopup(type, originEl, existing){
+  if(existing?.externalSource==='google'){GoogleCalendar.view(existing);return;}
   state.popupOpen = true; state.popupType = type; state.navExpanded = false;
   state.editingId = existing ? existing.id : null;
   // Set while editing a subtask: same form, minus repeat and subtasks.
@@ -178,6 +179,7 @@ function itemDetailsHtml(type, item, day){
 function openItemDetails(type, id, originEl){
   const item = findItem(type, id);
   if(!item) return;
+  if(item.externalSource==='google'){GoogleCalendar.view(item);return;}
   state.popupOpen = true; state.popupType = type; state.navExpanded = false;
   state.editingId = null; state.editingParentId = null; state.popupSubView = null;
   const popup = document.getElementById('add-popup');

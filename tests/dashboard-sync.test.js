@@ -96,7 +96,7 @@ test('offline pending display preferences survive reload and remain isolated per
 test('queued settings writes cannot cross an account switch',async()=>{
   const f=fixture({handler:djangoHandler()});
   const saving=f.c.Cloud.saveSettings(settings(doc()));
-  f.session.setItem('toojibee_session',JSON.stringify({user_id:'owner-b',access_token:'other'}));
+  f.local.setItem('toojibee_session',JSON.stringify({user_id:'owner-b',access_token:'other'}));
   await assert.rejects(saving,error=>error.code==='session_changed');assert.equal(f.calls.length,0);
   assert.ok(f.shared.dashboardPreferences.read('owner-a'));assert.equal(f.shared.dashboardPreferences.read('owner-b'),null);
 });

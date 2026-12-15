@@ -733,6 +733,15 @@ function tj_migrate(PDO $db): void {
         $db->exec('CREATE UNIQUE INDEX tj_group_creation_uq ON tj_groups(owner_id,creation_client_id)');
         $db->exec('INSERT INTO tj_schema (version) VALUES (41)');
     }
+    if ($v < 42) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_google_calendar (
+            user_id $fk NOT NULL PRIMARY KEY, generation VARCHAR(64) NOT NULL,
+            token_enc TEXT NOT NULL, events_enc $text NOT NULL, error_code VARCHAR(60) NOT NULL DEFAULT '',
+            synced_at VARCHAR(30) NULL, sync_until VARCHAR(30) NULL,
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE)$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (42)');
+    }
+
 
 
 }

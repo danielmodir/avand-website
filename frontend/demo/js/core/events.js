@@ -28,6 +28,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   const el = e.target.closest('[data-action]');
   if(!el) return;
   const action = el.dataset.action;
+  if(action==='google-calendar'){GoogleCalendar.refresh(el.dataset.op);return;}
 
   // Guests may browse; anything that needs an account opens the sign-in popup.
   if(state.guest && !GUEST_ACTIONS.has(action)){ e.preventDefault(); requireAccount(); return; }
@@ -200,6 +201,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   }
   if(action === 'edit-item'){
     const item = findItem(el.dataset.type, el.dataset.id);
+    if(item?.externalSource==='google'){GoogleCalendar.view(item);return;}
     if(!groupItemEditable(el.dataset.type === 'task' ? (findTaskOrSub(el.dataset.id).parent || item) : item)){ showToast(t('groupNotYours')); return; }
     openPopup(el.dataset.type, el, item); return;
   }
@@ -338,7 +340,10 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'articles-cat'){ articlesView.cat = el.dataset.val; render(); return; }
   if(action === 'start-tour'){ startTour(el.dataset.tourId); return; }
   if(action === 'auth-google'){
+    if(authBusy)return;
+    authBusy=true;renderAuth();
     Promise.resolve().then(() => Cloud.signInWithGoogle()).catch(() => {
+      authBusy=false;
       authErrors.general = t('errGoogleDisabled');
       renderAuth();
     });
@@ -603,6 +608,7 @@ document.getElementById('device').addEventListener('click', (e) => {
     state.menuSubView = el.dataset.sub; render();
     if(state.menuSubView === 'friends') refreshConnections();
     if(state.menuSubView === 'ai-connect') refreshMcpLink();
+    if(state.menuSubView === 'google-calendar') GoogleCalendar.refresh();
     return;
   }
   if(action === 'menu-back'){

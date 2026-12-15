@@ -34,15 +34,15 @@
   var ACCOUNT_CACHE_KEY = 'toojibee-account-cache-v1';
   var base = global.Cloud; // the Django client: reuse uuid(), takeEmailLink()
 
-  // In a browser the sign-in lasts until the tab or the browser is closed
-  // (sessionStorage); the Android app keeps it (localStorage). See api.js.
+  // Web/PWA and Android use the same persistent session policy; see api.js.
   var SESSION_STORE = base && base.sessionStore ? base.sessionStore() : localStorage;
   function loadSession() { try { return JSON.parse(SESSION_STORE.getItem(SESSION_KEY)); } catch (e) { return null; } }
-  function storeSession(t) {
-    try { SESSION_STORE.setItem(SESSION_KEY, JSON.stringify({ access_token: t.access_token, refresh_token: t.refresh_token, user_id: t.user_id })); } catch (e) { /* private mode */ }
+  function storeSession(t, continuing) {
+    var previous = continuing && loadSession();
+    try { SESSION_STORE.setItem(SESSION_KEY, JSON.stringify({ access_token: t.access_token, refresh_token: t.refresh_token, user_id: t.user_id, session_instance: previous && previous.session_instance || Date.now() + ':' + Math.random() })); } catch (e) { /* private mode */ }
   }
   function clearSession() { try { SESSION_STORE.removeItem(SESSION_KEY); } catch (e) { /* ignore */ } }
-  // Signed out by closing the browser: the account's copy goes too.
+  // With storage restricted to a tab, do not restore a cache without its session.
   if (SESSION_STORE !== localStorage && !loadSession()) clearCache();
   function hasSession() { return !!loadSession(); }
 
@@ -58,22 +58,26 @@
   }
 
   var refreshing = null;
-  function refresh() {
+  function refresh(expected) {
     if (!refreshing) {
       var rotate = async function (signal) {
         var s = loadSession();
         if (!s || !s.refresh_token) return false;
+        if (s.user_id !== expected.user_id) return false;
+        if (s.access_token !== expected.access_token) return true;
         var res = await fetch(BASE + '/auth/refresh', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, signal:signal,
           body: JSON.stringify({ refresh_token: s.refresh_token }),
         }).catch(function () { return null; });
-        if (!res || !res.ok) return false;
+        if (!res) throw ApiError(0, {error:'network_error'});
+        if (res.status === 401) return false;
+        if (!res.ok) throw ApiError(res.status, {error:'server_error'});
         var tokens = await res.json();
         if (loadSession()?.refresh_token !== s.refresh_token) return false;
-        storeSession(tokens);
+        storeSession(tokens, true);
         return true;
       };
-      refreshing = (global.RequestPolicy?RequestPolicy.deadline(rotate,15000):rotate()).finally(function () { setTimeout(function () { refreshing = null; }, 0); });
+      refreshing = (global.RequestPolicy?RequestPolicy.deadline(signal => (base.sessionLock || (work => work()))(() => rotate(signal), signal),15000):(base.sessionLock || (work => work()))(() => rotate())).finally(function () { setTimeout(function () { refreshing = null; }, 0); });
     }
     return refreshing;
   }
@@ -99,7 +103,7 @@
     if(opts.auth!==false&&s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});
     if (res.status === 401 && opts.auth !== false && !opts.retried && s) {
       if (loadSession()?.user_id !== s.user_id) throw ApiError(401, {error:"session_changed"});
-      var refreshed = await refresh();
+      var refreshed = await refresh(s);
       if (loadSession()?.user_id !== s.user_id) throw ApiError(401, {error:"session_changed"});
       if (refreshed) return sendRequest(method, path, body, Object.assign({}, opts, { retried: true }));
       clearSession();
@@ -128,9 +132,11 @@
     storeSession(await request('POST', '/auth/login', { email: email, password: password }, { auth: false }));
   }
   async function signOut() {
+    var leaving = loadSession();
     if (typeof FinanceDesk !== 'undefined') FinanceDesk.lock(false);
     clearTimeout(pushTimer);
     if (hasSession()) { try { await flush(); await request('POST', '/auth/logout'); } catch (e) { /* best effort */ } }
+    if (loadSession()?.session_instance !== leaving?.session_instance || loadSession()?.user_id !== leaving?.user_id) return;
     clearSession(); clearCache();
     version = 0; loaded = false; loadedOwner = null; dashboardBase = null; sourceDirty = false;
   }
@@ -486,6 +492,7 @@
     syncPending: function () { return loaded && dirty && hasSession(); },
     signUp: signUp, signIn: signIn, signOut: signOut, verifyEmailCode: verifyEmailCode,
     resendVerifyCode: function (email) { return request('POST', '/auth/email/code/resend', { email: email }, { auth: false }); },
+    googleCalendar: function (action) { return request(action === 'disconnect' ? 'DELETE' : action ? 'POST' : 'GET', '/integrations/google-calendar' + (action && action !== 'disconnect' ? '/' + action : ''), undefined, {timeoutMs: 360000}); },
     signInWithGoogle: base.signInWithGoogle,
     consumeOAuthRedirect: base.consumeOAuthRedirect,
     authProviders: function () { return request('GET', '/auth/providers', undefined, { auth: false }); },

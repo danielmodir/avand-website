@@ -1,5 +1,17 @@
 # /demo/ — app prototype
 
+## Google and PWA (2026-12-15.4)
+
+Web/PWA sessions now persist across closes; temporary refresh failures retain the
+session and supported browsers serialize rotation across tabs. Google login uses
+the existing server redirect flow, with short-lived verifier recovery. The
+read-only primary Google Calendar overlay lives in `js/core/google-calendar.js`;
+never add it to personal `state.events`, sync documents or backups. `itemsForDate`,
+search and event widgets project it separately. `sw.js` prepares the first-install
+offline shell; bump its shell version alongside index/include asset versions.
+Provider configuration, cron, private data handling and physical-iPhone limits:
+`docs/GOOGLE-INTEGRATION.md`. No real Google integration or host release was run.
+
 ## Visual quality (2026-12-15.3)
 
 The app's sharing metadata is generic and static; keep noindex and never inject

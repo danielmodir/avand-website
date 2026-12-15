@@ -37,22 +37,32 @@
   }
 
   // ── session ───────────────────────────────────────────────────────────
-  // In a browser the sign-in ends when the tab or the browser is closed
-  // (sessionStorage, the owner's request 2026-10-25); the Android app
-  // (window.ToojibeeAndroid) stays signed in (localStorage). A sign-in
-  // kept in localStorage by an older version moves over once.
+  // Owner-approved persistent web/PWA sessions (2026-12-15). Explicit
+  // logout and server expiry still revoke them. Migrate the active tab once.
   function sessionStore() {
     try {
-      if (global.ToojibeeAndroid) return localStorage;
-      var old = localStorage.getItem(SESSION_KEY);
-      if (old) { sessionStorage.setItem(SESSION_KEY, old); localStorage.removeItem(SESSION_KEY); }
-      return sessionStorage;
-    } catch (e) { return localStorage; }
+      localStorage.setItem('toojibee-session-probe', '1');
+      localStorage.removeItem('toojibee-session-probe');
+      var old = sessionStorage.getItem(SESSION_KEY);
+      if (!localStorage.getItem(SESSION_KEY) && old) localStorage.setItem(SESSION_KEY, old);
+      sessionStorage.removeItem(SESSION_KEY);
+      var current = null;
+      try { current = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }
+      catch (e) { localStorage.removeItem(SESSION_KEY); }
+      if (current && !current.session_instance) { current.session_instance = Date.now() + ':' + Math.random(); localStorage.setItem(SESSION_KEY, JSON.stringify(current)); }
+      return localStorage;
+    } catch (e) { return sessionStorage; }
+  }
+  function sessionLock(work, signal) {
+    if (navigator.locks && navigator.locks.request) return navigator.locks.request('toojibee-refresh:' + BASE, { signal: signal }, work);
+    // Older WebViews still serialize requests in this app instance.
+    return work();
   }
   var SESSION_STORE = sessionStore();
   function loadSession() { try { return JSON.parse(SESSION_STORE.getItem(SESSION_KEY)); } catch (e) { return null; } }
-  function storeSession(t) {
-    var s = { access_token: t.access_token, refresh_token: t.refresh_token, user_id: t.user_id };
+  function storeSession(t, continuing) {
+    var previous = continuing && loadSession();
+    var s = { access_token: t.access_token, refresh_token: t.refresh_token, user_id: t.user_id, session_instance: previous && previous.session_instance || Date.now() + ':' + Math.random() };
     try { SESSION_STORE.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) { /* private mode */ }
     return s;
   }
@@ -78,7 +88,7 @@
     return err;
   }
 
-  async function refresh() {
+  async function refresh(expected) {
     // One refresh at a time: parallel 401s all wait for the same rotation,
     // otherwise the second would present an already-rotated token and the
     // server would (correctly) sign the user out everywhere.
@@ -86,17 +96,21 @@
       var rotate = async function (signal) {
         var s = loadSession();
         if (!s || !s.refresh_token) return false;
+        if (s.user_id !== expected.user_id) return false;
+        if (s.access_token !== expected.access_token) return true;
         var res = await fetch(BASE + '/auth/refresh', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, signal:signal,
           body: JSON.stringify({ refresh_token: s.refresh_token }),
         }).catch(function () { return null; });
-        if (!res || !res.ok) return false;
+        if (!res) throw ApiError(0, {error:'network_error'});
+        if (res.status === 401) return false;
+        if (!res.ok) throw ApiError(res.status, {error:'server_error'});
         var tokens = await res.json();
         if (loadSession()?.refresh_token !== s.refresh_token) return false;
-        storeSession(tokens);
+        storeSession(tokens, true);
         return true;
       };
-      refreshing = (global.RequestPolicy?RequestPolicy.deadline(rotate,15000):rotate()).finally(function () { setTimeout(function () { refreshing = null; }, 0); });
+      refreshing = (global.RequestPolicy?RequestPolicy.deadline(signal => sessionLock(() => rotate(signal), signal),15000):sessionLock(() => rotate())).finally(function () { setTimeout(function () { refreshing = null; }, 0); });
     }
     return refreshing;
   }
@@ -124,7 +138,7 @@
     if(opts.auth!==false&&s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});
     if (res.status === 401 && opts.auth !== false && !opts.retried && s) {
       if (loadSession()?.user_id !== s.user_id) throw ApiError(401, {error:"session_changed"});
-      var refreshed = await refresh();
+      var refreshed = await refresh(s);
       if (loadSession()?.user_id !== s.user_id) throw ApiError(401, {error:"session_changed"});
       if (refreshed) return sendRequest(method, path, body, Object.assign({}, opts, { retried: true }));
       clearSession();
@@ -168,6 +182,7 @@
     var digest = await global.crypto.subtle.digest('SHA-256', Uint8Array.from(verifier, function (ch) { return ch.charCodeAt(0); }));
     var challenge = Array.from(new Uint8Array(digest), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
     sessionStorage.setItem(GOOGLE_VERIFIER_KEY, verifier);
+    try { localStorage.setItem(GOOGLE_VERIFIER_KEY, JSON.stringify({ verifier: verifier, expires: Date.now() + 600000 })); } catch (e) { /* tab verifier remains available */ }
     var back = global.location.origin + global.location.pathname;
     global.location.href = BASE + '/auth/google/start?next=' + encodeURIComponent(back) + '&challenge=' + challenge;
   }
@@ -180,6 +195,8 @@
     if (!m && !err) return false;
     history.replaceState(null, '', global.location.pathname + global.location.search);
     var verifier = sessionStorage.getItem(GOOGLE_VERIFIER_KEY);
+    if (!verifier) { try { var saved = JSON.parse(localStorage.getItem(GOOGLE_VERIFIER_KEY)); if (saved && saved.expires > Date.now()) verifier = saved.verifier; } catch (e) {} }
+    try { localStorage.removeItem(GOOGLE_VERIFIER_KEY); } catch (e) {}
     sessionStorage.removeItem(GOOGLE_VERIFIER_KEY);
     if (!m) { var e = new Error('google_failed'); e.code = err ? decodeURIComponent(err[1]) : 'google_failed'; throw e; }
     if (!verifier) throw new Error('google_verifier_missing');
@@ -204,8 +221,10 @@
   }
 
   async function signOut() {
+    var leaving = loadSession();
     if (typeof FinanceDesk !== 'undefined') FinanceDesk.lock(false);
     if (hasSession()) { try { await request('POST', '/auth/logout'); } catch (e) { /* best effort */ } }
+    if (loadSession()?.session_instance !== leaving?.session_instance || loadSession()?.user_id !== leaving?.user_id) return;
     clearSession();
     resetCaches();
   }
@@ -933,7 +952,8 @@
     changePassword: changePassword, deleteAccount: deleteAccount, usernameAvailable: usernameAvailable,
     requestEmailChange: function (email) { return request('POST', '/me/email/request', { email: email }); },
     confirmEmailChange: function (email, code) { return request('POST', '/me/email/confirm', { email: email, code: code }); },
-    uuid: uuid, isConfigured: isConfigured, hasSession: hasSession, sessionStore: sessionStore,
+    sessionLock: sessionLock, uuid: uuid, isConfigured: isConfigured, hasSession: hasSession, sessionStore: sessionStore,
+    googleCalendar: function (action) { return request(action === 'disconnect' ? 'DELETE' : action ? 'POST' : 'GET', '/integrations/google-calendar' + (action && action !== 'disconnect' ? '/' + action : ''), undefined, {timeoutMs: 360000}); },
     signUp: signUp, signIn: signIn, signInWithGoogle: signInWithGoogle, consumeOAuthRedirect: consumeOAuthRedirect, signOut: signOut,
     authProviders: authProviders, forgotPassword: forgotPassword, resetPassword: resetPassword, verifyEmail: verifyEmail, takeEmailLink: takeEmailLink,
     checkResetCode: checkResetCode, verifyEmailCode: verifyEmailCode, resendVerifyCode: resendVerifyCode,
