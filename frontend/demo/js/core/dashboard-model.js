@@ -15,12 +15,14 @@ const DashboardModel = (() => {
     ['W08','habits','habitsDesktop','SML'],
     ['W09','finance','financeDesktop','SM'],
     ['W10','finance','financeDesktop','ML'],
-    ['W11','period','periodDesktop','SML']
+    ['W11','period','periodDesktop','SML'],
+    ['W12','finance','financeDesktop','SM'],
+    ['W13','occasions','occasionsDesktop','S']
   ];
   const registry = Object.freeze(specs.map(row => Object.freeze({
     type:row[0], category:row[1], desk:row[2], titleKey:'dash'+row[0],
     descriptionKey:'dashDesc'+row[0], sizes:Object.freeze(row[3].split('')),
-    defaultSize:['W06','W08','W11'].includes(row[0]) ? 'S' : 'M', sensitive:row[1]==='finance'||row[1]==='period'
+    defaultSize:['W06','W08','W11','W13'].includes(row[0]) ? 'S' : 'M', sensitive:['W09','W10','W11'].includes(row[0])
   })));
   const lookup = type => registry.find(row => row.type===type);
   const object = value => value && typeof value==='object' && !Array.isArray(value) ? value : {};
@@ -37,7 +39,7 @@ const DashboardModel = (() => {
     if (['daily','weekly','monthly'].includes(source.period)) result.period=source.period;
     if (['today','tomorrow','week','month','upcoming'].includes(source.range)) result.range=source.range;
     if (typeof source.accountId==='string' && /^[a-zA-Z0-9_-]{0,64}$/.test(source.accountId)) result.accountId=source.accountId;
-    ['hidden','details'].forEach(key => { if(typeof source[key]==='boolean') result[key]=source[key]; });
+    ['hidden','details','collapsed'].forEach(key => { if(typeof source[key]==='boolean') result[key]=source[key]; });
     return result;
   }
   function normalize(input) {

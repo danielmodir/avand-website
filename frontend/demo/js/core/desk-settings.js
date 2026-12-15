@@ -10,6 +10,7 @@ const DESK_SETTINGS_ROWS = {
     ['habitsShowReport','prefHabitsShowReport','prefHabitsShowReportSub']
   ],
   finance:[
+    ['financeInRial','prefFinanceRial','prefFinanceRialSub'],
     ['financeShowCombinedSavings','prefFinanceShowCombinedSavings','prefFinanceShowCombinedSavingsSub'],
     ['financeSortAccountsByName','prefFinanceSortAccountsByName','prefFinanceSortAccountsByNameSub']
   ],
@@ -53,7 +54,8 @@ function deskPlanningTasks(tasks,d){
    values and skippedDates are not successful daily ticks. */
 function deskHabitItems(habits,d){
   const key = typeof d === 'string' ? d : dateKey(d);
-  return habits.filter(habit => pref('habitsShowCompleted') || !(habit.completedDates || []).includes(key));
+  const visible=habits.filter(habit => pref('habitsShowCompleted') || !(habit.completedDates || []).includes(key));
+  return pref('itemPriorityColors')?deskStableSort(visible,(a,b)=>(a.priority||4)-(b.priority||4)):visible;
 }
 
 /* These helpers sort the already visible account/group lists. They do not

@@ -367,7 +367,7 @@
       var subs = (byParent[row.id] || []).sort(function (a, b) { return a.sort_order - b.sort_order; });
       children[row.id] = subs.map(function (s) { return s.id; });
       return Object.assign({
-        id: row.id, title: row.title, category: catNames[row.category_id] || '', description: row.description || '',
+        id: row.id, title: row.title, sticker: row.sticker || '', priority: row.priority || 4, category: catNames[row.category_id] || '', description: row.description || '',
         photos: [], photoFileIds: photosByTask[row.id] || [], pinned: row.pinned,
         timeMode: row.end_date ? 'range' : 'single', date: row.start_date, endDate: row.end_date,
         startTime: row.start_time ? row.start_time.slice(0, 5) : null, endTime: row.end_time ? row.end_time.slice(0, 5) : null,
@@ -395,7 +395,7 @@
       versions['habits:' + row.id] = row.version;
       var own = logs[row.id] || [];
       return {
-        id: row.id, title: row.title, description: row.description || '', startDate: row.start_date, endDate: row.end_date || null,
+        id: row.id, title: row.title, sticker: row.sticker || '', priority: row.priority || 4, description: row.description || '', startDate: row.start_date, endDate: row.end_date || null,
         recurrence: recurrenceFromApi(row), notification: reminderFromApi(row),
         subhabits: row.subhabits || [], tracker: row.tracker || null, goal: row.goal || null, progress: progress[row.id] || {},
         completedDates: own.filter(function (l) { return l.status === 'done'; }).map(function (l) { return l.log_date; }),
@@ -406,7 +406,7 @@
     var events = sync.events.map(function (row) {
       versions['events:' + row.id] = row.version;
       return {
-        id: row.id, title: row.title, description: row.description || '', kind: row.kind || '', color: row.color || '',
+        id: row.id, title: row.title, sticker: row.sticker || '', priority: row.priority || 4, description: row.description || '', kind: row.kind || '', color: row.color || '',
         location: row.location || '', meetingUrl: row.meeting_url || '',
         showInPlanning: row.show_in_planning !== false, showInOccasions: row.show_in_occasions !== false,
         timeMode: row.end_date ? 'range' : 'single', date: row.start_date, endDate: row.end_date,
@@ -537,7 +537,7 @@
     return enqueue('task:' + task.id, async function () {
       var categoryId = await ensureCategory(task.category);
       await putVersioned('tasks', task.id, Object.assign({
-        parent_id: null, category_id: categoryId, title: task.title, description: task.description || '',
+        parent_id: null, category_id: categoryId, title: task.title, sticker: task.sticker || '', priority: task.priority || 4, description: task.description || '',
         pinned: !!task.pinned, start_time: task.startTime || null, end_time: task.endTime || null,
       }, datesToApi(task), recurrenceToApi(task.recurrence, true), reminderToApi(task.notification)));
 
@@ -575,7 +575,7 @@
 
   function saveHabit(habit) {
     return enqueue('habit:' + habit.id, async function () {
-      await putVersioned('habits', habit.id, Object.assign({ title: habit.title, description: habit.description || '', start_date: habit.startDate, end_date: habit.endDate || null, subhabits: habit.subhabits || [], tracker: habit.tracker || null, goal: habit.goal || null },
+      await putVersioned('habits', habit.id, Object.assign({ title: habit.title, sticker: habit.sticker || '', priority: habit.priority || 4, description: habit.description || '', start_date: habit.startDate, end_date: habit.endDate || null, subhabits: habit.subhabits || [], tracker: habit.tracker || null, goal: habit.goal || null },
         recurrenceToApi(habit.recurrence, false), reminderToApi(habit.notification)));
       var values = habit.progress || {};
       var want = {};
@@ -607,7 +607,7 @@
       // A start time makes it a timed event (the API needs start_time then).
       var timed = !!evt.startTime;
       var before = timed && evt.notification && evt.notification.type === 'before';
-      return putVersioned('events', evt.id, Object.assign({ title: evt.title, description: evt.description || '', kind: evt.kind || '', color: evt.color || '',
+      return putVersioned('events', evt.id, Object.assign({ title: evt.title, sticker: evt.sticker || '', description: evt.description || '', kind: evt.kind || '', color: evt.color || '',
         location: evt.location || '', meeting_url: evt.meetingUrl || '',
         show_in_planning: evt.showInPlanning !== false, show_in_occasions: evt.showInOccasions !== false, all_day: !timed,
         start_time: timed ? evt.startTime : null, end_time: timed && evt.endTime ? evt.endTime : null },

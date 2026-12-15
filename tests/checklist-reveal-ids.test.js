@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function fixture(){
- const c=vm.createContext({document:{addEventListener(){}},window:{innerWidth:1280},state:{expandedTasks:{},expandedHabits:{},sectionExpanded:{tasks:true,habits:true},sectionCollapsed:{}},dateKey:d=>d.toISOString().slice(0,10),t:String,dig:String,escapeHtml:String,escapeAttr:String,groupStyleAttr:()=>'',groupRowBadge:()=>'',ICONS:{chevronDown:'<svg></svg>'}});
- for(const path of ['frontend/demo/components/items/items.js','frontend/demo/js/core/checklists.js'])vm.runInContext(fs.readFileSync(path,'utf8'),c);
+ const c=vm.createContext({document:{addEventListener(){}},window:{innerWidth:1280},state:{expandedTasks:{},expandedHabits:{},sectionExpanded:{tasks:true,habits:true},sectionCollapsed:{}},dateKey:d=>d.toISOString().slice(0,10),pref:()=>false,t:String,dig:String,escapeHtml:String,escapeAttr:String,groupStyleAttr:()=>'',groupRowBadge:()=>'',ICONS:{chevronDown:'<svg></svg>'}});
+ for(const path of ['frontend/demo/js/core/personalization.js','frontend/demo/components/items/items.js','frontend/demo/js/core/checklists.js'])vm.runInContext(fs.readFileSync(path,'utf8'),c);
  c.taskOverdue=()=>false;
  return c;
 }

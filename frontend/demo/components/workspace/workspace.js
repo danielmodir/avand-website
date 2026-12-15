@@ -111,6 +111,7 @@ function renderArticleStrip(place){
 /* Which desks show, in order (also used to jump to one: search, a group link). */
 function deskKeys(){
   const keys = [];
+  if(!state.guest && pref('profileAsDesk')) keys.push('profile');
   // Only enabled desks appear. Guests browse the calendar and occasions.
   if(pref('occasionsEnabled')) keys.push('occasionsDesktop');
   if(!state.guest && pref('planningDeskEnabled')) keys.push('planning');
@@ -141,6 +142,7 @@ function renderDeskAddButton(type){
 function renderDesktops(d, data){
   const {tasks, habits, events} = data;
   const panes = deskKeys().map(key => {
+    if(key==='profile') return {key,html:'<div class="profile-desk">'+renderProfilePage(true)+'</div>'};
     if(key === 'occasionsDesktop') return { key, html: renderDeskAddButton('event') + renderOccasionsPane(d, events) };
     if(key === 'planning'){
       const shownEvents = events.filter(e => eventVisibleIn(e, 'planning')
@@ -214,7 +216,13 @@ function syncDesktopTopbar(i){
 function goToDesktopIndex(i){
   state.activeDesktopIndex = i;
   const wrap = document.getElementById('desktop-wrap');
-  if(wrap){ desktopPagerProgrammatic = true; wrap.scrollTo({ left: i * wrap.clientWidth, behavior:'smooth' }); }
+  if(wrap){
+    desktopPagerProgrammatic=true;
+    const start=wrap.scrollLeft,end=i*wrap.clientWidth,at=performance.now();
+    if(i===0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const step=now=>{if(!wrap.isConnected||state.activeDesktopIndex!==i)return;const p=Math.min(1,(now-at)/280);wrap.scrollLeft=start+(end-start)*(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);
+    }else wrap.scrollTo({left:end,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }
   // Title, arrows and dots go straight to the target (the scroll listener
   // stays quiet until the animation settles).
   document.querySelectorAll('#desktop-dots button').forEach((el, idx) => el.classList.toggle('active', idx === i));
@@ -297,7 +305,7 @@ function attachDesktopPager(){
     if(e.target.closest('.dashboard-editing')) return;
     if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical (or ambiguous): let it scroll the pane's content natively
     e.preventDefault();
-    if(navigating) return;
+    if(navigating||e.target.closest('[data-live-market]')) return;
     gestureDeltaX += e.deltaX;
     clearTimeout(gestureIdleTimer);
     gestureIdleTimer = setTimeout(() => {

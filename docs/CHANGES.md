@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Personalization: `demo/js/core/personalization.js`, `css/personalization.css`; public W12/W13 renderers in `live-widgets.js`. Local public-data preview: `deploy/preview-demo.py`; source contracts and 19-point coverage: `docs/qa/personalization-2026-12-15.fa.md`.
+
 - Google/PWA integration: `demo/js/core/google-calendar.js` supplies an owner-bound, read-only primary-calendar overlay via `itemsForDate`, search and event widgets, outside personal sync/backups. PHP `lib/google-calendar.php` / schema42 and Django `core/google_calendar.py` / core0013 encrypt credentials/snapshots and expose matching integration endpoints; `google-calendar-cron.php` and `sync_google_calendars` run server refreshes. Shared API session policy persists web/PWA sign-in, coordinates cross-tab refresh and retains sessions on transient failure. `sw.js` precaches the first-install shell and versioned partials; bump its shell version with app assets. Setup, scope, verification and iOS/device limits: `docs/GOOGLE-INTEGRATION.md`.
 
 - Legal/privacy intake (pending owner facts): `docs/qa/legal-privacy-intake-2026-12-15.fa.md` tracks all 20 items. Blank three-page/27-field PDF generators: `deploy/make-legal-intake.cjs` + `deploy/finish-legal-intake.py`; final local artifact under `output/pdf/` (never commit returned forms). Six public policy/contact sources remove the obsolete email and mark unresolved legal facts. stats.js skips first-use tracking markers until opt-in. Reusable owner decisions: `skills/toojibee-ui/references/privacy-and-accessibility.md`.
@@ -125,11 +127,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-15.5 (cache version; styles unchanged).
+- Workspace CSS: 2026-12-15.6 (personalization layer).
 
-- Workspace and menu scripts: 2026-12-15.5.
+- Workspace and menu scripts: 2026-12-15.6.
 
-- Demo asset version: 2026-12-15.5 for demo assets and HTML partials.
+- Demo asset version: 2026-12-15.6 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
 - Django latest migrations: core 0013, planning 0015, social 0010,
@@ -139,6 +141,13 @@ Update these with every change.
 - Android source: 1.7.3 (versionCode 14; Kotlin compile checked; latest APK remains older and is not republished)
 
 ## Log (newest first)
+
+### 2026-12-15 — Personalization demo, approved 19-point request (frontend step)
+
+- Add Classic 1 (navy/orange) and Classic 2 (olive/cream/orange), each light/dark, alongside the existing six palettes; keep all sixteen token configurations readable. Canonical in-app logo, eight local vector stickers, four task/habit priorities and event right-edge colors. Every scheduled task/habit/event gets its own inward calendar ring; secondary dates retain enabled calendar rules.
+- Profile becomes the first swipeable desk, with a fast toolbar return and the former overlay available through Settings. Repair Management card sizing, add persistent widget disclosure and optional frames, correct Habit 1×1 to a ring, expose widget settings, add rial/toman presentation and installment rings. General Settings retain previous display modes.
+- Register W12 market carousel (five-second rotation, swipe, keyboard, pause) and W13 city-scale opt-in weather (1×1). Fixed-provider server-only projections in calendar_data/public_widgets.py; loopback deploy/preview-demo.py serves the source plus same-origin public data. NerkhAra market response verified, including old silver timestamps. Commercial weather credentials and production endpoint integration remain separate; no deployment/APK.
+- Verify tests/personalization-ui.cjs: eight fa/en, light/dark, 360/1280 cases; actual three-type create/save, sticker/priority/color persistence, exact ring counts, both Classic selections and widget-frame Save, no page errors or external browser requests. Existing unit fixtures updated for the thirteen-type registry and Profile preference. Detail and limits: docs/qa/personalization-2026-12-15.fa.md. Source preview opened on port8742; opening the enhanced port8743 tab was blocked by the browser tool's usage-limit approval failure, so its URL was provided for manual viewing.
 
 ### 2026-12-15 — Returned business/privacy intake review
 

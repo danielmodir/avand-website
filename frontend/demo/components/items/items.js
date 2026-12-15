@@ -138,10 +138,10 @@ function taskRow(task, key, scope='items'){
   const revealId = checklistRevealId('task',task.id,key,scope);
   return `<div class="swipe-wrap task-wrap ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
-    <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
+    <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" style="--task-color:${itemPriorityColor(task)}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
       ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" data-item-title="${escapeAttr(task.title)}" aria-label="${escapeAttr(checkboxLabel(task.title, done, skipped))}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
       <div class="task-title-wrap" data-action="view-item" data-type="task" data-id="${task.id}">
-        <p class="item-title">${escapeHtml(task.title)}</p>
+        <p class="item-title">${itemStickerHtml(task)}${escapeHtml(task.title)}</p>
         ${task.startTime ? `<span class="item-time" dir="ltr">${itemTimeLabel(task)}</span>` : ''}
         ${groupRowBadge(task, key)}
       </div>
@@ -174,9 +174,9 @@ function habitRow(h, date, scope='items'){
   const skipped = !checked && (h.skippedDates||[]).includes(key);
   return `<div class="swipe-wrap ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
-    <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" data-select-type="habit" data-select-id="${h.id}">
+    <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" style="--habit-color:${itemPriorityColor(h)}" data-select-type="habit" data-select-id="${h.id}">
       <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
-      <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</p>
+      <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${itemStickerHtml(h)}${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</p>
       ${(h.subhabits||[]).length?'':trackerHtml(h, key)}
       ${hasChildren?checklistToggleHtml('habit',h.id,!!state.expandedHabits?.[h.id],revealId):''}
     </div>${subhabitsHtml(h,key,revealId)}
@@ -261,8 +261,8 @@ function eventColor(e){ return e && /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.
 function eventCard(e){
   if(e.friendActivity) return FriendActivity.row(e, e.date || '');
   const time = e.startTime ? itemTimeLabel(e) : (eventTime(e) || '');
-  return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" data-event-id="${escapeAttr(e.id)}" data-id="${escapeAttr(e.id)}"${e.groupId ? groupStyleAttr(e) : ''}>
-    <button type="button" class="occasion-row occasion-open" data-action="view-item" data-type="event" data-id="${escapeAttr(e.id)}"><span class="occasion-name">${escapeHtml(e.title)}${e.externalSource==='google'?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
+  return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" style="${eventColor(e)?'--event-color:'+eventColor(e)+';':''}${e.groupId?'--group-c:'+groupById(e.groupId)?.color:''}" data-event-id="${escapeAttr(e.id)}" data-id="${escapeAttr(e.id)}">
+    <button type="button" class="occasion-row occasion-open" data-action="view-item" data-type="event" data-id="${escapeAttr(e.id)}"><span class="occasion-name">${itemStickerHtml(e)}${escapeHtml(e.title)}${e.externalSource==='google'?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
   </article>`;
 }
 
@@ -279,8 +279,8 @@ function renderEventsSection(events){
   const isMobile = window.innerWidth < 960;
   if(!events.length) return '';
   const collapsed = state.sectionCollapsed.events;
-  const showToggle = isMobile && events.length > 0;
-  const visible = isMobile ? (collapsed ? [] : sorted) : sorted;
+  const showToggle = pref('collapsibleSections') || isMobile && events.length > 0;
+  const visible = isMobile||pref('collapsibleSections') ? (collapsed ? [] : sorted) : sorted;
   const open = !collapsed;
   return `
     <div class="section-title">${t('events')} <span class="count">${dig(events.length)}</span>
@@ -293,16 +293,16 @@ function renderEventsSection(events){
 function renderTasksSection(tasks, date, scope='items'){
   const key = dateKey(date);
   const isDone = t => taskStatusOn(t, key) === 'done';
-  const sorted = [...tasks].sort((a,b) => (b.pinned - a.pinned) || (isDone(a) - isDone(b)));
+  const sorted = [...tasks].sort((a,b) => (b.pinned - a.pinned) || (isDone(a) - isDone(b)) || (pref('itemPriorityColors')?((a.priority||4)-(b.priority||4)):0));
   const isMobile = window.innerWidth < 960;
   if(!tasks.length) return '';
   const limit = 3;
   const expanded = state.sectionExpanded.tasks;
   const collapsed = state.sectionCollapsed.tasks;
   const hasMore = sorted.length > limit;
-  const visible = isMobile ? (collapsed ? [] : sorted) : (expanded ? sorted : sorted.slice(0, limit));
-  const showToggle = isMobile ? tasks.length > 0 : hasMore;
-  const open = isMobile ? !collapsed : expanded;
+  const visible = isMobile||pref('collapsibleSections') ? (collapsed ? [] : sorted) : (expanded ? sorted : sorted.slice(0, limit));
+  const showToggle = pref('collapsibleSections') || (isMobile ? tasks.length > 0 : hasMore);
+  const open = isMobile||pref('collapsibleSections') ? !collapsed : expanded;
   return `
     <div class="section-title">${t('tasks')} <span class="count">${dig(tasks.length)}</span>
       ${showToggle ? `<button class="section-toggle ${open?'open':''}" data-action="toggle-section" data-section="tasks">${ICONS.chevronDown}</button>` : ''}
@@ -318,9 +318,9 @@ function renderHabitsSection(habits, date, scope='items'){
   const expanded = state.sectionExpanded.habits;
   const collapsed = state.sectionCollapsed.habits;
   const hasMore = habits.length > limit;
-  const visible = isMobile ? (collapsed ? [] : habits) : (expanded ? habits : habits.slice(0, limit));
-  const showToggle = isMobile ? habits.length > 0 : hasMore;
-  const open = isMobile ? !collapsed : expanded;
+  const visible = isMobile||pref('collapsibleSections') ? (collapsed ? [] : habits) : (expanded ? habits : habits.slice(0, limit));
+  const showToggle = pref('collapsibleSections') || (isMobile ? habits.length > 0 : hasMore);
+  const open = isMobile||pref('collapsibleSections') ? !collapsed : expanded;
   return `
     <div class="section-title">${t('habits')} <span class="count">${dig(habits.length)}</span>
       ${showToggle ? `<button class="section-toggle ${open?'open':''}" data-action="toggle-section" data-section="habits">${ICONS.chevronDown}</button>` : ''}

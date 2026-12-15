@@ -33,6 +33,7 @@ function initInputViewport(){
 const DEFAULT_PREFS = {
   formOptionHints:true, hapticsEnabled:true, periodCalendarMode:'desk',
   mainDashboardDeskEnabled:true,
+  calendarItemRings:true, calendarSecondaryDates:true, itemPriorityColors:true, eventRightBorder:true, collapsibleSections:true, profileAsDesk:true, installmentRing:true, financeInRial:false, widgetFrames:false, widgetSourceTitles:true,
   weekendSunday:false, weekendMonday:false, weekendTuesday:false, weekendWednesday:false,
   weekendThursday:false, weekendFriday:false, weekendSaturday:false,
   planningDaySummary: true, planningCalendarDots: true, planningShowEvents: true, planningShowHabits: true,

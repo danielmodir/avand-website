@@ -28,6 +28,7 @@ function findItem(type, id){
 function resetFormDraft(type, existing){
   formDraft = {
     title: existing ? existing.title : '',
+    priority: existing?.priority || 4, sticker: existing?.sticker || '',
     category: existing ? (existing.category || '') : '',
     kind: existing ? (existing.kind || '') : '', // an event's kind: '' | 'birthday' | 'countdown'
     color: existing ? (existing.color || '') : '', // an event's own colour ('' = the default)
@@ -250,10 +251,10 @@ function subtaskEditRowHtml(s,i){
 }
 
 function formBody(type){
-  const parts = [popupIconRow(type)];
+  const parts = [popupIconRow(type), itemCustomizationHtml(type)];
   if(type === 'task') parts.push(descriptionBlock());
   if(type === 'habit') parts.push(descriptionBlock(false));
-  if(type === 'event'){ parts.unshift(eventKindRow()); parts.push(eventColorRow(), eventVisibilityRow(), eventLocationRow(), descriptionBlock(false)); } // events: a kind, a description, no photos
+  if(type === 'event'){ parts.unshift(eventKindRow()); parts.push(eventVisibilityRow(), eventLocationRow(), descriptionBlock(false)); } // events: a kind, a description, no photos
   return parts.join('');
 }
 
@@ -589,7 +590,7 @@ function renderPopupBody(){
     return;
   }
   body.innerHTML = `
-    <div class="float-field"><input type="text" id="f-title" placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label for="f-title">${t('titleLabel')}</label></div>
+    <button type="button" class="item-sticker-trigger" data-sticker-picker aria-label="${t('itemSticker')}">${itemStickerHtml(formDraft)||ICONS.cakeIcon||ICONS.star}</button><div class="float-field"><input type="text" id="f-title" placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label for="f-title">${t('titleLabel')}</label></div>
     ${((state.popupType === 'task' && !state.editingParentId)||state.popupType === 'habit'&&!formDraft.groupId) ? subtasksBlock() : ''}
     ${formBody(state.popupType)}
     ${state.popupType === 'task' && !state.editingParentId && formDraft.endTime ? `<label class="field-label"><input type="checkbox" id="f-end-alarm" ${formDraft.endAlarm ? 'checked' : ''}> ${t('taskEndAlarm')}</label>` : ''}
@@ -645,6 +646,9 @@ function groupFieldHtml(){
 }
 
 function wireMainFormInteractivity(){
+  document.querySelector('[data-sticker-picker]')?.addEventListener('click',()=>{const picker=document.querySelector('.item-sticker-options');if(picker){picker.closest('details').open=true;picker.querySelector('button')?.focus();}});
+  document.querySelectorAll('[data-item-sticker]').forEach(b=>b.addEventListener('click',()=>{formDraft.sticker=b.dataset.itemSticker;renderPopupBody();}));
+  document.getElementById('f-priority')?.addEventListener('change',e=>{formDraft.priority=Number(e.target.value);});
   document.getElementById('f-end-alarm')?.addEventListener('change', e => { formDraft.endAlarm = e.target.checked; });
   document.getElementById('f-group')?.addEventListener('change', e => { formDraft.groupId = e.target.value; formDraft.groupAssignee = ''; renderPopupBody(); });
   document.querySelectorAll('[data-ecolor]').forEach(b => b.addEventListener('click', () => { formDraft.color = b.dataset.ecolor; renderPopupBody(); }));
@@ -930,6 +934,7 @@ async function submitPopup(){
     }
     const obj = {
       id: state.editingId || uid(),
+      priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
       title: name,
       category: (formDraft.category||'').trim(),
       description: (formDraft.description||'').trim(),
@@ -970,6 +975,7 @@ async function submitPopup(){
     if(!['daily','weekly','monthly'].includes(selectedGoal.period) || !Number.isInteger(targetValue) || targetValue < 1 || targetValue > goalLimit){ showToast(t('habitGoalInvalid')); return; }
     const obj = {
       id: state.editingId || uid(),
+      priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
       title,
       description: (formDraft.description || '').trim(),
       recurrence, notification,
@@ -992,6 +998,7 @@ async function submitPopup(){
     if(meetingUrl && !safeEventWebUrl(meetingUrl)){ showToast(t('eventMeetingUrlInvalid')); return; }
     const obj = {
       id: state.editingId || uid(),
+      priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
       title,
       description: (formDraft.description||'').trim(),
       kind: formDraft.kind || '',

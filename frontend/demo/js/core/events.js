@@ -223,6 +223,9 @@ document.getElementById('device').addEventListener('click', (e) => {
     state.homeDate = day; state.calCursor = new Date(day);
     state.calFull = false; haptic(10); render(); return;
   }
+  if(action === 'open-menu' && (el.dataset.sub||'profile')==='profile' && pref('profileAsDesk')){
+    state.menuPanelOpen=false;state.menuSubView=null;render();goToDesktopIndex(0);return;
+  }
   if(action === 'open-menu'){
     /* Tapping the same nav button that's already open closes the panel
        instead of re-opening to the same view — the only way to close it
@@ -314,7 +317,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'set-cal-mode'){ state.calMode = el.dataset.mode; state.daySheetOpen = false; render(); return; }
   if(action === 'toggle-section'){
     const key = el.dataset.section;
-    if(window.innerWidth < 960) state.sectionCollapsed[key] = !state.sectionCollapsed[key];
+    if(window.innerWidth < 960||pref('collapsibleSections')) state.sectionCollapsed[key] = !state.sectionCollapsed[key];
     else state.sectionExpanded[key] = !state.sectionExpanded[key];
     render();
     return;

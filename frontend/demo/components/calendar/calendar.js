@@ -101,7 +101,8 @@ function refreshCalendarRanges(){
 /* One dot per kind the day has, in that kind's color (Settings → Planning).
    Always on (its setting was removed, 2026-10-25). */
 function dayDotsHtml(day){
-  const {tasks, events} = itemsForDate(day);
+  const {tasks, habits, events} = itemsForDate(day);
+  if(pref('calendarItemRings')) return calendarItemRings(tasks,habits||[],events);
   return (tasks.length ? '<span class="dot-task"></span>' : '') + (events.length ? `<span class="dot-event"${eventColor(events[0]) ? ` style="--event-color:${eventColor(events[0])}"` : ''}></span>` : '');
 }
 

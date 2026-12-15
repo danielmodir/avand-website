@@ -59,7 +59,7 @@ function renderMenu(){
   return renderProfilePage();
 }
 
-function renderProfilePage(){
+function renderProfilePage(inDesk=false){
   const p = state.profile;
   // Today only: tasks done, habits done out of today's, tasks still left.
   const dk = dateKey(today);
@@ -952,7 +952,8 @@ function renderSettingsList(){
 function renderGeneralSettings(){
   return `
     ${subHeader(t('generalSettings'))}
-    <div class="settings-row"><div><label class="lbl" for="dashboard-default-desk">${t('dashDefaultDesk')}</label><div class="sub">${t('dashDefaultHint')}</div></div><select class="settings-select" id="dashboard-default-desk"><option value="profile" ${['profile','dashboard'].includes(state.settings.prefs?.mainDesk)?'selected':''}>${escapeHtml(t('profile'))}</option>${deskKeys().map(key=>{const value=({occasionsDesktop:'occasions',habitsDesktop:'habits',financeDesktop:'finance',periodDesktop:'period',groupsDesktop:'groups',universityDesktop:'university'})[key]||key;return `<option value="${value}" ${(state.settings.prefs?.mainDesk||'planning')===value?'selected':''}>${escapeHtml(t(key))}</option>`;}).join('')}</select></div>
+    ${personalizationSettingsHtml()}
+    <div class="settings-row"><div><label class="lbl" for="dashboard-default-desk">${t('dashDefaultDesk')}</label><div class="sub">${t('dashDefaultHint')}</div></div><select class="settings-select" id="dashboard-default-desk"><option value="profile" ${['profile','dashboard'].includes(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))?'selected':''}>${escapeHtml(t('profile'))}</option>${deskKeys().filter(key=>key!=='profile').map(key=>{const value=({occasionsDesktop:'occasions',habitsDesktop:'habits',financeDesktop:'finance',periodDesktop:'period',groupsDesktop:'groups',universityDesktop:'university'})[key]||key;return `<option value="${value}" ${(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))===value?'selected':''}>${escapeHtml(t(key))}</option>`;}).join('')}</select></div>
     <div class="settings-row">
       <div><div class="lbl">${t('language')}</div><div class="sub">${t('languageSub')}</div></div>
       <div class="toggle-pair" style="width:120px;">

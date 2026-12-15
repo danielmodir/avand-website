@@ -46,7 +46,7 @@ test('empty and large days preserve every entry without mutating inputs', () => 
 test('shared renderer places timed activities first and preserves untimed pin/done order', () => {
   Object.assign(context, {
     state:{sectionExpanded:{tasks:true},sectionCollapsed:{}},
-    dateKey:()=> '2026-11-16', t:key=>key, dig:String,
+    dateKey:()=> '2026-11-16', t:key=>key, dig:String,pref:()=>false,
     taskStatusOn:task=>task.done ? 'done' : null,
     taskRow:task=>`<task id="${task.id}"></task>`,
     eventCard:event=>`<event id="${event.id}"></event>`,

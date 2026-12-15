@@ -21,8 +21,8 @@ function freeze(value) {
   Object.values(value).forEach(child=>{if(child && typeof child==='object') freeze(child);});
   return value;
 }
-test('registry contains exactly the eleven allowed widgets and fixed metadata',()=>{
-  assert.deepEqual(types,Array.from({length:11},(_,index)=>'W'+String(index+1).padStart(2,'0')));
+test('registry contains exactly the thirteen allowed widgets and fixed metadata',()=>{
+  assert.deepEqual(types,Array.from({length:13},(_,index)=>'W'+String(index+1).padStart(2,'0')));
   assert.equal(model.registry[3].desk,'occasionsDesktop');
   assert.equal(model.registry[10].sensitive,true);
   model.registry.forEach(row=>{
@@ -43,7 +43,7 @@ test('empty and defaults have exact schema and no device overrides',()=>{
 });
 test('malformed inputs and unknown fields cannot become stored desk data',()=>{
   [null,undefined,false,42,'bad',[],{widgets:'bad',layouts:[]}].forEach(input=>assert.equal(model.normalize(input).widgets.length,0));
-  const doc=model.normalize({onboardingCompleted:'yes',schemaVersion:999,widgets:[null,{type:'W12'},{type:'W11',id:'bad id',settings:{period:'weekly',range:'week',accountId:'abc',hidden:false,details:true,secret:'medical',records:[1],balance:123}},{type:'W11',id:'duplicate'}]});
+  const doc=model.normalize({onboardingCompleted:'yes',schemaVersion:999,widgets:[null,{type:'W99'},{type:'W11',id:'bad id',settings:{period:'weekly',range:'week',accountId:'abc',hidden:false,details:true,secret:'medical',records:[1],balance:123}},{type:'W11',id:'duplicate'}]});
   assert.equal(doc.schemaVersion,1); assert.equal(doc.onboardingCompleted,false); assert.equal(doc.widgets.length,1);
   assert.equal(doc.widgets[0].id,'W11');
   assert.deepEqual(plain(doc.widgets[0].settings),{period:'weekly',range:'week',accountId:'abc',hidden:false,details:true});
@@ -62,7 +62,7 @@ test('all sizes pack without overlap on every device and inherit without writing
   const before=JSON.stringify(doc);
   [['shared',6],['mobile',2],['tablet',4],['desktop',6]].forEach(([device,columns])=>{
     const rows=model.layout(doc,device,columns);
-    assert.equal(rows.length,11); valid(rows,columns);
+    assert.equal(rows.length,13); valid(rows,columns);
     rows.forEach(row=>assert.ok(model.registry.find(meta=>meta.type===row.id).sizes.includes(row.size)));
   });
   assert.equal(JSON.stringify(doc),before);
@@ -82,20 +82,20 @@ test('place gives edited widget its requested position and materializes only tha
   const row=model.layout(moved,'mobile',2).find(row=>row.id==='W11');
   assert.deepEqual(plain(row),{id:'W11',x:0,y:0,w:2,h:2,size:'L'});
   valid(model.layout(moved,'mobile',2),2);
-  assert.equal(moved.layouts.mobile.length,11);
+  assert.equal(moved.layouts.mobile.length,13);
   assert.equal(moved.layouts.tablet.length,0); assert.equal(moved.layouts.desktop.length,0);
   assert.deepEqual(plain(moved.layouts.shared),plain(doc.layouts.shared));
   assert.equal(JSON.stringify(doc),before);
 });
 test('add prevents duplicate types; removing a widget cleans every device',()=>{
   let doc=model.defaults(types);
-  assert.equal(model.add(doc,'W01').widgets.length,11);
-  assert.equal(model.add(doc,'unknown').widgets.length,11);
+  assert.equal(model.add(doc,'W01').widgets.length,13);
+  assert.equal(model.add(doc,'unknown').widgets.length,13);
   ['mobile','tablet','desktop'].forEach(device=>{doc=model.place(doc,'W01',device,0,0,'M');});
   const removed=model.remove(freeze(doc),'W01');
-  assert.equal(removed.widgets.length,10);
+  assert.equal(removed.widgets.length,12);
   Object.values(removed.layouts).forEach(rows=>assert.ok(rows.every(row=>row.id!=='W01')));
-  assert.equal(model.add(removed,'W01').widgets.length,11);
+  assert.equal(model.add(removed,'W01').widgets.length,13);
 });
 test('invalid sizes never escape registry and all edits are immutable',()=>{
   const doc=freeze(model.defaults(types));
@@ -133,7 +133,7 @@ test('list and circular widgets shrink to one column while finance pairs stay wi
 });
 
 test('new circular widgets default to squares and ordinary widgets to two columns',()=>{
- for(const row of model.registry){const placed=model.layout(model.defaults([row.type]),'mobile',2)[0];assert.equal(placed.w,['W06','W08','W11'].includes(row.type)?1:2);assert.equal(placed.h,1);}
+ for(const row of model.registry){const placed=model.layout(model.defaults([row.type]),'mobile',2)[0];assert.equal(placed.w,['W06','W08','W11','W13'].includes(row.type)?1:2);assert.equal(placed.h,1);}
  let doc=model.place(model.defaults(['W08']),'W08','mobile',0,0,'L',2);
  assert.equal(model.layout(model.normalize(doc),'mobile',2)[0].size,'L','saved user size is retained');
 });

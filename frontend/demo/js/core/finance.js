@@ -14,7 +14,7 @@ const FinanceDesk = (function () {
   const AMOUNTS_KEY = 'toojibee-finance-hide-amounts';
   let amountsHidden = false;
   try { amountsHidden = localStorage.getItem(AMOUNTS_KEY) === 'true'; } catch (e) {}
-  function displayMoney(value) { return amountsHidden ? '**** ' + t('financeToman') : money(value); }
+  function displayMoney(value) { return amountsHidden ? '**** ' + t(pref('financeInRial')?'financeRial':'financeToman') : money(value); }
   function formatMoneyInput(input){
     const raw = input.value;
     if(/[^0-9۰-۹٠-٩,٬\s]/.test(raw)) return;
@@ -57,7 +57,7 @@ const FinanceDesk = (function () {
     const n = Number(raw);
     return /^\d+$/.test(raw) && Number.isSafeInteger(n) && n > 0 && n <= MAX_AMOUNT ? n : null;
   }
-  function money(n) { return dig(Number(n || 0).toLocaleString('en-US')) + ' ' + t('financeToman'); }
+  function money(n) { return dig((Number(n || 0)*(pref('financeInRial')?10:1)).toLocaleString('en-US')) + ' ' + t(pref('financeInRial')?'financeRial':'financeToman'); }
   function accountByClient(id) { return data.accounts.find(a => a.client_id === id); }
   function accountById(id) { return data.accounts.find(a => String(a.id) === String(id)); }
   function smsBridge() {
@@ -810,7 +810,7 @@ const FinanceDesk = (function () {
   function renderInstallments(){
     const plans=(data.installmentPlans||[]).filter(p=>!p.archived&&!isItemPendingDeletion('finance-installment',p.client_id));
     if(!plans.length)return '';
-    return `<section class="installment-list"><h3 class="section-title">${t('financeInstallments')}</h3>${plans.map(p=>{const rows=FinanceInstallments.schedule(p.total_toman,p.count,p.first_due_date),paid=(data.installmentPayments||[]).filter(x=>x.client_id===p.client_id),next=rows.find(x=>!paid.some(a=>a.index===x.index)),left=rows.filter(x=>!paid.some(a=>a.index===x.index)).reduce((n,x)=>n+x.amount_toman,0);return `<article class="finance-installment"><header><b>${escapeHtml(p.name)}</b></header><div class="installment-meta"><small>${dig(paid.length)} / ${dig(p.count)} · ${t('financeInstallmentRemaining')} ${displayMoney(left)}</small>${checklistBar(paid.length/p.count)}</div>${next?`<div class="installment-next"><span>${formatDateLabel(next.due_date)} · ${displayMoney(next.amount_toman)}</span><button type="button" class="btn btn-outline btn-small" data-installment-pay="${escapeAttr(p.client_id)}" data-index="${next.index}">${t('financeInstallmentPay')}</button></div>`:`<small>${t('financeInstallmentPaid')}</small>`}</article>`;}).join('')}</section>`;
+    return `<section class="installment-list"><h3 class="section-title">${t('financeInstallments')}</h3>${plans.map(p=>{const rows=FinanceInstallments.schedule(p.total_toman,p.count,p.first_due_date),paid=(data.installmentPayments||[]).filter(x=>x.client_id===p.client_id),next=rows.find(x=>!paid.some(a=>a.index===x.index)),left=rows.filter(x=>!paid.some(a=>a.index===x.index)).reduce((n,x)=>n+x.amount_toman,0);return `<article class="finance-installment"><header><b>${escapeHtml(p.name)}</b></header><div class="installment-meta"><small>${dig(paid.length)} / ${dig(p.count)} · ${t('financeInstallmentRemaining')} ${displayMoney(left)}</small>${pref('installmentRing')?`<svg class="installment-progress-ring" viewBox="0 0 40 40" role="img" aria-label="${dig(paid.length)} / ${dig(p.count)}"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${paid.length/p.count*100} 100"/></svg>`:checklistBar(paid.length/p.count)}</div>${next?`<div class="installment-next"><span>${formatDateLabel(next.due_date)} · ${displayMoney(next.amount_toman)}</span><button type="button" class="btn btn-outline btn-small" data-installment-pay="${escapeAttr(p.client_id)}" data-index="${next.index}">${t('financeInstallmentPay')}</button></div>`:`<small>${t('financeInstallmentPaid')}</small>`}</article>`;}).join('')}</section>`;
   }
   async function changeInstallment(action,body){
     if(!data||owner!==currentOwner()||busy)return false;

@@ -11,7 +11,7 @@ test('planning desk omits habits while the habit desk shows the same records', (
   const context = vm.createContext({
     window:{innerWidth:1280},
     state:{guest:false, habits:[habit], settings:{prefs:{}}, activeDesktopIndex:0, desktopTitleMenuOpen:false},
-    pref:key => key === 'occasionsEnabled' ? false : true,
+    pref:key => ['occasionsEnabled','profileAsDesk'].includes(key) ? false : true,
     periodViews:()=>[], groupsAvailable:()=>false,
     FinanceDesk:{renderDesk:()=>'<finance></finance>'},
     MainDashboard:{render:()=>'<main-dashboard></main-dashboard>',sourceAction:()=>''},

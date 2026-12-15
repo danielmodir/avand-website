@@ -161,7 +161,7 @@ function renderNow(){
   const menuEnter = state.menuPanelOpen && state.menuSubView !== lastRenderedMenuSub ? `enter-${state.menuSubView}` : '';
   lastRenderedMenuSub = state.menuPanelOpen ? state.menuSubView : null;
   const menuChanged = setPageHtml('page-menu',
-    `<div class="menu-panel-content ${menuEnter}">${renderMenu()}</div>`);
+    `<div class="menu-panel-content ${menuEnter}">${pref('profileAsDesk')&&!state.menuPanelOpen?'':renderMenu()}</div>`);
   // Phone: Profile, Management and everything under them cover the whole
   // screen (back arrow or a sideways swipe closes them); only the Store
   // keeps the bottom bar visible below it.
@@ -216,7 +216,7 @@ function renderNow(){
      measuring any earlier caught the previous month's (stale) height
      whenever a month change also changed the row count. */
   updateNav();
-  if(menuChanged) wireMenuInteractivity();
+  if(menuChanged||homeChanged&&pref('profileAsDesk')) wireMenuInteractivity();
   /* #period-tips lives in the میزکار pane (renderDesktops), not
      behind any menu navigation — it exists whenever the pane itself
      does, regardless of which میزکار the pager is currently scrolled
@@ -233,6 +233,7 @@ function renderNow(){
   tourWatch(); // a part opened for the first time: its tutorial (tour.js)
   scheduleWidgetData(); // the Android app's home-screen widgets (js/core/android.js)
   labelControls();
+  applyPersonalization();
   onboardResume(); maybeOfferInstall(); // quick start after a form it opened; the install offer (js/core/onboarding.js)
   // What render() itself just changed matches pageHtml: not a reason to rebuild.
   if(pageObserver) pageObserver.takeRecords();

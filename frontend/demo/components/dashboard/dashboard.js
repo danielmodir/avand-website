@@ -1,5 +1,6 @@
 /* Profile widgets own display preferences only. Existing storage/API names remain compatible. */
 const MainDashboard = (() => {
+  let draftFrames = null;
   let draft = null, owner = null, library = false, libraryShownAt = 0, category = 'all', query = '', settingsId = null, scope = 'shared', base = null;
   let drag = null, hold = null, keyboard = null, undo = null, undoTimer = null, undoDeadline = 0, suppressClick = 0, lastDevice = '', lastColumns = null, refreshTimer = null, defaultOwner = null;
   const schedule = callback => typeof requestAnimationFrame==='function' ? requestAnimationFrame(callback) : 0;
@@ -7,7 +8,7 @@ const MainDashboard = (() => {
   const device = () => window.innerWidth < 600 ? 'mobile' : window.innerWidth < 960 ? 'tablet' : 'desktop';
   const columns = key => ({shared:6,mobile:2,tablet:4,desktop:6})[key] || 6;
   function viewColumns(key){
-    const panel=document.getElementById('page-menu');
+    const panel=document.querySelector('.profile-desk')?.closest('.desktop-pane')||document.getElementById('page-menu');
     const style=panel?getComputedStyle(panel):null;
     const width=panel?panel.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0):window.innerWidth;
     return Math.min(columns(key),width>=960?6:width>=600?4:2);
@@ -72,7 +73,7 @@ const MainDashboard = (() => {
   }
   function clearDraft(){document.querySelectorAll('.dashboard-delete-ghost').forEach(el=>el.remove());cancelGesture(); keyboard=null;undo=null;clearTimeout(undoTimer); try{localStorage.removeItem('tj-dashboard-draft:'+user());}catch(e){} draft=null;base=null;settingsId=null;library=false; }
   function begin(){
-    account(); base = DashboardModel.normalize(state.settings.prefs?.mainDashboard);
+    account();draftFrames=!!pref('widgetFrames'); base = DashboardModel.normalize(state.settings.prefs?.mainDashboard);
     let saved = null;
     try{ saved=JSON.parse(localStorage.getItem('tj-dashboard-draft:'+user()) || 'null'); }catch(e){}
     draft = saved ? DashboardModel.normalize(saved) : DashboardModel.normalize(base);
@@ -91,7 +92,7 @@ const MainDashboard = (() => {
     if(!draft) begin();
     draft.onboardingCompleted=true;library=true;libraryShownAt=Date.now();query='';settingsId=null;
     category=DashboardModel.registry.find(w=>w.desk===desk)?.category || 'all';
-    state.menuPanelOpen=true;state.menuSubView='profile';state.navExpanded=false;
+    state.menuPanelOpen=!pref('profileAsDesk');state.menuSubView=pref('profileAsDesk')?null:'profile';state.activeDesktopIndex=0;state.navExpanded=false;
     rerender('[data-dash-search]');
   }
   function sourceAction(){return '';}
@@ -140,19 +141,20 @@ const MainDashboard = (() => {
     return parts.join(' · ') || row.meta || '';
   }
   function financialCapsules(w,data){
-    const masked=!!data.masked, money=value=>masked?'••••':dig(Number(value||0).toLocaleString('en-US'))+' '+t('financeToman');
+    const masked=!!data.masked, money=value=>masked?'••••':dig((Number(value||0)*(pref('financeInRial')?10:1)).toLocaleString('en-US'))+' '+t(pref('financeInRial')?'financeRial':'financeToman');
     const eye=`<button type="button" class="finance-amount-toggle" data-dash="${w.settings.hidden!==false?'reveal':'finance-eye'}" data-id="${attr(w.id)}" aria-label="${attr(t(masked?'dashReveal':'dashHide'))}">${masked?ICONS.eyeOff:ICONS.eye}</button>`;
     const arrow='<svg class="finance-debt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     if(w.type==='W09')return `<details class="finance-wallet dashboard-wallet"><summary class="finance-summary"><div class="finance-summary-copy"><span>${esc(t('financeWallet'))}</span><div class="finance-balance-line"><strong dir="auto">${esc(money(data.value))}</strong>${eye}</div>${!masked&&data.combinedValue!=null?`<small class="finance-total-with-savings">${esc(t('financeTotalWithSavings'))} · ${esc(money(data.combinedValue))}</small>`:''}</div>${arrow}</summary><div class="dashboard-wallet-accounts">${(data.accounts||[]).map(row=>`<div><span>${esc(row.name)}</span><b dir="auto">${esc(money(row.balance))}</b></div>`).join('')}</div></details>`;
     return `<div class="finance-debt-capsules">${['debt','receivable'].map(kind=>`<details class="finance-debt-capsule"><summary><span class="finance-debt-label">${esc(t('financeEntry'+kind))}</span><strong dir="auto">${esc(money(kind==='debt'?data.debt:data.receivable))}</strong>${eye}${arrow}</summary><div class="finance-debt-people">${(data.people||[]).filter(row=>row.kind===kind).length?`<ul>${data.people.filter(row=>row.kind===kind).map(row=>`<li><span>${esc(row.person)}</span><b dir="auto">${esc(money(row.value))}</b></li>`).join('')}</ul>`:`<p class="finance-hint">${esc(masked?t('dashHidden'):t('financeNoDebts'))}</p>`}</div></details>`).join('')}</div>`;
   }
   function content(w,size){
+    if(['W12','W13'].includes(w.type))return available(reg(w.type))?LiveWidgets.render(w.type):`<div class="dashboard-state"><p>${esc(t('dashState_disabled'))}</p></div>`;
     if(w.type!=='W11' && reg(w.type).sensitive && w.settings.hidden!==false) return ['W09','W10'].includes(w.type)?financialCapsules(w,{masked:true}):`<div class="dashboard-state"><strong>••••</strong><p>${esc(t('dashHidden'))}</p>${button('reveal','dashReveal',`data-id="${attr(w.id)}"`)}</div>`;
     let data;
     if(w.type==='W11' && typeof appLockOn==='function' && appLockOn())data={status:'restricted',masked:true};
     try{data=data||DashboardData.get(w.type,w.type==='W11'?{...w.settings,hidden:false}:w.settings||{},size);}catch(e){data={status:'error'};}
     if(['W09','W10'].includes(w.type)&&['ready','empty'].includes(data?.status))return financialCapsules(w,data);
-    if(w.type==='W08'&&['ready','empty'].includes(data?.status)&&typeof renderHabitSummary==='function')return renderHabitSummary(today,'profile-'+w.id,data);
+    if(w.type==='W08'&&['ready','empty'].includes(data?.status)&&typeof renderHabitSummary==='function')return size==='S'?ring(data.percent,t('dashW08')):renderHabitSummary(today,'profile-'+w.id,data);
     if(!data || data.status!=='ready'){
       const status=data?.status||'empty';
       if(status==='loading')return loadingSkeleton(3);
@@ -201,13 +203,13 @@ const MainDashboard = (() => {
     lastColumns=cols;
     const placements=DashboardModel.layout(current,layoutScope,cols).sort((a,b)=>a.y-b.y||a.x-b.x);
     schedule(mountDock);
-    return `<section class="main-dashboard ${editing?'dashboard-editing':''}" dir="${lang()==='fa'?'rtl':'ltr'}" data-dashboard-owner="${attr(user())}"><header class="dashboard-section-heading"><div><h2>${esc(t('mainDashboardDesktop'))}</h2>${editing?`<p class="dashboard-muted">${esc(t('dashLauncherHint'))}</p>`:''}</div><div class="dashboard-actions">${editing?`<button type="button" class="dashboard-edit-icon" data-dash="library" aria-label="${attr(t('dashAddWidget'))}">+</button><button type="button" class="dashboard-edit-icon" data-dash="cancel" aria-label="${attr(t('dashCancel'))}">${ICONS.close||'×'}</button>`:shareAction()+button('edit','dashEdit')}</div></header>${!navigator.onLine?`<p role="status" class="dashboard-muted">${esc(t('dashOffline'))}</p>`:''}${editing?`<p id="dashboard-keyboard-hint" class="dashboard-sr-only">${esc(t('dashKeyboardHint'))}</p>`:''}${library?renderLibrary(current):''}<div class="dashboard-grid" style="--dashboard-columns:${cols}" aria-label="${attr(t('mainDashboardDesktop'))}">${placements.map(pos=>{
+    return `<section class="main-dashboard ${editing?'dashboard-editing':''} ${pref('widgetFrames')?'owner-widget-frames':''}" dir="${lang()==='fa'?'rtl':'ltr'}" data-dashboard-owner="${attr(user())}"><header class="dashboard-section-heading"><div><h2>${esc(t('mainDashboardDesktop'))}</h2>${editing?`<p class="dashboard-muted">${esc(t('dashLauncherHint'))}</p>`:''}</div><div class="dashboard-actions">${editing?`<button type="button" class="dashboard-edit-icon" data-dash="library" aria-label="${attr(t('dashAddWidget'))}">+</button><button type="button" class="dashboard-edit-icon" data-dash="cancel" aria-label="${attr(t('dashCancel'))}">${ICONS.close||'×'}</button>`:shareAction()+button('edit','dashEdit')}</div></header>${!navigator.onLine?`<p role="status" class="dashboard-muted">${esc(t('dashOffline'))}</p>`:''}${editing?`<label class="dashboard-muted"><input type="checkbox" data-dash="frames" ${draftFrames?'checked':''}> ${esc(t('prefWidgetFrames'))}</label><p id="dashboard-keyboard-hint" class="dashboard-sr-only">${esc(t('dashKeyboardHint'))}</p>`:''}${library?renderLibrary(current):''}<div class="dashboard-grid" style="--dashboard-columns:${cols}" aria-label="${attr(t('mainDashboardDesktop'))}">${placements.map(pos=>{
       const w=current.widgets.find(w=>w.id===pos.id);if(!w)return '';const def=reg(w.type),size=pos.size||(pos.h===2?'L':pos.w===1?'S':'M');
-      return `<article class="dashboard-widget ${['W08','W09','W10'].includes(w.type)?'dashboard-widget-capsule':''}" data-widget-type="${w.type}" data-widget-size="${size}" data-widget-id="${attr(w.id)}" aria-label="${attr(t(def.titleKey))}" ${editing?'tabindex="0" aria-describedby="dashboard-keyboard-hint"':''} style="grid-column:${pos.x+1} / span ${pos.w};grid-row:${pos.y+1} / span ${pos.h}">${editing?`<header class="dashboard-widget-header"><span class="dashboard-widget-title">${esc(t(def.titleKey))}</span></header>`:''}<div class="dashboard-widget-body" ${editing?'inert':''}>${content(w,size)}</div>${editing?['left','right','top','bottom'].map(edge=>`<span class="dashboard-resize dashboard-resize-${edge}" data-dash-edge="${edge}" aria-hidden="true"></span>`).join(''):''}</article>`;
+      return `<article class="dashboard-widget ${['W09','W10','W12'].includes(w.type)?'dashboard-widget-capsule':''} ${(editing?draftFrames:pref('widgetFrames'))?'owner-framed':''} ${!editing&&w.settings.collapsed?'owner-collapsed':''}" data-widget-type="${w.type}" data-widget-size="${size}" data-widget-id="${attr(w.id)}" aria-label="${attr(t(def.titleKey))}" ${editing?'tabindex="0" aria-describedby="dashboard-keyboard-hint"':''} style="grid-column:${pos.x+1} / span ${pos.w};grid-row:${pos.y+1} / span ${pos.h}">${editing||pref('widgetFrames')&&!['W09','W10','W12'].includes(w.type)?`<header class="dashboard-widget-header"><span class="dashboard-widget-title">${esc(t(def.titleKey))}</span>${editing?button('settings','settings',`data-id="${attr(w.id)}"`):''}</header>${settingsId===w.id?settings(w):''}`:pref('widgetSourceTitles')&&!pref('widgetFrames')?`<header class="dashboard-widget-source"><button type="button" data-dash="collapse" data-id="${attr(w.id)}" aria-expanded="${!w.settings.collapsed}">${esc(t(def.desk))}${ICONS.chevronDown}</button></header>`:''}<div class="dashboard-widget-body" ${editing?'inert':''}>${content(w,size)}</div>${editing?['left','right','top','bottom'].map(edge=>`<span class="dashboard-resize dashboard-resize-${edge}" data-dash-edge="${edge}" aria-hidden="true"></span>`).join(''):''}</article>`;
     }).join('')}</div>${!current.widgets.length?`<div class="dashboard-state"><p>${esc(t('dashEmptyDashboard'))}</p>${editing?'':button('edit','dashAddWidget')}</div>`:''}<p class="dashboard-announcement" role="status" aria-live="polite"></p>${editing?`<div class="dashboard-dock" data-dashboard-owner="${attr(user())}" dir="${lang()==='fa'?'rtl':'ltr'}"><button type="button" class="dashboard-save" data-dash="save">${esc(t('dashSave'))}</button><div class="dashboard-delete" role="status">${ICONS.trash}<span>${esc(t('dashDeleteDrop'))}</span></div>${undo?undoControl():''}</div>`:''}</section>`;
   }
   function mountDock(){
-    const node=document.querySelector('.main-dashboard'),panel=document.getElementById('page-menu'),dock=node?.querySelector('.dashboard-dock');
+    const node=document.querySelector('.main-dashboard'),panel=node?.closest('.desktop-pane')||document.getElementById('page-menu'),dock=node?.querySelector('.dashboard-dock');
     if(dock){document.querySelectorAll('body > .dashboard-dock').forEach(el=>el.remove());document.body.appendChild(dock);}
     const grid=node?.querySelector('.dashboard-grid');
     if(grid&&draft){const gap=parseFloat(getComputedStyle(grid).columnGap)||0;grid.style.setProperty('--dashboard-row',((grid.clientWidth-gap*(editingColumns()-1))/editingColumns())+'px');}
@@ -215,7 +217,7 @@ const MainDashboard = (() => {
     if(picker&&trigger){picker.style.top=(trigger.getBoundingClientRect().bottom-node.getBoundingClientRect().top+8)+'px';}
     const live=document.querySelector('body > .dashboard-dock');
     if(!live)return;
-    if(!draft||!node||!state.menuPanelOpen||state.menuSubView!=='profile'||live.dataset.dashboardOwner!==user()){live.remove();cancelGesture();return;}
+    if(!draft||!node||!(pref('profileAsDesk')&&!state.menuPanelOpen&&deskKeys()[state.activeDesktopIndex]==='profile'||state.menuPanelOpen&&state.menuSubView==='profile')||live.dataset.dashboardOwner!==user()){live.remove();cancelGesture();return;}
     const rect=panel.getBoundingClientRect(),toolbar=document.getElementById('toolbar-pill')?.getBoundingClientRect(),space=parseFloat(getComputedStyle(live).getPropertyValue('--space-5'))||20;
     const width=Math.max(0,Math.min(Math.max(toolbar?.width||0,toolbar?.height||0)||192,rect.width-space*2));
     live.style.left=(rect.left+(rect.width-width)/2)+'px';live.style.right='auto';live.style.width=width+'px';live.style.maxWidth='none';live.style.height=(Math.min(toolbar?.width||48,toolbar?.height||48))+'px';live.style.bottom=Math.max(space,window.innerHeight-rect.bottom+space)+'px';
@@ -230,11 +232,14 @@ const MainDashboard = (() => {
     const id=el.dataset.id,type=el.dataset.type;
     if(['recommended','choose','empty'].includes(action)){start(action);return;}
     if(action==='source-add'){openLibrary(el.dataset.desk);return;}
+    if(action==='frames'){draftFrames=el.checked;rerender();return;}
+    if(action==='collapse'&&id){const next=doc();next.widgets=next.widgets.map(w=>w.id===id?{...w,settings:{...w.settings,collapsed:!w.settings.collapsed}}:w);persist(next);rerender();return;}
     if(action==='edit'){begin();rerender('[data-dash="library"]');return;}
     if(action==='save'){
       if(!draft||drag||keyboard)return;
       const remote=DashboardModel.normalize(state.settings.prefs?.mainDashboard);
       const merged=typeof Cloud.mergeMainDashboard==='function'?Cloud.mergeMainDashboard(base,draft,remote):draft;
+      state.settings.prefs={...state.settings.prefs,widgetFrames:!!draftFrames};
       persist(merged);clearDraft();rerender('[data-dash="edit"]');return;
     }
     if(action==='cancel'){clearDraft();rerender('[data-dash="edit"]');return;}
@@ -255,7 +260,7 @@ const MainDashboard = (() => {
     if(action==='inherit'){change(DashboardModel.reset(draft,scope));return;}
     if(action==='reset'&&window.confirm(t('dashResetConfirm'))){draft=DashboardModel.defaults(['W01','W05','W07','W04'].filter(type=>available(reg(type))));draft.onboardingCompleted=true;change(draft);}
   }
-  document.addEventListener('click',e=>{if(draft&&e.target.closest('.dashboard-editing .dashboard-widget')){e.preventDefault();return;}if(Date.now()<suppressClick&&e.target.closest('.dashboard-widget')){e.preventDefault();e.stopImmediatePropagation();return;}const el=e.target.closest('[data-dash]');if(!el)return;e.preventDefault();handle(el.dataset.dash,el);});
+  document.addEventListener('click',e=>{if(draft&&e.target.closest('.dashboard-editing .dashboard-widget')&&!e.target.closest('[data-dash],.dashboard-settings')){e.preventDefault();return;}if(Date.now()<suppressClick&&e.target.closest('.dashboard-widget')){e.preventDefault();e.stopImmediatePropagation();return;}const el=e.target.closest('[data-dash]');if(!el)return;e.preventDefault();handle(el.dataset.dash,el);});
   document.addEventListener('change',e=>{
     if(e.target.id==='dashboard-default-desk'){setPref('mainDesk',e.target.value);return;}
     account();const el=e.target;if(!draft)return;
@@ -285,7 +290,7 @@ const MainDashboard = (() => {
   function cancelGesture(){
     cancelHold();if(drag){cancelAnimationFrame(drag.frame);drag.card.style.transform='';drag.card.classList.remove('dashboard-dragging','dashboard-resizing');try{drag.card.releasePointerCapture(drag.pointer);}catch(e){}drag=null;}dockMode(false);
   }
-  function validGesture(){return !!draft&&owner===user()&&!state.guest&&state.menuPanelOpen&&state.menuSubView==='profile'&&drag?.card.isConnected;}
+  function validGesture(){return !!draft&&owner===user()&&!state.guest&&(pref('profileAsDesk')&&!state.menuPanelOpen&&deskKeys()[state.activeDesktopIndex]==='profile'||state.menuPanelOpen&&state.menuSubView==='profile')&&drag?.card.isConnected;}
   function scrollFrame(){
     if(!drag)return;if(!validGesture()){cancelGesture();return;}
     if(!drag.edge){
@@ -299,7 +304,7 @@ const MainDashboard = (() => {
   function paintDrag(){if(!drag)return;const over=overDock(drag.cx,drag.cy);drag.card.style.transform=`translate(${drag.cx-drag.x}px,${drag.cy-drag.y+drag.panel.scrollTop-drag.scrollTop}px)`;dockMode(true,over);}
   function activateGesture(pending){
     hold=null;if(!draft||owner!==user()||!pending.card.isConnected)return;
-    const panel=document.getElementById('page-menu');
+    const panel=document.querySelector('.profile-desk')?.closest('.desktop-pane')||document.getElementById('page-menu');
     drag={...pending,cx:pending.x,cy:pending.y,rect:pending.card.getBoundingClientRect(),panel,panelRect:panel.getBoundingClientRect(),scrollTop:panel.scrollTop,snapshot:DashboardModel.normalize(draft)};
     drag.card.classList.add(drag.edge?'dashboard-resizing':'dashboard-dragging');
     try{drag.card.setPointerCapture(drag.pointer);}catch(e){}
@@ -375,13 +380,14 @@ const MainDashboard = (() => {
       const w=current.widgets.find(item=>item.id===pos.id),card=[...node.querySelectorAll('[data-widget-id]')].find(card=>card.dataset.widgetId===pos.id),body=card?.querySelector('.dashboard-widget-body');
       if(body&&w){const html=content(w,pos.size);if(body.innerHTML!==html)body.innerHTML=html;}
     });
+    if(typeof decorateMoneyUnits==='function')decorateMoneyUnits(node);
   }
   document.addEventListener('click',e=>{if(e.target.closest('[data-action], [data-tracker], .task-check, .habit-check'))requestAnimationFrame(refresh);});
   function restoreDefault(){
     const aliases={occasions:'occasionsDesktop',habits:'habitsDesktop',finance:'financeDesktop',period:'periodDesktop',groups:'groupsDesktop',university:'universityDesktop'};
-    const key=state.settings.prefs?.mainDesk||'planning';
+    const key=state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning');
     if(['dashboard','profile'].includes(key)){
-      if(!state.guest){state.menuSubView='profile';state.menuPanelOpen=true;}
+      if(!state.guest){state.menuSubView=pref('profileAsDesk')?null:'profile';state.menuPanelOpen=!pref('profileAsDesk');state.activeDesktopIndex=0;}
       return;
     }
     const i=deskKeys().indexOf(aliases[key]||key);if(i>=0)state.activeDesktopIndex=i;

@@ -14,7 +14,6 @@ function fixture({examples=true,offline=true,language='en'}={}){
   lang:()=>language,render(){},saveLocalData(){localStorage.setItem('toojibee-local-data-v1',JSON.stringify(c.state));return true},endQuickStart(){},
   state:{tasks:[],habits:[],events:[],groups:[],connections:[],profile:{userId:'TJ-EXAMPLE1',name:'',firstName:'',lastName:'',email:''},period:{},settings:{prefs:{}},guest:false},
   Cloud:{isConfigured:()=>!offline,uuid:()=>`uuid-${++serial}`},uid:()=>`uid-${++serial}`,
-  DashboardModel:{registry:Array.from({length:11},(_,i)=>({type:'W'+String(i+1).padStart(2,'0')})),defaults:types=>({widgets:types.map(type=>({type,settings:{}}))})},
   OCCASIONS_DATA:true,visibleOccasionsForDate:d=>[{key:'official-'+d.getDate(),event_name:'Sourced occasion '+d.getDate()}],
   FinanceDesk:{async unlock(){},dashboardSnapshot:()=>({status:'ready'}),searchEntries:()=>finance,
    async createAccount(title,kind){finance.push({id:`account-${++serial}`,kind:'account',title,accountKind:kind});writes.push('account')},
@@ -23,7 +22,7 @@ function fixture({examples=true,offline=true,language='en'}={}){
    async createInstallmentPlan(body){finance.push({id:body.client_id,kind:'installment',title:body.name});writes.push('installment')}},
   GroupSplits:{memberId:m=>m.me?c.state.profile.userId:m.id,async create(groupId,body){if(!splits.some(r=>r.clientId===body.clientId))splits.push({groupId,...body})}}
  };
- vm.createContext(c);vm.runInContext(isolation,c);vm.runInContext(friendSource,c);c.FriendActivity=c.window.FriendActivity;vm.runInContext(source,c);
+ vm.createContext(c);vm.runInContext(fs.readFileSync('frontend/demo/js/core/dashboard-model.js','utf8'),c);vm.runInContext(isolation,c);vm.runInContext(friendSource,c);c.FriendActivity=c.window.FriendActivity;vm.runInContext(source,c);
  return {c,finance,splits,writes,elements};
 }
 test('all seed entry points require both isolated example mode and offline login',async()=>{
@@ -38,7 +37,7 @@ test('fresh opt-in sandbox covers personal work, reports, finance, friends, grou
  const {c,finance,splits}=fixture();await c.seedExampleData();const s=c.state,day=c.dateKey(c.today);
  assert.equal(c.localStorage.map.get('toojibee-local-data-v1'),'real personal records');
  assert.ok(s.profile.firstName&&s.profile.lastName&&s.profile.email.endsWith('.invalid'));
- assert.equal(s.settings.prefs.mainDashboard.widgets.length,11);
+ assert.equal(s.settings.prefs.mainDashboard.widgets.length,13);
  assert.ok(s.tasks.some(t=>!t.groupId&&t.pinned));assert.ok(s.tasks.some(t=>t.subtasks?.some(x=>x.done)));
  for(const kind of ['counter','timer'])assert.ok(s.habits.some(h=>h.tracker?.kind===kind&&h.progress[day]>0&&!h.subhabits?.length));
  assert.ok(s.habits.some(h=>h.subhabits?.length>=3&&!h.completedDates.includes(day)));assert.ok(s.habits.every(h=>h.completedDates.length>=2));

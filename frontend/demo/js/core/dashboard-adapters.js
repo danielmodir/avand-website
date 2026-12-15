@@ -1,7 +1,7 @@
 /* Read-only projections. No widget owns records or retains private snapshots. */
 const DashboardData = (function(){
   'use strict';
-  const sources={W01:'occasionsDesktop',W02:'occasionsDesktop',W03:'occasionsDesktop',W04:'occasionsDesktop',W05:'planning',W06:'planning',W07:'habitsDesktop',W08:'habitsDesktop',W09:'financeDesktop',W10:'financeDesktop',W11:'periodDesktop'};
+  const sources={W01:'occasionsDesktop',W02:'occasionsDesktop',W03:'occasionsDesktop',W04:'occasionsDesktop',W05:'planning',W06:'planning',W07:'habitsDesktop',W08:'habitsDesktop',W09:'financeDesktop',W10:'financeDesktop',W11:'periodDesktop',W12:'financeDesktop',W13:'occasionsDesktop'};
   const flags={occasionsDesktop:'occasionsEnabled',planning:'planningDeskEnabled',habitsDesktop:'habitsDeskEnabled',financeDesktop:'financeDeskEnabled',periodDesktop:'periodDeskEnabled'};
   const cap=n=>Math.max(0,Math.min(1,Number(n)||0));
   function allowed(item,kind){
@@ -132,6 +132,7 @@ const DashboardData = (function(){
   function get(type,settings,size){
     settings=settings||{};size=({S:'small',M:'medium',L:'large'})[size]||String(size||'medium').toLowerCase();const source=sources[type];
     if(!source)return {status:'error'};
+    if(['W12','W13'].includes(type))return {status:'empty',source};
     if(pref(flags[source])===false)return {status:'disabled',source};
     if(state.guest&&source!=='occasionsDesktop')return {status:'restricted',source};
     try{

@@ -214,6 +214,10 @@ var palettes = [
     ]
   }
 ];
+palettes.push(
+ {id:'classic-1',name:'Classic 1',nameFa:'کلاسیک ۱',description:'Original navy and orange',descriptionFa:'سرمه‌ای و نارنجی قدیمی',original:['#14213D','#FCA311','#E5E5E5','#FFFFFF'],light:['#FFFFFF','#F8F9FC','#E5E5E5','#FCA311','#FCA311','#14213D','#14213D','#555B68','#14213D'],dark:['#000000','#14213D','#202D47','#FCA311','#FCA311','#E5E5E5','#FFFFFF','#C4CAD3','#14213D']},
+ {id:'classic-2',name:'Classic 2',nameFa:'کلاسیک ۲',description:'Olive, cream and orange',descriptionFa:'زیتونی، کرم و نارنجی',original:['#2E2910','#2C5745','#EBE3A7','#EB7D00'],light:['#EBE3A7','#F5EFCD','#E3DA9B','#EB7D00','#EB7D00','#2C5745','#2E2910','#625B37','#2E2910'],dark:['#2E2910','#39351C','#454024','#EB7D00','#EB7D00','#2C5745','#EBE3A7','#CDC58E','#2E2910']}
+);
 var defaultId = 'sustainable-tangerine';
 function validId(id){ return palettes.some(function(p){ return p.id === id; }) ? id : defaultId; }
 function validMode(mode){ return ['light','dark','system'].indexOf(mode) >= 0 ? mode : 'system'; }
@@ -227,7 +231,7 @@ function tokens(id,mode){
  // Supplemental opaque states are mixed once, then checked against real surfaces.
  var away=on==='#FFFFFF'?'#141414':'#FFFFFF';
  var hover=mix(primary,away,.09),pressed=mix(primary,away,.17);
- var border=mix(surface,text,.74),focus=primary;
+ var border=mix(surface,text,.74),focus=[bg,surface,variant].every(function(base){return contrast(primary,base)>=3;})?primary:text;
  var success=dark?'#97D5AA':'#23603B',warning=dark?'#F2CF80':'#795006',error=dark?'#FFB4AB':'#A52626',info=dark?'#9CD1EC':'#185878';
  var t={background:bg,backgroundSecondary:variant,surface:surface,surfaceVariant:variant,surfaceElevated:surface,surfaceOverlay:surface,
  primary:primary,primaryHover:hover,primaryPressed:pressed,onPrimary:on,secondary:secondary,onSecondary:ink(secondary),accent:accent,onAccent:ink(accent),
@@ -268,7 +272,7 @@ function apply(id,appearance){
  if(bridge&&typeof bridge.setBars==='function')bridge.setBars(barColor,darkBarIcons);
  return {id:id,appearance:appearance,mode:mode,background:tokens(id,mode).background};
 }
-function logoUrl(id,mode,kind){return '../assets/icons/logo-'+validId(id)+'-'+(mode==='light'?'light':'dark')+(kind==='banner'?'-banner':'')+'.svg?v=tj9';}
+function logoUrl(id,mode,kind){return '../assets/icons/logo.svg?v=tj9';}
 var api={palettes:palettes,defaultId:defaultId,validId:validId,validMode:validMode,tokens:tokens,variables:variables,contrast:contrast,read:read,apply:apply,resolve:resolve,logoUrl:logoUrl};
 global.AppThemes=api;
 if(typeof document!=='undefined'){var saved=read();apply(saved.id,saved.appearance);if(document.addEventListener&&document.querySelectorAll)document.addEventListener('DOMContentLoaded',function(){var choice=read();document.querySelectorAll('[data-theme-logo]').forEach(function(img){img.src=logoUrl(choice.id,resolve(choice.appearance),img.dataset.themeLogo);});});var listener=function(){if(document.documentElement.getAttribute('data-appearance')==='system'){if(typeof global.applyAppearance==='function')global.applyAppearance();else apply(read().id,'system');}};if(media){if(media.addEventListener)media.addEventListener('change',listener);else if(media.addListener)media.addListener(listener);}}
