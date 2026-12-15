@@ -29,6 +29,8 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 ## Code map
 
+- Publication authorized by owner on2026-12-15: publish frontend assets2026-12-15.9 from the current development branch using the existing `[pages-preview]` GitHub Pages trigger. This publishes only `frontend/`; PHP/Django and Android packaging are separate releases. Source commit24a1574 passed280 Node tests and12 browser display cases.
+
 - Personalization: `demo/js/core/personalization.js`, `css/personalization.css`; public W12/W13 renderers in `live-widgets.js`. Public routes: PHP `public-widgets.php` / Django `calendar_data/public_widget_views.py`; local public-data preview: `deploy/preview-demo.py`; source contracts and 19-point coverage: `docs/qa/personalization-2026-12-15.fa.md`.
 
 - Google/PWA integration: `demo/js/core/google-calendar.js` supplies an owner-bound, read-only primary-calendar overlay via `itemsForDate`, search and event widgets, outside personal sync/backups. PHP `lib/google-calendar.php` / schema42 and Django `core/google_calendar.py` / core0013 encrypt credentials/snapshots and expose matching integration endpoints; `google-calendar-cron.php` and `sync_google_calendars` run server refreshes. Shared API session policy persists web/PWA sign-in, coordinates cross-tab refresh and retains sessions on transient failure. `sw.js` precaches the first-install shell and versioned partials; bump its shell version with app assets. Setup, scope, verification and iOS/device limits: `docs/GOOGLE-INTEGRATION.md`.
