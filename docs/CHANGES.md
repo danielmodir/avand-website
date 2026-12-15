@@ -125,11 +125,11 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-15.4 (cache version; styles unchanged).
+- Workspace CSS: 2026-12-15.5 (cache version; styles unchanged).
 
-- Workspace and menu scripts: 2026-12-15.4.
+- Workspace and menu scripts: 2026-12-15.5.
 
-- Demo asset version: 2026-12-15.4 for demo assets and HTML partials.
+- Demo asset version: 2026-12-15.5 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
 - Django latest migrations: core 0013, planning 0015, social 0010,
@@ -139,6 +139,19 @@ Update these with every change.
 - Android source: 1.7.3 (versionCode 14; Kotlin compile checked; latest APK remains older and is not republished)
 
 ## Log (newest first)
+
+### 2026-12-15 — Returned business/privacy intake review
+
+- Reviewed the privately returned Word form without copying it or the preparer's name into the repository. Recorded the authorized public channels and unresolved decisions in `docs/qa/legal-privacy-intake-2026-12-15.fa.md` and the reusable privacy reference.
+- Updated six fa/en contact/privacy/terms pages with authorized support email/Telegram links and external deletion-request routing. Added the current no-sale status; removed the contradicted no-marketing and no-external-service assertions.
+- Owner subsequently confirmed natural-person partners (names remain private) and approved immediate deletion. Django now blocks access then purges immediately, with retryable pending failures and no login cancellation; PHP already deletes immediately. API result `deleted`/`deletion_pending`, UI feedback and tests align. No age threshold, marketing sending or main-host deployment changes. Demo cache version 2026-12-15.5; 9 focused and all 67 core tests pass, plus 24 static-page language/theme/viewport checks.
+
+
+### 2026-12-15 — Editable Word intake form
+
+- Added `deploy/make-legal-intake-docx.py`, generating the Word edition of the existing business/privacy intake at `output/docx/toojibee-business-privacy-intake.docx`.
+- Preserves the same 27 blank questions across three A4 pages, with native editable content controls and Persian text; no operator details or policy decisions are prefilled. Product versions and deployment are unchanged.
+
 
 - 2026-12-15 — Prepare the authorized primary-host release from a74cb1e, then defer upload/configuration at the owner’s direction while host access is unavailable. Build dist/toojibee-site.zip with the existing offline-cached packaging tools: 293 entries, 2,365,010 bytes, SHA256 e63071c8e25e8204cc01dde314e18f36965f9455f900399b0eafe00ddef4cb29. Verify app assets2026-12-15.4, bundled syntax, PHP/calendar/cron/PWA files, inline partials and exclusion of tests/private config. Run the existing browser scenarios against the packaged bundle: eight language/theme/viewport cases, safe read-only events, reconnect, new-tab sign-in and authenticated/first-install offline restart all pass, with no JS errors or external requests. Preserve artifact/UI evidence in docs/qa/google-host-package-2026-12-15.json and google-host-package-ui-2026-12-15.json; add owner-facing steps in docs/GOOGLE-CLOUD-SETUP.fa.md using current Google docs. Existing i18n duplicate-key build warnings remain; no new runtime change, version bump, production upload, DB migration, Google credentials, consent setting or cron activation.
 

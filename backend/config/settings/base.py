@@ -147,7 +147,6 @@ AUTH_PASSWORD_VALIDATORS = [
 JWT_SECRET = env("JWT_SECRET", required=True)
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=int(env("ACCESS_TOKEN_MINUTES", "15")))
 REFRESH_TOKEN_LIFETIME = timedelta(days=int(env("REFRESH_TOKEN_DAYS", "30")))
-ACCOUNT_DELETION_GRACE = timedelta(days=30)
 EMAIL_TOKEN_LIFETIME = timedelta(hours=24)
 PASSWORD_RESET_TOKEN_LIFETIME = timedelta(hours=1)
 GOOGLE_CLIENT_IDS = [c.strip() for c in env("GOOGLE_CLIENT_IDS", "").split(",") if c.strip()]  # mobile ID tokens

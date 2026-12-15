@@ -214,11 +214,11 @@ class PasswordChangeView(APIView):
 
 
 class AccountDeletionView(APIView):
-    """Schedules deletion after a 30-day grace period and signs out every
-    device. Signing in again before then cancels it."""
+    """Delete immediately; blocked partial purges are retried by cleanup."""
 
     def post(self, request):
-        return Response({"purge_on": accounts.request_deletion(request, request.user)}, status=status.HTTP_202_ACCEPTED)
+        result = accounts.request_deletion(request, request.user)
+        return Response(result, status=status.HTTP_200_OK if result["deleted"] else status.HTTP_202_ACCEPTED)
 
 
 # ── me ───────────────────────────────────────────────────────────────────

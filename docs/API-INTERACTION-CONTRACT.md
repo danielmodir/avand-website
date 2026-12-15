@@ -6,6 +6,15 @@ to the main host. Marketing contact/order/payment features are not invented.
 
 ## Shared client policy
 
+Account deletion (owner decision, 2026-12-15) has no grace period. Django
+`POST /auth/account/deletion` returns `200 {deleted:true,deletion_pending:false}`
+after immediate cleanup, or `202 {deleted:false,deletion_pending:true}` if access
+is blocked but cleanup needs retry. No `purge_on` date is returned. Signing in
+cannot cancel a pending purge. The UI distinguishes pending cleanup from success;
+its legacy date handling remains for older deployed APIs. PHP retains its
+existing immediate-delete response. Backup and recipient copies are outside the
+live-account deletion result; their retention is not claimed to be immediate.
+
 `demo/js/services/request-policy.js` loads before both API clients. Identical
 in-flight requests share one promise, scoped to backend, owner and session.
 This prevents parallel duplicate requests, not later intentional operations.

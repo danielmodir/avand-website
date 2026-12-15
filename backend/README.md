@@ -70,7 +70,9 @@ python manage.py test apps --settings=config.settings.test
 - **Period data:** AES-256-GCM per-user data key wrapped by a master key
   kept outside MySQL; values bound to table/row/user.
 - **Least-privilege database users**, one per module database.
-- **Account deletion:** 30-day grace, then a purge across every database.
+- **Account deletion:** no grace period. Access is closed first and each module
+  is purged immediately. Partial failures remain blocked and are retried by
+  `purge_accounts`; signing in cannot cancel a deletion.
 
 ## API (prefix `/api/v1`)
 
@@ -104,7 +106,7 @@ Every admin change is recorded by Django's admin log.
 | Command | When |
 |---|---|
 | `send_emails` | every minute |
-| `purge_accounts` | daily |
+| `purge_accounts` | every five minutes (retry incomplete purges) |
 | `cleanup_expired` | daily |
 | `check_orphans` | weekly (report only; `--delete` to clean) |
 | `load_calendar_data` | when a new year's data file is added |

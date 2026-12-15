@@ -265,26 +265,62 @@ class ProfileAndSettingsTests(ApiTestCase):
 
 
 class AccountDeletionTests(ApiTestCase):
-    def test_deletion_signs_out_then_purges_every_database_after_grace(self):
+    def test_deletion_signs_out_and_purges_immediately(self):
         client = self.register()
+        owner = client.tokens['user_id']
         task_id = "0192f3a0-0c00-7000-8000-000000000101"
         client.put(f"/api/v1/planning/tasks/{task_id}", {"title": "t", "start_date": "2026-10-15"}, format="json")
-        self.assertEqual(client.post("/api/v1/auth/account/deletion").status_code, 202)
+        result = client.post("/api/v1/auth/account/deletion")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json(), {"deleted": True, "deletion_pending": False})
         self.assertEqual(client.get("/api/v1/me").status_code, 401)
+        self.assertFalse(User.objects.filter(pk=owner).exists())
+        self.assertFalse(Task.objects.filter(user_id=owner).exists())
+        self.assertEqual(purge_due_accounts(), 0)
+        self.assertFalse(EmailOutbox.objects.filter(template='account_deletion_scheduled').exists())
 
-        user = User.objects.get(email="user@example.com")
-        self.assertEqual(purge_due_accounts(), 0)  # still inside the grace period
-        User.objects.filter(pk=user.pk).update(deletion_requested_at=timezone.now() - timedelta(days=31))
-        self.assertEqual(purge_due_accounts(), 1)
-        self.assertFalse(User.objects.filter(pk=user.pk).exists())
-        self.assertFalse(Task.objects.filter(user_id=user.pk).exists())
-
-    def test_signing_in_during_grace_period_cancels_deletion(self):
+    def test_failed_module_stays_blocked_and_retries_without_grace(self):
+        from apps.core.services.purge import purge_module_data
+        def partial_failure(owner, module):
+            if module == 'planning':
+                raise RuntimeError('test module unavailable')
+            return purge_module_data(owner, module)
         client = self.register()
-        client.post("/api/v1/auth/account/deletion")
+        owner = client.tokens['user_id']
+        with mock.patch('apps.core.services.purge.purge_module_data', side_effect=partial_failure):
+            result = client.post("/api/v1/auth/account/deletion")
+        self.assertEqual(result.status_code, 202)
+        self.assertEqual(result.json(), {"deleted": False, "deletion_pending": True})
+        self.assertFalse(User.objects.get(pk=owner).is_active)
+        self.assertEqual(client.get('/api/v1/me').status_code, 401)
         login = APIClient().post("/api/v1/auth/login", {"email": "user@example.com", "password": PASSWORD}, format="json")
-        self.assertEqual(login.status_code, 200)
-        self.assertEqual(User.objects.get(email="user@example.com").status, "active")
+        self.assertEqual(login.status_code, 403)
+        self.assertEqual(User.objects.get(pk=owner).status, 'pending_deletion')
+        self.assertEqual(purge_due_accounts(), 1)
+        self.assertFalse(User.objects.filter(pk=owner).exists())
+
+    def test_core_cleanup_failure_does_not_restore_account(self):
+        client = self.register()
+        with mock.patch('apps.core.services.purge.purge_user', side_effect=RuntimeError('test file unavailable')):
+            result = client.post('/api/v1/auth/account/deletion')
+        self.assertEqual(result.status_code, 202)
+        self.assertTrue(result.json()['deletion_pending'])
+        self.assertEqual(User.objects.get().status, 'pending_deletion')
+        self.assertEqual(purge_due_accounts(), 1)
+
+    def test_google_cannot_reactivate_pending_account(self):
+        from django.test import RequestFactory
+        from apps.core.models import OAuthAccount
+        from apps.core.services.accounts import google_sign_in
+        from apps.common.exceptions import ApiError
+        client = self.register()
+        user = User.objects.get()
+        OAuthAccount.objects.create(user=user, provider='google', provider_user_id='delete-test', provider_email=user.email)
+        with mock.patch('apps.core.services.purge.purge_user', return_value=False):
+            client.post('/api/v1/auth/account/deletion')
+        with self.assertRaises(ApiError):
+            google_sign_in(RequestFactory().get('/'), {'sub':'delete-test'})
+        self.assertEqual(User.objects.get().status, 'pending_deletion')
 
 
 class AdminDeviceTests(ApiTestCase):

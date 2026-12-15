@@ -36,8 +36,8 @@ BODIES = {
         "en": "Your account will be permanently deleted on {purge_on}. Sign in before then to cancel.",
     },
     "account_deleted": {
-        "fa": "حساب و همه‌ی داده‌هات حذف شد.",
-        "en": "Your account and all of its data have been deleted.",
+        "fa": "حساب و داده‌های وابسته‌ات از سامانهٔ فعال توجیبی حذف شد. این پیام حذف فوری نسخه‌های پشتیبان یا نسخه‌های دریافت‌شده توسط دیگران را تضمین نمی‌کند.",
+        "en": "Your account and its associated data were deleted from Toojibee’s active system. This does not guarantee immediate deletion of backups or copies received by other people.",
     },
     "support_reply": {
         "fa": "سلام! تیم توجیبی به پیامت جواب داد:\n\n{reply}\n\n— — —\nپیام تو:\n{question}\n\nاین جواب تو برنامه هم، بخش «ارتباط با ما»، هست.",

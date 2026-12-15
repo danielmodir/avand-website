@@ -1226,7 +1226,7 @@ function wireMenuInteractivity(){
     if(pw === null) return;
     RequestPolicy.action('delete-account:'+String(state.profile.userId||''),e.currentTarget,()=>Cloud.deleteAccount(pw)).then(result => {
       enterGuestMode(); state.menuPanelOpen = false; state.menuSubView = null; render();
-      showToast(result?.purge_on?t('accountDeletionScheduled').replace('{date}',result.purge_on):t('accountDeleted'));
+      showToast(result?.deletion_pending?t('accountDeletionPending'):result?.purge_on?t('accountDeletionScheduled').replace('{date}',result.purge_on):t('accountDeleted'));
     }).catch(err => showToast(authErrorMessage(err)));
   });
   wireDateTools();

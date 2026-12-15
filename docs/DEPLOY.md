@@ -156,8 +156,11 @@ SPF/DKIM. A zero delivery result is an error/retry in Django. PHP mail() failure
 currently logs rather than queuing durable retries; that production gap remains
 explicit in the report. Apple relay sender registration is a separate deployment
 check, not email validation. No real mail or provider settings were changed in
-this audit. Account retention must follow the approved policy; the current PHP
-immediate versus Django 30-day grace distinction remains unchanged.
+this audit. The owner subsequently approved immediate account deletion
+(2026-12-15): PHP already deletes immediately; Django now blocks access before
+purging all modules, with no grace/sign-in cancellation. Run `purge_accounts`
+regularly to retry partial failures; verify the job on the actual host. Backup
+retention remains unresolved and is not covered by an instant-erasure promise.
 # Performance deployment notes (2026-12-15)
 
 The Apache frontend configuration negotiates Brotli when installed, otherwise

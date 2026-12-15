@@ -47,3 +47,20 @@ business/privacy intake first; legal policy choices remain pending its answers.
 Record fixes and unresolved decisions in a dated audit; finish policy/consent
 implementation after the required facts arrive. Current sources from a foreign
 regulator are references for that jurisdiction, not automatic law for this product.
+
+Returned-intake review (2026-12-15): the owner authorized public use of the
+Toojibee brand, support/correspondence email `toojibee@gmail.com` and
+`https://t.me/toojibee`. There are currently no paid services or subscriptions.
+Do not publish the preparer's name or the completed form. Operator legal type,
+public identity, provider inventory and retention periods remain unresolved.
+Follow-up confirmed two natural-person partners; their names are private until
+publication is expressly authorized. Immediate account deletion, with no grace
+period or sign-in cancellation, is approved. Block access before cross-module
+cleanup; retry incomplete purges and never show a completed-deletion message for
+partial cleanup. Do not promise immediate backup or recipient-copy deletion.
+The owner requests mixed-age access without a minimum age and wants
+email/gender/birth date required; record those as product preferences, not as
+evidence of legal consent or data necessity. Do not remove the technical age
+guard or enable promotional mail on that basis. Limited promotional email was
+reported, so do not claim there is never marketing; consent/unsubscribe behavior
+must be checked separately before any new marketing flow is enabled.

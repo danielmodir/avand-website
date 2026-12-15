@@ -1,6 +1,7 @@
 """Account lifecycle and sign-in sessions."""
 import hashlib
 import hmac
+import logging
 import re
 import secrets
 from datetime import timedelta
@@ -62,6 +63,8 @@ def _session_meta(request, data):
 
 def start_session(user, request, data=None):
     """Returns the token pair for a new signed-in device."""
+    if not user.can_use_api:
+        raise ApiError(f"account_{user.status}", 403)
     refresh = new_secret_token()
     session = AuthSession.objects.create(
         user=user, token_hash=sha256_hex(refresh),
@@ -237,13 +240,13 @@ def authenticate_password(request, email, password):
     if user.status == User.Status.SUSPENDED:
         log_event(request, AuthEvent.Event.LOGIN, False, user)
         raise ApiError("account_suspended", 403)
+    _reject_pending_deletion(user)
     # Not confirmed yet (also accounts from before 2026-10-25): a code
     # goes out and the app asks for it.
     if user.email_verified_at is None:
         send_verify_code(user)
         raise ApiError("email_not_verified", 403)
     log_event(request, AuthEvent.Event.LOGIN, True, user)
-    _cancel_deletion_on_sign_in(request, user)
     return user
 
 
@@ -269,8 +272,8 @@ def google_sign_in(request, claims):
         OAuthAccount.objects.create(user=user, provider="google", provider_user_id=subject, provider_email=email, last_used_at=timezone.now())
     if user.status == User.Status.SUSPENDED:
         raise ApiError("account_suspended", 403)
+    _reject_pending_deletion(user)
     log_event(request, AuthEvent.Event.LOGIN_GOOGLE, True, user)
-    _cancel_deletion_on_sign_in(request, user)
     return user
 
 
@@ -394,35 +397,34 @@ def change_password(request, user, current_password, new_password, keep_session)
 
 # ── account deletion ─────────────────────────────────────────────────────
 
-@transaction.atomic
 def request_deletion(request, user):
-    user.status = User.Status.PENDING_DELETION
-    user.deletion_requested_at = timezone.now()
-    user.save(update_fields=["status", "deletion_requested_at", "updated_at"])
-    # Signs out every device; signing in again during the grace period
-    # cancels the deletion (see _cancel_deletion_on_sign_in).
-    revoke_all_sessions(user, AuthSession.RevokeReason.ACCOUNT_DELETED)
-    purge_on = (user.deletion_requested_at + settings.ACCOUNT_DELETION_GRACE).date().isoformat()
-    queue_email(user, EmailOutbox.Template.DELETION_SCHEDULED, _lang(user), {"purge_on": purge_on})
-    log_event(request, AuthEvent.Event.DELETION_REQUEST, True, user)
-    return purge_on
+    # Commit the access block before touching separate module databases:
+    # a partial purge must never roll back into a usable account.
+    with transaction.atomic():
+        user = User.objects.select_for_update().get(pk=user.pk)
+        user.status = User.Status.PENDING_DELETION
+        user.deletion_requested_at = timezone.now()
+        user.save(update_fields=["status", "deletion_requested_at", "updated_at"])
+        revoke_all_sessions(user, AuthSession.RevokeReason.ACCOUNT_DELETED)
+        log_event(request, AuthEvent.Event.DELETION_REQUEST, True, user)
+    from .purge import purge_user
+    try:
+        deleted = purge_user(user)
+    except Exception:
+        # The cleanup command retries blocked accounts, including file/core
+        # failures after module cleanup. Never claim completion on failure.
+        logging.getLogger(__name__).exception("Immediate account purge failed")
+        deleted = False
+    return {"deleted": deleted, "deletion_pending": not deleted}
 
 
-def _cancel_deletion_on_sign_in(request, user):
+def _reject_pending_deletion(user):
     if user.status == User.Status.PENDING_DELETION:
-        cancel_deletion(request, user)
-
-
-@transaction.atomic
-def cancel_deletion(request, user):
-    user.status = User.Status.ACTIVE
-    user.deletion_requested_at = None
-    user.save(update_fields=["status", "deletion_requested_at", "updated_at"])
-    log_event(request, AuthEvent.Event.DELETION_CANCEL, True, user)
+        raise ApiError("account_pending_deletion", 403)
 
 
 def deletion_due_before():
-    return timezone.now() - settings.ACCOUNT_DELETION_GRACE
+    return timezone.now()
 
 
 def stale_cutoff(days):

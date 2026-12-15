@@ -849,8 +849,8 @@
   function changePassword(current, next) {
     return request('POST', '/auth/password/change', { current_password: current, new_password: next });
   }
-  // The Django API schedules deletion (30 days, signing in cancels it)
-  // and signs every device out; the password is checked on the PHP API.
+  // Both APIs delete without a grace period. Django can report a blocked
+  // partial purge for cleanup retry; the password is checked on the PHP API.
   async function deleteAccount() {
     const result=await request('POST', '/auth/account/deletion');
     clearSession();

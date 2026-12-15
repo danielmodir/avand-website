@@ -83,7 +83,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def is_active(self):
         # Used by Django's auth backends and the admin login.
-        return self.status != self.Status.SUSPENDED
+        return self.status == self.Status.ACTIVE
 
     @property
     def can_use_api(self):
