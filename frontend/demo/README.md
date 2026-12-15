@@ -1,6 +1,9 @@
 # /demo/ — app prototype
 
-## Personalization (2026-12-15.9)
+## Personalization (2026-12-15.12 / Android1.5.1)
+
+Main-host release includes compact-calendar title overflow and profile-menu
+navigation fixes. Android1.5.1/code17 embeds the same verified app-file hashes.
 
 Profile is the first animated pane, without calendar or navigation dot; `profileAsDesk:false` restores
 the previous overlay. The same widget document is rendered once. W12 (market

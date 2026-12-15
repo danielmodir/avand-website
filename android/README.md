@@ -1,5 +1,10 @@
 # Toojibee for Android
 
+Release label1.5.1/code17 includes the owner's intervening compact-calendar
+and profile-menu fixes in assets2026-12-15.12.
+The public label overrides earlier development labels; code17 remains monotonic
+so Android can install it as an update with the existing release signing key.
+
 Source 1.7.4/code15 adds optional foreground **approximate** location for the
 in-app weather widget. Only the visible trusted app WebView enables geolocation;
 `Chrome` requests `ACCESS_COARSE_LOCATION` after the page's explicit action and

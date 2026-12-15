@@ -27,6 +27,31 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Latest release — Android1.5.1 / assets2026-12-15.12
+
+Owner authorized main-host publication. Signed release APK code17 includes both
+intervening debug fixes below. Uploaded and extracted the website/PHP package
+through the authenticated cPanel File Manager into public_html; preserved
+api/config.php, private home files and existing uploaded records. Download pages
+now link to download/toojibee-1.5.1.apk. Final archive uses0644 file modes.
+
+Verified280 Node tests,12 bundled-browser viewport/language/theme cases, matching
+release signing certificate, downloaded live APK SHA-256, live OTA manifest and
+PHP health200. APK SHA-256:
+e34f76e8946395cf19df65dcd69dd661e7e3388a0ce4ca6d5cd9ca46cf1f2485.
+No physical-device installation/permission QA was performed. Automatic approval
+review rejected optional whole-host archiving and moving installer ZIPs outside
+public_html; neither action executed. The two source-only release ZIPs remain
+in public_html; neither contains api/config.php or private server secrets.
+
+## Previous fix — 2026-12-15.11
+
+Profile desk Settings/Edit buttons: menu-nav now opens the menu panel as well as selecting its destination. Shared web/Android JS; events asset and shell cache bumped. No API changes.
+
+## Previous fix — 2026-12-15.10
+
+Compact home calendar: keep overflow visible so the floating title and outline are not clipped by the expanded-calendar scroll container. Web/Android shared CSS only; personalization stylesheet and service-worker cache bumped.
+
 ## Code map
 
 - Publication authorized by owner on2026-12-15: publish frontend assets2026-12-15.9 from the current development branch using the existing `[pages-preview]` GitHub Pages trigger. This publishes only `frontend/`; PHP/Django and Android packaging are separate releases. Source commit24a1574 passed280 Node tests and12 browser display cases.
@@ -131,18 +156,18 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-15.9 (personalization layer).
+- Workspace CSS: 2026-12-15.12 (personalization layer).
 
-- Workspace and menu scripts: 2026-12-15.9.
+- Workspace and menu scripts: 2026-12-15.12.
 
-- Demo asset version: 2026-12-15.9 for demo assets and HTML partials.
+- Demo asset version: 2026-12-15.12 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
 - Django latest migrations: core 0014, planning 0016, social 0010,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS and shared tokens cache version: 2026-12-15.1
-- Android source: 1.7.4 (versionCode 15; Kotlin compile checked; latest APK remains older and is not republished)
+- Android release: 1.5.1 (versionCode17; signed with the existing release key; APK published on the main host).
 
 ## Log (newest first)
 

@@ -84,4 +84,6 @@
 @media(min-width:960px){.device.profile-desk-active .pager{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:959px){
  .device #page-home>.home-cal-widget:not(.home-cal-full){position:relative;top:auto;max-height:calc(100% - var(--space-9));overflow-y:auto}
+ /* The collapsed outline and title extend outside the widget box. */
+ .device #page-home[data-density=compact]>.home-cal-widget:not(.home-cal-full){overflow:visible}
 }

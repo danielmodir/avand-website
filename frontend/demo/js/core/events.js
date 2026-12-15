@@ -608,7 +608,9 @@ document.getElementById('device').addEventListener('click', (e) => {
       friendAddTab = friendTab;
       friendGroupDraft = { name:'', selected:new Set(), busy:false, error:'' };
     }
-    state.menuSubView = el.dataset.sub; render();
+    state.menuSubView = el.dataset.sub;
+    state.menuPanelOpen = true;
+    render();
     if(state.menuSubView === 'friends') refreshConnections();
     if(state.menuSubView === 'ai-connect') refreshMcpLink();
     if(state.menuSubView === 'google-calendar') GoogleCalendar.refresh();
