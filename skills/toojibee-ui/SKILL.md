@@ -55,6 +55,11 @@ these preferences. This skill does not authorize publishing or API changes.
 Record future confirmed design corrections here, scoped to this app. Do not
 turn one-off geometry feedback into a universal numeric rule for unrelated UI.
 
+Finance transaction rows use the same hold menu as tasks, including right-click,
+keyboard access and six-second Undo. Cancel holds on scrolling. Deletion reverses
+account balances and linked payment state through the private durable queue and
+both APIs; it must never be only a hidden row or leak into general sync data.
+
 Use a transparent compact calendar label with an outline gap instead of an
 opaque strip over day circles. Keep workspace dots/title above the scrolling
 pane. Habit goal fields may have a short muted explanation when requested.

@@ -1,5 +1,14 @@
 # /demo/ — app prototype
 
+## Transaction menu (2026-12-17.1)
+
+Finance transaction rows use the task hold/context menu with six-second Undo.
+`FinanceDesk.removeTransaction` reverses balances and payment projections,
+then persists an owner-scoped `transactionDelete` in the sealed retry queue.
+Both API clients use POST `/finance/transactions/delete` with `request_id`.
+Main-host deployment is paused; the old live API cannot acknowledge this queue
+operation until the matching PHP code is deployed. Local demo wallets work.
+
 ## Personalization (2026-12-15.12 / Android1.5.1)
 
 Main-host release includes compact-calendar title overflow and profile-menu

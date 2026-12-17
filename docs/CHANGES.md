@@ -27,7 +27,28 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest release — Android1.5.1 / assets2026-12-15.12
+## Latest change — transaction hold menu / assets2026-12-17.1
+
+- Finance ledger transaction rows use the same450ms hold/right-click/keyboard
+  menu and six-second Undo as tasks. Moving/scrolling cancels the hold; release
+  does not open transaction details. Delete restores account balances and linked
+  debt/installment/recurrence payment state, with negative/overflow guards.
+- Both clients enqueue owner-scoped deletions in the private Finance vault.
+  PHP and Django expose POST /finance/transactions/delete with request_id,
+  wallet locking and repeat-safe deletion; payment links are removed atomically.
+  No database migration or native bridge change is required.
+- Verification:285 distinct Node tests (284-suite plus offline-queue test),28
+  Django Finance tests, PHP SQLite deletion regression/lint, and eight browser
+  viewport/language/theme cases including hold-release, keyboard, Undo and balance.
+- Android1.5.2/code18 packages the shared change. Owner paused main-host
+  deployment on2026-12-18; the new live API is therefore pending publication.
+  Account-backed delete requests stay queued until that API is deployed.
+- Signed APK verified with the previous release certificate; SHA-256:
+  457285c40352e7677c67c28ec2c8a47f5232a23f2c22f718383eac7af3cc31fb.
+  Eight browser cases also passed against the minified packaged app. APK app-file
+  hashes match the staged37-file manifest. Download pages point to1.5.2.
+
+## Previous release — Android1.5.1 / assets2026-12-15.12
 
 Owner authorized main-host publication. Signed release APK code17 includes both
 intervening debug fixes below. Uploaded and extracted the website/PHP package
@@ -156,18 +177,18 @@ Compact home calendar: keep overflow visible so the floating title and outline a
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-15.12 (personalization layer).
+- Workspace CSS: 2026-12-17.1 (transaction menu and shared app assets).
 
-- Workspace and menu scripts: 2026-12-15.12.
+- Workspace and menu scripts: 2026-12-17.1.
 
-- Demo asset version: 2026-12-15.12 for demo assets and HTML partials.
+- Demo asset version: 2026-12-17.1 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
 - Django latest migrations: core 0014, planning 0016, social 0010,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS and shared tokens cache version: 2026-12-15.1
-- Android release: 1.5.1 (versionCode17; signed with the existing release key; APK published on the main host).
+- Android source:1.5.2/code18; main host still serves1.5.1/code17 until deployment resumes.
 
 ## Log (newest first)
 

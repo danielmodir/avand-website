@@ -105,6 +105,32 @@ def post_transaction(user_id, kind, amount_toman, account_id, request_id, *, des
             return existing
 
 
+def delete_transaction(user_id, request_id):
+    from .models import DebtSettlement, InstallmentPayment, RecurrenceOccurrence
+
+    with transaction.atomic(using=DB):
+        Wallet.objects.using(DB).get_or_create(user_id=user_id)
+        Wallet.objects.using(DB).select_for_update().get(user_id=user_id)
+        row = MoneyTransaction.objects.using(DB).filter(user_id=user_id, request_id=request_id).first()
+        if row is None:
+            return
+        entries = list(LedgerEntry.objects.using(DB).filter(user_id=user_id, transaction=row))
+        for entry in entries:
+            balance = account_balance(user_id, entry.account_id) - entry.amount_toman
+            if balance < 0:
+                raise LedgerError("financeInsufficientFunds")
+            if balance > MAX_TOMAN:
+                raise LedgerError("balance_limit")
+        total = LedgerEntry.objects.using(DB).filter(user_id=user_id).aggregate(value=Sum("amount_toman"))["value"] or 0
+        if abs(total - sum(entry.amount_toman for entry in entries)) > MAX_TOMAN:
+            raise LedgerError("balance_limit")
+        DebtSettlement.objects.using(DB).filter(transaction=row).delete()
+        InstallmentPayment.objects.using(DB).filter(user_id=user_id, transaction=row).delete()
+        RecurrenceOccurrence.objects.using(DB).filter(user_id=user_id, transaction=row).delete()
+        LedgerEntry.objects.using(DB).filter(user_id=user_id, transaction=row).delete()
+        row.delete(using=DB)
+
+
 def purge_user(user_id):
     from .models import SavingsGoal, SavingsMovement, Recurrence, RecurrenceOccurrence, InstallmentPlan, InstallmentPayment
 

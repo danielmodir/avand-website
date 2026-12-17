@@ -12,7 +12,7 @@ from apps.common.exceptions import ApiError
 
 from .budgets import BUDGET_ZONE, budget_periods, parse_budget_date
 from .models import Account, Budget, Category, LedgerEntry, MoneyTransaction, Wallet
-from .services import MAX_TOMAN, LedgerError, account_balance, post_transaction
+from .services import MAX_TOMAN, LedgerError, account_balance, post_transaction, delete_transaction
 
 DB = "finance"
 
@@ -153,6 +153,16 @@ class CategoriesView(APIView):
             row = Category.objects.using(DB).create(user_id=uid, client_id=client_id, name=name,
                                                     kind=kind, parent_id=parent_id, color=color, icon=icon)
         return Response(_category_row(row), status=201)
+
+
+class TransactionDeleteView(APIView):
+    def post(self, request):
+        request_id = _text(request.data.get("request_id"), limit=80, required=True)
+        try:
+            delete_transaction(request.user.id, request_id)
+        except LedgerError as exc:
+            raise ApiError(str(exc))
+        return Response({"ok": True})
 
 
 class TransactionsView(APIView):

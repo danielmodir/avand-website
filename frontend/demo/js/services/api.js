@@ -728,7 +728,9 @@
       out.occasionReminders = {};
       Object.keys(p.occasion_reminders).forEach(function (key) {
         out.occasionReminders[key] = (p.occasion_reminders[key] || []).map(function (r) {
-          return { id: r.id, daysBefore: r.days_before, time: r.time, enabled: r.enabled };
+          var plan = { id: r.id, daysBefore: r.days_before, time: r.time, enabled: r.enabled };
+          if(r.delivery !== undefined) plan.delivery = r.delivery;
+          return plan;
         });
       });
     }
@@ -745,7 +747,9 @@
       out.occasion_reminders = {};
       Object.keys(p.occasionReminders).forEach(function (key) {
         out.occasion_reminders[key] = (p.occasionReminders[key] || []).map(function (r) {
-          return { id: r.id, days_before: r.daysBefore, time: r.time, enabled: !!r.enabled };
+          var plan = { id: r.id, days_before: r.daysBefore, time: r.time, enabled: !!r.enabled };
+          if(r.delivery !== undefined) plan.delivery = r.delivery;
+          return plan;
         });
       });
     }
@@ -947,6 +951,7 @@
       return request('POST', '/university/' + kind, body);
     },
     financePostTransaction: function (body) { return request('POST', '/finance/transactions', body); },
+    financeDeleteTransaction: function (body) { return request('POST', '/finance/transactions/delete', body); },
     sendSupportMessage: sendSupportMessage, supportMessages: supportMessages, supportUnread: supportUnread, notices: notices, noticesSeen: noticesSeen, savePeriod: savePeriod,
     pushKey: pushKey, pushSubscribe: pushSubscribe, pushUnsubscribe: pushUnsubscribe, pushSchedule: pushSchedule,
     changePassword: changePassword, deleteAccount: deleteAccount, usernameAvailable: usernameAvailable,

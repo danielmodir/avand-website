@@ -39,6 +39,54 @@ async function fixture(storage = new Map()) {
   return {desk:context.desk,wallet,storage,saves,context};
 }
 
+test('deleting a transfer restores both accounts and retries without another balance change',async()=>{
+ const {desk,wallet}=await fixture();
+ await desk.post('transfer','200','bank','savings','Move');
+ const id=wallet.transactions[0].request_id;
+ assert.equal(wallet.accounts[0].balance_toman,800);assert.equal(wallet.accounts[1].balance_toman,700);
+ assert.equal(await desk.removeTransaction(id),true);
+ assert.equal(wallet.accounts[0].balance_toman,1000);assert.equal(wallet.accounts[1].balance_toman,500);
+ assert.equal(desk.searchEntries().filter(r=>r.kind==='transaction').length,0);
+ assert.equal(await desk.removeTransaction(id),false);assert.equal(wallet.accounts[0].balance_toman,1000);
+});
+
+test('deletion rolls back on vault failure and refuses removing spent income or another owner',async()=>{
+ const {desk,wallet,saves,context}=await fixture();
+ await desk.post('expense','50','bank',null,'Lunch');const id=wallet.transactions[0].request_id;
+ saves.fail=true;assert.equal(await desk.removeTransaction(id),false);
+ assert.ok(desk.searchEntries().some(r=>r.id===id));assert.equal(desk.dashboardSnapshot().value,950);
+ saves.fail=false;context.state.profile.userId='stranger';assert.equal(await desk.removeTransaction(id),false);
+});
+
+test('removing a payment restores its debt and installment and recurrence projections',async()=>{
+ const {desk,wallet}=await fixture();
+ wallet.transactions=[{request_id:'payment',kind:'expense',amount_toman:100,occurred_at:'2026-12-16T08:00:00Z',source_id:'installment:plan:0',entries:[{account_client_id:'bank',amount_toman:-100}]}];
+ wallet.debts=[{client_id:'debt',kind:'debt',remaining_toman:0,settlements:[{request_id:'payment',amount_toman:100}]}];
+ wallet.installmentPayments=[{client_id:'plan',index:0}];wallet.recurrenceHistory=[{transaction_request_id:'payment'}];
+ assert.equal(await desk.removeTransaction('payment'),true);
+ assert.equal(wallet.accounts[0].balance_toman,1100);assert.equal(wallet.debts[0].remaining_toman,100);
+ assert.equal(wallet.debts[0].settlements.length,0);assert.equal(wallet.installmentPayments.length,0);assert.equal(wallet.recurrenceHistory.length,0);
+});
+
+test('spent income cannot be deleted into a negative account',async()=>{
+ const {desk,wallet}=await fixture();
+ wallet.transactions=[{request_id:'income',entries:[{account_client_id:'bank',amount_toman:1100}],occurred_at:'2026-12-16T08:00:00Z'}];
+ assert.equal(await desk.removeTransaction('income'),false);
+ assert.equal(wallet.accounts[0].balance_toman,1000);assert.equal(wallet.transactions.length,1);
+});
+
+test('offline deletion persists after its original creation in the private retry queue',async()=>{
+ const {desk,wallet,saves,context}=await fixture();
+ context.Cloud.isConfigured=()=>true;
+ await desk.post('expense','50','bank',null,'Queued');
+ const id=wallet.transactions[0].request_id;
+ assert.equal(await desk.removeTransaction(id),true);
+ assert.equal(wallet.accounts[0].balance_toman,1000);
+ assert.deepEqual(Array.from(wallet.pending,op=>op.type),['transaction','transactionDelete']);
+ assert.equal(saves.last.pending[1].body.request_id,id);
+ assert.equal(saves.last.transactions.length,0);
+});
+
 test('friend summary isolates stable peer IDs, approved remaining amounts and privacy',async()=>{
  const {desk,wallet,context}=await fixture();
  context.state.connections=[{id:'peer-a',userId:'TJ-PEERA000',status:'accepted'},{id:'peer-b',status:'accepted'}];

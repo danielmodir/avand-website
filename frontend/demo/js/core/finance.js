@@ -153,6 +153,50 @@ const FinanceDesk = (function () {
     } finally { busy = false; }
   }
   async function save() { await FinanceVault.save(data); }
+  function requestTransactionDeletion(requestId){
+    if(!data || owner!==currentOwner() || busy) return;
+    const row=data.transactions.find(r=>r.request_id===requestId);
+    if(!row)return;
+    queueUndoDeletion('finance-transaction',requestId,'',()=>removeTransaction(requestId));
+  }
+  async function removeTransaction(requestId){
+    if(!data || owner!==currentOwner() || busy)return false;
+    const wallet=data,uid=owner;busy=true;
+    let previous,persisted=false;
+    try{
+      if(syncing)await syncing;
+      if(data!==wallet||currentOwner()!==uid)return false;
+      const row=data.transactions.find(r=>r.request_id===requestId);if(!row)return false;
+      previous=JSON.stringify(data);
+      const deltas=new Map();
+      for(const entry of row.entries||[]){
+        const account=entry.account_client_id?accountByClient(entry.account_client_id):accountById(entry.account_id);
+        if(!account)throw Error('account_not_found');
+        deltas.set(account, (deltas.get(account)||0)+Number(entry.amount_toman));
+      }
+      for(const [account,delta] of deltas){
+        const next=Number(account.balance_toman)-delta;
+        if(next<0)throw Error('financeInsufficientFunds');
+        if(!Number.isSafeInteger(next)||next>MAX_AMOUNT)throw Error('balance_limit');
+      }
+      const total=data.accounts.reduce((sum,a)=>sum+Number(a.balance_toman||0),0)-[...deltas.values()].reduce((a,b)=>a+b,0);
+      if(!Number.isSafeInteger(total)||Math.abs(total)>MAX_AMOUNT)throw Error('balance_limit');
+      for(const [account,delta] of deltas)account.balance_toman-=delta;
+      data.transactions=data.transactions.filter(r=>r.request_id!==requestId);
+      for(const debt of data.debts||[]){
+        const removed=(debt.settlements||[]).filter(s=>s.request_id===requestId);
+        if(removed.length){debt.remaining_toman+=removed.reduce((sum,s)=>sum+Number(s.amount_toman),0);debt.settlements=debt.settlements.filter(s=>s.request_id!==requestId);}
+      }
+      data.recurrenceHistory=(data.recurrenceHistory||[]).filter(r=>r.transaction_request_id!==requestId);
+      data.installmentPayments=(data.installmentPayments||[]).filter(p=>p.transaction_request_id!==requestId && row.source_id!=='installment:'+p.client_id+':'+p.index && requestId!=='installment:'+p.client_id+':'+p.index);
+      if(Cloud.isConfigured())data.pending.push({type:'transactionDelete',body:{request_id:requestId}});
+      error='';await save();persisted=true;render();refreshDebtReminders();await sync();return true;
+    }catch(e){
+      if(!persisted&&previous&&data===wallet)data=JSON.parse(previous);
+      if(data===wallet||owner===uid){error=['financeInsufficientFunds','balance_limit'].includes(e.message)?e.message:'financeSaveError';render();}
+      return false;
+    }finally{busy=false;}
+  }
   function localEntry(accountClientId, value) {
     const a = accountByClient(accountClientId);
     if (!a) throw new Error('account_not_found');
@@ -740,6 +784,14 @@ const FinanceDesk = (function () {
               amount_toman: body.amount_toman, account_id: source.id,
               destination_id: destination ? destination.id : null, category_id: category ? category.id : null, note: body.note,
               occurred_at: body.occurred_at, source_id: body.source_id || '' }));
+          } else if(op.type==='transactionDelete'){
+            try{await guarded(()=>Cloud.financeDeleteTransaction(op.body));}
+            catch(e){
+              if(active()&&['financeInsufficientFunds','balance_limit'].includes(e.code||e.message)){
+                data.pending.shift();await save();retry=true;showToast(t(e.code||e.message));return;
+              }
+              throw e;
+            }
           } else if (op.type === 'budget') {
             const category = op.body.category_client_id ? categoryByClient(op.body.category_client_id) : null;
             if (category && String(category.id).startsWith('local:')) throw new Error('financeCategoryPending');
@@ -912,7 +964,7 @@ const FinanceDesk = (function () {
   }
   function renderDeskLedger(){
     const rows=deskLedgerRows();
-    return `<section class="finance-ledger"><div class="section-title">${t('financeTransactions')}</div>${rows.length?rows.slice(0,ledgerLimit).map(r=>`<button type="button" class="finance-ledger-row" data-finance-record-kind="${r.kind}" data-finance-record-id="${escapeAttr(r.id)}"><span class="finance-ledger-copy"><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.meta)}</small>${r.date?`<small dir="auto">${escapeHtml(typeof formatDateLabel==='function'?formatDateLabel(r.date):r.date)}</small>`:''}</span><span class="finance-ledger-type">${t(r.installmentPayment?'financeInstallmentPayment':'financeEntry'+(r.debtKind||r.transactionKind))}</span></button>`).join(''):`<p class="finance-hint">${t('financeNoTransactions')}</p>`}${transactionBefore||rows.length>ledgerLimit?`<button type="button" class="btn btn-outline finance-more" data-action="finance-more-transactions" ${transactionsLoading?'disabled aria-busy="true"':''}>${t('loadMore')}</button>`:''}</section>`;
+    return `<section class="finance-ledger"><div class="section-title">${t('financeTransactions')}</div>${rows.length?rows.slice(0,ledgerLimit).map(r=>`<button type="button" class="finance-ledger-row" ${r.kind==='transaction'?`data-select-type="finance-transaction" data-select-id="${escapeAttr(r.id)}"`: ''} data-finance-record-kind="${r.kind}" data-finance-record-id="${escapeAttr(r.id)}"><span class="finance-ledger-copy"><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.meta)}</small>${r.date?`<small dir="auto">${escapeHtml(typeof formatDateLabel==='function'?formatDateLabel(r.date):r.date)}</small>`:''}</span><span class="finance-ledger-type">${t(r.installmentPayment?'financeInstallmentPayment':'financeEntry'+(r.debtKind||r.transactionKind))}</span></button>`).join(''):`<p class="finance-hint">${t('financeNoTransactions')}</p>`}${transactionBefore||rows.length>ledgerLimit?`<button type="button" class="btn btn-outline finance-more" data-action="finance-more-transactions" ${transactionsLoading?'disabled aria-busy="true"':''}>${t('loadMore')}</button>`:''}</section>`;
   }
   document.addEventListener('click',e=>{
     if(e.target.closest('[data-action="finance-more-transactions"]')){loadMoreTransactions();return;}
@@ -991,7 +1043,7 @@ const FinanceDesk = (function () {
     if(!data || !owner || owner!==currentOwner()) return [];
     const safe=value=>amountsHidden?String(value||'').replace(/[0-9۰-۹٠-٩][0-9۰-۹٠-٩,٬.]*/g,'****'):String(value||'');
     const rows=data.accounts.filter(a=>!a.archived && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion('finance-account',a.client_id))).map(a=>({kind:'account',id:a.client_id,owner,title:safe(a.name),meta:t('financeKind'+a.kind)+' · '+displayMoney(a.balance_toman)}));
-    (data.transactions||[]).forEach(row=>{
+    (data.transactions||[]).filter(row=>!isItemPendingDeletion('finance-transaction',row.request_id)).forEach(row=>{
       const when=new Date(row.occurred_at),date=Number.isFinite(when.getTime())?dateKey(when):null;
       const account=accountName(row.entries?.[0]||row);
       rows.push({kind:'transaction',id:row.request_id||String(row.id),owner,transactionKind:row.kind,installmentPayment:/^(?:installment[-:]|inst-)/.test(row.source_id||'')||/^\[Installment payment\]/.test(row.note||''),title:safe((row.note||t('financeType'+row.kind)).replace(/^\[Installment payment\]\s*/,'')),meta:(/^(?:installment[-:]|inst-)/.test(row.source_id||'')||/^\[Installment payment\]/.test(row.note||'')?t('financeInstallmentPayment')+' · ':'')+safe(account)+' · '+displayMoney(row.amount_toman),date});
@@ -1016,7 +1068,7 @@ const FinanceDesk = (function () {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && data) sync(); });
   window.toojibeeFinanceSmsChanged = function () { if (data) render(); };
   return { renderDesk: renderDesk, unlock: unlock, lock: lock, createAccount: createAccount, createCategory: createCategory, createBudget: createBudget,
-    searchEntries,openSearchResult,dashboardSnapshot,dashboardAccounts,friendSnapshot,
+    searchEntries,openSearchResult,dashboardSnapshot,dashboardAccounts,friendSnapshot,requestTransactionDeletion,removeTransaction,
     createInstallmentPlan:body=>changeInstallment('installment',body),
     toggleAccounts, toggleAmounts, selectAccount, openAccountDialog, closeAccountDialog, newEntry, chooseEntry, closeEntryDialog, closeEntryMenu,
     updateAccount, requestAccountDeletion, accountMenu, topUp:clientId=>openEntryDialog('income',clientId), formatMoneyInput,

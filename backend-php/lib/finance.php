@@ -190,6 +190,30 @@ function tj_finance_account_update(int $accountId): void {
         'color'=>$row['color'],'icon'=>$row['icon'],'archived'=>$row['archived_at']!==null,'balance_toman'=>$balance]);
 }
 
+function tj_finance_transaction_delete(): void {
+    $uid=(int)tj_require_user()['id'];$body=tj_body();
+    $requestId=tj_finance_text($body['request_id']??null,80,true);
+    $db=tj_db();tj_tx_begin($db);tj_finance_lock_user($db,$uid);
+    $q=$db->prepare('SELECT id FROM tj_finance_transactions WHERE user_id=? AND request_id=?');
+    $q->execute([$uid,$requestId]);$id=$q->fetchColumn();
+    if($id!==false){
+        $q=$db->prepare('SELECT account_id,SUM(amount_toman) AS delta FROM tj_finance_entries WHERE user_id=? AND transaction_id=? GROUP BY account_id');
+        $q->execute([$uid,$id]);$deltas=$q->fetchAll();$change=0;
+        foreach($deltas as $entry){
+            $delta=(int)$entry['delta'];$balance=tj_finance_balance($db,$uid,(int)$entry['account_id'])-$delta;
+            if($balance<0){tj_tx_rollback($db);tj_fail(400,'financeInsufficientFunds');}
+            if($balance>TJ_FINANCE_MAX_TOMAN){tj_tx_rollback($db);tj_fail(400,'balance_limit');}
+            $change-=$delta;
+        }
+        $q=$db->prepare('SELECT COALESCE(SUM(amount_toman),0) FROM tj_finance_entries WHERE user_id=?');$q->execute([$uid]);
+        if(abs((int)$q->fetchColumn()+$change)>TJ_FINANCE_MAX_TOMAN){tj_tx_rollback($db);tj_fail(400,'balance_limit');}
+        // Related settlement/recurrence/installment records cascade with their payment.
+        $db->prepare('DELETE FROM tj_finance_entries WHERE user_id=? AND transaction_id=?')->execute([$uid,$id]);
+        $db->prepare('DELETE FROM tj_finance_transactions WHERE user_id=? AND id=?')->execute([$uid,$id]);
+    }
+    tj_tx_commit($db);tj_json(['ok'=>true]);
+}
+
 function tj_finance_transaction_create(): void {
     $me = tj_require_user(); $b = tj_body(); $uid = (int)$me['id'];
     $requestId = tj_finance_text($b['request_id'] ?? null, 80, true);

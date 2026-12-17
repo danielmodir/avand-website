@@ -132,6 +132,7 @@ $routes = [
     'POST /finance/debts'       => 'tj_finance_debt_create',
     'POST /finance/debts/settlements' => 'tj_finance_debt_settle',
     'POST /finance/transactions'=> 'tj_finance_transaction_create',
+    'POST /finance/transactions/delete'=> 'tj_finance_transaction_delete',
     // Admin panel (lib/admin.php): 404 unless the X-TJ-Panel header
     // carries the panel's secret address.
     'GET /admin/state'          => 'tj_admin_state',

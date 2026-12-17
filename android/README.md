@@ -1,5 +1,10 @@
 # Toojibee for Android
 
+Signed1.5.2/code18 adds the shared Finance transaction hold/delete menu with
+six-second Undo. Main-host publication is paused by the owner; syncing deletion
+requires the matching PHP endpoint to be published. Offline local wallets work
+without the API. No new native bridge or permission is introduced.
+
 Release label1.5.1/code17 includes the owner's intervening compact-calendar
 and profile-menu fixes in assets2026-12-15.12.
 The public label overrides earlier development labels; code17 remains monotonic

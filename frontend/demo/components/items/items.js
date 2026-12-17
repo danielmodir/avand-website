@@ -514,7 +514,8 @@ function showRowContextMenu(el, point){
   menu.setAttribute('role', 'menu');
   const type = el.dataset.selectType, id = el.dataset.selectId;
   // A group's header: its own menu (components/groups/groups.js).
-  const groupEntries = type === 'group' ? groupMenuEntries(id) : null;
+  const groupEntries = type === 'group' ? groupMenuEntries(id)
+    : type === 'finance-transaction' ? [{label:t('deleteBtn'),icon:ICONS.trash,danger:true,run:()=>FinanceDesk.requestTransactionDeletion(id)}] : null;
   // Someone else's item in a group: only ticking it.
   const owner = type === 'habit' ? state.habits.find(x => x.id === id) : type === 'subtask' ? findTaskOrSub(id).parent : findTaskOrSub(id).item;
   const editable = groupItemEditable(owner);
@@ -727,6 +728,7 @@ function attachItemSelection(){
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') clearSelection(); });
   document.addEventListener('scroll', clearSelection, true);
+  document.addEventListener('scroll', cancel, true);
   window.addEventListener('resize', clearSelection);
 }
 
