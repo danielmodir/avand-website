@@ -532,12 +532,32 @@ function slideHomeCalDate(dir, updateFn){
    re-attaching gesture listeners onto elements that never went away. */
 function setCalDensity(density){
   if(document.querySelector('.home-cal-full')) density = 'full';
-  state.calDensity = density;
   const widget = document.getElementById('home-cal-widget');
+  const oldHeight=widget?.getBoundingClientRect().height;
+  const clip=document.getElementById('home-cal-grid-clip'),oldClip=clip?.getBoundingClientRect();
+  clip?._densityLayoutAnimation?.cancel();
+  const titles=widget?[...widget.querySelectorAll('.home-cal-topbar .cal-label')].map(el=>({el,rect:el.getBoundingClientRect()})):[];
+  widget?.getAnimations?.().forEach(a=>a.cancel());
+  titles.forEach(({el})=>el.getAnimations?.().forEach(a=>a.cancel()));
+  state.calDensity = density;
   const scopeEl = document.getElementById('page-home');
   if(scopeEl) scopeEl.setAttribute('data-density', density);
   if(!widget){ render(); return; }
   positionHomeCalGrid();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&widget.animate){
+    const targetHeight=widget.getBoundingClientRect().height+(parseFloat(clip?.style.height)||0)-(clip?.getBoundingClientRect().height||0);
+    widget.getAnimations?.().forEach(a=>a.cancel());
+    if(oldHeight&&targetHeight)widget.animate([{height:oldHeight+'px'},{height:targetHeight+'px'}],{duration:720,easing:'cubic-bezier(.4,0,.2,1)'});
+    if(clip&&oldClip?.width){
+      const nextClip=clip.getBoundingClientRect();
+      clip._densityLayoutAnimation=clip.animate([{transformOrigin:'0 0',transform:`translate(${oldClip.left-nextClip.left}px,${oldClip.top-nextClip.top}px) scaleX(${oldClip.width/nextClip.width})`},{transformOrigin:'0 0',transform:'none'}],{duration:720,easing:'cubic-bezier(.4,0,.2,1)'});
+    }
+    titles.forEach(({el,rect})=>{
+      el.getAnimations?.().forEach(a=>a.cancel());const next=el.getBoundingClientRect();
+      if(!rect.width||!next.width)return;
+      el.animate([{transformOrigin:'0 0',transform:`translate(${rect.left-next.left}px,${rect.top-next.top}px) scale(${rect.width/next.width},${rect.height/next.height})`},{transformOrigin:'0 0',transform:'none'}],{duration:720,easing:'cubic-bezier(.4,0,.2,1)'});
+    });
+  }
 }
 
 /* Sizes/positions the merged widget's month grid so only a window of

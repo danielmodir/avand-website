@@ -1,5 +1,14 @@
 # /demo/ — app prototype
 
+## Owner visual corrections (2026-12-18.3)
+
+Calendar title/grid movement and slower desk paging are measured in browser
+tests. Occasion reminders use one unframed form with two delivery buttons;
+Save replaces the single plan and legacy extra plans do not schedule duplicates.
+Clock text belongs only on the occasion button. Calendar marks are bookmarks.
+Canvas/cards/overlays have distinct palette-derived surfaces. No API/native
+change. Review scope and evidence: `docs/qa/owner-feedback-2026-12-18.fa.md`.
+
 ## Complete owner correction list (2026-12-18.2)
 
 The owner superseded the ten-at-a-time limit with the full correction list.

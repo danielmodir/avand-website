@@ -27,7 +27,30 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — complete owner correction list / assets2026-12-18.2
+## Latest change — owner visual corrections 2/4/5/7/8/9 / assets2026-12-18.3
+
+- Owner accepted items1/3/6/10, corrected2/4/5/7/8 and cancelled9. Further
+  numbered work is paused for their review. Calendar title and grid position
+  now interpolate across compact/expanded layouts over720ms instead of pinning
+  the two-row title in its compact position. Pager uses a680ms eased start/stop;
+  Profile hides its calendar after the horizontal movement, not at its start.
+- Distinct canvas/card/overlay tones and palette-derived elevation replace
+  same-color outlined surfaces. Raised text contrast is checked in all16 modes.
+  Local calendar bookmarks replace the star glyph while retaining stored keys.
+- Occasion reminder is one unframed form with top Alarm/Notification buttons,
+  clock/lead fields, Save and optional Remove. Save replaces the same reminder;
+  legacy extra plans cannot cause duplicate delivery. Clock remains on the
+  occasion button and is removed from the notification body. No API/migration
+  or native change; old settings arrays stay readable.
+- Verification: 291 Node tests plus12 fa/en/light/dark cases at360/414/1280px
+  (414x589 matches the report), measured title growth and in-flight pager
+  positions, real time-picker interaction, single-reminder replacement,
+  no inner frame/select, no page errors/external requests and reduced motion.
+  Details and visual references: `docs/qa/owner-feedback-2026-12-18.fa.md`.
+  GitHub Pages publication is authorized by the standing owner instruction;
+  main host, API deployment and APK remain separate.
+
+## Previous change — complete owner correction list / assets2026-12-18.2
 
 - Owner replaced the ten-item batch limit with the complete original correction
   list, including corrections to the first batch. GitHub commit/push/Pages
@@ -229,11 +252,11 @@ Compact home calendar: keep overflow visible so the floating title and outline a
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-18.2 (complete owner correction list).
+- Workspace CSS: 2026-12-18.3 (owner visual corrections).
 
-- Workspace and menu scripts: 2026-12-18.2.
+- Workspace and menu scripts: 2026-12-18.3.
 
-- Demo asset version: 2026-12-18.2 for demo assets, HTML partials and service-worker shell.
+- Demo asset version: 2026-12-18.3 for demo assets, HTML partials and service-worker shell.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
 - Django latest migrations: core 0014, planning 0017, social 0010,

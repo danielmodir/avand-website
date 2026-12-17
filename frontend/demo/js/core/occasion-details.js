@@ -15,14 +15,14 @@ function renderOccasionDetails(item,d){
   const text=entry?.[lang()] || (occasionDescriptionReady.has(item.calendar) ? item.event_name+' · '+dayLabel(d) : '…');
   const reminders=state.settings.prefs?.occasionReminders?.[item.key] || [];
   const reminding=reminders.some(r=>r.enabled);
-  const reminderTimes=reminders.filter(r=>r.enabled).map(r=>r.time).join('، ');
+  const reminderTimes=reminders.find(r=>r.enabled)?.time||'';
   const counting=Object.prototype.hasOwnProperty.call(state.settings.prefs?.occasionCountdowns || {},item.key);
   const starred=Object.prototype.hasOwnProperty.call(state.settings.prefs?.occasionStars || {},item.key);
   return `<section class="occasion-details"><p class="occasion-description ${more?'expanded':''}" id="occasion-description">${escapeHtml(text)}</p>
     <button type="button" class="occasion-more" data-action="occasion-more" data-key="${escapeAttr(item.key)}" aria-expanded="${more}" aria-controls="occasion-description">${t(more?'occasionLess':'occasionMore')}</button>
     ${more?`<p class="occasion-details-date">${escapeHtml(dayLabel(d))} · ${t(item.is_holiday?'holidayWord':'occasionNotHoliday')}</p><div class="occasion-sources">${(entry?.sources || []).filter(source=>/^https:\/\//.test(source.url)).map(source=>`<a href="${escapeAttr(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a>`).join('')}</div>`:''}
-    <div class="occasion-detail-actions"><button type="button" class="btn btn-outline" aria-label="${escapeAttr(t('occasionEnableReminder'))}" data-action="occasion-toggle-reminder" data-key="${escapeAttr(item.key)}" aria-pressed="${reminding}">${ICONS.bellIcon}<span>${reminderTimes?escapeHtml(dig(reminderTimes)):t('occasionReminderAction')}</span></button><button type="button" class="btn btn-outline" aria-label="${escapeAttr(t('occasionEnableCountdown'))}" data-action="occasion-toggle-countdown" data-key="${escapeAttr(item.key)}" aria-pressed="${counting}">${ICONS.calendarIcon}<span>${t('occasionCountdownAction')}</span></button><button type="button" class="btn btn-outline occasion-star-action" data-action="occasion-toggle-star" data-key="${escapeAttr(item.key)}" aria-pressed="${starred}" aria-label="${escapeAttr(t(starred?'dashUnstar':'dashStar'))}" title="${escapeAttr(t(starred?'dashUnstar':'dashStar'))}">${ICONS.star}<span>${t('occasionStarAction')}</span></button></div>
-    ${reminding?`<p class="occasion-details-date" dir="auto">${escapeHtml(dig(reminderTimes))}</p>`:''}</section>`;
+    <div class="occasion-detail-actions"><button type="button" class="btn btn-outline" aria-label="${escapeAttr(t('occasionEnableReminder'))}" data-action="occasion-toggle-reminder" data-key="${escapeAttr(item.key)}" aria-pressed="${reminding}">${reminders.find(r=>r.enabled)?.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon}<span>${reminderTimes?escapeHtml(dig(reminderTimes)):t('occasionReminderAction')}</span></button><button type="button" class="btn btn-outline" aria-label="${escapeAttr(t('occasionEnableCountdown'))}" data-action="occasion-toggle-countdown" data-key="${escapeAttr(item.key)}" aria-pressed="${counting}">${ICONS.calendarIcon}<span>${t('occasionCountdownAction')}</span></button><button type="button" class="btn btn-outline occasion-star-action" data-action="occasion-toggle-star" data-key="${escapeAttr(item.key)}" aria-pressed="${starred}" aria-label="${escapeAttr(t(starred?'dashUnstar':'dashStar'))}" title="${escapeAttr(t(starred?'dashUnstar':'dashStar'))}">${ICONS.star}<span>${t('occasionStarAction')}</span></button></div>
+    </section>`;
 }
 function occasionDetailAction(action,key){
   const item=(visibleOccasionsForDate(state.homeDate)||[]).find(o=>o.key===key);
@@ -55,7 +55,8 @@ function openOccasionReminderDialog(key){
   occasionReminderFocus=document.activeElement;
   document.getElementById('occasion-reminder-modal')?.remove();
   const modal=document.createElement('div');modal.id='occasion-reminder-modal';modal.className='occasion-reminder-modal';modal.dataset.key=key;
-  modal.innerHTML=`<section class="occasion-reminder-dialog" role="dialog" aria-modal="true" aria-labelledby="occasion-reminder-heading" dir="${lang()==='fa'?'rtl':'ltr'}"><header><h2 id="occasion-reminder-heading">${t('occasionReminder')}</h2><button type="button" class="popup-close" data-action="occasion-reminder-close" aria-label="${escapeAttr(t('close'))}">${ICONS.close||'×'}</button></header><div class="occasion-reminder-content">${renderOccasionReminderEditor(key,state.settings.prefs?.occasionReminders?.[key]||[])}</div></section>`;
+  modal.innerHTML=`<section class="occasion-reminder-dialog" role="dialog" aria-modal="true" aria-labelledby="occasion-reminder-heading" dir="${lang()==='fa'?'rtl':'ltr'}"><header><h2 id="occasion-reminder-heading">${t('occasionReminder')}</h2><button type="button" class="popup-close" data-action="occasion-reminder-close" aria-label="${escapeAttr(t('closeBtn'))}">${ICONS.close||'×'}</button></header><div class="occasion-reminder-content">${renderOccasionReminderEditor(key,state.settings.prefs?.occasionReminders?.[key]||[])}</div></section>`;
+  modal.addEventListener('submit',e=>{e.preventDefault();saveOccasionReminderForm(e.target);});
   modal.addEventListener('click',e=>{if(e.target===modal)closeOccasionReminderDialog();});
   modal.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeOccasionReminderDialog();return;}
@@ -91,4 +92,14 @@ function visibleCountdownEntries(){
 function renderOccasionCountdowns(){
   const rows=visibleCountdownEntries();
   return rows.length?`<div class="section-title">${t('countdowns')}</div>${rows.map(row=>`<div class="occasion-row" ${row.kind==='event'?`data-action="view-item" data-type="event" data-id="${escapeAttr(row.id)}"`:''}><span class="occasion-name">${escapeHtml(row.title)}</span><b class="occasion-countdown-days">${t('daysLeft').replace('{n}',dig(row.days))}</b></div>`).join('')}`:'';
+}
+
+function saveOccasionReminderForm(form){
+  if(!form?.matches('.occasion-reminder-form'))return;
+  const time=form.querySelector('.occ-time').value,raw=form.querySelector('.occ-days').value,daysBefore=raw===''?NaN:Number(raw),delivery=form.querySelector('.occ-delivery').value;
+  if(!Number.isInteger(daysBefore)||daysBefore<0||daysBefore>56||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){showToast(t('occasionReminderInvalid'));return;}
+  if(!saveOccasionReminderList(form.dataset.key,[{id:form.dataset.reminderId||uid(),time,daysBefore,delivery,enabled:true}]))return;
+  askNotificationPermission().catch(()=>{});
+  if(delivery==='alarm'&&typeof AppAlarm!=='undefined')AppAlarm.arm();
+  closeOccasionReminderDialog();syncAndroidSchedule(true);syncPushSchedule(true);render();
 }

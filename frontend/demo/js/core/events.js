@@ -42,41 +42,15 @@ document.getElementById('device').addEventListener('click', (e) => {
     state.occasionEditorKey = state.occasionEditorKey === el.dataset.key ? null : el.dataset.key;
     render(); return;
   }
-  if(['occasion-reminder-add','occasion-reminder-save','occasion-reminder-delete','occasion-reminder-toggle'].includes(action)){
-    const key = el.dataset.key;
-    const list = (state.settings.prefs?.occasionReminders?.[key] || []).map(r => ({ ...r }));
-    const id = el.dataset.id;
-    const row = el.closest('.occasion-reminder-row');
-    if(action === 'occasion-reminder-delete'){
-      const index = list.findIndex(r => r.id === id);
-      if(index >= 0) list.splice(index, 1);
-    }
-    else if(action === 'occasion-reminder-toggle'){
-      const target = list.find(r => r.id === id);
-      if(target) target.enabled = !target.enabled;
-    } else {
-      const rawDays = row?.querySelector('.occ-days')?.value;
-      const time = row?.querySelector('.occ-time')?.value || '';
-      const delivery=row?.querySelector('.occ-delivery')?.value==='alarm'?'alarm':'notification';
-      const daysBefore = rawDays === '' ? NaN : Number(rawDays);
-      if(!Number.isInteger(daysBefore) || daysBefore < 0 || daysBefore > 56 || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){
-        showToast(t('occasionReminderInvalid')); return;
-      }
-      if(action === 'occasion-reminder-add') list.push({ id: uid(), daysBefore, time, delivery, enabled: true });
-      else {
-        const target = list.find(r => r.id === id);
-        if(target) Object.assign(target, { daysBefore, time, delivery });
-      }
-    }
-    if(!saveOccasionReminderList(key, list)) showToast(t('occasionReminderInvalid'));
-    else {
-      if(list.some(r=>r.enabled))askNotificationPermission().catch(()=>{});
-      if(list.some(r=>r.enabled&&r.delivery==='alarm')&&typeof AppAlarm!=='undefined')AppAlarm.arm();
-      syncAndroidSchedule(true);syncPushSchedule(true);render();
-      const content=document.querySelector('#occasion-reminder-modal .occasion-reminder-content');
-      if(content){content.innerHTML=renderOccasionReminderEditor(key,list);document.querySelector('#occasion-reminder-modal button')?.focus();}
-    }
-    return;
+  if(action==='occasion-reminder-delivery'){
+    const form=el.closest('.occasion-reminder-form');form.querySelector('.occ-delivery').value=el.dataset.val;
+    form.querySelectorAll('[data-action="occasion-reminder-delivery"]').forEach(button=>{const on=button===el;button.setAttribute('aria-pressed',String(on));button.classList.toggle('btn-primary',on);button.classList.toggle('btn-outline',!on);});return;
+  }
+  if(action==='occasion-reminder-clear'){
+    if(saveOccasionReminderList(el.dataset.key,[])){closeOccasionReminderDialog();syncAndroidSchedule(true);syncPushSchedule(true);render();}return;
+  }
+  if(action==='occasion-reminder-save-single'){
+    e.preventDefault();saveOccasionReminderForm(el.closest('form'));return;
   }
 
   // Leaving the profile edit page with unsaved changes asks first (menu.js).

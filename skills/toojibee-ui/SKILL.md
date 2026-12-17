@@ -55,6 +55,17 @@ these preferences. This skill does not authorize publishing or API changes.
 Record future confirmed design corrections here, scoped to this app. Do not
 turn one-off geometry feedback into a universal numeric rule for unrelated UI.
 
+Owner correction,2026-12-18: occasion reminders are singular. Use the task
+reminder's two top Alarm/Notification buttons, with no nested editor frame or
+native delivery select. Keep the chosen clock on the occasion action, never
+append it to the notification body. Calendar marks use a small bookmark,
+not a star. The compact calendar title grows and moves into the expanded
+heading while the grid unfolds; two-row mode must not keep the compact title
+pinned. Desk navigation, including Profile return, needs a deliberate eased
+start and stop rather than a quick flick. Create depth through distinct canvas,
+card and overlay surfaces as well as shadows; same-color outlined cards alone
+were rejected as too flat. Preserve the palette and contrast in both themes.
+
 Finance transaction rows use the same hold menu as tasks, including right-click,
 keyboard access and six-second Undo. Cancel holds on scrolling. Deletion reverses
 account balances and linked payment state through the private durable queue and

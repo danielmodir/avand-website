@@ -26,25 +26,14 @@ function renderOccasionsPane(d, events){
 }
 
 function renderOccasionReminderEditor(key, list){
-  const delivery=r=>`<label>${t('reminderDelivery')}<select class="occ-delivery">${['notification','alarm'].map(value=>`<option value="${value}" ${(r.delivery||'notification')===value?'selected':''}>${t(value==='alarm'?'deliveryAlarm':'deliveryNotification')}</option>`).join('')}</select></label>`;
-  const row = r => `<div class="occasion-reminder-row" data-reminder-id="${escapeAttr(r.id)}">
-    <label>${t('occasionReminderDays')}<input class="occ-days" type="number" min="0" max="56" step="1" value="${r.daysBefore}" inputmode="numeric"></label>
-    <label>${t('occasionReminderTime')}<input class="occ-time" type="time" value="${escapeAttr(r.time)}"></label>
-    ${delivery(r)}
-    <button type="button" class="btn" data-action="occasion-reminder-toggle" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}" aria-pressed="${!!r.enabled}">${t(r.enabled ? 'occasionReminderOn' : 'occasionReminderOff')}</button>
-    <button type="button" class="btn" data-action="occasion-reminder-save" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}">${t('occasionReminderSave')}</button>
-    <button type="button" class="btn" data-action="occasion-reminder-delete" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}">${t('occasionReminderDelete')}</button>
-  </div>`;
-  return `<div class="occasion-reminder-editor" data-key="${escapeAttr(key)}">
-    <div class="section-title">${t('occasionReminder')}</div>
-    ${list.map(row).join('')}
-    ${list.length < 10 ? `<div class="occasion-reminder-row occasion-reminder-new">
-      <label>${t('occasionReminderDays')}<input class="occ-days" type="number" min="0" max="56" step="1" value="0" inputmode="numeric"></label>
-      <label>${t('occasionReminderTime')}<input class="occ-time" type="time" value="" required></label>
-      ${delivery({})}
-      <button type="button" class="btn btn-primary" data-action="occasion-reminder-add" data-key="${escapeAttr(key)}">${t('occasionReminderAdd')}</button>
-    </div>` : ''}
-  </div>`;
+  const saved=list.find(r=>r.enabled)||list[0],r=saved||{time:'',daysBefore:0,delivery:'notification'};
+  const delivery=r.delivery==='alarm'?'alarm':'notification';
+  return `<form class="occasion-reminder-form" data-key="${escapeAttr(key)}" data-reminder-id="${escapeAttr(saved?.id||'')}">
+    <div class="reminder-delivery" role="group" aria-label="${escapeAttr(t('reminderDelivery'))}">${[['notification','bellIcon','deliveryNotification'],['alarm','alarmIcon','deliveryAlarm']].map(([value,icon,label])=>`<button type="button" class="btn ${value===delivery?'btn-primary':'btn-outline'}" data-action="occasion-reminder-delivery" data-val="${value}" aria-pressed="${value===delivery}">${ICONS[icon]}<span>${t(label)}</span></button>`).join('')}</div>
+    <input type="hidden" class="occ-delivery" value="${delivery}">
+    <div class="occasion-reminder-fields"><label>${t('occasionReminderTime')}<input class="occ-time" type="time" value="${escapeAttr(r.time)}" required></label><label>${t('occasionReminderDays')}<input class="occ-days" type="number" min="0" max="56" step="1" value="${r.daysBefore}" inputmode="numeric" required></label></div>
+    <div class="occasion-reminder-actions"><button type="submit" class="btn btn-primary" data-action="occasion-reminder-save-single" data-key="${escapeAttr(key)}">${t('saveChanges')}</button>${saved?`<button type="button" class="btn btn-outline" data-action="occasion-reminder-clear" data-key="${escapeAttr(key)}">${t('occasionReminderDelete')}</button>`:''}</div>
+  </form>`;
 }
 
 /* The day's prayer times (js/core/prayer.js) for the chosen city; on today
@@ -201,6 +190,7 @@ function workspaceCaption(key){
 function syncProfileDeskPresentation(key){
   const device=document.getElementById('device');if(!device)return;
   const profile=key==='profile'&&!state.guest&&pref('profileAsDesk');
+  if(profile&&typeof desktopPagerProgrammatic!=='undefined'&&desktopPagerProgrammatic)return;
   if(device.classList.contains('profile-desk-active')===profile)return;
   const wrap=document.getElementById('desktop-wrap'),width=wrap?.clientWidth||0;
   const progress=width?wrap.scrollLeft/width:0;
@@ -234,6 +224,7 @@ function syncDesktopTopbar(i){
 let desktopNavigationFrame=0;
 function goToDesktopIndex(i){
   cancelAnimationFrame(desktopNavigationFrame);
+  desktopPagerProgrammatic=true;
   state.activeDesktopIndex = Math.max(0,Math.min(deskKeys().length-1,i));
   i=state.activeDesktopIndex;
   syncDesktopTopbar(i);
@@ -242,13 +233,14 @@ function goToDesktopIndex(i){
     desktopPagerProgrammatic=true;
     const start=wrap.scrollLeft,end=i*wrap.clientWidth,at=performance.now();
     wrap.style.scrollSnapType='none';
-    const finish=()=>{wrap.scrollLeft=end;wrap.style.scrollSnapType='';desktopPagerProgrammatic=false;};
+    const finish=()=>{desktopPagerProgrammatic=false;syncProfileDeskPresentation(deskKeys()[i]);wrap.scrollLeft=i*wrap.clientWidth;wrap.style.scrollSnapType='';desktopNavigationFrame=0;};
     if(Math.abs(start-end)<1||matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
     else {
       const step=now=>{
-        if(!wrap.isConnected||state.activeDesktopIndex!==i){wrap.style.scrollSnapType='';desktopPagerProgrammatic=false;return;}
-        const p=Math.min(1,(now-at)/360);
-        wrap.scrollLeft=start+(end-start)*(1-Math.pow(1-p,3));
+        if(!wrap.isConnected||state.activeDesktopIndex!==i){wrap.style.scrollSnapType='';desktopPagerProgrammatic=false;syncProfileDeskPresentation(deskKeys()[state.activeDesktopIndex]);return;}
+        const p=Math.min(1,(now-at)/680);
+        const eased=p*p*p*(p*(p*6-15)+10);
+        wrap.scrollLeft=start+(end-start)*eased;
         if(p<1)desktopNavigationFrame=requestAnimationFrame(step);else finish();
       };
       desktopNavigationFrame=requestAnimationFrame(step);
@@ -281,8 +273,7 @@ function attachDesktopPager(){
   wrap.style.scrollSnapType='none';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(!wrap.isConnected)return;
-    wrap.scrollLeft=(state.activeDesktopIndex||0)*wrap.clientWidth;
-    wrap.style.scrollSnapType='';
+    if(!desktopPagerProgrammatic){wrap.scrollLeft=(state.activeDesktopIndex||0)*wrap.clientWidth;wrap.style.scrollSnapType='';}
     setTimeout(()=>{restoring=false;},160);
   }));
   let raf = null, settleTimer = null;
@@ -316,7 +307,7 @@ function attachDesktopPager(){
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
       if(!wrap.isConnected || !wrap.clientWidth)return;
-      if(desktopPagerProgrammatic){ desktopPagerProgrammatic = false; shownIndex = state.activeDesktopIndex; return; }
+      if(desktopPagerProgrammatic){ shownIndex = state.activeDesktopIndex; return; }
       state.activeDesktopIndex = Math.round(Math.abs(wrap.scrollLeft) / wrap.clientWidth);
       tourWatch();
     }, 120);

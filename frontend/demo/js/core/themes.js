@@ -233,7 +233,7 @@ function tokens(id,mode){
  var hover=mix(primary,away,.09),pressed=mix(primary,away,.17);
  var border=mix(surface,text,.74),focus=[bg,surface,variant].every(function(base){return contrast(primary,base)>=3;})?primary:text;
  var success=dark?'#97D5AA':'#23603B',warning=dark?'#F2CF80':'#795006',error=dark?'#FFB4AB':'#A52626',info=dark?'#9CD1EC':'#185878';
- var t={background:bg,backgroundSecondary:variant,surface:surface,surfaceVariant:variant,surfaceElevated:surface,surfaceOverlay:surface,
+ var t={background:bg,backgroundSecondary:variant,surface:surface,surfaceVariant:variant,surfaceElevated:mix(surface,text,dark?.045:.025),surfaceOverlay:mix(surface,text,dark?.07:.035),
  primary:primary,primaryHover:hover,primaryPressed:pressed,onPrimary:on,secondary:secondary,onSecondary:ink(secondary),accent:accent,onAccent:ink(accent),
  textPrimary:text,textSecondary:muted,textMuted:muted,textDisabled:mix(surface,text,.45),textInverse:ink(text),textOnPrimary:on,
  cardBackground:surface,inputBackground:surface,inputBorder:border,inputFocusBorder:focus,buttonBackground:primary,buttonText:on,iconPrimary:text,iconSecondary:muted,

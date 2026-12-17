@@ -106,7 +106,7 @@ function calendarOccasionStarred(day){
 function dayDotsHtml(day){
   const {tasks, events} = itemsForDate(day);
   const starred=calendarOccasionStarred(day);
-  const mark=starred?`<span class="calendar-occasion-star" role="img" aria-label="${escapeAttr(t('occasionStarAction'))}">${ICONS.star}</span>`:'';
+  const mark=starred?`<span class="calendar-occasion-star" role="img" aria-label="${escapeAttr(t('occasionStarAction'))}"><span class="occasion-bookmark-mark" aria-hidden="true"></span></span>`:'';
   if(pref('calendarItemRings')) return calendarItemRings(tasks,events)+mark;
   return (tasks.length ? '<span class="dot-task"></span>' : '') + (events.length ? `<span class="dot-event"${eventColor(events[0]) ? ` style="--event-color:${eventColor(events[0])}"` : ''}></span>` : '')+mark;
 }
