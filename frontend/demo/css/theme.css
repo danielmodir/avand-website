@@ -14,7 +14,8 @@ body{
 .app-banner{
   background:var(--banner-bg);
   border:1px solid var(--banner-edge);
-  box-shadow:var(--shadow-soft-lg), inset 0 1px 0 var(--banner-edge);
+  border-top:0;
+  box-shadow:var(--shadow-soft-lg);
   color:var(--on-banner);
 }
 .app-banner.has-image{ background:var(--card); }

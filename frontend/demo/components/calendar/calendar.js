@@ -100,10 +100,15 @@ function refreshCalendarRanges(){
    a date in the expanded grid also collapses back to the strip. */
 /* One dot per kind the day has, in that kind's color (Settings → Planning).
    Always on (its setting was removed, 2026-10-25). */
+function calendarOccasionStarred(day){
+  return (occasionsForDate(day)||[]).some(o=>Object.prototype.hasOwnProperty.call(state.settings.prefs?.occasionStars||{},o.key));
+}
 function dayDotsHtml(day){
   const {tasks, events} = itemsForDate(day);
-  if(pref('calendarItemRings')) return calendarItemRings(tasks,events);
-  return (tasks.length ? '<span class="dot-task"></span>' : '') + (events.length ? `<span class="dot-event"${eventColor(events[0]) ? ` style="--event-color:${eventColor(events[0])}"` : ''}></span>` : '');
+  const starred=calendarOccasionStarred(day);
+  const mark=starred?`<span class="calendar-occasion-star" role="img" aria-label="${escapeAttr(t('occasionStarAction'))}">${ICONS.star}</span>`:'';
+  if(pref('calendarItemRings')) return calendarItemRings(tasks,events)+mark;
+  return (tasks.length ? '<span class="dot-task"></span>' : '') + (events.length ? `<span class="dot-event"${eventColor(events[0]) ? ` style="--event-color:${eventColor(events[0])}"` : ''}></span>` : '')+mark;
 }
 
 /* fullScreen: every workspace desktop is off (phone only) — the widget is
@@ -132,7 +137,7 @@ function renderHomeCalWidget(fullScreen){
     const isToday = sameDay(day, today);
     const isSelected = sameDay(day, d);
     const rng = rangeCellClass(day, ranges, i % 7);
-    return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(day)?'holiday':''} ${isWeekendOn(day)?'weekend':''} ${isOwnBirthday(day)?'birthday':''} ${periodPhaseClass(day, i % 7)} ${rng}" data-date="${dateKey(day)}" aria-label="${calendarDayAriaLabel(day)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
+    return `<button type="button" class="day-cell ${calendarOccasionStarred(day)?'has-occasion-star':''} ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(day)?'holiday':''} ${isWeekendOn(day)?'weekend':''} ${isOwnBirthday(day)?'birthday':''} ${periodPhaseClass(day, i % 7)} ${rng}" data-date="${dateKey(day)}" aria-label="${calendarDayAriaLabel(day)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
       <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(day)}${birthdayMarkHtml(day)}
       <div class="day-dots">${dayDotsHtml(day)}</div>
     </button>`;
@@ -208,7 +213,7 @@ function renderCalendar(){
           const isToday = sameDay(d, today);
           const isSelected = sameDay(d, state.homeDate);
           const rng = rangeCellClass(d, ranges, i % 7);
-          return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(d)?'holiday':''} ${isWeekendOn(d)?'weekend':''} ${isOwnBirthday(d)?'birthday':''} ${periodPhaseClass(d, i % 7)} ${rng}" data-date="${dateKey(d)}" aria-label="${calendarDayAriaLabel(d)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
+          return `<button type="button" class="day-cell ${calendarOccasionStarred(d)?'has-occasion-star':''} ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(d)?'holiday':''} ${isWeekendOn(d)?'weekend':''} ${isOwnBirthday(d)?'birthday':''} ${periodPhaseClass(d, i % 7)} ${rng}" data-date="${dateKey(d)}" aria-label="${calendarDayAriaLabel(d)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
             <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(d)}${birthdayMarkHtml(d)}
             <div class="day-dots">${dayDotsHtml(d)}</div>
           </button>`;
@@ -282,7 +287,7 @@ const CAL_EXPAND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden
 const CAL_SHRINK_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h2v7H4V9h3.6L3.3 4.7l1.4-1.4L9 7.6V4zm6 16h-2v-7h7v2h-3.6l4.3 4.3-1.4 1.4-4.3-4.3V20z"/></svg>';
 
 function calFullBtnHtml(){
-  return `<button type="button" class="cal-full-btn" data-action="toggle-cal-full" aria-label="${t('calFull')}" title="${t('calFull')}">${CAL_EXPAND_SVG}</button>`;
+  return '';
 }
 
 function calFullChips(day){

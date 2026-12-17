@@ -56,4 +56,15 @@ test('Django settings mapping preserves nested reminder plans', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(sent.occasion_reminders[key][0])),
     { id: 'one', days_before: 7, time: '09:30', enabled: true });
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.prefsFromApi(sent).occasionReminders)), plan);
+  plan[key][0].delivery='alarm';
+  assert.equal(ctx.prefsToApi({occasionReminders:plan}).occasion_reminders[key][0].delivery,'alarm');
+  assert.equal(ctx.prefsFromApi(ctx.prefsToApi({occasionReminders:plan})).occasionReminders[key][0].delivery,'alarm');
+});
+
+test('occasion alarm slots retain chosen delivery and show the scheduled clock time',()=>{
+  const key=c.occasionRuleKey('jalali',1,1,'نوروز');
+  c.state.settings.prefs.occasionReminders={[key]:[{id:'alarm',daysBefore:0,time:'14:25',enabled:true,delivery:'alarm'}]};
+  c.occasionsForDate=()=>[{key,event_name:'نوروز'}];
+  const slot=c.occasionReminderSlots(new Date(2026,2,21))[0];
+  assert.equal(slot.delivery,'alarm');assert.match(slot.body,/14:25/);
 });

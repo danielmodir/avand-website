@@ -178,7 +178,8 @@ function occasionReminderSlots(day){
         if(!r.enabled || r.daysBefore !== ahead || !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)) return;
         const at = atTimeOn(day, r.time), date = dateKey(occurrence);
         out.push({ slot: `occasion|occasion|${o.key}|${date}|${r.id}|${at}`, kind: 'occasion', id: o.key,
-          date, title: o.event_name, body: ahead ? `${ahead} ${t('occasionDaysAhead')}` : t('occasionToday'), at,
+          date, title: o.event_name, body: `${ahead ? `${ahead} ${t('occasionDaysAhead')}` : t('occasionToday')} · ${dig(r.time)}`, at,
+          delivery:r.delivery==='alarm'?'alarm':'notification',
           item: { id: o.key, title: o.event_name } });
       });
     });
@@ -189,7 +190,7 @@ function occasionReminderSlots(day){
 function saveOccasionReminderList(key, list){
   if(!key || !Array.isArray(list) || list.length > 10 || list.some(r =>
     !r.id || !Number.isInteger(r.daysBefore) || r.daysBefore < 0 || r.daysBefore > 56 ||
-    !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time) || typeof r.enabled !== 'boolean')) return false;
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time) || typeof r.enabled !== 'boolean' || (r.delivery!==undefined&&!['notification','alarm'].includes(r.delivery)))) return false;
   const old = state.settings.prefs?.occasionReminders || {};
   const next = Object.assign({}, old);
   if(list.length) next[key] = list;

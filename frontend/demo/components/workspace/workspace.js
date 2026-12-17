@@ -26,9 +26,11 @@ function renderOccasionsPane(d, events){
 }
 
 function renderOccasionReminderEditor(key, list){
+  const delivery=r=>`<label>${t('reminderDelivery')}<select class="occ-delivery">${['notification','alarm'].map(value=>`<option value="${value}" ${(r.delivery||'notification')===value?'selected':''}>${t(value==='alarm'?'deliveryAlarm':'deliveryNotification')}</option>`).join('')}</select></label>`;
   const row = r => `<div class="occasion-reminder-row" data-reminder-id="${escapeAttr(r.id)}">
     <label>${t('occasionReminderDays')}<input class="occ-days" type="number" min="0" max="56" step="1" value="${r.daysBefore}" inputmode="numeric"></label>
     <label>${t('occasionReminderTime')}<input class="occ-time" type="time" value="${escapeAttr(r.time)}"></label>
+    ${delivery(r)}
     <button type="button" class="btn" data-action="occasion-reminder-toggle" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}" aria-pressed="${!!r.enabled}">${t(r.enabled ? 'occasionReminderOn' : 'occasionReminderOff')}</button>
     <button type="button" class="btn" data-action="occasion-reminder-save" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}">${t('occasionReminderSave')}</button>
     <button type="button" class="btn" data-action="occasion-reminder-delete" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}">${t('occasionReminderDelete')}</button>
@@ -39,6 +41,7 @@ function renderOccasionReminderEditor(key, list){
     ${list.length < 10 ? `<div class="occasion-reminder-row occasion-reminder-new">
       <label>${t('occasionReminderDays')}<input class="occ-days" type="number" min="0" max="56" step="1" value="0" inputmode="numeric"></label>
       <label>${t('occasionReminderTime')}<input class="occ-time" type="time" value="" required></label>
+      ${delivery({})}
       <button type="button" class="btn btn-primary" data-action="occasion-reminder-add" data-key="${escapeAttr(key)}">${t('occasionReminderAdd')}</button>
     </div>` : ''}
   </div>`;
@@ -228,7 +231,9 @@ function syncDesktopTopbar(i){
   if(arrows[1]) arrows[1].classList.toggle('disabled', i >= deskKeys().length - 1);
 }
 
+let desktopNavigationFrame=0;
 function goToDesktopIndex(i){
+  cancelAnimationFrame(desktopNavigationFrame);
   state.activeDesktopIndex = Math.max(0,Math.min(deskKeys().length-1,i));
   i=state.activeDesktopIndex;
   syncDesktopTopbar(i);
@@ -236,10 +241,18 @@ function goToDesktopIndex(i){
   if(wrap){
     desktopPagerProgrammatic=true;
     const start=wrap.scrollLeft,end=i*wrap.clientWidth,at=performance.now();
-    if(Math.abs(start-end)<1){desktopPagerProgrammatic=false;}
-    else if(i===0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const step=now=>{if(!wrap.isConnected||state.activeDesktopIndex!==i)return;const p=Math.min(1,(now-at)/280);wrap.scrollLeft=start+(end-start)*(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);
-    }else wrap.scrollTo({left:end,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    wrap.style.scrollSnapType='none';
+    const finish=()=>{wrap.scrollLeft=end;wrap.style.scrollSnapType='';desktopPagerProgrammatic=false;};
+    if(Math.abs(start-end)<1||matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+    else {
+      const step=now=>{
+        if(!wrap.isConnected||state.activeDesktopIndex!==i){wrap.style.scrollSnapType='';desktopPagerProgrammatic=false;return;}
+        const p=Math.min(1,(now-at)/360);
+        wrap.scrollLeft=start+(end-start)*(1-Math.pow(1-p,3));
+        if(p<1)desktopNavigationFrame=requestAnimationFrame(step);else finish();
+      };
+      desktopNavigationFrame=requestAnimationFrame(step);
+    }
   }
   // Title, arrows and dots go straight to the target (the scroll listener
   // stays quiet until the animation settles).
@@ -262,10 +275,14 @@ function attachDesktopPager(){
      this isn't a user-initiated navigation) right after the fresh DOM
      is wired up. */
   wrap.scrollLeft = (state.activeDesktopIndex || 0) * wrap.clientWidth;
+  // Restoring a freshly rendered pager is layout, not a user swipe. Ignore
+  // its initial scroll/snap events until both layout frames have settled.
+  let restoring=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{restoring=false;}));
   let raf = null, settleTimer = null;
   let shownIndex = state.activeDesktopIndex || 0;
   wrap.addEventListener('scroll', () => {
-    if(!wrap.isConnected || !wrap.clientWidth)return;
+    if(!wrap.isConnected || !wrap.clientWidth || restoring)return;
     // Live dot/title sync during a finger swipe — purely visual, never
     // written to state here. Skipped while a programmatic jump (title
     // menu, arrows, dots) is animating: that already shows its target,

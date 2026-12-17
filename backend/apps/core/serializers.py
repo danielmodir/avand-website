@@ -188,8 +188,10 @@ class SettingsSerializer(serializers.ModelSerializer):
                         raise serializers.ValidationError("occasion_reminders: at most 10 reminders per occasion.")
                     ids = set()
                     for reminder in reminders:
-                        if not isinstance(reminder, dict) or set(reminder) != {"id", "days_before", "time", "enabled"}:
+                        if not isinstance(reminder, dict) or not {"id", "days_before", "time", "enabled"} <= set(reminder) or set(reminder) - {"id", "days_before", "time", "enabled", "delivery"}:
                             raise serializers.ValidationError("occasion_reminders: invalid reminder.")
+                        if "delivery" in reminder and reminder["delivery"] not in ("notification", "alarm"):
+                            raise serializers.ValidationError("occasion_reminders: invalid delivery.")
                         rid = reminder["id"]
                         if not isinstance(rid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", rid) or rid in ids:
                             raise serializers.ValidationError("occasion_reminders: invalid or repeated reminder id.")

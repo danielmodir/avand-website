@@ -28,6 +28,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   const el = e.target.closest('[data-action]');
   if(!el) return;
   const action = el.dataset.action;
+  if(action==='occasion-reminder-close'){closeOccasionReminderDialog();return;}
   if(action==='google-calendar'){GoogleCalendar.refresh(el.dataset.op);return;}
 
   // Guests may browse; anything that needs an account opens the sign-in popup.
@@ -56,18 +57,25 @@ document.getElementById('device').addEventListener('click', (e) => {
     } else {
       const rawDays = row?.querySelector('.occ-days')?.value;
       const time = row?.querySelector('.occ-time')?.value || '';
+      const delivery=row?.querySelector('.occ-delivery')?.value==='alarm'?'alarm':'notification';
       const daysBefore = rawDays === '' ? NaN : Number(rawDays);
       if(!Number.isInteger(daysBefore) || daysBefore < 0 || daysBefore > 56 || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){
         showToast(t('occasionReminderInvalid')); return;
       }
-      if(action === 'occasion-reminder-add') list.push({ id: uid(), daysBefore, time, enabled: true });
+      if(action === 'occasion-reminder-add') list.push({ id: uid(), daysBefore, time, delivery, enabled: true });
       else {
         const target = list.find(r => r.id === id);
-        if(target) Object.assign(target, { daysBefore, time });
+        if(target) Object.assign(target, { daysBefore, time, delivery });
       }
     }
     if(!saveOccasionReminderList(key, list)) showToast(t('occasionReminderInvalid'));
-    else render();
+    else {
+      if(list.some(r=>r.enabled))askNotificationPermission().catch(()=>{});
+      if(list.some(r=>r.enabled&&r.delivery==='alarm')&&typeof AppAlarm!=='undefined')AppAlarm.arm();
+      syncAndroidSchedule(true);syncPushSchedule(true);render();
+      const content=document.querySelector('#occasion-reminder-modal .occasion-reminder-content');
+      if(content){content.innerHTML=renderOccasionReminderEditor(key,list);document.querySelector('#occasion-reminder-modal button')?.focus();}
+    }
     return;
   }
 

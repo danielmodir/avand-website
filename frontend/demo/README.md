@@ -1,5 +1,14 @@
 # /demo/ — app prototype
 
+## Owner update batch 1 (2026-12-18.1)
+
+Items 1–10 in `docs/updates-2026-12-18.fa.md`: header/calendar motion and
+elevation, Settings logout, occasion calendar stars and editable reminders.
+`occasion-details.js` owns the reminder dialog; `workspace.js` supplies its
+rows, `events.js` saves plans and refreshes the existing schedules. Optional
+`delivery` defaults to notification for old records. Clocks appear on the
+occasion reminder button and notification body. No new APK/native/schema.
+
 ## Transaction menu (2026-12-17.1)
 
 Finance transaction rows use the task hold/context menu with six-second Undo.

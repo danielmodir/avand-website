@@ -27,7 +27,27 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — transaction hold menu / assets2026-12-17.1
+## Latest change — owner update batch 1 (items 1–10) / assets2026-12-18.1
+
+- Owner explicitly authorized ten items per batch, commit/push and GitHub Pages
+  publication for each; stop after item 10 until the next batch is authorized.
+  Numbering and remaining work: `docs/updates-2026-12-18.fa.md`.
+- Remove banner top stroke and calendar fullscreen entry; align compact/mid
+  calendar geometry and route density gestures through the same transition.
+  Pager navigation temporarily suspends scroll snap during its eased movement.
+  Theme-derived elevation separates occasion and summary capsules. Logout lives
+  in Settings with its existing hold/session behavior and offline exclusion.
+- Starred occasions have a distinct local calendar marker. Occasion reminder
+  dialogs reuse the themed time picker with lead days, editable delivery mode,
+  enable/disable, add/delete; selected clocks appear on the button and actual
+  notification bodies. Existing web/Android/push scheduling consumes the plans.
+  Django accepts optional delivery and its client preserves it; PHP's existing
+  synced JSON already preserves these fields. No DB/native migration required.
+- Validation: 286 Node tests, four Django reminder tests, and eight browser
+  language/theme/360–1280px cases; no external requests. Shared web source only;
+  no new APK or main-host upload, and no physical-device alarm verification.
+
+## Previous change — transaction hold menu / assets2026-12-17.1
 
 - Finance ledger transaction rows use the same450ms hold/right-click/keyboard
   menu and six-second Undo as tasks. Moving/scrolling cancels the hold; release
@@ -177,11 +197,11 @@ Compact home calendar: keep overflow visible so the floating title and outline a
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-17.1 (transaction menu and shared app assets).
+- Workspace CSS: 2026-12-18.1 (owner update batch 1).
 
-- Workspace and menu scripts: 2026-12-17.1.
+- Workspace and menu scripts: 2026-12-18.1.
 
-- Demo asset version: 2026-12-17.1 for demo assets and HTML partials.
+- Demo asset version: 2026-12-18.1 for demo assets, HTML partials and service-worker shell.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
 - Django latest migrations: core 0014, planning 0016, social 0010,

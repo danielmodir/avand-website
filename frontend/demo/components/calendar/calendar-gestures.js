@@ -105,12 +105,8 @@ function attachDensityGesture(el, scopeEl){
     const i = CAL_DENSITY_ORDER.indexOf(state.calDensity);
     const next = i + dir;
     if(next < 0 || next > 2) return;
-    state.calDensity = CAL_DENSITY_ORDER[next];
     acc = 0;
-    scopeEl.classList.add('density-fade');
-    scopeEl.setAttribute('data-density', state.calDensity);
-    setTimeout(() => scopeEl.classList.remove('density-fade'), 180);
-    positionHomeCalGrid();
+    setCalDensity(CAL_DENSITY_ORDER[next]);
   };
   const feed = (dy) => {
     acc = Math.max(0, Math.min(200, acc + Math.abs(dy)));

@@ -173,3 +173,26 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device code,.device pre{font-family:var(--font-code);font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero" 1;overflow-wrap:anywhere;}
 .device pre{white-space:pre-wrap;max-width:100%;}
 .device blockquote{hanging-punctuation:first last;}
+/* Update batch 1: palette-derived elevation without extra widget frames. */
+.device .app-banner{border-top:0}
+.device .desktop-manage-card,.device .occasion-card,.device .habit-summary,.device .finance-wallet{box-shadow:var(--shadow-soft-sm);background:var(--surface-1)}
+.device .occasion-card{margin-block:var(--space-2);border-radius:var(--radius-xl);padding-inline:var(--space-2)}
+.device .toolbar{box-shadow:var(--shadow-soft-lg)}
+.device .day-cell .day-dots .calendar-occasion-star{position:absolute;inset-inline-end:0;top:0;display:grid;place-items:center;width:var(--space-4);height:var(--space-4);background:transparent;border-radius:0;color:var(--primary-text);z-index:2;pointer-events:none}
+.calendar-occasion-star svg{width:100%;height:100%}
+.day-cell.has-occasion-star .day-dots{display:block!important;inset:0;transform:none;width:auto;height:auto}
+@media(max-width:959px){
+ .device #page-home[data-density=mid]>.home-cal-widget:not(.home-cal-full){padding:0 var(--space-2)}
+ .device #page-home[data-density=mid] .home-cal-topbar{position:absolute;top:-10px;right:var(--space-5);height:20px;margin:0;padding:0 var(--space-1);gap:0;z-index:2;background:var(--surface-solid);max-width:calc(100% - 2 * var(--space-5))}
+ .device #page-home[data-density=mid] .home-cal-topbar .cal-label{min-width:0;font-size:12px;line-height:20px;padding:0 var(--space-1);color:var(--text-muted)}
+ .device #page-home[data-density=mid] :is(.weekday-header,.cal-secondary-heading,.cal-corner-arrow){display:none}
+ .device #page-home[data-density=mid] #home-cal-grid{gap:4px}
+ .device #page-home[data-density=mid] #home-cal-grid .day-cell{height:58.53px;aspect-ratio:auto;padding:0;font-size:10.5px;--day-circle:40.847328px;--day-circle-r:20.423664px}
+ .device #page-home>.home-cal-widget:not(.home-cal-full){box-shadow:var(--shadow-soft-sm)}
+}
+.occasion-reminder-modal{position:absolute;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;padding:var(--space-4);background:var(--overlay)}
+.occasion-reminder-dialog{width:100%;max-width:calc(var(--space-8) * 18);max-height:90%;overflow:auto;padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface-solid);color:var(--text);box-shadow:var(--shadow-soft-lg);animation:occasion-reminder-enter .2s ease-out}
+.occasion-reminder-dialog header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.occasion-reminder-dialog select{width:100%;min-height:44px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);font:inherit}
+@keyframes occasion-reminder-enter{from{opacity:0;transform:translateY(var(--space-3))}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.occasion-reminder-dialog{animation:none}}

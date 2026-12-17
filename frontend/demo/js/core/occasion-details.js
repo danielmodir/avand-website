@@ -15,13 +15,14 @@ function renderOccasionDetails(item,d){
   const text=entry?.[lang()] || (occasionDescriptionReady.has(item.calendar) ? item.event_name+' · '+dayLabel(d) : '…');
   const reminders=state.settings.prefs?.occasionReminders?.[item.key] || [];
   const reminding=reminders.some(r=>r.enabled);
+  const reminderTimes=reminders.filter(r=>r.enabled).map(r=>r.time).join('، ');
   const counting=Object.prototype.hasOwnProperty.call(state.settings.prefs?.occasionCountdowns || {},item.key);
   const starred=Object.prototype.hasOwnProperty.call(state.settings.prefs?.occasionStars || {},item.key);
   return `<section class="occasion-details"><p class="occasion-description ${more?'expanded':''}" id="occasion-description">${escapeHtml(text)}</p>
     <button type="button" class="occasion-more" data-action="occasion-more" data-key="${escapeAttr(item.key)}" aria-expanded="${more}" aria-controls="occasion-description">${t(more?'occasionLess':'occasionMore')}</button>
     ${more?`<p class="occasion-details-date">${escapeHtml(dayLabel(d))} · ${t(item.is_holiday?'holidayWord':'occasionNotHoliday')}</p><div class="occasion-sources">${(entry?.sources || []).filter(source=>/^https:\/\//.test(source.url)).map(source=>`<a href="${escapeAttr(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a>`).join('')}</div>`:''}
-    <div class="occasion-detail-actions"><button type="button" class="btn btn-outline" aria-label="${escapeAttr(t('occasionEnableReminder'))}" data-action="occasion-toggle-reminder" data-key="${escapeAttr(item.key)}" aria-pressed="${reminding}">${ICONS.bellIcon}<span>${t('occasionReminderAction')}</span></button><button type="button" class="btn btn-outline" aria-label="${escapeAttr(t('occasionEnableCountdown'))}" data-action="occasion-toggle-countdown" data-key="${escapeAttr(item.key)}" aria-pressed="${counting}">${ICONS.calendarIcon}<span>${t('occasionCountdownAction')}</span></button><button type="button" class="btn btn-outline occasion-star-action" data-action="occasion-toggle-star" data-key="${escapeAttr(item.key)}" aria-pressed="${starred}" aria-label="${escapeAttr(t(starred?'dashUnstar':'dashStar'))}" title="${escapeAttr(t(starred?'dashUnstar':'dashStar'))}">${ICONS.star}<span>${t('occasionStarAction')}</span></button></div>
-    ${reminding?`<p class="occasion-details-date">${t('occasionReminderDefault')}</p>`:''}</section>`;
+    <div class="occasion-detail-actions"><button type="button" class="btn btn-outline" aria-label="${escapeAttr(t('occasionEnableReminder'))}" data-action="occasion-toggle-reminder" data-key="${escapeAttr(item.key)}" aria-pressed="${reminding}">${ICONS.bellIcon}<span>${t('occasionReminderAction')}${reminderTimes?' · '+escapeHtml(dig(reminderTimes)):''}</span></button><button type="button" class="btn btn-outline" aria-label="${escapeAttr(t('occasionEnableCountdown'))}" data-action="occasion-toggle-countdown" data-key="${escapeAttr(item.key)}" aria-pressed="${counting}">${ICONS.calendarIcon}<span>${t('occasionCountdownAction')}</span></button><button type="button" class="btn btn-outline occasion-star-action" data-action="occasion-toggle-star" data-key="${escapeAttr(item.key)}" aria-pressed="${starred}" aria-label="${escapeAttr(t(starred?'dashUnstar':'dashStar'))}" title="${escapeAttr(t(starred?'dashUnstar':'dashStar'))}">${ICONS.star}<span>${t('occasionStarAction')}</span></button></div>
+    ${reminding?`<p class="occasion-details-date" dir="auto">${escapeHtml(dig(reminderTimes))}</p>`:''}</section>`;
 }
 function occasionDetailAction(action,key){
   const item=(visibleOccasionsForDate(state.homeDate)||[]).find(o=>o.key===key);
@@ -40,15 +41,31 @@ function occasionDetailAction(action,key){
     setPref('occasionCountdowns',next);render();return;
   }
   if(action==='occasion-toggle-reminder'){
-    const list=(state.settings.prefs?.occasionReminders?.[key] || []).map(r=>({...r}));
-    const enabled=!list.some(r=>r.enabled);
-    if(!list.length) list.push({id:uid(),daysBefore:0,time:'09:00',enabled:true});
-    else list.forEach(r=>{r.enabled=enabled;});
-    if(saveOccasionReminderList(key,list)){
-      if(enabled) askNotificationPermission().catch(()=>{});
-      syncAndroidSchedule(true);syncPushSchedule(true);render();
-    }
+    openOccasionReminderDialog(key);
   }
+}
+let occasionReminderFocus=null;
+function closeOccasionReminderDialog(){
+  if(typeof closeTjMenu==='function')closeTjMenu();
+  document.getElementById('occasion-reminder-modal')?.remove();
+  if(occasionReminderFocus?.isConnected)occasionReminderFocus.focus();
+  else document.querySelector('[data-action="occasion-toggle-reminder"]')?.focus();
+}
+function openOccasionReminderDialog(key){
+  occasionReminderFocus=document.activeElement;
+  document.getElementById('occasion-reminder-modal')?.remove();
+  const modal=document.createElement('div');modal.id='occasion-reminder-modal';modal.className='occasion-reminder-modal';modal.dataset.key=key;
+  modal.innerHTML=`<section class="occasion-reminder-dialog" role="dialog" aria-modal="true" aria-labelledby="occasion-reminder-heading" dir="${lang()==='fa'?'rtl':'ltr'}"><header><h2 id="occasion-reminder-heading">${t('occasionReminder')}</h2><button type="button" class="popup-close" data-action="occasion-reminder-close" aria-label="${escapeAttr(t('close'))}">${ICONS.close||'×'}</button></header><div class="occasion-reminder-content">${renderOccasionReminderEditor(key,state.settings.prefs?.occasionReminders?.[key]||[])}</div></section>`;
+  modal.addEventListener('click',e=>{if(e.target===modal)closeOccasionReminderDialog();});
+  modal.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeOccasionReminderDialog();return;}
+    if(e.key!=='Tab')return;
+    const controls=[...modal.querySelectorAll('button,input,select,a[href]')].filter(el=>!el.disabled&&el.getClientRects().length);
+    const first=controls[0],last=controls[controls.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  });
+  document.getElementById('device').appendChild(modal);modal.querySelector('button').focus();
 }
 let occasionCountdownCache = null;
 function occasionCountdownRows(){
