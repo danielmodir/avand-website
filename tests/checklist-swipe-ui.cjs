@@ -1,16 +1,17 @@
 const assert=require('node:assert/strict');
-const {chromium}=require((process.env.APPDATA||'C:/Users/Top/AppData/Roaming')+'/npm/node_modules/@playwright/cli/node_modules/playwright');
+const {chromium}=require('C:/Users/Top/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 module.exports=(async()=>{
-const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+const browser=await chromium.launch({channel:'chrome',headless:true});
 try{
-const page=await browser.newPage({viewport:{width:1280,height:900},hasTouch:true}),errors=[],external=[];
+const page=await browser.newPage({viewport:{width:1280,height:900},serviceWorkers:'block'}),errors=[],external=[];
 page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:8742')&&!r.url().startsWith('data:'))external.push(r.url())});
-await page.goto('http://127.0.0.1:8742/demo/');await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('#app-splash'),null,{timeout:45000});
-const seed=()=>page.evaluate(()=>{endQuickStart();state.menuPanelOpen=false;state.deskFull=true;state.expandedTasks={};state.expandedHabits={};state.tasks=[{id:'swipe-steps',title:'Ten task steps',date:dateKey(today),done:false,photos:[],subtasks:Array.from({length:10},(_,i)=>({id:'s'+i,title:'Step '+i,done:false})),recurrence:{mode:null},notification:{type:null}}];state.habits=[{id:'habit-steps',startDate:dateKey(today),title:'Ten habit steps',completedDates:[],skippedDates:[],subhabits:Array.from({length:10},(_,i)=>({id:'h'+i,title:'Habit step '+i,completedDates:[]})),recurrence:{mode:'daily'},notification:{type:null}}];state.activeDesktopIndex=deskKeys().indexOf('planning');render();});
+await page.goto('http://127.0.0.1:8742/demo/');await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('#app-splash'),null,{timeout:90000});
+const seed=()=>page.evaluate(()=>{endQuickStart();MainDashboard.ensureDefault();state.menuPanelOpen=false;state.deskFull=true;state.expandedTasks={};state.expandedHabits={};state.tasks=[{id:'swipe-steps',title:'Ten task steps',date:dateKey(today),done:false,photos:[],subtasks:Array.from({length:10},(_,i)=>({id:'s'+i,title:'Step '+i,done:false})),recurrence:{mode:null},notification:{type:null}}];state.habits=[{id:'habit-steps',startDate:dateKey(today),title:'Ten habit steps',completedDates:[],skippedDates:[],subhabits:Array.from({length:10},(_,i)=>({id:'h'+i,title:'Habit step '+i,completedDates:[]})),recurrence:{mode:'daily'},notification:{type:null}}];state.activeDesktopIndex=deskKeys().indexOf('planning');render();});
 await seed();await page.waitForTimeout(700);
 for(const width of [360,1280])for(const language of ['fa','en'])for(const appearance of ['light','dark'])for(const type of ['task','habit']){
- await page.setViewportSize({width,height:900});await page.evaluate(({language,appearance,type})=>{state.settings.language=language;AppThemes.apply(AppThemes.read().id,appearance);state.activeDesktopIndex=deskKeys().indexOf(type==='task'?'planning':'habitsDesktop');state.expandedTasks={};state.expandedHabits={};render();},{language,appearance,type});
- const action=type==='task'?'toggle-subtasks':'toggle-subhabits';const toggle=page.locator(`[data-action="${action}"]`).filter({visible:true}).first();await toggle.waitFor();await page.waitForTimeout(150);await toggle.scrollIntoViewIfNeeded();
+ await page.setViewportSize({width,height:900});await page.evaluate(({language,appearance,type})=>{state.settings.language=language;AppThemes.apply(AppThemes.read().id,appearance);state.activeDesktopIndex=deskKeys().indexOf(type==='task'?'planning':'habitsDesktop');state.expandedTasks={};state.expandedHabits={};render();goToDesktopIndex(state.activeDesktopIndex);},{language,appearance,type});await page.waitForTimeout(600);
+ console.log(width,language,appearance,type);
+ const action=type==='task'?'toggle-subtasks':'toggle-subhabits';const toggle=page.locator(`.checklist-toggle[data-action="${action}"]`).filter({visible:true}).first();await toggle.waitFor();await page.waitForTimeout(150);await toggle.scrollIntoViewIfNeeded();
  const target=page.locator('#'+await toggle.getAttribute('aria-controls'));
  assert.equal(await target.locator(type==='task'?'.subtask-row':'.subhabit-row').count(),10);assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await target.evaluate(el=>el.clientHeight),0);assert.equal(await target.getAttribute('inert'),'');
  assert.ok(await toggle.evaluate(el=>{const b=el.getBoundingClientRect(),r=el.closest('.item-card').getBoundingClientRect();return b.x-r.x<3&&b.width>=44&&b.height>=44}));
@@ -20,7 +21,7 @@ for(const width of [360,1280])for(const language of ['fa','en'])for(const appear
  assert.ok(await target.locator(type==='task'?'.subtask-children':'.subhabit-children').evaluate(el=>el.scrollHeight>el.clientHeight&&el.clientHeight<=133));
  if(width===360&&language==='fa'&&appearance==='dark'&&type==='habit'&&process.env.CHECKLIST_SCREENSHOT)await page.screenshot({path:process.env.CHECKLIST_SCREENSHOT});
  if(type==='habit'){await target.locator('input').first().check();assert.equal(await page.evaluate(()=>state.habits[0].subhabits[0].completedDates.includes(dateKey(today))),true);await target.locator('input').first().uncheck();}
- await toggle.focus();await page.keyboard.press('Enter');await page.waitForTimeout(280);assert.equal(await target.evaluate(el=>el.clientHeight),0);
+ await toggle.focus();await page.keyboard.press('Enter');await page.waitForFunction(id=>document.getElementById(id)?.clientHeight===0,await target.getAttribute('id'),{timeout:5000});assert.equal(await target.evaluate(el=>el.clientHeight),0);
 }
 await page.evaluate(()=>{state.activeDesktopIndex=deskKeys().indexOf('planning');state.settings.language='en';render();});
 const row=()=>page.locator('[data-desk="planning"] [data-select-type="task"][data-select-id="swipe-steps"]').first();

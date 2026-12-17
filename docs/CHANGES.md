@@ -27,7 +27,39 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — owner update batch 1 (items 1–10) / assets2026-12-18.1
+## Latest change — complete owner correction list / assets2026-12-18.2
+
+- Owner replaced the ten-item batch limit with the complete original correction
+  list, including corrections to the first batch. GitHub commit/push/Pages
+  publication remains authorized. Future-update ideas 39–45 remain out of scope.
+- Source labels under expanded occasions; selected clock replaces Reminder.
+  Tasks and habits expand inside their capsule by title or chevron; child fields
+  appear after title/previous child entry. Date/range/reminder pills show values.
+  Anchored animated sticker chooser, quieter typography and priority shadows
+  independent of checkboxes; share uses a fixed grid column; search loses its
+  outer rectangle. Group-planning entry points and availability are retired;
+  existing records and social/group-expense data are retained.
+- Finance uses the internal date picker for debt/installment/transaction dates.
+  Transaction detail Edit/Delete uses the sealed queue and Undo. Matching PHP
+  and Django POST `/finance/transactions/update` locks the wallet, compares the
+  prior snapshot, preserves creation idempotency, and checks balances. Linked
+  payments retain their amount and relations while note/date remain editable.
+  Three configurable debt/receivable/installment capsules; square installment
+  cards count distinct valid paid indices with rings. Completed plans leave the
+  active list and remain retained for the future archive interface.
+- Images/PDF/Office attachments work in all three forms. Tasks reuse private
+  file uploads (Django validates document containers and forces download);
+  habits/events retain validated attachment data in owner-scoped planning JSON.
+  Planning0017 adds their photos fields. PHP sync already retains those JSON
+  fields; no PHP schema/native migration. Names, previews/downloads, removal,
+  save/reopen and pending-read submission guards are supported.
+- Verification: 289 Node tests and 47 Django planning/attachment/finance/settings
+  tests. Browser matrices cover the baseline corrections and Finance. Additional
+  form/checklist verification and publication evidence are recorded in the
+  completion report. PHP runtime and physical Android delivery were not tested.
+  GitHub Pages serves frontend only; main-host/API/APK publication stays paused.
+
+## Previous change — owner update batch 1 (items 1–10) / assets2026-12-18.1
 
 - Owner explicitly authorized ten items per batch, commit/push and GitHub Pages
   publication for each; stop after item 10 until the next batch is authorized.
@@ -197,14 +229,14 @@ Compact home calendar: keep overflow visible so the floating title and outline a
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-18.1 (owner update batch 1).
+- Workspace CSS: 2026-12-18.2 (complete owner correction list).
 
-- Workspace and menu scripts: 2026-12-18.1.
+- Workspace and menu scripts: 2026-12-18.2.
 
-- Demo asset version: 2026-12-18.1 for demo assets, HTML partials and service-worker shell.
+- Demo asset version: 2026-12-18.2 for demo assets, HTML partials and service-worker shell.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
-- Django latest migrations: core 0014, planning 0016, social 0010,
+- Django latest migrations: core 0014, planning 0017, social 0010,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS and shared tokens cache version: 2026-12-15.1

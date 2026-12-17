@@ -17,6 +17,20 @@ SYNC_FIELDS = ["id", "version", "created_at", "updated_at", "deleted_at"]
 READ_ONLY = ["id", "created_at", "updated_at", "deleted_at"]
 
 
+def validate_attachment_photos(value):
+    import base64
+    for data in value:
+        if not re.fullmatch(r"data:(?:image/(?:jpeg|png|webp)|application/(?:pdf|octet-stream|msword|vnd\.[A-Za-z0-9.+-]+));(?:name=[^;,\s]+;)?base64,[A-Za-z0-9+/=\r\n]+", data):
+            raise serializers.ValidationError("invalid_attachment")
+        try:
+            raw = base64.b64decode(data.split(",", 1)[1], validate=True)
+        except ValueError:
+            raise serializers.ValidationError("invalid_attachment")
+        if len(raw) > 3 * 1024 * 1024:
+            raise serializers.ValidationError("file_too_large")
+    return value
+
+
 def validate_item_decoration(value):
     if "sticker" in value and value["sticker"] not in ("", "cake", "book", "star", "heart", "gift", "work", "music", "leaf"):
         raise ApiError("invalid_sticker")
@@ -163,11 +177,13 @@ class TaskSerializer(OwnedSerializer):
 
 
 class HabitSerializer(OwnedSerializer):
+    validate_photos = staticmethod(validate_attachment_photos)
+    photos = serializers.ListField(child=serializers.CharField(max_length=4200000), max_length=3, required=False)
     category_id = serializers.PrimaryKeyRelatedField(source="category", queryset=Category.objects.all(), required=False, allow_null=True)
 
     class Meta:
         model = Habit
-        fields = SYNC_FIELDS + ["category_id", "title", "description", "sticker", "priority", "start_date", "end_date", "sort_order", "tracker", "goal", "subhabits"] + RECURRENCE_FIELDS + REMINDER_FIELDS
+        fields = SYNC_FIELDS + ["category_id", "title", "description", "photos", "sticker", "priority", "start_date", "end_date", "sort_order", "tracker", "goal", "subhabits"] + RECURRENCE_FIELDS + REMINDER_FIELDS
         read_only_fields = READ_ONLY
 
     def validate_category_id(self, category):
@@ -235,12 +251,14 @@ class HabitSerializer(OwnedSerializer):
 
 
 class EventSerializer(OwnedSerializer):
+    validate_photos = staticmethod(validate_attachment_photos)
+    photos = serializers.ListField(child=serializers.CharField(max_length=4200000), max_length=3, required=False)
     category_id = serializers.PrimaryKeyRelatedField(source="category", queryset=Category.objects.all(), required=False, allow_null=True)
     origin_event_id = serializers.UUIDField(required=False, allow_null=True)
 
     class Meta:
         model = Event
-        fields = SYNC_FIELDS + ["category_id", "title", "description", "sticker", "show_in_planning", "show_in_occasions", "location", "meeting_url", "start_date", "end_date", "all_day", "start_time", "end_time"] \
+        fields = SYNC_FIELDS + ["category_id", "title", "description", "photos", "sticker", "show_in_planning", "show_in_occasions", "location", "meeting_url", "start_date", "end_date", "all_day", "start_time", "end_time"] \
             + RECURRENCE_FIELDS + REMINDER_FIELDS + ["reminder_minutes_before", "kind", "color", "origin_event_id", "origin_date"]
         read_only_fields = READ_ONLY
 

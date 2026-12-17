@@ -41,6 +41,7 @@ const DEFAULT_PREFS = {
   planningShowCompleted:true, planningSortByTitle:false,
   habitsShowCompleted:true, habitsShowReport:true,
   financeShowCombinedSavings:true, financeSortAccountsByName:false,
+  financeShowDebtCapsule:true, financeShowReceivableCapsule:true, financeShowInstallmentCapsule:true,
   groupsSortByName:false, groupsShowMemberCount:true,
   habitDeskView: 'daily', periodDeskEnabled:true,
   occasionsEnabled: true, occasionsJalali: true, occasionsHijri: true, occasionsGregorian: true,

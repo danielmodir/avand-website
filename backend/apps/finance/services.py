@@ -105,6 +105,62 @@ def post_transaction(user_id, kind, amount_toman, account_id, request_id, *, des
             return existing
 
 
+def update_transaction(user_id, request_id, amount_toman, note, occurred_at, expected):
+    """Edit under the wallet lock; compare snapshots so retries cannot apply twice."""
+    from .models import DebtSettlement, InstallmentPayment, RecurrenceOccurrence
+
+    if type(amount_toman) is not int or not 0 < amount_toman <= MAX_TOMAN:
+        raise LedgerError("invalid_amount")
+    if not isinstance(expected, dict) or set(expected) != {"amount_toman", "note", "occurred_at"}:
+        raise LedgerError("validation_error")
+    from django.utils.dateparse import parse_datetime
+    try:
+        before_date = parse_datetime(expected["occurred_at"])
+        if before_date is None or timezone.is_naive(before_date):
+            raise ValueError()
+    except (TypeError, ValueError):
+        raise LedgerError("validation_error")
+    if type(expected["amount_toman"]) is not int or not isinstance(expected["note"], str) or len(expected["note"]) > 2000:
+        raise LedgerError("validation_error")
+    with transaction.atomic(using=DB):
+        Wallet.objects.using(DB).get_or_create(user_id=user_id)
+        Wallet.objects.using(DB).select_for_update().get(user_id=user_id)
+        row = MoneyTransaction.objects.using(DB).filter(user_id=user_id, request_id=request_id).first()
+        if row is None:
+            raise LedgerError("transaction_not_found")
+        current = (row.amount_toman, row.note, int(row.occurred_at.timestamp()))
+        desired = (amount_toman, note, int(occurred_at.timestamp()))
+        if current == desired:
+            return row
+        if current != (expected["amount_toman"], expected["note"], int(before_date.timestamp())):
+            raise LedgerError("request_conflict")
+        if amount_toman != row.amount_toman:
+            linked = any(model.objects.using(DB).filter(transaction=row).exists()
+                         for model in (DebtSettlement, InstallmentPayment, RecurrenceOccurrence))
+            if linked or row.kind not in {"income", "expense"} or row.source_id.startswith(("debt:", "installment:", "recurrence:")):
+                raise LedgerError("validation_error")
+            entries = list(LedgerEntry.objects.using(DB).filter(user_id=user_id, transaction=row))
+            if len(entries) != 1:
+                raise LedgerError("validation_error")
+            entry = entries[0]
+            if not Account.objects.using(DB).filter(id=entry.account_id, user_id=user_id, archived_at__isnull=True).exists():
+                raise LedgerError("account_not_found")
+            new_amount = -amount_toman if row.kind == "expense" else amount_toman
+            delta = new_amount - entry.amount_toman
+            balance = account_balance(user_id, entry.account_id) + delta
+            if balance < 0:
+                raise LedgerError("financeInsufficientFunds")
+            total = LedgerEntry.objects.using(DB).filter(user_id=user_id).aggregate(value=Sum("amount_toman"))["value"] or 0
+            if balance > MAX_TOMAN or abs(total + delta) > MAX_TOMAN:
+                raise LedgerError("balance_limit")
+            entry.amount_toman = new_amount
+            entry.save(using=DB, update_fields=["amount_toman"])
+        row.amount_toman, row.note, row.occurred_at = amount_toman, note, occurred_at
+        # Preserve the creation payload hash for a delayed retry of the original post.
+        row.save(using=DB, update_fields=["amount_toman", "note", "occurred_at"])
+        return row
+
+
 def delete_transaction(user_id, request_id):
     from .models import DebtSettlement, InstallmentPayment, RecurrenceOccurrence
 

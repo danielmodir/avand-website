@@ -57,7 +57,7 @@ test('all available desks have reachable settings gears with Management as paren
   Object.assign(c.state,{profile:{gender:'male'},store:[],menuPanelOpen:true});
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/demo/components/menu/menu.js'),'utf8'),c);
   const admin=c.renderAdminPanel();
-  for(const kind of ['calendar','occasions','planning','habits','finance','groups']){
+  for(const kind of ['calendar','occasions','planning','habits','finance']){
     assert.match(admin,new RegExp('data-sub="settings-'+kind+'"'));
     assert.equal(vm.runInContext(`MENU_PARENT['settings-${kind}']`,c),'admin');
   }

@@ -12,7 +12,7 @@ function renderOccasionsPane(d, events){
   const occasionsHtml = items === null ? loadingSkeleton(2) : (() => {
     return items.length ? items.map(it => {
       const open = state.occasionEditorKey === it.key;
-      return `<article class="occasion-card ${open?'expanded':''}" data-occasion-card="${escapeAttr(it.key)}"><button type="button" class="occasion-row occasion-open ${it.is_holiday?'holiday':''}" data-action="occasion-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}</span></button>${open ? renderOccasionDetails(it,d) : ''}</article>`;
+      return `<article class="occasion-card ${open?'expanded':''}" data-occasion-card="${escapeAttr(it.key)}"><button type="button" class="occasion-row occasion-open ${it.is_holiday?'holiday':''}" data-action="occasion-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}${open?`<small class="occasion-calendar-source">${escapeHtml(t('occasionCategory'+occasionCategory(it)))} · ${escapeHtml(t(it.calendar))}</small>`:''}</span></button>${open ? renderOccasionDetails(it,d) : ''}</article>`;
     }).join('') : '';
   })();
   const dayEvents = pref('occasionsShowEvents') ? (events || []).filter(e => eventVisibleIn(e, 'occasions')) : [];
@@ -278,7 +278,13 @@ function attachDesktopPager(){
   // Restoring a freshly rendered pager is layout, not a user swipe. Ignore
   // its initial scroll/snap events until both layout frames have settled.
   let restoring=true;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{restoring=false;}));
+  wrap.style.scrollSnapType='none';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(!wrap.isConnected)return;
+    wrap.scrollLeft=(state.activeDesktopIndex||0)*wrap.clientWidth;
+    wrap.style.scrollSnapType='';
+    setTimeout(()=>{restoring=false;},160);
+  }));
   let raf = null, settleTimer = null;
   let shownIndex = state.activeDesktopIndex || 0;
   wrap.addEventListener('scroll', () => {

@@ -200,10 +200,45 @@ test('desk capsules total remaining approved debts, ledger distinguishes all fou
 test('debt disclosures group outstanding amounts per person and exclude settled or pending entries',async()=>{
  const {desk,wallet}=await fixture();
  wallet.debts=[{client_id:'a',kind:'debt',person:'Ali',remaining_toman:100},{client_id:'b',kind:'debt',person:'Ali',remaining_toman:50},{client_id:'c',kind:'receivable',person:'Sara',remaining_toman:200},{client_id:'d',kind:'debt',person:'Settled',remaining_toman:0},{client_id:'e',kind:'debt',person:'Pending',remaining_toman:900,pending_approval:true}];
- const html=desk.renderDesk(),capsules=html.slice(html.indexOf('<div class="finance-debt-capsules">'),html.indexOf('<div class="planning-actions finance-entry-actions">'));
- assert.equal((capsules.match(/<details class="finance-debt-capsule">/g)||[]).length,2);
+ const html=desk.renderDesk(),capsules=html.slice(html.indexOf('<div class="finance-debt-capsules"'),html.indexOf('<div class="planning-actions finance-entry-actions">'));
+ assert.equal((capsules.match(/<details class="finance-debt-capsule"/g)||[]).length,3);
  assert.equal((capsules.match(/<span>Ali<\/span>/g)||[]).length,1);assert.match(capsules,/150 financeToman/);assert.match(capsules,/Sara/);assert.doesNotMatch(capsules,/Settled|Pending/);
  desk.toggleAmounts();const masked=desk.renderDesk();assert.match(masked,/\*\*\*\* financeToman/);assert.doesNotMatch(masked,/150 financeToman|200 financeToman/);
+});
+
+test('transaction edits change the ledger once, reject stale writes and survive offline queueing',async()=>{
+ const {desk,wallet,saves,context}=await fixture();context.Cloud.isConfigured=()=>true;
+ await desk.post('expense','100','bank',null,'Lunch');const row=wallet.transactions[0],expected={amount_toman:100,note:'Lunch',occurred_at:row.occurred_at};
+ const changes={amount_toman:150,note:'Dinner',occurred_at:row.occurred_at};
+ assert.equal(await desk.updateTransaction(row.request_id,changes,expected),true);
+ assert.equal(wallet.accounts[0].balance_toman,850);assert.equal(wallet.transactions[0].entries[0].amount_toman,-150);
+ assert.deepEqual(Array.from(wallet.pending,op=>op.type),['transaction','transactionUpdate']);
+ assert.equal(saves.last.pending[1].body.expected.amount_toman,100);
+ assert.equal(await desk.updateTransaction(row.request_id,changes,expected),true);assert.equal(wallet.accounts[0].balance_toman,850);assert.equal(wallet.pending.length,2);
+ assert.equal(await desk.updateTransaction(row.request_id,{...changes,amount_toman:175},expected),false);assert.equal(desk.dashboardSnapshot().value,850);
+});
+
+test('edits protect linked payments, insufficient balances, owner changes and failed local persistence',async()=>{
+ const {desk,wallet,saves,context}=await fixture();await desk.post('expense','100','bank',null,'Lunch');
+ const row=wallet.transactions[0],expected={amount_toman:100,note:'Lunch',occurred_at:row.occurred_at},changes={...expected,amount_toman:1100};
+ assert.equal(await desk.updateTransaction(row.request_id,changes,expected),false);assert.equal(desk.dashboardSnapshot().value,900);
+ saves.fail=true;assert.equal(await desk.updateTransaction(row.request_id,{...expected,note:'Edited'},expected),false);assert.equal(desk.searchEntries().find(r=>r.id===row.request_id).title,'Lunch');saves.fail=false;
+ context.state.profile.userId='stranger';assert.equal(await desk.updateTransaction(row.request_id,{...expected,note:'Other'},expected),false);
+ const second=await fixture();second.wallet.transactions=[{request_id:'linked',kind:'expense',amount_toman:100,note:'Payment',occurred_at:'2026-12-17T09:00:00Z',source_id:'installment:plan:0',entries:[{account_client_id:'bank',amount_toman:-100}]}];
+ const before={amount_toman:100,note:'Payment',occurred_at:'2026-12-17T09:00:00Z'};
+ assert.equal(await second.desk.updateTransaction('linked',{...before,amount_toman:200},before),false);
+ assert.equal(await second.desk.updateTransaction('linked',{...before,note:'Payment note'},before),true);
+});
+
+test('capsule visibility preserves records and installment rings count distinct valid payments',async()=>{
+ const {desk,wallet,context}=await fixture();context.formatDateLabel=String;
+ wallet.installmentPlans=[{client_id:'plan',name:'Laptop',total_toman:1000,count:4,first_due_date:'2027-01-31'}];
+ wallet.installmentPayments=[{client_id:'plan',index:0},{client_id:'plan',index:0},{client_id:'plan',index:99}];
+ let html=desk.renderDesk();assert.match(html,/stroke-dasharray="25 100"/);assert.match(html,/750 financeToman/);
+ context.state.settings.prefs.financeShowInstallmentCapsule=false;
+ html=desk.renderDesk();assert.doesNotMatch(html,/data-finance-capsule="installment"/);assert.equal(wallet.installmentPlans.length,1);
+ context.state.settings.prefs.financeShowDebtCapsule=false;context.state.settings.prefs.financeShowReceivableCapsule=false;
+ assert.doesNotMatch(desk.renderDesk(),/class="finance-debt-capsules"/);
 });
 
 test('outgoing account payments reject zero/insufficient funds before local writes or queues',async()=>{

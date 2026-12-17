@@ -378,6 +378,9 @@ class FileDetailView(APIView):
         if stored is None or not file_path(stored).exists():
             raise Http404
         response = FileResponse(open(file_path(stored), "rb"), content_type=stored.mime)
+        if not stored.mime.startswith("image/"):
+            from django.utils.http import content_disposition_header
+            response["Content-Disposition"] = content_disposition_header(True, stored.original_name)
         # Never cached: browsers don't key their cache on Authorization, so a
         # cached copy would be shown to the next person using the same browser.
         response["Cache-Control"] = "private, no-store"

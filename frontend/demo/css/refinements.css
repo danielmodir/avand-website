@@ -196,3 +196,40 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .occasion-reminder-dialog select{width:100%;min-height:44px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);font:inherit}
 @keyframes occasion-reminder-enter{from{opacity:0;transform:translateY(var(--space-3))}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.occasion-reminder-dialog{animation:none}}
+.occasion-calendar-source{display:block;color:var(--text-muted);font-size:var(--font-size-xs);font-weight:400;margin-block-start:var(--space-1)}
+.device .swipe-wrap.checklist-capsule{border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--bg-soft);box-shadow:var(--shadow-soft-sm);margin-block:var(--space-2)}
+.device .checklist-capsule>.item-card{border:0;background:var(--bg-soft);box-shadow:none;margin:0}
+.device .checklist-capsule .checklist-reveal{position:relative;z-index:1;background:var(--bg-soft)}
+.device .checklist-capsule .subtask-children,.device .checklist-capsule .subhabit-children{background:transparent;overscroll-behavior:auto}
+.device .checklist-capsule .task-title-wrap[role=button],.device .checklist-capsule .item-title[role=button]{cursor:pointer}
+.finance-debt-capsules{grid-template-columns:repeat(var(--finance-capsule-count,3),minmax(0,1fr));align-items:start}
+.finance-date-controls{display:flex;align-items:center;gap:var(--space-2)}
+.finance-debt-capsules>.finance-debt-capsule[open]{grid-column:1/-1}
+.finance-debt-capsules .finance-debt-capsule strong{font-size:var(--font-size-sm)}
+.finance-debt-capsules .finance-debt-label{right:var(--space-3);max-width:calc(100% - var(--space-6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--font-size-xs)}
+.finance-debt-capsules .installment-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--space-32,128px)),1fr));gap:var(--space-3);margin-block-start:var(--space-3)}
+.finance-debt-capsules .installment-list>.section-title{grid-column:1/-1}
+.device .finance-debt-capsules .finance-installment{aspect-ratio:1;min-width:0;margin:0;padding:var(--space-3);border-radius:var(--radius-md);display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-2);overflow-wrap:anywhere}
+.finance-debt-capsules .installment-next{font-size:var(--font-size-xs)}
+.finance-debt-capsules .installment-progress-ring{width:var(--space-10);height:var(--space-10);flex-shrink:0}
+.finance-date-button{min-height:var(--space-9);width:100%;text-align:start;font:inherit}
+.device .workspace-caption{display:grid;grid-template-columns:var(--space-9) minmax(0,1fr);flex:1;direction:rtl}
+.device .workspace-caption>span{grid-column:2;grid-row:1}
+.device .workspace-caption>.workspace-share{grid-column:1;grid-row:1;margin:0}
+.device .workspace-header{min-width:0}
+.device .search-bar{border:0;background:transparent;box-shadow:none}
+.device .item-card,.device .subtask-row{box-shadow:0 var(--space-1) var(--space-3) color-mix(in srgb,var(--item-priority-shadow,transparent) 25%,transparent)}
+.device .item-title{font-size:var(--font-size-sm);font-weight:500}
+.device .subtask-row .item-title,.device .subhabit-row,.device .subtask-edit-row input{font-size:var(--font-size-xs);font-weight:400}
+.device .section-title,.device .popup-topbar-title{font-weight:600}
+.device .item-customization{border-radius:var(--radius-xl);background:var(--bg-soft);box-shadow:var(--shadow-soft-sm)}
+.device .item-sticker-trigger{float:none;position:absolute;right:var(--space-4);top:var(--space-3);z-index:2}
+.device #popup-main-form>.float-field,.device .item-sticker-trigger+.float-field{margin-right:var(--space-10)}
+.sticker-popover{overflow:visible;border-radius:var(--radius-xl);top:calc(var(--space-3) + var(--space-10));right:var(--space-4);left:auto;max-width:calc(100% - var(--space-8))}
+.attachment-file{display:flex;align-items:center;gap:var(--space-2);color:var(--primary-text);font-size:var(--font-size-xs);padding:var(--space-2);overflow-wrap:anywhere;max-width:100%}
+.attachment-file svg{width:var(--space-5);height:var(--space-5);flex-shrink:0}
+.photo-thumb.has-attachment{width:auto;min-width:var(--space-16,64px);height:auto;min-height:var(--space-12);padding-inline-end:var(--space-5)}
+.sticker-popover:before{content:'';position:absolute;top:calc(-1 * var(--space-2));right:var(--space-4);width:var(--space-4);height:var(--space-4);background:var(--surface-solid);transform:rotate(45deg);border-top:1px solid var(--border);border-left:1px solid var(--border)}
+.sticker-popover .item-sticker-options{position:relative;max-width:calc(var(--space-10) * 5)}
+.device .checklist-capsule{box-shadow:var(--shadow-soft-sm),0 var(--space-1) var(--space-3) color-mix(in srgb,var(--item-priority-shadow,transparent) 25%,transparent)!important}
+.device .user-event-card{box-shadow:0 var(--space-1) var(--space-3) color-mix(in srgb,var(--event-color,var(--text-muted)) 25%,transparent)}

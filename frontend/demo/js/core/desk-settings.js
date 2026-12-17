@@ -10,6 +10,9 @@ const DESK_SETTINGS_ROWS = {
     ['habitsShowReport','prefHabitsShowReport','prefHabitsShowReportSub']
   ],
   finance:[
+    ['financeShowDebtCapsule','prefFinanceDebtCapsule','prefFinanceDebtCapsuleSub'],
+    ['financeShowReceivableCapsule','prefFinanceReceivableCapsule','prefFinanceReceivableCapsuleSub'],
+    ['financeShowInstallmentCapsule','prefFinanceInstallmentCapsule','prefFinanceInstallmentCapsuleSub'],
     ['financeInRial','prefFinanceRial','prefFinanceRialSub'],
     ['financeShowCombinedSavings','prefFinanceShowCombinedSavings','prefFinanceShowCombinedSavingsSub'],
     ['financeSortAccountsByName','prefFinanceSortAccountsByName','prefFinanceSortAccountsByNameSub']

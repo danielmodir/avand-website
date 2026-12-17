@@ -41,6 +41,10 @@ function toggleChecklistChildren(type,id,button){
   button.setAttribute('aria-expanded',String(open));
   const label=t(open?'checklistCollapse':'checklistExpand');
   button.setAttribute('aria-label',label);button.title=label;
+  document.querySelectorAll('[aria-controls="'+reveal.id+'"]').forEach(control=>{
+    control.setAttribute('aria-expanded',String(open));
+    if(control.classList.contains('checklist-toggle')){control.classList.toggle('open',open);control.setAttribute('aria-label',label);control.title=label;}
+  });
   button.closest('.swipe-wrap')?.classList.toggle('subs-open',open);
   if(!open && reveal.contains(document.activeElement))button.focus();
   const height=reveal.getBoundingClientRect().height;

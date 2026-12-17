@@ -20,7 +20,7 @@ test('source scope, type and date separate simultaneous reveals and preserve ari
  const c=fixture();
  const html=['home-planning','home-habits','calendar-day','day-sheet','group-thread-g1'].map(scope=>c.renderItemSections([task],[habit],[],day,scope)).join('')+c.renderItemSections([task],[habit],[],new Date('2026-12-13T12:00:00Z'),'calendar-day');
  const reveals=ids(html),controls=[...html.matchAll(/aria-controls="(checklist-reveal-[^"]+)"/g)].map(m=>m[1]);
- assert.equal(reveals.length,12);assert.equal(new Set(reveals).size,12);assert.deepEqual(controls,reveals);
+ assert.equal(reveals.length,12);assert.equal(new Set(reveals).size,12);assert.deepEqual([...new Set(controls)],reveals);
 });
 test('scope and record encoding cannot collide through punctuation or escape-like IDs',()=>{
  const c=fixture(),values=['a-b','a_2d_b','a--b','a:b','a b','a/b','a.b','a%b'];

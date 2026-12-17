@@ -190,6 +190,48 @@ function tj_finance_account_update(int $accountId): void {
         'color'=>$row['color'],'icon'=>$row['icon'],'archived'=>$row['archived_at']!==null,'balance_toman'=>$balance]);
 }
 
+function tj_finance_edit_clock($value): string {
+    if(!is_string($value)||!preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/D',$value))tj_fail(400,'validation_error');
+    try{$date=new DateTimeImmutable($value);$errors=DateTimeImmutable::getLastErrors();if($errors&&($errors['warning_count']||$errors['error_count']))tj_fail(400,'validation_error');}
+    catch(Exception $e){tj_fail(400,'validation_error');}
+    return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+}
+function tj_finance_transaction_update(): void {
+    $uid=(int)tj_require_user()['id'];$body=tj_body();
+    $requestId=tj_finance_text($body['request_id']??null,80,true);
+    $amount=$body['amount_toman']??null;
+    if(!is_int($amount)||$amount<1||$amount>TJ_FINANCE_MAX_TOMAN)tj_fail(400,'invalid_amount');
+    $note=tj_finance_text($body['note']??'',2000);$date=tj_finance_edit_clock($body['occurred_at']??null);
+    $expected=$body['expected']??null;
+    if(!is_array($expected)||count($expected)!==3||!isset($expected['amount_toman'],$expected['note'],$expected['occurred_at'])||!is_int($expected['amount_toman'])||!is_string($expected['note'])||mb_strlen($expected['note'])>2000)tj_fail(400,'validation_error');
+    $before=[$expected['amount_toman'],$expected['note'],tj_finance_edit_clock($expected['occurred_at'])];
+    $db=tj_db();tj_tx_begin($db);tj_finance_lock_user($db,$uid);
+    $q=$db->prepare('SELECT * FROM tj_finance_transactions WHERE user_id=? AND request_id=?');$q->execute([$uid,$requestId]);$row=$q->fetch();
+    if(!$row){tj_tx_rollback($db);tj_fail(404,'transaction_not_found');}
+    $current=[(int)$row['amount_toman'],$row['note'],$row['occurred_at']];
+    if($current===[$amount,$note,$date]){tj_tx_commit($db);tj_json(['id'=>(int)$row['id'],'request_id'=>$requestId]);return;}
+    if($current!==$before){tj_tx_rollback($db);tj_fail(409,'request_conflict');}
+    if($amount!==(int)$row['amount_toman']){
+        $linked=!in_array($row['kind'],['income','expense'],true)||preg_match('/^(?:debt:|installment:|recurrence:)/',$row['source_id']);
+        foreach(['debt_settlements','installment_payments','recurrence_occurrences'] as $table){
+            $q=$db->prepare('SELECT 1 FROM tj_finance_'.$table.' WHERE transaction_id=? LIMIT 1');$q->execute([$row['id']]);$linked=$linked||$q->fetchColumn()!==false;
+        }
+        if($linked){tj_tx_rollback($db);tj_fail(400,'validation_error');}
+        $q=$db->prepare('SELECT * FROM tj_finance_entries WHERE user_id=? AND transaction_id=?');$q->execute([$uid,$row['id']]);$entries=$q->fetchAll();
+        if(count($entries)!==1){tj_tx_rollback($db);tj_fail(400,'validation_error');}
+        $entry=$entries[0];$q=$db->prepare('SELECT id FROM tj_finance_accounts WHERE user_id=? AND id=? AND archived_at IS NULL');$q->execute([$uid,$entry['account_id']]);
+        if($q->fetchColumn()===false){tj_tx_rollback($db);tj_fail(404,'account_not_found');}
+        $newAmount=$row['kind']==='expense'?-$amount:$amount;$delta=$newAmount-(int)$entry['amount_toman'];$balance=tj_finance_balance($db,$uid,(int)$entry['account_id'])+$delta;
+        if($balance<0){tj_tx_rollback($db);tj_fail(400,'financeInsufficientFunds');}
+        $q=$db->prepare('SELECT COALESCE(SUM(amount_toman),0) FROM tj_finance_entries WHERE user_id=?');$q->execute([$uid]);
+        if($balance>TJ_FINANCE_MAX_TOMAN||abs((int)$q->fetchColumn()+$delta)>TJ_FINANCE_MAX_TOMAN){tj_tx_rollback($db);tj_fail(400,'balance_limit');}
+        $db->prepare('UPDATE tj_finance_entries SET amount_toman=? WHERE user_id=? AND id=?')->execute([$newAmount,$uid,$entry['id']]);
+    }
+    // Keep creation idempotency hash unchanged for a delayed original POST.
+    $db->prepare('UPDATE tj_finance_transactions SET amount_toman=?,note=?,occurred_at=? WHERE user_id=? AND id=?')->execute([$amount,$note,$date,$uid,$row['id']]);
+    tj_tx_commit($db);tj_json(['id'=>(int)$row['id'],'request_id'=>$requestId]);
+}
+
 function tj_finance_transaction_delete(): void {
     $uid=(int)tj_require_user()['id'];$body=tj_body();
     $requestId=tj_finance_text($body['request_id']??null,80,true);

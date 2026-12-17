@@ -10,6 +10,18 @@ function popupDateMinimum(type, editing, value){
 let formPhotos = [];
 
 let formSubtasks = [];
+function attachmentPreview(url){
+  if(/^(data:image\/|blob:)/i.test(url))return `<img loading="lazy" decoding="async" src="${escapeAttr(url)}" alt="">`;
+  if(!/^data:(application\/(?:pdf|octet-stream|msword|vnd\.[a-z0-9.+-]+));/i.test(url))return '';
+  const match=/;name=([^;,]+)/.exec(url);let name='File';try{if(match)name=decodeURIComponent(match[1]);}catch(e){}
+  return `<a class="attachment-file" href="${escapeAttr(url)}" download="${escapeAttr(name)}">${ICONS.paperclip}<span>${escapeHtml(name)}</span></a>`;
+}
+if(typeof document!=='undefined')document.addEventListener('pointerdown',event=>{
+  const menu=document.querySelector('.sticker-popover');
+  if(menu&&!menu.contains(event.target)&&!event.target.closest('[data-sticker-picker]')){
+    menu.remove();document.querySelector('[data-sticker-picker]')?.setAttribute('aria-expanded','false');
+  }
+});
 
 let formWeekdays = new Set();
 
@@ -173,7 +185,7 @@ function itemDetailsHtml(type, item, day){
     ${!g ? `<div class="occ-share-row">${type === 'habit' || (type === 'event' && item.kind) ? shareCardBtn(type, item.id) : ''}<button type="button" class="btn btn-outline btn-small share-card-btn" data-action="share-item-link" data-kind="${type}" data-id="${escapeAttr(item.id)}">${ICONS.shareIcon}<span>${t('itemShareLink')}</span></button></div>` : ''}
     <div class="section-title">${t('description')}</div>
     ${item.description ? `<p class="details-desc">${escapeHtml(item.description)}</p>` : `<p class="details-desc empty">${t('detailsNoDescription')}</p>`}
-    ${(item.photos || []).length ? `<div class="photo-add-row">${item.photos.map(p => `<div class="photo-thumb"><img loading="lazy" decoding="async" src="${p}" alt=""></div>`).join('')}</div>` : ''}
+    ${(item.photos || []).length ? `<div class="photo-add-row">${item.photos.map(p => `<div class="photo-thumb ${/^data:application\//i.test(p)?'has-attachment':''}">${attachmentPreview(p)}</div>`).join('')}</div>` : ''}
     ${subs ? `<div class="section-title">${t('subtasksLabel')}</div><ul class="details-subtasks">${subs}</ul>` : ''}`;
 }
 
@@ -211,9 +223,9 @@ function closePopup(){
 /* ---- main form body (per type) ---- */
 function popupIconRow(type){
   const icons = [];
-  if(type !== 'habit') icons.push({ key:'calendar', icon:ICONS.calendarIcon, label:t('dateTitle'), set: formDraft.timeMode==='range' || formDraft.date !== dateKey(today) || !!formDraft.startTime || !!formDraft.endTime });
+  if(type !== 'habit') icons.push({ key:'calendar', icon:ICONS.calendarIcon, label:formDraft.timeMode==='range'&&formDraft.endDate?t('dtDaysCount').replace('{n}',dig(daysBetween(parseDateKey(formDraft.date),parseDateKey(formDraft.endDate))+1)):formatDateLabel(formDraft.date), set: formDraft.timeMode==='range' || formDraft.date !== dateKey(today) || !!formDraft.startTime || !!formDraft.endTime });
   if(!state.editingParentId) icons.push({ key:'repeat', icon:ICONS.repeatIcon, label:t('repeatTitle'), set: !!formDraft.recurrence.mode });
-  icons.push({ key:'notification', icon:formDraft.notification.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon, label:t(formDraft.notification.delivery==='alarm'?'deliveryAlarm':'reminderTitle'), set: !!formDraft.notification.type });
+  icons.push({ key:'notification', icon:formDraft.notification.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon, label:formDraft.notification.type?dig(formDraft.notification.time||formDraft.startTime||'09:00'):t('reminderTitle'), set: !!formDraft.notification.type });
   if(type === 'habit'){
     icons.push({ key:'tracker', icon:formDraft.tracker?.kind === 'timer' ? ICONS.timerIcon : ICONS.counterIcon, set:!!formDraft.tracker, label:t('trackerTools') });
   }
@@ -225,9 +237,9 @@ function descriptionBlock(withPhotos = true){
     <div class="field desc-wrap">
       <textarea id="f-description" placeholder="${t('description')}">${escapeHtml(formDraft.description||'')}</textarea>
       ${withPhotos ? `<button type="button" class="desc-clip-btn ${formPhotos.length?'has-files':''}" id="desc-clip-btn" aria-label="${escapeAttr(t('formAttachPhoto'))}">${ICONS.paperclip}</button>
-      <input type="file" id="f-photo-input" accept="image/*" multiple style="display:none;">` : ''}
+      <input type="file" id="f-photo-input" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" multiple style="display:none;">` : ''}
     </div>
-    ${withPhotos && formPhotos.length ? `<div class="photo-add-row" style="margin-top:8px;">${formPhotos.map((p,i) => `<div class="photo-thumb"><img loading="lazy" decoding="async" src="${p}"><button type="button" class="rm" data-rmphoto="${i}" aria-label="${escapeAttr(t('removePhoto'))}">×</button></div>`).join('')}</div>` : ''}
+    ${withPhotos && formPhotos.length ? `<div class="photo-add-row" style="margin-top:8px;">${formPhotos.map((p,i) => `<div class="photo-thumb ${/^data:application\//i.test(p)?'has-attachment':''}">${attachmentPreview(p)}<button type="button" class="rm" data-rmphoto="${i}" aria-label="${escapeAttr(t('removePhoto'))}">×</button></div>`).join('')}</div>` : ''}
   `;
 }
 
@@ -253,8 +265,8 @@ function subtaskEditRowHtml(s,i){
 function formBody(type){
   const parts = [popupIconRow(type), itemCustomizationHtml(type)];
   if(type === 'task') parts.push(descriptionBlock());
-  if(type === 'habit') parts.push(descriptionBlock(false));
-  if(type === 'event'){ parts.unshift(eventKindRow()); parts.push(eventVisibilityRow(), eventLocationRow(), descriptionBlock(false)); } // events: a kind, a description, no photos
+  if(type === 'habit') parts.push(descriptionBlock(true));
+  if(type === 'event'){ parts.unshift(eventKindRow()); parts.push(eventVisibilityRow(), eventLocationRow(), descriptionBlock(true)); } // events: a kind, a description, no photos
   return parts.join('');
 }
 
@@ -646,7 +658,16 @@ function groupFieldHtml(){
 }
 
 function wireMainFormInteractivity(){
-  document.querySelector('[data-sticker-picker]')?.addEventListener('click',()=>{const picker=document.querySelector('.item-sticker-options');if(picker){picker.closest('details').open=true;picker.querySelector('button')?.focus();}});
+  document.querySelector('[data-sticker-picker]')?.addEventListener('click',e=>{
+    const anchor=e.currentTarget,existing=document.querySelector('.sticker-popover');
+    if(existing){existing.remove();anchor.setAttribute('aria-expanded','false');return;}
+    const html=document.querySelector('.item-sticker-options')?.outerHTML;if(!html)return;
+    const menu=document.createElement('div');menu.className='tj-menu sticker-popover';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',t('itemSticker'));menu.innerHTML=html;
+    anchor.parentElement.appendChild(menu);anchor.setAttribute('aria-expanded','true');
+    menu.querySelectorAll('[data-item-sticker]').forEach(button=>button.onclick=()=>{formDraft.sticker=button.dataset.itemSticker;menu.remove();renderPopupBody();document.querySelector('[data-sticker-picker]')?.focus({preventScroll:true});});
+    menu.onkeydown=event=>{if(event.key==='Escape'){event.stopPropagation();menu.remove();anchor.setAttribute('aria-expanded','false');anchor.focus({preventScroll:true});}};
+    menu.querySelector('button')?.focus({preventScroll:true});
+  });
   document.querySelectorAll('[data-item-sticker]').forEach(b=>b.addEventListener('click',()=>{formDraft.sticker=b.dataset.itemSticker;renderPopupBody();}));
   document.getElementById('f-priority')?.addEventListener('change',e=>{formDraft.priority=Number(e.target.value);});
   document.getElementById('f-end-alarm')?.addEventListener('change', e => { formDraft.endAlarm = e.target.checked; });
@@ -668,14 +689,21 @@ function wireMainFormInteractivity(){
     const oversized = picked.some(f => f.size > MAX_UPLOAD_BYTES);
     const files = picked.filter(f => f.size <= MAX_UPLOAD_BYTES);
     if(oversized) showToast(t('fileTooLarge'));
-    let remaining = files.length;
+    let remaining = files.length;formDraft.attachmentReads=(formDraft.attachmentReads||0)+remaining;
     if(remaining === 0) return;
     const photoDraft=formDraft,photoOwner=String(state.profile.userId||'');
-    files.forEach(file => imageToWebp(file, 1280, (url,error) => {
+    files.forEach(file => {
+      const finish=(url,error)=>{
       if(formDraft!==photoDraft||String(state.profile.userId||'')!==photoOwner||!state.popupOpen)return;
+      formDraft.attachmentReads=Math.max(0,(formDraft.attachmentReads||0)-1);
       if(url) formPhotos.push(url);else showToast(t(error||'photoReadFailed'));
       remaining--; if(remaining===0) renderPopupBody();
-    }));
+      };
+      if(file.type.startsWith('image/'))imageToWebp(file,1280,finish);
+      else if(/\.(pdf|docx?|xlsx?|pptx?)$/i.test(file.name)){
+        const reader=new FileReader();reader.onload=()=>finish(String(reader.result).replace(';base64,',';name='+encodeURIComponent(file.name)+';base64,'));reader.onerror=()=>finish(null,'photoReadFailed');reader.readAsDataURL(file);
+      }else finish(null,'photoReadFailed');
+    });
   });
   document.querySelectorAll('[data-rmphoto]').forEach(b => b.addEventListener('click', () => { formPhotos.splice(Number(b.dataset.rmphoto),1); renderPopupBody(); }));
   wireSubtaskEditor();
@@ -689,13 +717,14 @@ function wireSubtaskEditor(){
   if(!list) return;
   const paintAdd = () => {
     if(!add) return;
-    add.hidden = formSubtasks.length >= 10;
+    add.hidden = !(document.getElementById('f-title')?.value||'').trim() || formSubtasks.length >= 10 || (formSubtasks.length>0&&!subTitle(formSubtasks[formSubtasks.length-1]).trim());
     add.style.display = add.hidden ? 'none' : '';
     add.classList.toggle('plus-only', formSubtasks.length > 0);
     add.textContent = formSubtasks.length ? '+' : t(state.popupType==='habit'?'addSubhabit':'addSubtask');
     add.setAttribute('aria-label', t(state.popupType==='habit'?'addSubhabit':'addSubtask'));
   };
   paintAdd();
+  document.getElementById('f-title')?.addEventListener('input',paintAdd);
   add?.addEventListener('click', () => {
     if(formSubtasks.length >= 10) return;
     const index = formSubtasks.length;
@@ -712,6 +741,7 @@ function wireSubtaskEditor(){
     if(!e.target.matches('[data-subidx]')) return;
     const sub = formSubtasks[Number(e.target.dataset.subidx)];
     if(sub) sub.title = sub.text = e.target.value;
+    paintAdd();
   });
   list.addEventListener('click', e => {
     const button = e.target.closest('[data-rmsubtask]');
@@ -867,6 +897,7 @@ function reminderWindowActivation(previous, next, type, now){
 
 async function submitPopup(){
   if(formDraft.savingAssignedTask) return;
+  if(formDraft.attachmentReads){showToast(t('googleCalendarLoading'));return;}
   const title = (formDraft.title||'').trim();
   // The title is required: say so and put the cursor there.
   if(!title){ showToast(t('titleRequired')); haptic(20); document.getElementById('f-title')?.focus(); return; }
@@ -979,6 +1010,7 @@ async function submitPopup(){
       priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
       title,
       description: (formDraft.description || '').trim(),
+      photos: [...formPhotos],
       recurrence, notification,
       // A new habit starts on the day picked in the calendar.
       startDate: state.editingId ? findItem('habit', state.editingId).startDate : dateKey(state.homeDate || today),
@@ -1002,6 +1034,7 @@ async function submitPopup(){
       priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
       title,
       description: (formDraft.description||'').trim(),
+      photos: [...formPhotos],
       kind: formDraft.kind || '',
       color: formDraft.color || '',
       showInPlanning: formDraft.showInPlanning !== false,

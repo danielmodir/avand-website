@@ -1,5 +1,18 @@
 # /demo/ — app prototype
 
+## Complete owner correction list (2026-12-18.2)
+
+The owner superseded the ten-at-a-time limit with the full correction list.
+Finance transaction editing uses `/finance/transactions/update` in both clients
+and APIs, an expected snapshot and the sealed pending queue. Linked payment
+amounts remain governed by their original payment records. Three independently
+hidden Finance capsules retain all source data; completed installments leave
+the active list without deleting their payment history. Dates use the app picker.
+PDF/Office uploads join images; task files use the private file service and
+habit/event attachments use validated owner-scoped JSON (Planning0017).
+Group planning is unavailable from the app; stored groups and split history
+are preserved. No main-host/API deployment or APK release is included.
+
 ## Owner update batch 1 (2026-12-18.1)
 
 Items 1–10 in `docs/updates-2026-12-18.fa.md`: header/calendar motion and
