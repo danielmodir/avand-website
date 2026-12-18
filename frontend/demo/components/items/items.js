@@ -136,9 +136,9 @@ function taskRow(task, key, scope='items'){
   const open = subs.length > 0 && !!state.expandedTasks[task.id];
   const sel = isSelected('task', task.id);
   const revealId = checklistRevealId('task',task.id,key,scope);
-  return `<div class="swipe-wrap task-wrap ${subs.length?'task-checklist-capsule':''} ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task)}>
+  return `<div class="swipe-wrap task-wrap ${subs.length?'task-checklist-capsule':''} ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task, itemPriorityCss(task,'task'))}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
-    <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" style="${itemPriorityCss(task,'task')}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
+    <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
       ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" data-item-title="${escapeAttr(task.title)}" aria-label="${escapeAttr(checkboxLabel(task.title, done, skipped))}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
       <div class="task-title-wrap" data-action="view-item" data-type="task" data-id="${task.id}">
         <p class="item-title">${itemStickerHtml(task)}${escapeHtml(task.title)}</p>
@@ -169,9 +169,9 @@ function habitRow(h, date, scope='items'){
   const hasChildren = !h.groupId && (h.subhabits||[]).length > 0;
   const revealId = checklistRevealId('habit',h.id,key,scope);
   const skipped = !checked && (h.skippedDates||[]).includes(key);
-  return `<div class="swipe-wrap ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h)}>
+  return `<div class="swipe-wrap ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h, itemPriorityCss(h,'habit'))}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
-    <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" style="${itemPriorityCss(h,'habit')}" data-select-type="habit" data-select-id="${h.id}">
+    <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" data-select-type="habit" data-select-id="${h.id}">
       <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
       <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${itemStickerHtml(h)}${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</p>
       ${(h.subhabits||[]).length?'':trackerHtml(h, key)}
@@ -258,7 +258,7 @@ function eventColor(e){ return e && /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.
 function eventCard(e){
   if(e.friendActivity) return FriendActivity.row(e, e.date || '');
   const time = e.startTime ? itemTimeLabel(e) : (eventTime(e) || '');
-  return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" style="${eventColor(e)?'--event-color:'+eventColor(e)+';':''}${e.groupId?'--group-c:'+groupById(e.groupId)?.color:''}" data-event-id="${escapeAttr(e.id)}" data-id="${escapeAttr(e.id)}">
+  return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" style="${itemPriorityCss(e,'event')}${eventColor(e)?'--event-color:'+eventColor(e)+';':''}${e.groupId?'--group-c:'+groupById(e.groupId)?.color:''}" data-event-id="${escapeAttr(e.id)}" data-id="${escapeAttr(e.id)}">
     <button type="button" class="occasion-row occasion-open" data-action="view-item" data-type="event" data-id="${escapeAttr(e.id)}"><span class="occasion-name">${itemStickerHtml(e)}${escapeHtml(e.title)}${e.externalSource==='google'?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
   </article>`;
 }

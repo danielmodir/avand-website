@@ -47,7 +47,7 @@
   transition:transform .25s cubic-bezier(.4,0,.2,1), opacity .25s ease;
 }
 .back-today-btn.show{ transform:translate(-50%,0); opacity:1; pointer-events:auto; }
-.cal-label{ font-size:22px; font-weight:800; cursor:pointer; touch-action:none; user-select:none; padding:4px 6px; border-radius:10px; text-align:center; }
+.cal-label{ font-size:var(--font-size-md); font-weight:600; cursor:pointer; touch-action:none; user-select:none; padding:4px 6px; border-radius:10px; text-align:center; }
 .cal-label:active{ background:var(--bg-soft); }
 #cal-month-label, #home-cal-month-label{ min-width:130px; }
 #cal-year-label, #home-cal-year-label{ min-width:64px; }
@@ -354,7 +354,7 @@
   #page-home[data-density="compact"] > .home-cal-widget:not(.home-cal-full){ --cal-open:0; }
   #page-home > .home-cal-widget.cal-resizing{ --cal-heading-time:0s; }
   #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-topbar{
-    height:calc(var(--space-10) * var(--cal-open)); margin:0; padding:0;
+    height:calc((var(--space-7) - var(--space-2)) * var(--cal-open)); margin:0; padding:0;
     z-index:2;
     transition:height var(--cal-heading-time) var(--ease-standard);
   }
@@ -371,7 +371,7 @@
   }
   #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-labels .cal-label{
     min-width:0;
-    font-size:calc(var(--font-size-xs) + (var(--font-size-lg) - var(--font-size-xs)) * var(--cal-open));
+    font-size:calc(var(--font-size-xs) + (var(--font-size-md) - var(--font-size-xs)) * var(--cal-open));
     line-height:1.2;
     padding:var(--space-1);
     transition:font-size var(--cal-heading-time) var(--ease-standard);

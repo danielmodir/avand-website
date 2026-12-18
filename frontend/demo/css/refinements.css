@@ -165,11 +165,48 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device .popup-topbar,.device .popup-body{padding-inline:var(--space-4);}
 .device .popup-icon-row .popup-icon-btn{flex:1 1 auto;}
 .device .popup-option-title{overflow-wrap:normal;word-break:normal;}
-/* Grouped search capsules keep the ring around the entire control. */
+/* Put keyboard focus indication on the rounded search controls. */
 .device input:focus-visible,.device textarea:focus-visible,.device select:focus-visible,.device a:focus-visible,.device [tabindex]:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;}
-.device .search-capsule:focus-within,.device .search-bar:focus-within{outline:2px solid var(--focus-ring);outline-offset:2px;}
+.device .search-capsule:focus-within,.device .search-bar-inner:focus-within{outline:2px solid var(--focus-ring);outline-offset:2px;}
 .device #friend-search:focus-visible,.device #search-input:focus-visible{outline:0;}
-.device .popup-option-title,.device .field-label,.device .finance-hint{font-weight:600;}
+.device .popup-option-title,.device .field-label,.device .finance-hint{font-weight:500;}
 .device code,.device pre{font-family:var(--font-code);font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero" 1;overflow-wrap:anywhere;}
 .device pre{white-space:pre-wrap;max-width:100%;}
 .device blockquote{hanging-punctuation:first last;}
+
+/* Keep input sizing and hit targets readable while reducing visual emphasis. */
+.device :is(.app-banner-title,.auth-title,.popup-topbar-title,.popup-subview-title,.details-title,.dp-title,
+  .desktop-manage-title,.profile-username,.dashboard-widget-title,.store-card-name,.art-title,
+  .group-thread-name,.period-warn-title,.period-owner-name,.section-title){
+  font-weight:600;
+}
+.device :is(.app-banner-title,.auth-title,.popup-topbar-title,.popup-subview-title,.details-title,
+  .group-thread-name,.period-warn-title,.period-owner-name){
+  font-size:var(--font-size-sm);
+}
+.device :is(.item-title,.occasion-open .occasion-name,.search-result-title){font-size:var(--font-size-sm);font-weight:500}
+.device :is(.subtask-row .item-title,.subhabit-row){font-size:var(--font-size-xs);font-weight:400}
+.device .workspace-caption{font-weight:500}
+.device .app-banner-mark{width:var(--space-5);height:var(--space-5)}
+.device :is(.popup-option-title,.finance-hint,.field-label){font-size:var(--font-size-xs)}
+.device :is(.habit-summary-copy>strong,.habit-summary-donut>span,.finance-summary-copy strong){
+  font-size:var(--font-size-md);font-weight:600;
+}
+.device .habit-summary-copy>strong{font-size:var(--font-size-sm)}
+.device .occasion-card>.occasion-row{min-height:var(--space-7);padding-block:var(--space-2)}
+.device :is(.toolbar-admin-btn,.fab-add,.search-bar-icon,.search-bar-close) svg{
+  width:calc(var(--space-6) - var(--space-3));height:calc(var(--space-6) - var(--space-3));
+}
+
+/* A priority shadow belongs to the whole card, outside the swipe clipping area. */
+.device .swipe-wrap{
+  box-shadow:0 var(--space-1) var(--space-3) color-mix(in srgb,var(--item-priority-shadow,transparent) 32%,transparent);
+}
+.device .subtask-row:not(.is-selected){
+  box-shadow:inset 0 calc(-1 * var(--space-1)) var(--space-2) calc(-1 * var(--space-1))
+    color-mix(in srgb,var(--item-priority-shadow,transparent) 28%,transparent);
+}
+.device .user-event-card{
+  box-shadow:var(--shadow-soft-sm), 0 var(--space-1) var(--space-3)
+    color-mix(in srgb,var(--item-priority-shadow,transparent) 32%,transparent);
+}

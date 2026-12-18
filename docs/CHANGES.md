@@ -27,7 +27,18 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — task steps, sticker menu and files / assets 2026-12-18.10
+## Latest change — search and priority styling / assets 2026-12-18.11
+
+- Remove the rectangular focus frame around Search. Keyboard focus remains
+  visible on the rounded search capsule.
+- Rebalance common headings, labels, list rows, and toolbar icons without
+  reducing input text sizing or the size of their touch targets.
+- Priority casts a tinted shadow on task, habit and event cards, and no
+  longer overrides checkbox colors. Event customization can edit priority
+  independently of event color. PHP sync retains it in the existing document.
+  Django planning migration 0017 adds the event field with the normal default.
+
+## Previous change — task steps, sticker menu and files / assets 2026-12-18.10
 
 - The task editor shows Add step after a title is entered, then shows + only
   when the last step has text. Newly available controls enter from above.

@@ -613,7 +613,7 @@
       // A start time makes it a timed event (the API needs start_time then).
       var timed = !!evt.startTime;
       var before = timed && evt.notification && evt.notification.type === 'before';
-      return putVersioned('events', evt.id, Object.assign({ title: evt.title, sticker: evt.sticker || '', description: evt.description || '', kind: evt.kind || '', color: evt.color || '',
+      return putVersioned('events', evt.id, Object.assign({ title: evt.title, sticker: evt.sticker || '', priority: evt.priority || 4, description: evt.description || '', kind: evt.kind || '', color: evt.color || '',
         location: evt.location || '', meeting_url: evt.meetingUrl || '',
         show_in_planning: evt.showInPlanning !== false, show_in_occasions: evt.showInOccasions !== false, all_day: !timed,
         start_time: timed ? evt.startTime : null, end_time: timed && evt.endTime ? evt.endTime : null },

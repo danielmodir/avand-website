@@ -286,6 +286,7 @@ class Event(UserOwnedSyncModel, Recurrence, Reminder):
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     title = models.CharField(max_length=300)
     sticker = models.CharField(max_length=12, blank=True, default="", choices=STICKER_CHOICES)
+    priority = models.PositiveSmallIntegerField(default=4, validators=[MinValueValidator(1), MaxValueValidator(4)])
     description = models.TextField(blank=True)
     show_in_planning = models.BooleanField(default=True)
     show_in_occasions = models.BooleanField(default=True)

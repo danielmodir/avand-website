@@ -8,10 +8,8 @@ class PersonalizationTests(ApiTestCase):
         client = self.register("personalization@example.com")
         for kind in ("tasks", "habits", "events"):
             url = f"/api/v1/planning/{kind}/{uuid4()}"
-            data = {"title":"Test", "start_date":"2026-12-15", "sticker":"cake"}
-            if kind != "events":
-                data["priority"] = 1
-            else:
+            data = {"title":"Test", "start_date":"2026-12-15", "sticker":"cake", "priority":1}
+            if kind == "events":
                 data["color"] = "#EB7D00"
             saved = client.put(url, data, format="json")
             self.assertEqual(saved.status_code, 201, saved.content)
@@ -19,12 +17,11 @@ class PersonalizationTests(ApiTestCase):
             changed = client.put(url, {"version":saved.json()["version"], "title":"Edited"}, format="json")
             self.assertEqual(changed.status_code, 200, changed.content)
             self.assertEqual(changed.json()["sticker"], "cake")
-            if kind != "events":
-                self.assertEqual(changed.json()["priority"], 1)
+            self.assertEqual(changed.json()["priority"], 1)
 
     def test_invalid_priorities_and_external_stickers_are_rejected(self):
         client = self.register("personalization-validation@example.com")
-        for kind in ("tasks", "habits"):
+        for kind in ("tasks", "habits", "events"):
             for priority in (0, 5, -1):
                 response = client.put(f"/api/v1/planning/{kind}/{uuid4()}", {"title":"Test","start_date":"2026-12-15","priority":priority}, format="json")
                 self.assertEqual(response.status_code, 400)

@@ -7,11 +7,11 @@ function groupCanAdd(g){ return !!g && (g.owner || g.admin); }
 
 /* Inline colors for a group item's row: its tick and border in the
    group's color (the color this person picked for it). */
-function groupStyleAttr(item){
+function groupStyleAttr(item, decoration = ''){
   const c = groupColorOf(item);
-  if(!c) return '';
+  if(!c) return decoration ? ` style="${decoration}"` : '';
   const on = colorIsLight(c) ? '#1A1708' : '#FFFFFF';
-  return ` style="--task-color:${c};--task-on:${on};--habit-color:${c};--habit-on:${on};--event-color:${c};--group-c:${c}"`;
+  return ` style="${decoration}--task-color:${c};--task-on:${on};--habit-color:${c};--habit-on:${on};--event-color:${c};--group-c:${c}"`;
 }
 /* The group's name on a row, and "2/5" for an each-person item. */
 function groupRowBadge(item, key){
