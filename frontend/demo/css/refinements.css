@@ -106,7 +106,6 @@
 @media(prefers-reduced-motion:reduce){.fab-menu.show .nav-add-item,.finance-entry-options.show .btn{animation:none;}}
 
 /* Calendar/workspace chrome stays outside the scrolling desk content. */
-.device #page-home,.device #page-home>.desktop-box{background:var(--surface-solid);backdrop-filter:none;-webkit-backdrop-filter:none;}
 .workspace-header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex:0 0 auto;position:relative;z-index:1;background:transparent;padding-inline:var(--space-3);}
 .workspace-header .workspace-caption{min-width:0;padding:0;}
 .device .workspace-header #desktop-dots{position:static;inset:auto;height:auto;display:flex;flex:0 0 auto;gap:0;padding:0;border:0;background:transparent;direction:ltr;}
@@ -119,7 +118,7 @@
 @media(max-width:959px){
  #page-home[data-density=compact]>.home-cal-widget:not(.home-cal-full){border-color:transparent;}
  #page-home[data-density=compact] .home-cal-topbar{background:transparent;}
- #page-home[data-density=compact]>.home-cal-widget:not(.home-cal-full)::before{content:'';position:absolute;inset:calc(var(--space-1) / -2);border:calc(var(--space-1) / 2) solid var(--border);border-radius:inherit;pointer-events:none;clip-path:polygon(0 0,calc(100% - var(--space-5) - var(--cal-title-width,var(--space-9)) - var(--space-1)) 0,calc(100% - var(--space-5) - var(--cal-title-width,var(--space-9)) - var(--space-1)) var(--space-1),calc(100% - var(--space-5) + var(--space-1)) var(--space-1),calc(100% - var(--space-5) + var(--space-1)) 0,100% 0,100% 100%,0 100%);}
+ #page-home[data-density=compact]>.home-cal-widget:not(.home-cal-full)::before{content:'';position:absolute;inset:-1px;border:1px solid var(--divider);border-radius:inherit;pointer-events:none;clip-path:polygon(0 0,calc(100% - var(--space-5) - var(--cal-title-width,var(--space-9)) - var(--space-1)) 0,calc(100% - var(--space-5) - var(--cal-title-width,var(--space-9)) - var(--space-1)) var(--space-1),calc(100% - var(--space-5) + var(--space-1)) var(--space-1),calc(100% - var(--space-5) + var(--space-1)) 0,100% 0,100% 100%,0 100%);}
 }
 .events-scroll{flex-direction:column;align-items:stretch;overflow-x:hidden;gap:var(--space-2);}
 .event-card.occasion-card{display:block;flex:0 0 auto;width:100%;min-width:0;height:auto;margin:var(--space-2) 0;padding:0;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-soft);box-sizing:border-box;}
@@ -173,11 +172,6 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device code,.device pre{font-family:var(--font-code);font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero" 1;overflow-wrap:anywhere;}
 .device pre{white-space:pre-wrap;max-width:100%;}
 .device blockquote{hanging-punctuation:first last;}
-/* Update batch 1: palette-derived elevation without extra widget frames. */
-.device .app-banner{border-top:0}
-.device .desktop-manage-card,.device .occasion-card,.device .habit-summary,.device .finance-wallet{box-shadow:var(--shadow-soft-sm);background:var(--surface-1)}
-.device .occasion-card{margin-block:var(--space-2);border-radius:var(--radius-xl);padding-inline:var(--space-2)}
-.device .toolbar{box-shadow:var(--shadow-soft-lg)}
 .device .day-cell .day-dots .calendar-occasion-star{position:absolute;inset-inline-end:0;top:0;display:grid;place-items:center;width:var(--space-4);height:var(--space-4);background:transparent;border-radius:0;color:var(--primary-text);z-index:2;pointer-events:none}
 .calendar-occasion-star svg{width:100%;height:100%}
 .day-cell.has-occasion-star .day-dots{display:block!important;inset:0;transform:none;width:auto;height:auto}
@@ -219,7 +213,7 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device .item-title{font-size:var(--font-size-sm);font-weight:500}
 .device .subtask-row .item-title,.device .subhabit-row,.device .subtask-edit-row input{font-size:var(--font-size-xs);font-weight:400}
 .device .section-title,.device .popup-topbar-title{font-weight:600}
-.device .item-customization{border-radius:var(--radius-xl);background:var(--bg-soft);box-shadow:var(--shadow-soft-sm)}
+.device .item-customization{border:0;border-block-start:1px solid var(--divider);border-radius:0;background:transparent;box-shadow:none;padding-inline:0}
 .device .item-sticker-trigger{float:none;position:absolute;right:var(--space-4);top:var(--space-3);z-index:2}
 .device #popup-main-form>.float-field,.device .item-sticker-trigger+.float-field{margin-right:var(--space-10)}
 .sticker-popover{overflow:visible;border-radius:var(--radius-xl);top:calc(var(--space-3) + var(--space-10));right:var(--space-4);left:auto;max-width:calc(100% - var(--space-8))}
@@ -232,13 +226,14 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device .user-event-card{box-shadow:0 var(--space-1) var(--space-3) color-mix(in srgb,var(--event-color,var(--text-muted)) 25%,transparent)}
 .device #page-home{background:var(--bg)}
 .device #page-home>.desktop-box{background:transparent;border:0;box-shadow:none}
-.device .workspace-header{background:transparent;padding-block:var(--space-2)}
-.device .occasion-card,.device .swipe-wrap.checklist-capsule,.device .habit-summary,.device .finance-wallet,.device .desktop-manage-card,.device .dashboard-widget.owner-framed:not(.dashboard-widget-capsule){background:var(--surface-solid);border-color:var(--divider);box-shadow:var(--shadow-soft-lg)}
-.device .occasion-card{padding:var(--space-3);margin-block:var(--space-3)}
-.device .occasion-details{background:var(--surface-2);border:0}
-.device .checklist-capsule>.item-card,.device .checklist-capsule .checklist-reveal{background:var(--surface-solid)}
-.device .finance-debt-capsule,.device .finance-installment{background:var(--surface-solid);border-color:var(--divider);box-shadow:var(--shadow-soft-sm)}
-.device .toolbar{background:var(--surface-solid);border-color:var(--divider);box-shadow:var(--shadow-soft-lg)}
+.device .workspace-header{background:transparent;padding-block:var(--space-1);border-block-end:1px solid var(--divider)}
+.device .occasion-card,.device .habit-summary,.device .finance-wallet,.device .desktop-manage-card,.device .finance-debt-capsule,.device .finance-installment{
+  background:var(--card);border:1px solid var(--divider);border-radius:var(--radius-lg);box-shadow:none;
+}
+.device .occasion-card{padding:var(--space-2);margin-block:var(--space-2)}
+.device .occasion-card>.occasion-row{padding:var(--space-2)}
+.device .occasion-details{background:transparent;border:0;padding:var(--space-2)}
+.device .toolbar{background:transparent;border:0;box-shadow:none}
 .device .add-popup,.device .group-dialog,.device .occasion-reminder-dialog{background:var(--surface-overlay);box-shadow:var(--shadow-soft-lg)}
 .device .occasion-reminder-dialog{border-color:var(--divider)}
 .device .day-cell .day-dots .calendar-occasion-star{top:auto;bottom:var(--space-1);inset-inline-end:var(--space-2);width:var(--space-2);height:var(--space-3)}
@@ -254,25 +249,33 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .occasion-reminder-actions{display:flex;flex-wrap:wrap;gap:var(--space-3)}
 .occasion-reminder-actions .btn{flex:1;border-radius:var(--radius-full)}
 @media(max-width:959px){
- .device #page-home>.home-cal-widget:not(.home-cal-full){transition:none;background:var(--surface-solid);border-color:var(--divider);box-shadow:var(--shadow-soft-lg)}
+ .device #page-home>.home-cal-widget:not(.home-cal-full){transition:none;background:transparent;border:1px solid var(--divider);box-shadow:none}
+ .device #page-home[data-density=compact]>.home-cal-widget:not(.home-cal-full){border-color:transparent}
  .device #page-home .home-cal-topbar{transition:none}
  .device #page-home .home-cal-topbar .cal-label{display:inline-block}
- .device #page-home[data-density=compact] .home-cal-topbar{animation:none;background:var(--bg)}
+ .device #page-home[data-density=compact] .home-cal-topbar{animation:none;background:transparent}
  .device #page-home .home-cal-grid-clip,.device #page-home #home-cal-grid{transition-duration:.72s;transition-timing-function:cubic-bezier(.4,0,.2,1)}
  .device #home-cal-grid .day-cell{transition:font-size .72s cubic-bezier(.4,0,.2,1)}
 }
 @media(prefers-reduced-motion:reduce){.device #page-home .home-cal-grid-clip,.device #page-home #home-cal-grid,.device #home-cal-grid .day-cell{transition:none}}
 .device .occasion-calendar-source{font-size:var(--font-size-xs);font-weight:400;line-height:1.5;color:var(--text-muted);opacity:.75;margin-block-start:var(--space-1)}
 .device .swipe-wrap.checklist-capsule{border:0;border-bottom:1px solid var(--divider);border-radius:0;background:transparent;box-shadow:none!important;margin:0}
-.device .checklist-capsule>.item-card,.device .checklist-capsule .checklist-reveal{background:var(--bg);border-radius:0;box-shadow:none}
+.device .checklist-capsule>.item-card,.device .checklist-capsule .checklist-reveal{background:transparent;border-radius:0;box-shadow:none}
 .device .checklist-reveal .subtask-children,.device .checklist-reveal .subhabit-children{border:0;border-radius:0;background:transparent}
 .device .subtask-row,.device .subhabit-row{border:0;border-bottom:1px solid var(--divider);border-radius:0;box-shadow:none}
 .device .subtask-row:before,.device .subtask-row:after{display:none}
 .device .finance-date-display{cursor:pointer;text-align:start}
-.finance-transaction-actions{display:flex;align-items:center;gap:var(--space-2);border-radius:var(--radius-full);padding:var(--space-1);background:var(--surface-2);margin-block-start:var(--space-4)}
-.finance-transaction-actions>.btn{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;border:0;border-radius:var(--radius-full);background:var(--surface-solid)}
+.finance-transaction-actions{display:flex;align-items:center;border:1px solid var(--divider);border-radius:var(--radius-full);margin-block-start:var(--space-3)}
+.finance-transaction-actions>.btn{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;border:0;border-radius:var(--radius-full);background:transparent}
+.finance-transaction-actions>.btn+.btn{border-inline-start:1px solid var(--divider);border-start-start-radius:0;border-end-start-radius:0}
 .device .finance-installment-summary{display:flex;align-items:center;justify-content:center;min-height:var(--finance-debt-height)}
-.device .finance-installment-summary>.finance-debt-label{background:var(--surface-solid)}
+.device .finance-wallet .finance-summary-copy>span,.device .finance-debt-capsules .finance-debt-label,.device .habit-summary-copy>span{
+  position:static;max-width:100%;padding:0;background:transparent;
+}
+.device .finance-debt-capsule>summary,.device .finance-installment-summary{flex-wrap:wrap;justify-content:space-between;gap:var(--space-1) var(--space-2);padding-block:var(--space-1)}
+.device .finance-debt-label{flex-basis:100%}
+.device .finance-form,.device .finance-account-row .finance-account{background:transparent;border:0;box-shadow:none}
+.device .finance-ledger-row,.device .finance-debt-people li{border-color:var(--divider)}
 .device .finance-desk>.installment-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--space-10) * 4)),1fr));gap:var(--space-3);margin-block:var(--space-4)}
 .device .finance-desk>.installment-list>.section-title{grid-column:1/-1}
 .device .finance-desk>.installment-list>.finance-installment{aspect-ratio:1;min-width:0;margin:0;padding:var(--space-3);border-radius:var(--radius-md);display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:var(--space-2)}
@@ -282,4 +285,4 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device .finance-installment .installment-meta{display:block;text-align:center}
 .device .finance-installment header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .device .swipe-wrap[data-swipe-type="task"],.device .swipe-wrap[data-swipe-type="habit"]{border:0;border-bottom:1px solid var(--divider);border-radius:0;background:transparent;margin:0}
-.device .swipe-wrap[data-swipe-type="task"]>.item-card,.device .swipe-wrap[data-swipe-type="habit"]>.item-card{border:0;border-radius:0;background:var(--bg)}
+.device .swipe-wrap[data-swipe-type="task"]>.item-card,.device .swipe-wrap[data-swipe-type="habit"]>.item-card{border:0;border-radius:0;background:transparent;box-shadow:none}

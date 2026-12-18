@@ -353,42 +353,20 @@ function attachDesktopPager(){
   }, { passive:false });
 }
 
-/* Expand/collapse the merged calendar widget — reversed from the old
-   behavior by request: scrolling DOWN into the agenda never expands it
-   anymore (it collapses back to the week strip instead). The month view
-   only opens via a "pull" gesture at the very top of the page: mouse
-   wheel scrolled up, or a touch/pointer drag downward, while already at
-   scrollTop 0. Only a downward pull at the top is intercepted; normal scrolling
-   (wheel and touch) stays native while content can still scroll. */
+/* Calendar resize gestures belong to the calendar and its surrounding
+   chrome. A scroll within a desk must leave the calendar and caption still. */
 function initHomeScrollExpand(){
-  const el = document.getElementById('page-home');
   const pullSurface = document.getElementById('device');
   let pullDragging = false;
-  /* The page itself no longer scrolls on phones — the workspace panes
-     do. "Scrolled away from the top" therefore means the pane under the
-     pointer (or the page, on layouts where it still scrolls). Scroll
-     events don't bubble, hence the capture listener for the panes. */
-  const paneOf = target => target && target.closest ? target.closest('.desktop-pane') : null;
-  const scrolledFrom = target => (paneOf(target)?.scrollTop || 0) + el.scrollTop;
-  el.addEventListener('scroll', (e) => {
-    if(pullDragging || e.target?.dataset?.desk === 'profile') return;
-    const t = e.target;
-    if(t !== el && !(t.classList && t.classList.contains('desktop-pane'))) return; // the horizontal pager, tips, etc.
-    if(t.scrollTop > 4 && state.calDensity !== 'compact'){
-      setCalDensity('compact');
-    }
-  }, { passive: true, capture: true });
+  const canResizeCalendar = target => window.innerWidth < 960
+    && !pullSurface.classList.contains('profile-desk-active')
+    && target.closest('.app-banner, .workspace-header')
+    && !state.monthDropdownOpen && !state.yearDropdownOpen && !state.daySheetOpen;
 
   pullSurface.addEventListener('wheel', (e) => {
-    if(!e.target.closest('#page-home, .app-banner') || e.target.closest('.home-cal-widget, .profile-desk')) return;
-    // Horizontal scroll here no longer changes the day at all (removed
-    // per explicit request — it was firing on any left/right scroll
-    // over the page, which read as a bug, not a gesture).
-    if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    if(scrolledFrom(e.target) <= 1 && !state.monthDropdownOpen && !state.yearDropdownOpen && !state.daySheetOpen){
-      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
-      if(feedHomeCalendarWheel(dy) && e.cancelable) e.preventDefault();
-    }
+    if(!canResizeCalendar(e.target) || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+    if(feedHomeCalendarWheel(dy) && e.cancelable) e.preventDefault();
   }, { passive: false });
 
   // Native touch scrolling cancels pointermove. Touch events continue
@@ -396,7 +374,7 @@ function initHomeScrollExpand(){
   let pullStartY = null, pullStartX = null;
   let pullMetrics = null, pullRows = 1, pullStartRows = 1;
   pullSurface.addEventListener('touchstart', e => {
-    if(e.touches.length !== 1 || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget, .profile-desk, .dashboard-editing')){
+    if(e.touches.length !== 1 || !canResizeCalendar(e.target) || e.target.closest('button, a, input, textarea, select')){
       pullStartY = null; return;
     }
     pullStartY = e.touches[0].clientY;
@@ -408,9 +386,6 @@ function initHomeScrollExpand(){
     const touch = e.touches[0];
     const dy = touch.clientY - pullStartY;
     if(Math.abs(touch.clientX - pullStartX) > Math.abs(dy)) return;
-    if(!pullDragging && scrolledFrom(e.target) > 1){
-      pullStartY = touch.clientY; pullStartX = touch.clientX; return;
-    }
     if(!pullDragging && ((dy < 0 && state.calDensity === 'compact') || (dy > 0 && state.calDensity === 'full'))) return;
     if(Math.abs(dy) < 3 || document.querySelector('.home-cal-full')) return;
     if(e.cancelable) e.preventDefault();
@@ -453,7 +428,7 @@ function initHomeScrollExpand(){
     mouseStartY = null; mouseMetrics = null; pullDragging = false;
   };
   pullSurface.addEventListener('pointerdown', e => {
-    if(window.innerWidth >= 960 || e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest('#page-home, .app-banner') || e.target.closest('button, a, input, textarea, select, .home-cal-widget, .profile-desk') || scrolledFrom(e.target) > 1 || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
+    if(e.pointerType !== 'mouse' || e.button !== 0 || !canResizeCalendar(e.target) || e.target.closest('button, a, input, textarea, select')) return;
     mouseStartY = e.clientY; mouseStartX = e.clientX;
   }, {passive:true});
   pullSurface.addEventListener('pointermove', e => {

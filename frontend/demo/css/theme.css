@@ -1,75 +1,63 @@
 /* Structural surface styling; palette values live in js/core/themes.js. */
 :root{--ease-spring:cubic-bezier(.22,1,.36,1);--ease-standard:cubic-bezier(.4,0,.2,1);}
-/* ---- page background: the landing hero's warm glow ---- */
-body{
-  background:
-    radial-gradient(900px 600px at 85% -10%, var(--glow-orange), transparent 60%),
-    radial-gradient(800px 600px at -10% 110%, var(--glow-navy), transparent 60%),
-    var(--bg);
-  background-attachment:fixed;
-}
-.device{ background:transparent; }
+body,.device{ background:var(--bg); }
 
 /* ---- header banner ---- */
 .app-banner{
-  background:var(--banner-bg);
-  border:1px solid var(--banner-edge);
-  border-top:0;
-  box-shadow:var(--shadow-soft-lg);
+  aspect-ratio:auto;
+  min-height:calc(var(--space-8) - var(--space-2));
+  margin:0;
+  background:transparent;
+  border:0;
+  border-block-end:1px solid var(--divider);
+  border-radius:0;
+  box-shadow:none;
   color:var(--on-banner);
 }
-.app-banner.has-image{ background:var(--card); }
+.app-banner.has-image{ aspect-ratio:16.625/1; background:var(--card); }
+@media(max-width:600px){.app-banner.has-image{aspect-ratio:6.975/1}}
 .app-banner-title{ color:var(--on-banner); letter-spacing:-0.01em; }
 .app-banner-mark{ box-shadow:var(--glow-mark); }
 
 /* ---- big panels (desktop calendar box, workspace box, menu, sheets) ---- */
-#page-calendar.page,
-.home-cal-widget,
-.desktop-box,
-#page-menu,
-.day-sheet{
-  background:var(--surface-panel);
-  border:1px solid var(--edge);
-  box-shadow:var(--shadow-soft-lg), var(--edge-highlight);
+#page-calendar.page,.home-cal-widget,.desktop-box{
+  background:transparent;
+  border:0;
+  box-shadow:none;
 }
-/* Blur only on panels that stay put. The menu and day sheet slide in with
-   transforms, and a backdrop-filter on an off-screen transformed element
-   flashes on screen for a frame in Chromium. */
-#page-calendar.page,
-.home-cal-widget,
-.desktop-box{
-  -webkit-backdrop-filter:blur(18px) saturate(140%);
-  backdrop-filter:blur(18px) saturate(140%);
-}
-#page-menu,
-.day-sheet{ background:var(--surface-solid); }
+#page-menu,.day-sheet{ background:var(--surface-overlay); }
 
 /* ---- cards ---- */
 .stat-card,
 .desktop-manage-card,
 .store-card,
-.settings-row,
-.menu-item-row,
 .profile-stat,
-.share-option,
-.about-link-row,
 .occasion-row{
-  background:var(--surface-2);
+  background:var(--card);
   border:1px solid var(--edge);
-  box-shadow:var(--edge-highlight);
-  transition:border-color .2s var(--ease-standard), box-shadow .25s var(--ease-standard), transform .25s var(--ease-spring);
+  box-shadow:none;
 }
-.stat-card{ background:var(--surface-1); box-shadow:var(--shadow-soft-sm), var(--edge-highlight); }
+.settings-row,.menu-item-row,.about-link-row,.share-option{
+  background:transparent;
+  border:0;
+  border-block-end:1px solid var(--divider);
+  border-radius:0;
+  box-shadow:none;
+  margin-block-end:0;
+  padding:var(--space-2) var(--space-3);
+  min-height:44px;
+}
 .menu-item-row:not(.disabled):hover,
 .settings-row:hover,
 .store-card:hover,
 .desktop-manage-card:hover,
 .share-option:hover,
 .about-link-row:hover{
-  border-color:var(--edge-strong);
-  box-shadow:var(--shadow-soft-sm), var(--edge-highlight);
-  transform:translateY(-1px);
+  border-color:var(--divider);
+  box-shadow:none;
+  transform:none;
 }
+.store-card-icon{ background:transparent; }
 
 /* Task / habit rows. No transform here: the swipe-to-delete gesture
    drives .item-card's transform itself. */
@@ -87,8 +75,8 @@ body{
   border:1px solid var(--edge);
   box-shadow:var(--shadow-soft-sm), var(--edge-highlight);
 }
-.checkbox.checked{ box-shadow:0 0 0 4px var(--primary-soft), var(--glow-accent); }
-.subtask-children{ background:var(--surface-2); border-color:var(--edge); }
+.checkbox.checked{ box-shadow:none; }
+.subtask-children{ background:transparent; border-color:var(--edge); }
 
 /* ---- calendar ---- */
 /* The cell itself never moves on hover/press: range and period capsules
@@ -99,23 +87,22 @@ body{
    the glow belongs on that circle, not on the (column-wide) cell. */
 .day-cell.selected .day-cell-bg{ box-shadow:var(--shadow-glow); }
 .day-cell.today:not(.selected) .day-cell-bg{ box-shadow:inset 0 0 0 2px var(--primary), var(--glow-today); }
-.cal-mode-tabs{ background:var(--surface-2); border:1px solid var(--edge); }
+.cal-mode-tabs{ background:transparent; border:0; border-block-end:1px solid var(--divider); }
 .cal-mode-tabs button.active{ background-image:var(--gradient-brand); box-shadow:var(--shadow-glow); }
 
 /* ---- toolbar: glass pill + glowing add button ---- */
 .toolbar-pill{
-  background:var(--glass);
-  border:1px solid var(--edge);
-  -webkit-backdrop-filter:blur(16px) saturate(150%);
-  backdrop-filter:blur(16px) saturate(150%);
-  box-shadow:var(--shadow-soft-lg), var(--edge-highlight);
+  background:var(--surface-solid);
+  border:1px solid var(--divider);
+  box-shadow:none;
 }
 .fab-add{
   background-image:var(--gradient-brand);
   box-shadow:var(--shadow-glow);
   transition:transform .25s var(--ease-spring), box-shadow .25s var(--ease-standard);
 }
-.fab-add:hover{ transform:translateY(-2px) scale(1.04); }
+.fab-add:hover{ background-color:var(--primary-hover); }
+.fab-add.active{ box-shadow:none; }
 .fab-add:active{ transform:scale(0.95); }
 .fab-menu .nav-add-item{
   background:var(--glass);
@@ -138,14 +125,14 @@ body{
 .pop-submit:active{ transform:scale(0.97); }
 .btn-outline,
 .icon-btn,
-.popup-icon-btn{ background:var(--surface-2); border-color:var(--edge); }
+.popup-icon-btn{ background:transparent; border-color:var(--edge); }
 .toggle-pair button.active,
 .weekday-picker button.active{ background-image:var(--gradient-brand); box-shadow:var(--shadow-glow); }
-.switch.on{ box-shadow:0 0 0 3px var(--primary-soft), var(--glow-switch); }
+.switch.on{ box-shadow:none; }
 .pop-field,
 .desc-wrap textarea,
 .search-capsule,
-.settings-select{ background:var(--surface-2); border-color:var(--edge); }
+.settings-select{ background:transparent; border-color:var(--input-border); }
 
 /* ---- popups & overlays ---- */
 .popup-overlay,

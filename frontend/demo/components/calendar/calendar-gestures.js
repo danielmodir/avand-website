@@ -496,7 +496,7 @@ function attachHomeCalDrag(){
    the two animations never fight each other. */
 function slideHomeCalDate(dir, updateFn){
   const slide = document.getElementById('home-cal-slide');
-  if(!slide){ updateFn(); render(); return; }
+  if(!slide || matchMedia('(prefers-reduced-motion: reduce)').matches){ updateFn(); render(); return; }
   slide.style.transition = 'transform .16s ease, opacity .16s ease';
   // The old month leaves the way the finger went, the new one comes from
   // the other side (mirrored for the right-to-left Persian calendar).

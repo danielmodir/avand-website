@@ -27,7 +27,22 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — owner review items11–20 / assets2026-12-18.4
+## Latest change — approved appearance redesign / assets 2026-12-18.5
+
+- Replace all eight app palettes in both modes with the preview's canvas, ink,
+  action and divider colors. Preserve saved palette IDs and original logo assets.
+- Remove redundant surfaces, borders and shadows around header chrome, lists,
+  cards, forms and the toolbar. Finance and habit summaries use a single thin
+  frame. Keep custom widget frames available and use quieter theme previews.
+- Keep ordinary desk scrolling separate from calendar resizing. The calendar,
+  its handle and adjacent chrome still respond to resize gestures. The month
+  swipe skips decorative motion when the OS requests reduced motion.
+- QA covers 64 palette/mode/language/width combinations, toolbar and heading
+  positions during real scrolling, calendar opening and closing, profile
+  navigation in both directions and reduced motion. Web-only shared assets.
+  Main host remains paused at the owner's instruction.
+
+## Previous change — owner review items11–20 / assets2026-12-18.4
 
 - Quieter occasion source labels; task/habit rows and children use only faint
   bottom separators. Finance date controls look like ordinary fields, use the
@@ -270,11 +285,11 @@ Compact home calendar: keep overflow visible so the floating title and outline a
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-18.3 (owner visual corrections).
+- Workspace CSS: 2026-12-18.5 (approved appearance redesign).
 
-- Workspace and menu scripts: 2026-12-18.3.
+- Workspace and menu scripts: 2026-12-18.5.
 
-- Demo asset version: 2026-12-18.3 for demo assets, HTML partials and service-worker shell.
+- Demo asset version: 2026-12-18.5 for demo assets, HTML partials and service-worker shell.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
 - Django latest migrations: core 0014, planning 0017, social 0010,

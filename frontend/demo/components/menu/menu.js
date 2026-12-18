@@ -1015,7 +1015,6 @@ function themeSelectorHtml(){
     ${AppThemes.palettes.map(p => `<button type="button" class="theme-option ${state.settings.palette === p.id ? 'active' : ''}" data-action="set-palette" data-val="${p.id}" aria-pressed="${state.settings.palette === p.id}">
       <span class="theme-heading"><span>${escapeHtml(fa ? p.nameFa : p.name)}</span><span class="theme-check" aria-hidden="true">${state.settings.palette === p.id ? '✓' : '○'}</span></span>
       <span class="theme-description">${escapeHtml(fa ? p.descriptionFa : p.description)}</span>
-      <span class="theme-swatches" aria-hidden="true">${p.original.map(color => `<i style="--swatch:${color}"></i>`).join('')}</span>
       <span class="theme-previews" aria-hidden="true">${['light','dark'].map(mode => { const v=AppThemes.tokens(p.id,mode); return `<span class="theme-preview" style="--preview-bg:${v.background};--preview-surface:${v.surface};--preview-text:${v.textPrimary};--preview-muted:${v.textSecondary};--preview-primary:${v.primary};--preview-on:${v.onPrimary}"><span>${t('appearance_'+mode)}</span><span class="theme-preview-card">${t('themeSampleCard')}<small>${t('themeSampleText')}</small></span><span class="theme-preview-button">${t('themeSampleAction')}</span></span>`; }).join('')}</span>
       <span class="theme-selected">${state.settings.palette === p.id ? t('themeSelected') : t('themeChoose')}</span>
     </button>`).join('')}</div>`;

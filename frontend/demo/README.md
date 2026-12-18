@@ -1,5 +1,13 @@
 # /demo/ — app prototype
 
+## Appearance redesign (2026-12-18.5)
+
+Eight palettes use independently chosen light and dark colors, shared by the
+workspace, controls, chooser and Android status bar. Desk scrolling stays inside
+the active pane. Calendar size responds to its own controls and gestures on
+adjacent chrome. `tests/theme-layout-motion-ui.cjs` exercises the actual rendered
+app, including opening and closing motion and fixed chrome at both breakpoints.
+
 ## Owner review items11–20 (2026-12-18.4)
 
 Finance has two summaries: net approved debt/receivable balance and installments.

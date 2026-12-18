@@ -55,6 +55,13 @@ these preferences. This skill does not authorize publishing or API changes.
 Record future confirmed design corrections here, scoped to this app. Do not
 turn one-off geometry feedback into a universal numeric rule for unrelated UI.
 
+Use the approved appearance redesign: near-white light canvases and near-black
+dark canvases across all eight palettes. Use accent colors for state and actions,
+faint dividers for lists, and one thin frame for summary capsules. Avoid colored
+layers around capsules and wrapping the toolbar pill in another surface. Keep
+the desk heading and toolbar still during normal scrolling. Calendar-only resize
+gestures move the heading with the calendar, and Profile remains an animated pane.
+
 Owner correction,2026-12-18: occasion reminders are singular. Use the task
 reminder's two top Alarm/Notification buttons, with no nested editor frame or
 native delivery select. Keep the chosen clock on the occasion action, never
