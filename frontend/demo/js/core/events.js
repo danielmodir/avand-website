@@ -28,7 +28,6 @@ document.getElementById('device').addEventListener('click', (e) => {
   const el = e.target.closest('[data-action]');
   if(!el) return;
   const action = el.dataset.action;
-  if(action==='occasion-reminder-close'){closeOccasionReminderDialog();return;}
   if(action==='google-calendar'){GoogleCalendar.refresh(el.dataset.op);return;}
 
   // Guests may browse; anything that needs an account opens the sign-in popup.
@@ -42,15 +41,34 @@ document.getElementById('device').addEventListener('click', (e) => {
     state.occasionEditorKey = state.occasionEditorKey === el.dataset.key ? null : el.dataset.key;
     render(); return;
   }
-  if(action==='occasion-reminder-delivery'){
-    const form=el.closest('.occasion-reminder-form');form.querySelector('.occ-delivery').value=el.dataset.val;
-    form.querySelectorAll('[data-action="occasion-reminder-delivery"]').forEach(button=>{const on=button===el;button.setAttribute('aria-pressed',String(on));button.classList.toggle('btn-primary',on);button.classList.toggle('btn-outline',!on);});return;
-  }
-  if(action==='occasion-reminder-clear'){
-    if(saveOccasionReminderList(el.dataset.key,[])){closeOccasionReminderDialog();syncAndroidSchedule(true);syncPushSchedule(true);render();}return;
-  }
-  if(action==='occasion-reminder-save-single'){
-    e.preventDefault();saveOccasionReminderForm(el.closest('form'));return;
+  if(['occasion-reminder-add','occasion-reminder-save','occasion-reminder-delete','occasion-reminder-toggle'].includes(action)){
+    const key = el.dataset.key;
+    const list = (state.settings.prefs?.occasionReminders?.[key] || []).map(r => ({ ...r }));
+    const id = el.dataset.id;
+    const row = el.closest('.occasion-reminder-row');
+    if(action === 'occasion-reminder-delete'){
+      const index = list.findIndex(r => r.id === id);
+      if(index >= 0) list.splice(index, 1);
+    }
+    else if(action === 'occasion-reminder-toggle'){
+      const target = list.find(r => r.id === id);
+      if(target) target.enabled = !target.enabled;
+    } else {
+      const rawDays = row?.querySelector('.occ-days')?.value;
+      const time = row?.querySelector('.occ-time')?.value || '';
+      const daysBefore = rawDays === '' ? NaN : Number(rawDays);
+      if(!Number.isInteger(daysBefore) || daysBefore < 0 || daysBefore > 56 || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){
+        showToast(t('occasionReminderInvalid')); return;
+      }
+      if(action === 'occasion-reminder-add') list.push({ id: uid(), daysBefore, time, enabled: true });
+      else {
+        const target = list.find(r => r.id === id);
+        if(target) Object.assign(target, { daysBefore, time });
+      }
+    }
+    if(!saveOccasionReminderList(key, list)) showToast(t('occasionReminderInvalid'));
+    else render();
+    return;
   }
 
   // Leaving the profile edit page with unsaved changes asks first (menu.js).
@@ -245,7 +263,6 @@ document.getElementById('device').addEventListener('click', (e) => {
       title: t('dateTitle'), range: true, min: popupDateMinimum(state.popupType, !!state.editingId, formDraft.date), max: dateKey(stepYear(today, 5)), value: formDraft.date, end: formDraft.timeMode === 'range' ? formDraft.endDate : formDraft.date,
       time: { start: formDraft.startTime, end: formDraft.endTime },
       onPick: (start, end, time) => {
-        formDraft.dateSelected = true;
         formDraft.date = start; formDraft.endDate = end;
         formDraft.timeMode = start === end ? 'single' : 'range';
         if(time){ formDraft.startTime = time.start; formDraft.endTime = time.end; }

@@ -27,7 +27,6 @@ client: `frontend/demo/js/services/api-php.js`).
 | GET | /finance/state | private accounts, balances and recent ledger transactions |
 | POST | /finance/accounts | idempotent account creation using `client_id` |
 | POST | /finance/transactions | atomic integer-toman opening, income, expense or transfer using `request_id` |
-| POST | /finance/transactions/delete | owner-scoped `request_id`; atomically removes the transaction, ledger entries and linked payment records; retries are no-ops; preserves nonnegative account balances |
 
 Errors are `{"error": code}` with the same codes as the Django API
 (`invalid_credentials`, `email_taken`, `weak_password`, `throttled`,

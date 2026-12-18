@@ -1,18 +1,20 @@
-/* Semantic component states and palette previews. */
+/* Semantic component states and the six-theme selector. No theme-name conditions. */
 .theme-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);margin-block:var(--space-4) var(--space-5)}
-.theme-option{font:inherit;text-align:start;min-width:0;padding:var(--space-3);border:1px solid var(--divider);border-radius:var(--radius-lg);background:transparent;color:var(--text-primary);cursor:pointer;display:flex;flex-direction:column;gap:var(--space-2);box-shadow:none}
+.theme-option{font:inherit;text-align:start;min-width:0;padding:var(--space-4);border:2px solid var(--divider);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-primary);cursor:pointer;display:flex;flex-direction:column;gap:var(--space-3);box-shadow:none}
 .theme-option.active{border-color:var(--primary)}
 .theme-heading{display:flex;justify-content:space-between;gap:var(--space-2);font-size:15px;font-weight:800;line-height:1.5}
 .theme-check{color:var(--primary);font-size:20px;flex:none}
 .theme-description{font-size:12px;line-height:1.7;color:var(--text-secondary)}
+.theme-swatches{display:flex;height:12px;border-radius:var(--radius-sm);overflow:hidden}
+.theme-swatches i{flex:1;background:var(--swatch)}
 .theme-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
 .theme-preview{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2);border-radius:var(--radius-sm);background:var(--preview-bg);color:var(--preview-text);font-size:12px;line-height:1.6;min-width:0}
 .theme-preview-card{display:block;padding:var(--space-2);border-radius:var(--radius-sm);background:var(--preview-surface);font-weight:700;overflow-wrap:anywhere}
 .theme-preview-card small{display:block;color:var(--preview-muted);font-weight:400;font-size:11px}
 .theme-preview-button{display:block;text-align:center;padding:var(--space-1);border-radius:var(--radius-sm);background:var(--preview-primary);color:var(--preview-on);font-weight:700}
 .theme-selected{font-size:12px;font-weight:700;color:var(--text-primary)}
-.appearance-picker{display:flex;gap:var(--space-2)}
-.appearance-picker button{flex:1;min-height:44px;border:1px solid var(--divider);border-radius:var(--radius-md);background:transparent;color:var(--text-primary);font:inherit;cursor:pointer}
+.appearance-picker{display:flex;gap:var(--space-2);padding:var(--space-1);background:var(--surface-variant);border-radius:var(--radius-lg)}
+.appearance-picker button{flex:1;min-height:44px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--text-primary);font:inherit;cursor:pointer}
 .appearance-picker button.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 :where(button,[role="button"],input,select,textarea,a,[tabindex]):focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
 :where(input,textarea,select){border-color:var(--input-border)}

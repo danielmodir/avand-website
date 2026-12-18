@@ -2,12 +2,6 @@ function lang(){ return state.settings.language; }
 
 const STRINGS = {
   en: {
-    financeNoInstallments:'No installment plans yet.',financeClearDate:'Clear date',financePickDate:'Choose a date',
-    prefFinanceDebtCapsule:'Net balance capsule',prefFinanceDebtCapsuleSub:'Show the combined amount you owe or are owed without deleting records.',
-    prefFinanceReceivableCapsule:'Receivables capsule',prefFinanceReceivableCapsuleSub:'Show or hide the receivables summary without deleting records.',
-    prefFinanceInstallmentCapsule:'Installments capsule',prefFinanceInstallmentCapsuleSub:'Show or hide installment cards without deleting plans.',
-    financeLinkedAmount:'This payment belongs to a debt, installment or recurring schedule. Its amount is managed with that payment.',
-    financeTransactionDate:'Transaction date',financeTransactionEdit:'Edit transaction',financeEditConflict:'This transaction changed elsewhere. Refresh it before editing again.',
     errGoogleAccountExists:'This email already has a Toojibee account. Sign in with its password; Google has not been linked to that account.',
     googleCalendar:"Google Calendar",
     googleCalendarHint:"Read-only sync of your primary Google calendar, from 30 days ago to one year ahead. Updates every 15 minutes. Times are shown in Tehran time.",
@@ -600,12 +594,6 @@ const STRINGS = {
     tgrAddT:'Plan together', tgrAddX:'Add a task, habit or event to the group: everyone in it sees it, in the group\'s color.'
   },
   fa: {
-    financeNoInstallments:'هنوز برنامه قسطی ثبت نشده.',financeClearDate:'پاک کردن تاریخ',financePickDate:'انتخاب تاریخ',
-    prefFinanceDebtCapsule:'کپسول حساب طلب و بدهی',prefFinanceDebtCapsuleSub:'نمایش یا پنهان کردن مانده خالص طلب و بدهی، بدون حذف اطلاعات.',
-    prefFinanceReceivableCapsule:'کپسول طلب‌ها',prefFinanceReceivableCapsuleSub:'نمایش یا پنهان کردن خلاصه طلب‌ها، بدون حذف اطلاعات.',
-    prefFinanceInstallmentCapsule:'کپسول قسط‌ها',prefFinanceInstallmentCapsuleSub:'نمایش یا پنهان کردن کارت‌های قسط، بدون حذف برنامه‌ها.',
-    financeLinkedAmount:'این پرداخت به بدهی، قسط یا برنامه تکرارشونده وصل است. مبلغ آن از همان پرداخت مدیریت می‌شود.',
-    financeTransactionDate:'تاریخ تراکنش',financeTransactionEdit:'ویرایش تراکنش',financeEditConflict:'این تراکنش در جای دیگری تغییر کرده؛ پیش از ویرایش دوباره آن را تازه کن.',
     errGoogleAccountExists:'این ایمیل از قبل حساب توجیبی دارد. با رمز همان حساب وارد شوید؛ گوگل هنوز به آن حساب متصل نشده است.',
     googleCalendar:"تقویم گوگل",
     googleCalendarHint:"همگام‌سازی فقط‌خواندنیِ تقویم اصلی گوگل، از ۳۰ روز گذشته تا یک سال آینده، هر ۱۵ دقیقه. ساعت‌ها به وقت تهران نمایش داده می‌شوند.",

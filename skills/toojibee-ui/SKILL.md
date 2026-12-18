@@ -55,29 +55,6 @@ these preferences. This skill does not authorize publishing or API changes.
 Record future confirmed design corrections here, scoped to this app. Do not
 turn one-off geometry feedback into a universal numeric rule for unrelated UI.
 
-Use the approved appearance redesign: near-white light canvases and near-black
-dark canvases across all eight palettes. Use accent colors for state and actions,
-faint dividers for lists, and one thin frame for summary capsules. Avoid colored
-layers around capsules and wrapping the toolbar pill in another surface. Keep
-the desk heading and toolbar still during normal scrolling. Calendar-only resize
-gestures move the heading with the calendar, and Profile remains an animated pane.
-
-Owner correction,2026-12-18: occasion reminders are singular. Use the task
-reminder's two top Alarm/Notification buttons, with no nested editor frame or
-native delivery select. Keep the chosen clock on the occasion action, never
-append it to the notification body. Calendar marks use a small bookmark,
-not a star. The compact calendar title grows and moves into the expanded
-heading while the grid unfolds; two-row mode must not keep the compact title
-pinned. Desk navigation, including Profile return, needs a deliberate eased
-start and stop rather than a quick flick. Create depth through distinct canvas,
-card and overlay surfaces as well as shadows; same-color outlined cards alone
-were rejected as too flat. Preserve the palette and contrast in both themes.
-
-Finance transaction rows use the same hold menu as tasks, including right-click,
-keyboard access and six-second Undo. Cancel holds on scrolling. Deletion reverses
-account balances and linked payment state through the private durable queue and
-both APIs; it must never be only a hidden row or leak into general sync data.
-
 Use a transparent compact calendar label with an outline gap instead of an
 opaque strip over day circles. Keep workspace dots/title above the scrolling
 pane. Habit goal fields may have a short muted explanation when requested.
@@ -137,18 +114,3 @@ licenses and accessibility, read [privacy and accessibility requirements](refere
 Management cards must remain separated in RTL: border-box sizing, wider grid
 gutters and enough height for descriptions and switches. Show small muted
 equivalent dates below calendar headings, controlled in Calendar Settings.
-
-Owner review11–20,2026-12-18: task/habit rows and children have only a faint
-bottom separator. Occasion source labels are secondary. Finance dates match
-ordinary input fields, use the internal picker and default today. Transaction
-Edit/Delete share one horizontal capsule. Merge debt/receivable summaries into
-one signed net status beside the installment summary. Installment square cards
-stand independently, with the same donut treatment as habit summaries.
-
-Owner review21–30: keep title inputs free of a rectangular focus frame; retain
-the focus underline. Date controls show their label until explicitly picked,
-even when the internal default is today. Use a single folded-sticker trigger,
-an anchored animated popup whose tip meets that trigger, and no duplicate
-sticker strip in customization. Customization is a capsule. Reveal Add child
-and the next plus with a soft downward entrance only on visibility changes;
-typing further characters must not restart it. Respect reduced motion.

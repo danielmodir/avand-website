@@ -6,15 +6,6 @@ from apps.common.testing import ApiTestCase
 
 
 class OccasionReminderSettingsTests(SimpleTestCase):
-    def test_delivery_is_optional_and_validated(self):
-        key = "jalali:1:1:nowruz"
-        for delivery in ("alarm", "notification", "invalid"):
-            plans = {key: [{"id": "one", "days_before": 0, "time": "14:25", "enabled": True, "delivery": delivery}]}
-            serializer = SettingsSerializer(UserSettings(), data={"preferences": {"occasion_reminders": plans}}, partial=True)
-            self.assertEqual(serializer.is_valid(), delivery != "invalid", serializer.errors)
-            if delivery != "invalid":
-                self.assertEqual(serializer.validated_data["preferences"]["occasion_reminders"], plans)
-
     def test_valid_plans_round_trip_as_preferences(self):
         key = "jalali:1:1:%D9%86%D9%88%D8%B1%D9%88%D8%B2"
         plans = {key: [{"id": "morning", "days_before": 7, "time": "09:30", "enabled": True}]}

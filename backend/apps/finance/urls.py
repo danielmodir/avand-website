@@ -22,6 +22,4 @@ urlpatterns = [
     path("finance/recurrences/pause", RecurrencePauseView.as_view()),
     path("finance/recurrences/confirm", RecurrenceConfirmView.as_view()),
     path("finance/transactions", views.TransactionsView.as_view()),
-    path("finance/transactions/delete", views.TransactionDeleteView.as_view()),
-    path("finance/transactions/update", views.TransactionUpdateView.as_view()),
 ]

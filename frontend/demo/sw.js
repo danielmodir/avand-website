@@ -11,7 +11,7 @@
    the app doesn't show it again when it opens. */
 const SHOWN_CACHE = 'tj-shown-v1';
 
-const SHELL_CACHE = 'tj-shell-2026-12-18.6';
+const SHELL_CACHE = 'tj-shell-2026-12-15.12';
 const IN_ANDROID_APP = /ToojibeeAndroid/.test(self.navigator.userAgent);
 function shellPath(url){
   return url.pathname.startsWith(new URL(self.registration.scope).pathname) || url.pathname.startsWith(new URL('../assets/',self.registration.scope).pathname);

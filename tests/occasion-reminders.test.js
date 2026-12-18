@@ -38,10 +38,9 @@ test('only enabled occasion reminders create slots at the chosen time and lead',
   assert.equal(today[0].date, '2026-03-21');
   assert.match(today[0].slot, /morning/);
   const early = Array.from(c.occasionReminderSlots(new Date(2026, 2, 14)));
-  assert.equal(early.length, 0, 'legacy extra reminders must not schedule additional deliveries');
-  c.state.settings.prefs.occasionReminders[key]=[{id:'early',daysBefore:7,time:'08:00',enabled:true}];
-  const single=c.occasionReminderSlots(new Date(2026,2,14));
-  assert.equal(single.length,1);assert.equal(single[0].at,new Date(2026,2,14,8).getTime());
+  assert.equal(early.length, 1);
+  assert.equal(early[0].date, '2026-03-21');
+  assert.equal(early[0].at, new Date(2026, 2, 14, 8).getTime());
   c.state.settings.prefs.occasionReminders = {};
   assert.equal(c.occasionReminderSlots(day).length, 0);
 });
@@ -57,25 +56,4 @@ test('Django settings mapping preserves nested reminder plans', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(sent.occasion_reminders[key][0])),
     { id: 'one', days_before: 7, time: '09:30', enabled: true });
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.prefsFromApi(sent).occasionReminders)), plan);
-  plan[key][0].delivery='alarm';
-  assert.equal(ctx.prefsToApi({occasionReminders:plan}).occasion_reminders[key][0].delivery,'alarm');
-  assert.equal(ctx.prefsFromApi(ctx.prefsToApi({occasionReminders:plan})).occasionReminders[key][0].delivery,'alarm');
-});
-
-test('occasion alarm slots retain delivery but do not append the selected clock to the notification body',()=>{
-  const key=c.occasionRuleKey('jalali',1,1,'نوروز');
-  c.state.settings.prefs.occasionReminders={[key]:[{id:'alarm',daysBefore:0,time:'14:25',enabled:true,delivery:'alarm'}]};
-  c.occasionsForDate=()=>[{key,event_name:'نوروز'}];
-  const slot=c.occasionReminderSlots(new Date(2026,2,21))[0];
-  assert.equal(slot.delivery,'alarm');assert.doesNotMatch(slot.body,/14:25/);
-});
-
-test('saving another reminder is rejected while replacing the single reminder is supported',()=>{
-  c.setPref=(key,value)=>{c.state.settings.prefs[key]=value;};c.forgetItemReminders=()=>{};
-  const plan={id:'one',daysBefore:0,time:'11:30',enabled:true,delivery:'notification'};
-  assert.equal(c.saveOccasionReminderList('single',[plan,{...plan,id:'two'}]),false);
-  assert.equal(c.saveOccasionReminderList('single',[plan]),true);
-  assert.equal(c.saveOccasionReminderList('single',[{...plan,time:'12:00',delivery:'alarm'}]),true);
-  assert.equal(c.state.settings.prefs.occasionReminders.single.length,1);
-  assert.equal(c.state.settings.prefs.occasionReminders.single[0].time,'12:00');
 });

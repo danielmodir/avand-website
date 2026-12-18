@@ -27,154 +27,14 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — owner form review21–30 / assets2026-12-18.6
+## Latest change - rollback to Android 1.5.1 / assets 2026-12-15.12
 
-- Share moves to the opposite side of the workspace title while keeping its
-  fixed column. Accepted items21/23/25/26 retain their behavior.
-- New task/event date pills show Date until explicitly picked, including when
-  today is picked. The internal default date and saving behavior stay intact;
-  editing existing records still shows their saved date/range.
-- Title focus uses its underline instead of an outer square. A folded-sticker
-  icon replaces the fallback cake/star; sticker choices only appear in the
-  anchored popup, whose tip follows the trigger and opens with eased motion.
-- Customization is a themed capsule with animated disclosure. Add-child and
-  subsequent plus buttons animate down only when becoming available. Task and
-  habit editors preserve current input/focus and respect reduced motion.
-- New stylesheet css/form-review.css scopes these corrections. No API, schema,
-  stored-record migration or native changes. Node suite293 passed; browser
-  evidence is in tests/form-review-ui.cjs and output/form-review-* locally.
-  GitHub Pages commit/push/publication authorized by the standing instruction.
+- Restored the repository to release commit `1ef64bd` at the owner's request.
+  This removes the subsequent Android 1.5.2 release candidate and the
+  December 18 owner review changes from the current branch.
+- Preview runs locally from the 1.5.1 release files with the backend disabled.
 
-## Previous change — approved appearance redesign / assets 2026-12-18.5
-
-- Replace all eight app palettes in both modes with the preview's canvas, ink,
-  action and divider colors. Preserve saved palette IDs and original logo assets.
-- Remove redundant surfaces, borders and shadows around header chrome, lists,
-  cards, forms and the toolbar. Finance and habit summaries use a single thin
-  frame. Keep custom widget frames available and use quieter theme previews.
-- Keep ordinary desk scrolling separate from calendar resizing. The calendar,
-  its handle and adjacent chrome still respond to resize gestures. The month
-  swipe skips decorative motion when the OS requests reduced motion.
-- QA covers 64 palette/mode/language/width combinations, toolbar and heading
-  positions during real scrolling, calendar opening and closing, profile
-  navigation in both directions and reduced motion. Web-only shared assets.
-  Main host remains paused at the owner's instruction.
-
-## Previous change — owner review items11–20 / assets2026-12-18.4
-
-- Quieter occasion source labels; task/habit rows and children use only faint
-  bottom separators. Finance date controls look like ordinary fields, use the
-  internal picker and default to today, including recurring payment dates.
-  Income/expense creation forwards the selected date through existing occurred_at.
-- Transaction Edit/Delete share a horizontal themed capsule. Two Finance
-  summaries replace three: approved remaining receivables minus debts determines
-  Creditor/Debtor/Settled; installments retain their own summary. Hidden amounts
-  also hide the balance status. Existing debt visibility preference controls the
-  combined capsule; legacy receivable preference is retained without deleting data.
-- Active installment cards stand independently below the creation controls,
-  with square layouts and the habit donut showing distinct valid paid indices.
-  Settings visibility and completed-plan exclusion remain intact.
-- No API, schema or native change. GitHub Pages publication authorized by owner;
-  main host/API/APK publication remains separate. Verification:293 Node tests;
-  browser evidence recorded in docs/qa/finance-review-2026-12-18.fa.md.
-
-## Previous change — owner visual corrections 2/4/5/7/8/9 / assets2026-12-18.3
-
-- Owner accepted items1/3/6/10, corrected2/4/5/7/8 and cancelled9. Further
-  numbered work is paused for their review. Calendar title and grid position
-  now interpolate across compact/expanded layouts over720ms instead of pinning
-  the two-row title in its compact position. Pager uses a680ms eased start/stop;
-  Profile hides its calendar after the horizontal movement, not at its start.
-- Distinct canvas/card/overlay tones and palette-derived elevation replace
-  same-color outlined surfaces. Raised text contrast is checked in all16 modes.
-  Local calendar bookmarks replace the star glyph while retaining stored keys.
-- Occasion reminder is one unframed form with top Alarm/Notification buttons,
-  clock/lead fields, Save and optional Remove. Save replaces the same reminder;
-  legacy extra plans cannot cause duplicate delivery. Clock remains on the
-  occasion button and is removed from the notification body. No API/migration
-  or native change; old settings arrays stay readable.
-- Verification: 291 Node tests plus12 fa/en/light/dark cases at360/414/1280px
-  (414x589 matches the report), measured title growth and in-flight pager
-  positions, real time-picker interaction, single-reminder replacement,
-  no inner frame/select, no page errors/external requests and reduced motion.
-  Details and visual references: `docs/qa/owner-feedback-2026-12-18.fa.md`.
-  GitHub Pages publication is authorized by the standing owner instruction;
-  main host, API deployment and APK remain separate.
-
-## Previous change — complete owner correction list / assets2026-12-18.2
-
-- Owner replaced the ten-item batch limit with the complete original correction
-  list, including corrections to the first batch. GitHub commit/push/Pages
-  publication remains authorized. Future-update ideas 39–45 remain out of scope.
-- Source labels under expanded occasions; selected clock replaces Reminder.
-  Tasks and habits expand inside their capsule by title or chevron; child fields
-  appear after title/previous child entry. Date/range/reminder pills show values.
-  Anchored animated sticker chooser, quieter typography and priority shadows
-  independent of checkboxes; share uses a fixed grid column; search loses its
-  outer rectangle. Group-planning entry points and availability are retired;
-  existing records and social/group-expense data are retained.
-- Finance uses the internal date picker for debt/installment/transaction dates.
-  Transaction detail Edit/Delete uses the sealed queue and Undo. Matching PHP
-  and Django POST `/finance/transactions/update` locks the wallet, compares the
-  prior snapshot, preserves creation idempotency, and checks balances. Linked
-  payments retain their amount and relations while note/date remain editable.
-  Three configurable debt/receivable/installment capsules; square installment
-  cards count distinct valid paid indices with rings. Completed plans leave the
-  active list and remain retained for the future archive interface.
-- Images/PDF/Office attachments work in all three forms. Tasks reuse private
-  file uploads (Django validates document containers and forces download);
-  habits/events retain validated attachment data in owner-scoped planning JSON.
-  Planning0017 adds their photos fields. PHP sync already retains those JSON
-  fields; no PHP schema/native migration. Names, previews/downloads, removal,
-  save/reopen and pending-read submission guards are supported.
-- Verification: 289 Node tests and 47 Django planning/attachment/finance/settings
-  tests. Browser matrices cover the baseline corrections and Finance. Additional
-  form/checklist verification and publication evidence are recorded in the
-  completion report. PHP runtime and physical Android delivery were not tested.
-  GitHub Pages serves frontend only; main-host/API/APK publication stays paused.
-
-## Previous change — owner update batch 1 (items 1–10) / assets2026-12-18.1
-
-- Owner explicitly authorized ten items per batch, commit/push and GitHub Pages
-  publication for each; stop after item 10 until the next batch is authorized.
-  Numbering and remaining work: `docs/updates-2026-12-18.fa.md`.
-- Remove banner top stroke and calendar fullscreen entry; align compact/mid
-  calendar geometry and route density gestures through the same transition.
-  Pager navigation temporarily suspends scroll snap during its eased movement.
-  Theme-derived elevation separates occasion and summary capsules. Logout lives
-  in Settings with its existing hold/session behavior and offline exclusion.
-- Starred occasions have a distinct local calendar marker. Occasion reminder
-  dialogs reuse the themed time picker with lead days, editable delivery mode,
-  enable/disable, add/delete; selected clocks appear on the button and actual
-  notification bodies. Existing web/Android/push scheduling consumes the plans.
-  Django accepts optional delivery and its client preserves it; PHP's existing
-  synced JSON already preserves these fields. No DB/native migration required.
-- Validation: 286 Node tests, four Django reminder tests, and eight browser
-  language/theme/360–1280px cases; no external requests. Shared web source only;
-  no new APK or main-host upload, and no physical-device alarm verification.
-
-## Previous change — transaction hold menu / assets2026-12-17.1
-
-- Finance ledger transaction rows use the same450ms hold/right-click/keyboard
-  menu and six-second Undo as tasks. Moving/scrolling cancels the hold; release
-  does not open transaction details. Delete restores account balances and linked
-  debt/installment/recurrence payment state, with negative/overflow guards.
-- Both clients enqueue owner-scoped deletions in the private Finance vault.
-  PHP and Django expose POST /finance/transactions/delete with request_id,
-  wallet locking and repeat-safe deletion; payment links are removed atomically.
-  No database migration or native bridge change is required.
-- Verification:285 distinct Node tests (284-suite plus offline-queue test),28
-  Django Finance tests, PHP SQLite deletion regression/lint, and eight browser
-  viewport/language/theme cases including hold-release, keyboard, Undo and balance.
-- Android1.5.2/code18 packages the shared change. Owner paused main-host
-  deployment on2026-12-18; the new live API is therefore pending publication.
-  Account-backed delete requests stay queued until that API is deployed.
-- Signed APK verified with the previous release certificate; SHA-256:
-  457285c40352e7677c67c28ec2c8a47f5232a23f2c22f718383eac7af3cc31fb.
-  Eight browser cases also passed against the minified packaged app. APK app-file
-  hashes match the staged37-file manifest. Download pages point to1.5.2.
-
-## Previous release — Android1.5.1 / assets2026-12-15.12
+## Latest release — Android1.5.1 / assets2026-12-15.12
 
 Owner authorized main-host publication. Signed release APK code17 includes both
 intervening debug fixes below. Uploaded and extracted the website/PHP package
@@ -303,18 +163,18 @@ Compact home calendar: keep overflow visible so the floating title and outline a
 
 Update these with every change.
 
-- Workspace CSS: 2026-12-18.5 (approved appearance redesign).
+- Workspace CSS: 2026-12-15.12 (personalization layer).
 
-- Workspace and menu scripts: 2026-12-18.5.
+- Workspace and menu scripts: 2026-12-15.12.
 
-- Demo asset version: 2026-12-18.5 for demo assets, HTML partials and service-worker shell.
+- Demo asset version: 2026-12-15.12 for demo assets and HTML partials.
 - Logo cache version: tj9 (rounded Tj road mark, transparent background)
 - PHP schema: v42
-- Django latest migrations: core 0014, planning 0017, social 0010,
+- Django latest migrations: core 0014, planning 0016, social 0010,
   notifications 0003, calendar_data 0003, period 0001, finance 0011,
   university 0001
 - Marketing CSS and shared tokens cache version: 2026-12-15.1
-- Android source:1.5.2/code18; main host still serves1.5.1/code17 until deployment resumes.
+- Android release: 1.5.1 (versionCode17; signed with the existing release key; APK published on the main host).
 
 ## Log (newest first)
 

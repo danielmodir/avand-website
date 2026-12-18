@@ -12,7 +12,7 @@ from apps.common.exceptions import ApiError
 
 from .budgets import BUDGET_ZONE, budget_periods, parse_budget_date
 from .models import Account, Budget, Category, LedgerEntry, MoneyTransaction, Wallet
-from .services import MAX_TOMAN, LedgerError, account_balance, post_transaction, delete_transaction, update_transaction
+from .services import MAX_TOMAN, LedgerError, account_balance, post_transaction
 
 DB = "finance"
 
@@ -153,35 +153,6 @@ class CategoriesView(APIView):
             row = Category.objects.using(DB).create(user_id=uid, client_id=client_id, name=name,
                                                     kind=kind, parent_id=parent_id, color=color, icon=icon)
         return Response(_category_row(row), status=201)
-
-
-class TransactionUpdateView(APIView):
-    def post(self, request):
-        body = request.data
-        request_id = _text(body.get("request_id"), limit=80, required=True)
-        note = _text(body.get("note", ""), limit=2000)
-        try:
-            when = parse_datetime(body.get("occurred_at"))
-            if when is None or timezone.is_naive(when):
-                raise ValueError()
-        except (TypeError, ValueError):
-            raise ApiError("validation_error")
-        try:
-            row = update_transaction(request.user.id, request_id, body.get("amount_toman"), note, when, body.get("expected"))
-        except LedgerError as exc:
-            code = str(exc)
-            raise ApiError(code, 409 if code == "request_conflict" else 404 if code.endswith("not_found") else 400)
-        return Response({"id": row.id, "request_id": row.request_id})
-
-
-class TransactionDeleteView(APIView):
-    def post(self, request):
-        request_id = _text(request.data.get("request_id"), limit=80, required=True)
-        try:
-            delete_transaction(request.user.id, request_id)
-        except LedgerError as exc:
-            raise ApiError(str(exc))
-        return Response({"ok": True})
 
 
 class TransactionsView(APIView):

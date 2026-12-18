@@ -69,9 +69,9 @@
 /* Source summary capsules keep the same frame and collapsed height in Profile. */
 .main-dashboard:not(.dashboard-editing) .dashboard-grid{grid-auto-rows:minmax(0,auto)}
 .main-dashboard:not(.dashboard-editing) .dashboard-widget:not(.dashboard-widget-capsule){min-height:var(--desk-summary-height)}
-.dashboard-widget:not(.dashboard-widget-capsule){background:var(--card);border:1px solid var(--divider);border-radius:var(--radius-lg)}
+.dashboard-widget:not(.dashboard-widget-capsule){background:var(--bg-soft);border:2px solid var(--border);border-radius:var(--radius-xl)}
 .main-dashboard:not(.dashboard-editing) .dashboard-widget:not(.dashboard-widget-capsule){position:relative;overflow:visible;padding:var(--space-4)}
-.main-dashboard:not(.dashboard-editing) .dashboard-widget:not(.dashboard-widget-capsule)>.dashboard-widget-header{margin-block-end:var(--space-1);background:transparent}
+.main-dashboard:not(.dashboard-editing) .dashboard-widget:not(.dashboard-widget-capsule)>.dashboard-widget-header{position:absolute;inset-block-start:calc(-1 * var(--space-2));inset-inline-start:var(--space-5);max-width:calc(100% - 2 * var(--space-5));z-index:1;padding-inline:var(--space-1);background:linear-gradient(to bottom,var(--surface-solid) 0 var(--space-2),var(--bg-soft) var(--space-2) 100%)}
 .main-dashboard:not(.dashboard-editing) .dashboard-widget:not(.dashboard-widget-capsule) .dashboard-widget-title{font-size:var(--font-size-xs);font-weight:500;line-height:var(--space-4);color:var(--text-muted)}
 .main-dashboard:not(.dashboard-editing) .dashboard-widget:not(.dashboard-widget-capsule)>.dashboard-widget-body{padding-top:0}
 .main-dashboard:not(.dashboard-editing) .dashboard-widget-capsule{border:0;background:transparent;padding:0;overflow:visible;align-self:start}
@@ -91,7 +91,7 @@
 .main-dashboard:not(.dashboard-editing) .dashboard-widget:not(.dashboard-widget-capsule){min-height:0;align-self:start;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
 .main-dashboard:not(.dashboard-editing) .dashboard-widget>.dashboard-widget-body{padding:0;overflow:visible}
 .dashboard-editing{padding-bottom:calc(var(--space-9) * 2)!important}
-.dashboard-editing .dashboard-widget{position:relative;padding:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);user-select:none;touch-action:pan-y;cursor:grab;transition:box-shadow .16s ease,border-color .16s ease}
+.dashboard-editing .dashboard-widget{position:relative;padding:var(--space-3);border:2px solid var(--border);border-radius:var(--radius-xl);background:var(--bg-soft);user-select:none;touch-action:pan-y;cursor:grab;transition:box-shadow .16s ease,border-color .16s ease}
 .dashboard-editing .dashboard-widget-body{padding:0;pointer-events:none}
 .dashboard-editing .dashboard-widget:focus-visible,.dashboard-editing .dashboard-picked{outline:2px solid var(--primary);outline-offset:var(--space-1)}
 .dashboard-resize{position:absolute;inset-block:var(--space-4);width:var(--space-5);touch-action:none;cursor:ew-resize;z-index:2;display:grid;place-items:center}

@@ -151,21 +151,3 @@ The Android visible WebView requests foreground coarse permission for the
 trusted app origin only; hidden PhoneActions views keep geolocation disabled.
 Production access logs should redact weather query strings; the preview already
 does. No private finance/account data enters either public route or its cache.
-## Owner corrections, 2026-12-18
-
-`POST /finance/transactions/update` (PHP and Django) accepts `request_id`,
-`amount_toman`, `note`, `occurred_at` and `expected` containing the prior amount,
-note and timestamp. Under the owner wallet lock, an already-applied result is
-successful; a different prior snapshot returns409. Normal income/expense amount
-edits update their ledger entry atomically and enforce account/wallet limits.
-Linked installment/debt/recurring payments allow metadata edits while preserving
-their amount and payment relations. Creation payload hashes stay unchanged for
-delayed retries. Both clients use the private Finance queue's `transactionUpdate`.
-
-Planning0017 adds habit/event `photos` arrays (maximum three validated attachment
-data URLs). Task attachments retain the existing authenticated private file API.
-Planning uploads accept re-encoded images, PDF and Office containers; documents
-are served with attachment disposition, no-store and nosniff. The frontend keeps
-original filenames in encoded data-URL name parameters, supports removal and
-waits for selected files to finish reading before submission. No third-party
-storage or runtime requests were introduced.

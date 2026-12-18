@@ -100,7 +100,12 @@ function renderProfilePage(inDesk=false){
     ${renderProfileDashboard()}
 
 
-
+    ${/* No backend = no account: nothing to log out of (it used to wipe
+         this device's data). */ REAL_LOGIN_DISABLED ? '' : `
+    <button class="btn btn-outline logout-hold-btn" style="margin-top:22px; color:var(--danger); border-color:var(--danger);" data-action="logout-user">
+      <span class="logout-hold-fill"></span>
+      <span class="logout-hold-label">${t('logout')}</span>
+    </button>`}
   `;
 }
 
@@ -804,6 +809,14 @@ function renderAdminPanel(){
       <div class="desktop-manage-desc">${t('universityDesktopSub')}</div>
 <div class="switch ${pref('universityDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="universityDeskEnabled"><div class="knob"></div></div>
     </div>` : ''}
+    ${Cloud.supportsGroups && !REAL_LOGIN_DISABLED ? `
+      <div class="desktop-manage-card">
+        <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-groups" aria-label="${escapeAttr(t('groupsDesktop') + ' · ' + t('settings'))}">${ICONS.gearIcon}</button>
+        <div class="desktop-manage-title">${t('groupsDesktop')}</div>
+        <div class="desktop-manage-desc">${t('groupsDesktopSub')}</div>
+        <div class="switch ${pref('groupsEnabled')?'on':''}" data-action="toggle-groups-enabled"><div class="knob"></div></div>
+      </div>
+    ` : ''}
     ${(state.profile.gender === 'female' && periodAgeOk()) || periodViews().length ? `
       <div class="desktop-manage-card">
         <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-period" aria-label="${t('settings')}">${ICONS.gearIcon}</button>
@@ -932,12 +945,6 @@ function renderSettingsList(){
       <div class="menu-item-row" data-action="menu-nav" data-sub="settings-backup"><div class="menu-item-icon">${ICONS.shareIcon}</div><div class="menu-item-label">${t('backupTitle')}</div>${ICONS.chevronRightSmall}</div>
     </div>
     ${settingsUtilityLinks()}
-    ${/* No backend = no account: nothing to log out of (it used to wipe
-         this device's data). */ REAL_LOGIN_DISABLED ? '' : `
-    <button class="btn btn-outline logout-hold-btn" style="margin-top:22px; color:var(--danger); border-color:var(--danger);" data-action="logout-user">
-      <span class="logout-hold-fill"></span>
-      <span class="logout-hold-label">${t('logout')}</span>
-    </button>`}
   `;
 }
 
@@ -1015,6 +1022,7 @@ function themeSelectorHtml(){
     ${AppThemes.palettes.map(p => `<button type="button" class="theme-option ${state.settings.palette === p.id ? 'active' : ''}" data-action="set-palette" data-val="${p.id}" aria-pressed="${state.settings.palette === p.id}">
       <span class="theme-heading"><span>${escapeHtml(fa ? p.nameFa : p.name)}</span><span class="theme-check" aria-hidden="true">${state.settings.palette === p.id ? '✓' : '○'}</span></span>
       <span class="theme-description">${escapeHtml(fa ? p.descriptionFa : p.description)}</span>
+      <span class="theme-swatches" aria-hidden="true">${p.original.map(color => `<i style="--swatch:${color}"></i>`).join('')}</span>
       <span class="theme-previews" aria-hidden="true">${['light','dark'].map(mode => { const v=AppThemes.tokens(p.id,mode); return `<span class="theme-preview" style="--preview-bg:${v.background};--preview-surface:${v.surface};--preview-text:${v.textPrimary};--preview-muted:${v.textSecondary};--preview-primary:${v.primary};--preview-on:${v.onPrimary}"><span>${t('appearance_'+mode)}</span><span class="theme-preview-card">${t('themeSampleCard')}<small>${t('themeSampleText')}</small></span><span class="theme-preview-button">${t('themeSampleAction')}</span></span>`; }).join('')}</span>
       <span class="theme-selected">${state.settings.palette === p.id ? t('themeSelected') : t('themeChoose')}</span>
     </button>`).join('')}</div>`;

@@ -144,7 +144,7 @@
       clearSession();
       if (api.onSessionExpired) api.onSessionExpired();
     }
-    if(opts.blob&&res.ok){const blob=await res.blob();blob.toojibeeName=res.headers.get('Content-Disposition')||'';if(s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});return blob;}
+    if(opts.blob&&res.ok){const blob=await res.blob();if(s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});return blob;}
     if (opts.raw) return res;
     var text = await res.text();
     if(opts.auth!==false&&s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});
@@ -395,7 +395,7 @@
       versions['habits:' + row.id] = row.version;
       var own = logs[row.id] || [];
       return {
-        id: row.id, title: row.title, sticker: row.sticker || '', priority: row.priority || 4, description: row.description || '', photos: row.photos || [], startDate: row.start_date, endDate: row.end_date || null,
+        id: row.id, title: row.title, sticker: row.sticker || '', priority: row.priority || 4, description: row.description || '', startDate: row.start_date, endDate: row.end_date || null,
         recurrence: recurrenceFromApi(row), notification: reminderFromApi(row),
         subhabits: row.subhabits || [], tracker: row.tracker || null, goal: row.goal || null, progress: progress[row.id] || {},
         completedDates: own.filter(function (l) { return l.status === 'done'; }).map(function (l) { return l.log_date; }),
@@ -406,7 +406,7 @@
     var events = sync.events.map(function (row) {
       versions['events:' + row.id] = row.version;
       return {
-        id: row.id, title: row.title, sticker: row.sticker || '', priority: row.priority || 4, description: row.description || '', photos: row.photos || [], kind: row.kind || '', color: row.color || '',
+        id: row.id, title: row.title, sticker: row.sticker || '', priority: row.priority || 4, description: row.description || '', kind: row.kind || '', color: row.color || '',
         location: row.location || '', meetingUrl: row.meeting_url || '',
         showInPlanning: row.show_in_planning !== false, showInOccasions: row.show_in_occasions !== false,
         timeMode: row.end_date ? 'range' : 'single', date: row.start_date, endDate: row.end_date,
@@ -464,11 +464,6 @@
      fetched as blobs and shown through object URLs. */
   async function fileUrl(fileId) {
     var blob = await request('GET', '/files/' + fileId, undefined, { blob: true });
-    if(!blob.type.startsWith('image/')){
-      var disposition=blob.toojibeeName||'',match=/filename\*=UTF-8''([^;]+)|filename="([^"]+)"/i.exec(disposition),name=match?decodeURIComponent(match[1]||match[2]):'attachment';
-      var data=await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(String(reader.result).replace(';base64,',';name='+encodeURIComponent(name)+';base64,'));};reader.onerror=reject;reader.readAsDataURL(blob);});
-      photoFiles[data]=fileId;return data;
-    }
     var url = URL.createObjectURL(blob);
     photoFiles[url] = fileId;
     return url;
@@ -498,8 +493,7 @@
   async function uploadPhoto(photo, module) {
     if (photoFiles[photo]) return photoFiles[photo];
     var form = new FormData();
-    var fileName=/;name=([^;,]+)/.exec(photo);
-    form.append('file', dataUrlToBlob(photo), fileName?decodeURIComponent(fileName[1]):'photo');
+    form.append('file', dataUrlToBlob(photo), 'photo');
     form.append('module', module);
     var res = await request('POST', '/files', form);
     photoFiles[photo] = res.id;
@@ -581,7 +575,7 @@
 
   function saveHabit(habit) {
     return enqueue('habit:' + habit.id, async function () {
-      await putVersioned('habits', habit.id, Object.assign({ title: habit.title, sticker: habit.sticker || '', priority: habit.priority || 4, description: habit.description || '', photos: habit.photos || [], start_date: habit.startDate, end_date: habit.endDate || null, subhabits: habit.subhabits || [], tracker: habit.tracker || null, goal: habit.goal || null },
+      await putVersioned('habits', habit.id, Object.assign({ title: habit.title, sticker: habit.sticker || '', priority: habit.priority || 4, description: habit.description || '', start_date: habit.startDate, end_date: habit.endDate || null, subhabits: habit.subhabits || [], tracker: habit.tracker || null, goal: habit.goal || null },
         recurrenceToApi(habit.recurrence, false), reminderToApi(habit.notification)));
       var values = habit.progress || {};
       var want = {};
@@ -613,7 +607,7 @@
       // A start time makes it a timed event (the API needs start_time then).
       var timed = !!evt.startTime;
       var before = timed && evt.notification && evt.notification.type === 'before';
-      return putVersioned('events', evt.id, Object.assign({ title: evt.title, sticker: evt.sticker || '', description: evt.description || '', photos: evt.photos || [], kind: evt.kind || '', color: evt.color || '',
+      return putVersioned('events', evt.id, Object.assign({ title: evt.title, sticker: evt.sticker || '', description: evt.description || '', kind: evt.kind || '', color: evt.color || '',
         location: evt.location || '', meeting_url: evt.meetingUrl || '',
         show_in_planning: evt.showInPlanning !== false, show_in_occasions: evt.showInOccasions !== false, all_day: !timed,
         start_time: timed ? evt.startTime : null, end_time: timed && evt.endTime ? evt.endTime : null },
@@ -734,9 +728,7 @@
       out.occasionReminders = {};
       Object.keys(p.occasion_reminders).forEach(function (key) {
         out.occasionReminders[key] = (p.occasion_reminders[key] || []).map(function (r) {
-          var plan = { id: r.id, daysBefore: r.days_before, time: r.time, enabled: r.enabled };
-          if(r.delivery !== undefined) plan.delivery = r.delivery;
-          return plan;
+          return { id: r.id, daysBefore: r.days_before, time: r.time, enabled: r.enabled };
         });
       });
     }
@@ -753,9 +745,7 @@
       out.occasion_reminders = {};
       Object.keys(p.occasionReminders).forEach(function (key) {
         out.occasion_reminders[key] = (p.occasionReminders[key] || []).map(function (r) {
-          var plan = { id: r.id, days_before: r.daysBefore, time: r.time, enabled: !!r.enabled };
-          if(r.delivery !== undefined) plan.delivery = r.delivery;
-          return plan;
+          return { id: r.id, days_before: r.daysBefore, time: r.time, enabled: !!r.enabled };
         });
       });
     }
@@ -957,8 +947,6 @@
       return request('POST', '/university/' + kind, body);
     },
     financePostTransaction: function (body) { return request('POST', '/finance/transactions', body); },
-    financeDeleteTransaction: function (body) { return request('POST', '/finance/transactions/delete', body); },
-    financeUpdateTransaction: function (body) { return request('POST', '/finance/transactions/update', body); },
     sendSupportMessage: sendSupportMessage, supportMessages: supportMessages, supportUnread: supportUnread, notices: notices, noticesSeen: noticesSeen, savePeriod: savePeriod,
     pushKey: pushKey, pushSubscribe: pushSubscribe, pushUnsubscribe: pushUnsubscribe, pushSchedule: pushSchedule,
     changePassword: changePassword, deleteAccount: deleteAccount, usernameAvailable: usernameAvailable,

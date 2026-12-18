@@ -136,11 +136,11 @@ function taskRow(task, key, scope='items'){
   const open = subs.length > 0 && !!state.expandedTasks[task.id];
   const sel = isSelected('task', task.id);
   const revealId = checklistRevealId('task',task.id,key,scope);
-  return `<div class="swipe-wrap task-wrap ${subs.length?'checklist-capsule':''} ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${task.groupId?groupStyleAttr(task):` style="${itemPriorityCss(task,'task')}"`}>
+  return `<div class="swipe-wrap task-wrap ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
     <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" style="${itemPriorityCss(task,'task')}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
       ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" data-item-title="${escapeAttr(task.title)}" aria-label="${escapeAttr(checkboxLabel(task.title, done, skipped))}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
-      <div class="task-title-wrap" data-action="${subs.length?'toggle-subtasks':'view-item'}" ${subs.length?`role="button" tabindex="0" aria-expanded="${open}" aria-controls="${revealId}"`:''} data-type="task" data-id="${task.id}">
+      <div class="task-title-wrap" data-action="view-item" data-type="task" data-id="${task.id}">
         <p class="item-title">${itemStickerHtml(task)}${escapeHtml(task.title)}</p>
         ${task.startTime ? `<span class="item-time" dir="ltr">${itemTimeLabel(task)}</span>` : ''}
         ${groupRowBadge(task, key)}
@@ -148,7 +148,8 @@ function taskRow(task, key, scope='items'){
       ${task.pinned && !task.groupId ? `<span class="task-pin" role="img" aria-label="${escapeAttr(t('taskPinned'))}">${taskPushpinIcon()}</span>` : ''}
       ${subs.length ? checklistToggleHtml('task',task.id,open,revealId) : ''}
     </div>
-  ${subs.length ? checklistRevealHtml(revealId,open,`<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>`) : ''}</div>`;
+  </div>
+  ${subs.length ? checklistRevealHtml(revealId,open,`<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>`) : ''}`;
 }
 
 /* One row of the cascading block under an open task: same checkbox and
@@ -171,11 +172,11 @@ function habitRow(h, date, scope='items'){
   const hasChildren = !h.groupId && (h.subhabits||[]).length > 0;
   const revealId = checklistRevealId('habit',h.id,key,scope);
   const skipped = !checked && (h.skippedDates||[]).includes(key);
-  return `<div class="swipe-wrap ${hasChildren?'checklist-capsule':''} ${hasChildren&&state.expandedHabits?.[h.id]?'subs-open':''} ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${h.groupId?groupStyleAttr(h):` style="${itemPriorityCss(h,'habit')}"`}>
+  return `<div class="swipe-wrap ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
     <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" style="${itemPriorityCss(h,'habit')}" data-select-type="habit" data-select-id="${h.id}">
       <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
-      <div class="item-title" data-action="${hasChildren?'toggle-subhabits':'view-item'}" ${hasChildren?`role="button" tabindex="0" aria-expanded="${!!state.expandedHabits?.[h.id]}" aria-controls="${revealId}"`:''} data-type="habit" data-id="${h.id}" style="cursor:pointer;">${itemStickerHtml(h)}${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</div>
+      <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${itemStickerHtml(h)}${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</p>
       ${(h.subhabits||[]).length?'':trackerHtml(h, key)}
       ${hasChildren?checklistToggleHtml('habit',h.id,!!state.expandedHabits?.[h.id],revealId):''}
     </div>${subhabitsHtml(h,key,revealId)}
@@ -513,8 +514,7 @@ function showRowContextMenu(el, point){
   menu.setAttribute('role', 'menu');
   const type = el.dataset.selectType, id = el.dataset.selectId;
   // A group's header: its own menu (components/groups/groups.js).
-  const groupEntries = type === 'group' ? groupMenuEntries(id)
-    : type === 'finance-transaction' ? [{label:t('deleteBtn'),icon:ICONS.trash,danger:true,run:()=>FinanceDesk.requestTransactionDeletion(id)}] : null;
+  const groupEntries = type === 'group' ? groupMenuEntries(id) : null;
   // Someone else's item in a group: only ticking it.
   const owner = type === 'habit' ? state.habits.find(x => x.id === id) : type === 'subtask' ? findTaskOrSub(id).parent : findTaskOrSub(id).item;
   const editable = groupItemEditable(owner);
@@ -727,7 +727,6 @@ function attachItemSelection(){
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') clearSelection(); });
   document.addEventListener('scroll', clearSelection, true);
-  document.addEventListener('scroll', cancel, true);
   window.addEventListener('resize', clearSelection);
 }
 

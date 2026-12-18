@@ -14,7 +14,7 @@ const GROUP_CACHE_KEY = 'toojibee-groups-v1';
 const GROUP_LOCAL_FIELDS = ['groupId', 'groupAssignee', 'groupProgress', 'doneMode', 'groupMine', 'groupBy', 'groupMarks', 'pinned', 'progress',
   'done', 'skipped', 'statusByDate', 'completedDates', 'skippedDates'];
 
-function groupsAvailable(){ return false; } // Owner removed the group-planning desk; retain stored records.
+function groupsAvailable(){ return !!Cloud.supportsGroups && !REAL_LOGIN_DISABLED && !state.guest && Cloud.hasSession(); }
 function groupById(id){ return state.groups.find(g => g.id === id) || null; }
 function groupColorOf(item){ const g = item && item.groupId ? groupById(item.groupId) : null; return g ? g.color : null; }
 
@@ -98,7 +98,6 @@ function saveGroupsCache(p){
   try{ localStorage.setItem(GROUP_CACHE_KEY, JSON.stringify({ who: state.profile.userId, p })); }catch(e){ /* storage full: online only */ }
 }
 function loadGroupsCache(){
-  if(!groupsAvailable())return;
   try{
     const c = JSON.parse(localStorage.getItem(GROUP_CACHE_KEY) || 'null');
     if(c && c.who === state.profile.userId && c.p) applyGroupsPayload(c.p, true);
