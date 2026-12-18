@@ -149,14 +149,17 @@ function renderHomeCalWidget(fullScreen){
     <div class="home-cal-widget ${fullScreen?'home-cal-full':''}" id="home-cal-widget" dir="${lang()==='fa'?'rtl':'ltr'}">
       <div class="cal-topbar home-cal-topbar">
         <div class="cal-corner-arrow ${lang()==='fa'?'right':'left'}" data-action="home-prev-month" aria-label="${t('prev')}">${lang()==='fa'?ICONS.chevronRight:ICONS.chevronLeft}</div>
-        <span class="cal-label" id="home-cal-month-label">${disp.monthLabel}</span>
-        <span class="cal-label" id="home-cal-year-label">${disp.yearLabel}</span>
+        <div class="home-cal-labels">
+          <span class="cal-label" id="home-cal-month-label">${disp.monthLabel}</span>
+          <span class="cal-label" id="home-cal-year-label">${disp.yearLabel}</span>
+        </div>
         <div class="cal-corner-arrow ${lang()==='fa'?'left':'right'}" data-action="home-next-month" aria-label="${t('next')}">${lang()==='fa'?ICONS.chevronLeft:ICONS.chevronRight}</div>
-        ${calFullBtnHtml()}
         ${monthDropdown}${yearDropdown}
       </div>
-      ${calendarSecondaryHeading(d)}
-      <div class="weekday-header">${weekdayOrder().map(calendarWeekdayHeader).join('')}</div>
+      <div class="home-cal-details">
+        ${calendarSecondaryHeading(d)}
+        <div class="weekday-header">${weekdayOrder().map(calendarWeekdayHeader).join('')}</div>
+      </div>
       <div class="home-cal-grid-clip" id="home-cal-grid-clip">
         <div id="home-cal-slide">
           <div class="month-grid" id="home-cal-grid">${cells.map(cellHtml).join('')}</div>
@@ -258,7 +261,6 @@ function renderCalendar(){
         <span class="cal-label" id="cal-month-label" data-action="tap-month">${disp.monthLabel}</span>
         <span class="cal-label" id="cal-year-label" data-action="tap-year">${disp.yearLabel}</span>
         <div class="cal-corner-arrow ${lang()==='fa'?'left':'right'}" data-action="${nextAction}" aria-label="${t('next')}">${lang()==='fa'?ICONS.chevronLeft:ICONS.chevronRight}</div>
-        ${calFullBtnHtml()}
         ${monthDropdown}${yearDropdown}
       </div>
       ${calendarSecondaryHeading(c)}
@@ -278,12 +280,7 @@ function renderCalendar(){
    day's occasions, events and tasks. A chip opens the item's editor;
    tapping a day picks it and returns to the normal view on that day.
    Back (js/core/back-nav.js), the button or Esc closes it. */
-const CAL_EXPAND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h7v2H7.4l4.3 4.3-1.4 1.4L6 7.4V11H4V4zm16 16h-7v-2h3.6l-4.3-4.3 1.4-1.4 4.3 4.3V13h2v7z"/></svg>';
 const CAL_SHRINK_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h2v7H4V9h3.6L3.3 4.7l1.4-1.4L9 7.6V4zm6 16h-2v-7h7v2h-3.6l4.3 4.3-1.4 1.4-4.3-4.3V20z"/></svg>';
-
-function calFullBtnHtml(){
-  return `<button type="button" class="cal-full-btn" data-action="toggle-cal-full" aria-label="${t('calFull')}" title="${t('calFull')}">${CAL_EXPAND_SVG}</button>`;
-}
 
 function calFullChips(day){
   const key = dateKey(day);

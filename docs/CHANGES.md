@@ -27,7 +27,19 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change - rollback to Android 1.5.1 / assets 2026-12-15.12
+## Latest change — first five workspace changes / assets 2026-12-18.7
+
+- Remove the app banner border and shadow and the full-screen calendar entry
+  buttons. The ordinary month calendar remains available.
+- The mobile calendar heading grows and moves with the drag from one to two
+  weeks. Equivalent dates descend and fade in during the same gesture.
+- Workspaces track horizontal swipes and ease into the destination in both
+  directions, including the return to the main workspace.
+- Settings now holds the signed-in account's press-and-hold logout control.
+  Android package remains 1.5.1/code 17. These shared demo files were tested
+  locally in fa/en and light/dark at 360/1280 px, with no external requests.
+
+## Previous change - rollback to Android 1.5.1 / assets 2026-12-15.12
 
 - Restored the repository to release commit `1ef64bd` at the owner's request.
   This removes the subsequent Android 1.5.2 release candidate and the

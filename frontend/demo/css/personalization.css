@@ -27,7 +27,6 @@
 .device .desktop-manage-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:var(--space-4);padding-inline:var(--space-2)}
 .device .desktop-manage-grid .desktop-manage-card,.device.lang-fa .desktop-manage-grid .desktop-manage-card{box-sizing:border-box;width:100%;min-width:0;aspect-ratio:auto;min-height:calc(var(--space-8) * 2);height:auto;position:relative;padding:var(--space-4);gap:var(--space-2);margin:0;overflow-wrap:anywhere}
 .cal-secondary-heading{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1);font-size:var(--font-size-xs);color:var(--text-muted);font-weight:400;line-height:1.6;margin-block:calc(-1 * var(--space-2)) var(--space-2)}
-#page-home[data-density="compact"]>.home-cal-widget:not(.home-cal-full)>.cal-secondary-heading{display:none}
 .device .desktop-manage-grid .desktop-manage-title{padding-inline-end:var(--space-6)}
 .device .desktop-manage-grid .desktop-manage-desc{overflow:visible;display:block;flex:1;line-height:1.6}
 .installment-progress-ring{width:var(--space-10);height:var(--space-10);transform:rotate(-90deg);fill:none;stroke:var(--border);stroke-width:3}
@@ -85,5 +84,5 @@
 @media(max-width:959px){
  .device #page-home>.home-cal-widget:not(.home-cal-full){position:relative;top:auto;max-height:calc(100% - var(--space-9));overflow-y:auto}
  /* The collapsed outline and title extend outside the widget box. */
- .device #page-home[data-density=compact]>.home-cal-widget:not(.home-cal-full){overflow:visible}
+ .device #page-home:is([data-density=compact],[data-density=mid])>.home-cal-widget:not(.home-cal-full){overflow:visible}
 }

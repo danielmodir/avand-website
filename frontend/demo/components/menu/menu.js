@@ -98,14 +98,6 @@ function renderProfilePage(inDesk=false){
     </div>
 
     ${renderProfileDashboard()}
-
-
-    ${/* No backend = no account: nothing to log out of (it used to wipe
-         this device's data). */ REAL_LOGIN_DISABLED ? '' : `
-    <button class="btn btn-outline logout-hold-btn" style="margin-top:22px; color:var(--danger); border-color:var(--danger);" data-action="logout-user">
-      <span class="logout-hold-fill"></span>
-      <span class="logout-hold-label">${t('logout')}</span>
-    </button>`}
   `;
 }
 
@@ -945,6 +937,11 @@ function renderSettingsList(){
       <div class="menu-item-row" data-action="menu-nav" data-sub="settings-backup"><div class="menu-item-icon">${ICONS.shareIcon}</div><div class="menu-item-label">${t('backupTitle')}</div>${ICONS.chevronRightSmall}</div>
     </div>
     ${settingsUtilityLinks()}
+    ${REAL_LOGIN_DISABLED || state.guest ? '' : `
+      <button type="button" class="btn btn-outline logout-hold-btn" data-action="logout-user">
+        <span class="logout-hold-fill"></span>
+        <span class="logout-hold-label">${t('logout')}</span>
+      </button>`}
   `;
 }
 

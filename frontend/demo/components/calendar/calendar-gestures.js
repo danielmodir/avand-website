@@ -393,13 +393,20 @@ function homeCalMetrics(){
     if(grid.children[i].dataset.date === key){ rowIndex = Math.floor(i / 7); break; }
   }
   const heightFor = rows => rows * rowH + Math.max(0, rows - 1) * rowGap;
-  return { clip, grid, rowGap, rowH, total, rowIndex, heightFor };
+  return { clip, grid, widget:clip.closest('.home-cal-widget'), rowGap, rowH, total, rowIndex, heightFor };
+}
+
+function beginHomeCalResize(m){
+  m.widget.classList.add('cal-resizing');
+  m.clip.style.transition = 'none';
+  m.grid.style.transition = 'none';
 }
 
 // Draws the grid at any (fractional) number of visible rows — the window
 // slides so the selected day's row stays in view, like the snapped sizes.
 function drawHomeCalAt(m, rows){
   const startRow = Math.max(0, Math.min(m.rowIndex, m.total - rows));
+  m.widget.style.setProperty('--cal-open', Math.max(0, Math.min(1, rows - 1)));
   m.clip.style.height = m.heightFor(rows) + 'px';
   m.grid.style.transform = `translateY(-${startRow * (m.rowH + m.rowGap)}px)`;
   syncBackTodayButton();
@@ -417,7 +424,7 @@ function attachHomeCalDrag(){
   const rowsFor = d => d === 'compact' ? 1 : d === 'mid' ? Math.min(2, m.total) : m.total;
 
   function onDown(e, isHandle){
-    if(state.monthDropdownOpen || state.yearDropdownOpen) return;
+    if(!e.isPrimary || e.button !== 0 || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
     startX = e.clientX; startY = e.clientY; moved = false; axis = null; fromHandle = isHandle;
     lastY = e.clientY; lastT = e.timeStamp; velocity = 0;
     m = homeCalMetrics();
@@ -433,7 +440,7 @@ function attachHomeCalDrag(){
     if(!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
       axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
       moved = true;
-      if(axis === 'y'){ m.clip.style.transition = 'none'; m.grid.style.transition = 'none'; }
+      if(axis === 'y') beginHomeCalResize(m);
     }
     if(axis !== 'y') return;
     const dt = Math.max(1, e.timeStamp - lastT);
@@ -465,7 +472,6 @@ function attachHomeCalDrag(){
       const stops = [['compact', 1], ['mid', Math.min(2, m.total)], ['full', m.total]];
       let best = stops[0];
       stops.forEach(s => { if(Math.abs(s[1] - projected) < Math.abs(best[1] - projected)) best = s; });
-      m.clip.style.transition = ''; m.grid.style.transition = '';
       setCalDensity(best[0]);
     } else if(!moved && fromHandle){
       setCalDensity(state.calDensity === 'full' ? 'compact' : 'full');
@@ -476,8 +482,7 @@ function attachHomeCalDrag(){
     if(startY === null) return;
     startY = null;
     stopDrawing();
-    if(m){ m.clip.style.transition = ''; m.grid.style.transition = ''; }
-    positionHomeCalGrid(); // back to the size it had
+    if(axis === 'y') setCalDensity(state.calDensity);
   }
 
   if(handle){
@@ -500,7 +505,7 @@ function attachHomeCalDrag(){
    the two animations never fight each other. */
 function slideHomeCalDate(dir, updateFn){
   const slide = document.getElementById('home-cal-slide');
-  if(!slide){ updateFn(); render(); return; }
+  if(!slide || matchMedia('(prefers-reduced-motion: reduce)').matches){ updateFn(); render(); return; }
   slide.style.transition = 'transform .16s ease, opacity .16s ease';
   // The old month leaves the way the finger went, the new one comes from
   // the other side (mirrored for the right-to-left Persian calendar).
@@ -541,6 +546,12 @@ function setCalDensity(density){
   const scopeEl = document.getElementById('page-home');
   if(scopeEl) scopeEl.setAttribute('data-density', density);
   if(!widget){ render(); return; }
+  if(widget.classList.contains('cal-resizing')){
+    widget.classList.remove('cal-resizing');
+    widget.style.removeProperty('--cal-open');
+    widget.querySelector('#home-cal-grid-clip').style.transition = '';
+    widget.querySelector('#home-cal-grid').style.transition = '';
+  }
   positionHomeCalGrid();
 }
 
@@ -557,7 +568,7 @@ function positionHomeCalGrid(){
   const clip = document.getElementById('home-cal-grid-clip');
   const grid = document.getElementById('home-cal-grid');
   if(!clip || !grid || !grid.children.length) return;
-  const widget=clip.closest('.home-cal-widget'),bar=widget?.querySelector('.home-cal-topbar');
+  const widget=clip.closest('.home-cal-widget'),bar=widget?.querySelector('.home-cal-labels');
   if(widget&&bar)widget.style.setProperty('--cal-title-width',bar.offsetWidth+'px');
   const rowGap = parseFloat(getComputedStyle(grid).rowGap) || 0;
   const rowH = grid.children[0].getBoundingClientRect().height;

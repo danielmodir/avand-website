@@ -61,7 +61,7 @@
    covers the (rounded) button by the time the hold completes; label
    color transitions to white over the same gesture so it stays
    readable once the red fill reaches it. */
-.logout-hold-btn{ position:relative; overflow:hidden; isolation:isolate; }
+.logout-hold-btn{ position:relative; overflow:hidden; isolation:isolate; margin-block-start:var(--space-5); color:var(--danger); border-color:var(--danger); }
 .logout-hold-fill{
   position:absolute; top:50%; left:50%; width:300%; aspect-ratio:1;
   background:var(--danger); border-radius:50%; z-index:-1;

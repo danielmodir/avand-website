@@ -224,7 +224,12 @@ document.getElementById('device').addEventListener('click', (e) => {
     state.calFull = false; haptic(10); render(); return;
   }
   if(action === 'open-menu' && (el.dataset.sub||'profile')==='profile' && pref('profileAsDesk')){
-    state.menuPanelOpen=false;state.menuSubView=null;render();goToDesktopIndex(0);return;
+    const wasOpen = state.menuPanelOpen;
+    state.menuPanelOpen = false;
+    state.menuSubView = null;
+    if(wasOpen) render();
+    goToDesktopIndex(0);
+    return;
   }
   if(action === 'open-menu'){
     /* Tapping the same nav button that's already open closes the panel

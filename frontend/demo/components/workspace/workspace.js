@@ -216,7 +216,6 @@ function syncDesktopTopbar(i){
   if(!dots) return;
   const dotEls = Array.from(dots.children);
   const key = deskKeys()[i];
-  syncProfileDeskPresentation(key);
   dotEls.forEach(dot=>{const active=Number(dot.dataset.i)===i;dot.classList.toggle('active',active);dot.setAttribute('aria-current',active?'page':'false');});
   const titleEl = document.getElementById('desktop-box-title');
   if(titleEl && key) titleEl.innerHTML = workspaceCaption(key);
@@ -228,115 +227,149 @@ function syncDesktopTopbar(i){
   if(arrows[1]) arrows[1].classList.toggle('disabled', i >= deskKeys().length - 1);
 }
 
+let desktopNavigationFrame = 0;
+let desktopPagerProgrammatic = false;
+
+function desktopScrollDirection(wrap){
+  return getComputedStyle(wrap).direction === 'rtl' ? -1 : 1;
+}
+
 function goToDesktopIndex(i){
-  state.activeDesktopIndex = Math.max(0,Math.min(deskKeys().length-1,i));
-  i=state.activeDesktopIndex;
+  cancelAnimationFrame(desktopNavigationFrame);
+  desktopPagerProgrammatic = false;
+  const keys = deskKeys();
+  i = Math.max(0, Math.min(keys.length - 1, i));
+  state.activeDesktopIndex = i;
   syncDesktopTopbar(i);
   const wrap = document.getElementById('desktop-wrap');
-  if(wrap){
-    desktopPagerProgrammatic=true;
-    const start=wrap.scrollLeft,end=i*wrap.clientWidth,at=performance.now();
-    if(Math.abs(start-end)<1){desktopPagerProgrammatic=false;}
-    else if(i===0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const step=now=>{if(!wrap.isConnected||state.activeDesktopIndex!==i)return;const p=Math.min(1,(now-at)/280);wrap.scrollLeft=start+(end-start)*(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);
-    }else wrap.scrollTo({left:end,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  if(!wrap) return;
+
+  const start = wrap.scrollLeft;
+  const target = () => i * wrap.clientWidth * desktopScrollDirection(wrap);
+  const end = target();
+  const finish = () => {
+    syncProfileDeskPresentation(keys[i]);
+    wrap.scrollLeft = target();
+    wrap.style.scrollSnapType = '';
+    desktopPagerProgrammatic = false;
+    desktopNavigationFrame = 0;
+    tourWatch();
+  };
+  if(Math.abs(start - end) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches){
+    finish();
+    return;
   }
-  // Title, arrows and dots go straight to the target (the scroll listener
-  // stays quiet until the animation settles).
-  document.querySelectorAll('#desktop-dots button').forEach(el => el.classList.toggle('active', Number(el.dataset.i) === i));
-  syncDesktopTopbar(i);
-  tourWatch();
+
+  desktopPagerProgrammatic = true;
+  wrap.style.scrollSnapType = 'none';
+  const started = performance.now();
+  const duration = Math.min(650, 330 + 200 * Math.abs(end - start) / wrap.clientWidth);
+  function advance(now){
+    if(!wrap.isConnected) return;
+    const progress = Math.min(1, (now - started) / duration);
+    const eased = 0.5 - Math.cos(Math.PI * progress) / 2;
+    wrap.scrollLeft = start + (end - start) * eased;
+    if(progress < 1) desktopNavigationFrame = requestAnimationFrame(advance);
+    else finish();
+  }
+  desktopNavigationFrame = requestAnimationFrame(advance);
+}
+
+/* Leave gestures inside horizontally scrolling shelves and checklist
+   action rows with those controls. The rest of the pane follows the finger. */
+function desktopSwipeStartsInControl(target, wrap){
+  if(target.closest('input, textarea, select, .swipe-wrap, .dashboard-editing')) return true;
+  for(let el = target; el && el !== wrap; el = el.parentElement){
+    if(el.scrollWidth > el.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(el).overflowX)) return true;
+  }
+  return false;
 }
 
 function attachDesktopPager(){
   const wrap = document.getElementById('desktop-wrap');
-  const dots = document.getElementById('desktop-dots');
-  if(!wrap || !dots) return;
-  const dotEls = Array.from(dots.children), paneCount=deskKeys().length;
-  syncProfileDeskPresentation(deskKeys()[state.activeDesktopIndex||0]);
-  /* render() rebuilds this whole pager from scratch on every call (any
-     action anywhere re-renders), which would otherwise reset a fresh
-     #desktop-wrap's scrollLeft to 0 — snapping the user back to the
-     first ("اصلی"/occasions) pane no matter which one they were
-     actually on. Restore the persisted pane instantly (no animation;
-     this isn't a user-initiated navigation) right after the fresh DOM
-     is wired up. */
-  wrap.scrollLeft = (state.activeDesktopIndex || 0) * wrap.clientWidth;
-  let raf = null, settleTimer = null;
+  if(!wrap || !document.getElementById('desktop-dots')) return;
+  cancelAnimationFrame(desktopNavigationFrame);
+  desktopPagerProgrammatic = false;
+  const paneCount = deskKeys().length;
+  const direction = desktopScrollDirection(wrap);
+  const visibleIndex = () => Math.max(0, Math.min(paneCount - 1, Math.round(wrap.scrollLeft * direction / wrap.clientWidth)));
   let shownIndex = state.activeDesktopIndex || 0;
+  syncProfileDeskPresentation(deskKeys()[shownIndex]);
+  wrap.scrollLeft = shownIndex * wrap.clientWidth * direction;
+
+  let settleTimer;
   wrap.addEventListener('scroll', () => {
-    if(!wrap.isConnected || !wrap.clientWidth)return;
-    // Live dot/title sync during a finger swipe — purely visual, never
-    // written to state here. Skipped while a programmatic jump (title
-    // menu, arrows, dots) is animating: that already shows its target,
-    // and following every in-between frame made the title flicker
-    // through the panes it passed. abs(): scrollLeft is negative in RTL.
-    if(!raf && !desktopPagerProgrammatic){
-      raf = requestAnimationFrame(() => {
-        raf = null;
-        if(!wrap.isConnected || !wrap.clientWidth)return;
-        const i = Math.max(0, Math.min(paneCount - 1, Math.round(Math.abs(wrap.scrollLeft) / wrap.clientWidth)));
-        if(i === shownIndex) return; // only when it actually changes
-        shownIndex = i;
-        dotEls.forEach(el => el.classList.toggle('active', Number(el.dataset.i) === i));
-        syncDesktopTopbar(i);
-      });
+    if(desktopPagerProgrammatic || !wrap.clientWidth) return;
+    const i = visibleIndex();
+    if(i !== shownIndex){
+      shownIndex = i;
+      syncDesktopTopbar(i);
     }
-    /* Only COMMIT the active pane to state once scroll events have
-       stopped arriving for a beat — not on every mid-animation frame.
-       A smooth-scroll (from goto-desktop/the wheel switcher) fires a
-       stream of scroll events while in flight; committing a mid-flight
-       frame's rounded position is a real race: if an unrelated render()
-       happens to land in that exact window, it rebuilds the pager and
-       instantly jumps to whatever (wrong, transient) index was last
-       committed, undoing the navigation the user just made. */
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
-      if(!wrap.isConnected || !wrap.clientWidth)return;
-      if(desktopPagerProgrammatic){ desktopPagerProgrammatic = false; shownIndex = state.activeDesktopIndex; return; }
-      state.activeDesktopIndex = Math.round(Math.abs(wrap.scrollLeft) / wrap.clientWidth);
+      if(!wrap.isConnected || desktopPagerProgrammatic || !wrap.clientWidth) return;
+      const i = visibleIndex();
+      state.activeDesktopIndex = i;
+      syncProfileDeskPresentation(deskKeys()[i]);
       tourWatch();
-    }, 120);
+    }, 140);
   }, {passive:true});
-  /* Only a genuinely horizontal wheel/trackpad gesture switches
-     میزکار desktops — vertical scroll must always reach each pane's own
-     content underneath (.desktop-pane's overflow-y:auto) so a long
-     pane (e.g. period's wheel+tips) can actually be scrolled
-     with a plain mouse wheel. An earlier version also treated a *plain*
-     vertical wheel as "switch panes" (reasoning that some mice have no
-     horizontal wheel at all), but that unconditionally called
-     preventDefault() on every vertical scroll over the pager — which
-     silently broke scrolling a tall pane's content entirely. Removed;
-     a mouse without horizontal scroll support just can't wheel-switch
-     panes here (the dots and swipe/drag still work). */
-  /* A single physical trackpad swipe fires a whole burst of wheel events
-     (a ramp-up then an inertial decelerating tail), not one atomic
-     event — reacting to the first event in that burst and then only
-     locking out new ones for a fixed 350ms let a slow/long swipe's
-     later tail events slip past the lockout and trigger a *second*
-     step change, so one swipe could jump two panes instead of one.
-     Instead, treat the whole burst as a single gesture: accumulate
-     deltaX and only act once, after wheel events stop arriving for a
-     beat (gestureIdleTimer) — exactly one step per physical swipe,
-     regardless of how long its tail runs. */
-  let gestureDeltaX = 0, gestureIdleTimer = null, navigating = false;
+
+  let swipe = null;
+  wrap.addEventListener('touchstart', e => {
+    if(e.touches.length !== 1){ finishSwipe(true); return; }
+    if(paneCount < 2 || desktopSwipeStartsInControl(e.target, wrap)) return;
+    const touch = e.touches[0];
+    swipe = {x:touch.clientX, y:touch.clientY, dx:0, active:false};
+  }, {passive:true});
+  wrap.addEventListener('touchmove', e => {
+    if(!swipe || e.touches.length !== 1) return;
+    const {clientX, clientY} = e.touches[0];
+    const dx = clientX - swipe.x, dy = clientY - swipe.y;
+    if(!swipe.active){
+      if(Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+      if(Math.abs(dx) <= Math.abs(dy) || !e.cancelable){ swipe = null; return; }
+      cancelAnimationFrame(desktopNavigationFrame);
+      desktopPagerProgrammatic = true;
+      swipe.active = true;
+      swipe.index = visibleIndex();
+      swipe.left = wrap.scrollLeft;
+      shownIndex = swipe.index;
+      syncDesktopTopbar(shownIndex);
+      wrap.style.scrollSnapType = 'none';
+    }
+    if(e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    swipe.dx = dx;
+    wrap.scrollLeft = swipe.left - dx;
+    const i = visibleIndex();
+    if(i !== shownIndex){ shownIndex = i; syncDesktopTopbar(i); }
+  }, {passive:false});
+  function finishSwipe(cancelled){
+    if(!swipe) return;
+    const {active, index, dx} = swipe;
+    swipe = null;
+    if(!active) return;
+    const advance = !cancelled && Math.abs(dx) > Math.min(52, wrap.clientWidth / 5);
+    goToDesktopIndex(index + (advance ? -Math.sign(dx) * direction : 0));
+    shownIndex = state.activeDesktopIndex;
+  }
+  wrap.addEventListener('touchend', e => { if(!e.touches.length) finishSwipe(false); }, {passive:true});
+  wrap.addEventListener('touchcancel', () => finishSwipe(true), {passive:true});
+
+  // Treat a trackpad's horizontal inertia as one navigation gesture.
+  let wheelDistance = 0, wheelTimer;
   wrap.addEventListener('wheel', e => {
-    if(e.target.closest('.dashboard-editing')) return;
-    if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical (or ambiguous): let it scroll the pane's content natively
+    if(Math.abs(e.deltaX) <= Math.abs(e.deltaY) || desktopSwipeStartsInControl(e.target, wrap)) return;
     e.preventDefault();
-    if(navigating||e.target.closest('[data-live-market]')) return;
-    gestureDeltaX += e.deltaX;
-    clearTimeout(gestureIdleTimer);
-    gestureIdleTimer = setTimeout(() => {
-      const dir = gestureDeltaX > 0 ? 1 : -1;
-      gestureDeltaX = 0;
-      const i = Math.max(0, Math.min(paneCount - 1, Math.round(wrap.scrollLeft / wrap.clientWidth) + dir));
-      if(i === state.activeDesktopIndex){ return; }
-      navigating = true;
-      goToDesktopIndex(i);
-      setTimeout(() => { navigating = false; }, 350);
-    }, 60);
-  }, { passive:false });
+    wheelDistance += e.deltaX * direction;
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => {
+      const step = Math.sign(wheelDistance);
+      wheelDistance = 0;
+      if(wrap.isConnected && step) goToDesktopIndex(state.activeDesktopIndex + step);
+    }, 70);
+  }, {passive:false});
 }
 
 /* Expand/collapse the merged calendar widget — reversed from the old
@@ -404,8 +437,7 @@ function initHomeScrollExpand(){
       pullMetrics = homeCalMetrics();
       if(!pullMetrics) return;
       pullStartRows = state.calDensity === 'compact' ? 1 : state.calDensity === 'mid' ? 2 : pullMetrics.total;
-      pullMetrics.clip.style.transition = 'none';
-      pullMetrics.grid.style.transition = 'none';
+      beginHomeCalResize(pullMetrics);
       pullDragging = true;
     }
     pullRows = Math.max(1, Math.min(pullMetrics.total, pullStartRows + dy * .7 / (pullMetrics.rowH + pullMetrics.rowGap)));
@@ -413,8 +445,6 @@ function initHomeScrollExpand(){
   }, { passive:false });
   const endPull = cancelled => {
     if(pullDragging && pullMetrics){
-      pullMetrics.clip.style.transition = '';
-      pullMetrics.grid.style.transition = '';
       const stops = [['compact', 1], ['mid', 2], ['full', pullMetrics.total]];
       const rows = cancelled ? pullStartRows : pullRows;
       const closest = stops.reduce((best, stop) => Math.abs(stop[1] - rows) < Math.abs(best[1] - rows) ? stop : best);
@@ -430,7 +460,6 @@ function initHomeScrollExpand(){
     if(mouseFrame) cancelAnimationFrame(mouseFrame);
     mouseFrame = 0;
     if(mouseMetrics){
-      mouseMetrics.clip.style.transition = ''; mouseMetrics.grid.style.transition = '';
       const rows = cancelled ? mouseStartRows : mouseRows;
       const stops = [['compact',1],['mid',2],['full',mouseMetrics.total]];
       const closest = stops.reduce((best,stop)=>Math.abs(stop[1]-rows)<Math.abs(best[1]-rows)?stop:best);
@@ -450,7 +479,7 @@ function initHomeScrollExpand(){
       mouseMetrics = homeCalMetrics();
       if(!mouseMetrics) return;
       mouseStartRows = state.calDensity === 'compact' ? 1 : state.calDensity === 'mid' ? 2 : mouseMetrics.total;
-      mouseMetrics.clip.style.transition = 'none'; mouseMetrics.grid.style.transition = 'none';
+      beginHomeCalResize(mouseMetrics);
       pullDragging = true;
       try{pullSurface.setPointerCapture(e.pointerId);}catch(err){}
     }
@@ -460,13 +489,3 @@ function initHomeScrollExpand(){
   pullSurface.addEventListener('pointerup', e => {if(e.pointerType==='mouse') endMousePull(false);}, {passive:true});
   pullSurface.addEventListener('pointercancel', e => {if(e.pointerType==='mouse') endMousePull(true);}, {passive:true});
 }
-
-/* Set true by any code that programmatically drives #desktop-wrap's
-   scroll (goto-desktop, the wheel switcher) right before calling
-   scrollTo — attachDesktopPager()'s own scroll listener checks it so
-   it never "corrects" state.activeDesktopIndex from a mid-animation
-   scrollLeft reading back to the pane the user just navigated away
-   from. The index is already known synchronously at the moment of a
-   programmatic navigation; the scroll listener only needs to infer it
-   for organic touch-swipe/drag, which never sets this flag. */
-let desktopPagerProgrammatic = false;
