@@ -245,6 +245,7 @@ document.getElementById('device').addEventListener('click', (e) => {
       title: t('dateTitle'), range: true, min: popupDateMinimum(state.popupType, !!state.editingId, formDraft.date), max: dateKey(stepYear(today, 5)), value: formDraft.date, end: formDraft.timeMode === 'range' ? formDraft.endDate : formDraft.date,
       time: { start: formDraft.startTime, end: formDraft.endTime },
       onPick: (start, end, time) => {
+        formDraft.dateSelected = true;
         formDraft.date = start; formDraft.endDate = end;
         formDraft.timeMode = start === end ? 'single' : 'range';
         if(time){ formDraft.startTime = time.start; formDraft.endTime = time.end; }

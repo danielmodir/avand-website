@@ -27,7 +27,25 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — approved appearance redesign / assets 2026-12-18.5
+## Latest change — owner form review21–30 / assets2026-12-18.6
+
+- Share moves to the opposite side of the workspace title while keeping its
+  fixed column. Accepted items21/23/25/26 retain their behavior.
+- New task/event date pills show Date until explicitly picked, including when
+  today is picked. The internal default date and saving behavior stay intact;
+  editing existing records still shows their saved date/range.
+- Title focus uses its underline instead of an outer square. A folded-sticker
+  icon replaces the fallback cake/star; sticker choices only appear in the
+  anchored popup, whose tip follows the trigger and opens with eased motion.
+- Customization is a themed capsule with animated disclosure. Add-child and
+  subsequent plus buttons animate down only when becoming available. Task and
+  habit editors preserve current input/focus and respect reduced motion.
+- New stylesheet css/form-review.css scopes these corrections. No API, schema,
+  stored-record migration or native changes. Node suite293 passed; browser
+  evidence is in tests/form-review-ui.cjs and output/form-review-* locally.
+  GitHub Pages commit/push/publication authorized by the standing instruction.
+
+## Previous change — approved appearance redesign / assets 2026-12-18.5
 
 - Replace all eight app palettes in both modes with the preview's canvas, ink,
   action and divider colors. Preserve saved palette IDs and original logo assets.

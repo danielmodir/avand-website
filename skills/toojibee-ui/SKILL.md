@@ -144,3 +144,11 @@ ordinary input fields, use the internal picker and default today. Transaction
 Edit/Delete share one horizontal capsule. Merge debt/receivable summaries into
 one signed net status beside the installment summary. Installment square cards
 stand independently, with the same donut treatment as habit summaries.
+
+Owner review21–30: keep title inputs free of a rectangular focus frame; retain
+the focus underline. Date controls show their label until explicitly picked,
+even when the internal default is today. Use a single folded-sticker trigger,
+an anchored animated popup whose tip meets that trigger, and no duplicate
+sticker strip in customization. Customization is a capsule. Reveal Add child
+and the next plus with a soft downward entrance only on visibility changes;
+typing further characters must not restart it. Respect reduced motion.

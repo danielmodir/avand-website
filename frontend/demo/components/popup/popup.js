@@ -40,6 +40,7 @@ function findItem(type, id){
 function resetFormDraft(type, existing){
   formDraft = {
     title: existing ? existing.title : '',
+    dateSelected: !!existing,
     priority: existing?.priority || 4, sticker: existing?.sticker || '',
     category: existing ? (existing.category || '') : '',
     kind: existing ? (existing.kind || '') : '', // an event's kind: '' | 'birthday' | 'countdown'
@@ -223,7 +224,7 @@ function closePopup(){
 /* ---- main form body (per type) ---- */
 function popupIconRow(type){
   const icons = [];
-  if(type !== 'habit') icons.push({ key:'calendar', icon:ICONS.calendarIcon, label:formDraft.timeMode==='range'&&formDraft.endDate?t('dtDaysCount').replace('{n}',dig(daysBetween(parseDateKey(formDraft.date),parseDateKey(formDraft.endDate))+1)):formatDateLabel(formDraft.date), set: formDraft.timeMode==='range' || formDraft.date !== dateKey(today) || !!formDraft.startTime || !!formDraft.endTime });
+  if(type !== 'habit') icons.push({ key:'calendar', icon:ICONS.calendarIcon, label:!formDraft.dateSelected?t('dateTitle'):formDraft.timeMode==='range'&&formDraft.endDate?t('dtDaysCount').replace('{n}',dig(daysBetween(parseDateKey(formDraft.date),parseDateKey(formDraft.endDate))+1)):formatDateLabel(formDraft.date), set: !!formDraft.dateSelected });
   if(!state.editingParentId) icons.push({ key:'repeat', icon:ICONS.repeatIcon, label:t('repeatTitle'), set: !!formDraft.recurrence.mode });
   icons.push({ key:'notification', icon:formDraft.notification.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon, label:formDraft.notification.type?dig(formDraft.notification.time||formDraft.startTime||'09:00'):t('reminderTitle'), set: !!formDraft.notification.type });
   if(type === 'habit'){
@@ -602,7 +603,7 @@ function renderPopupBody(){
     return;
   }
   body.innerHTML = `
-    <button type="button" class="item-sticker-trigger" data-sticker-picker aria-label="${t('itemSticker')}">${itemStickerHtml(formDraft)||ICONS.cakeIcon||ICONS.star}</button><div class="float-field"><input type="text" id="f-title" placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label for="f-title">${t('titleLabel')}</label></div>
+    <button type="button" class="item-sticker-trigger" data-sticker-picker aria-expanded="false" aria-haspopup="dialog" aria-label="${t('itemSticker')}">${itemStickerHtml(formDraft)||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h7l8-8V6a3 3 0 0 0-3-3z"/><path d="M13 21v-5a3 3 0 0 1 3-3h5"/><path d="M8 8h.01M14 8h.01M8 12q2 2 4 0" stroke-linecap="round"/></svg>'}</button><div class="float-field"><input type="text" id="f-title" placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label for="f-title">${t('titleLabel')}</label></div>
     ${((state.popupType === 'task' && !state.editingParentId)||state.popupType === 'habit'&&!formDraft.groupId) ? subtasksBlock() : ''}
     ${formBody(state.popupType)}
     ${state.popupType === 'task' && !state.editingParentId && formDraft.endTime ? `<label class="field-label"><input type="checkbox" id="f-end-alarm" ${formDraft.endAlarm ? 'checked' : ''}> ${t('taskEndAlarm')}</label>` : ''}
@@ -661,15 +662,22 @@ function wireMainFormInteractivity(){
   document.querySelector('[data-sticker-picker]')?.addEventListener('click',e=>{
     const anchor=e.currentTarget,existing=document.querySelector('.sticker-popover');
     if(existing){existing.remove();anchor.setAttribute('aria-expanded','false');return;}
-    const html=document.querySelector('.item-sticker-options')?.outerHTML;if(!html)return;
+    const html=itemStickerOptionsHtml();
     const menu=document.createElement('div');menu.className='tj-menu sticker-popover';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',t('itemSticker'));menu.innerHTML=html;
     anchor.parentElement.appendChild(menu);anchor.setAttribute('aria-expanded','true');
+    const parent=menu.offsetParent.getBoundingClientRect(),buttonRect=anchor.getBoundingClientRect();
+    const left=Math.max(8,Math.min(buttonRect.right-parent.left-menu.offsetWidth,parent.width-menu.offsetWidth-8));
+    menu.style.left=left+'px';menu.style.right='auto';menu.style.top=(buttonRect.bottom-parent.top+8)+'px';
+    menu.style.setProperty('--sticker-tip-x',(buttonRect.left+buttonRect.width/2-parent.left-left)+'px');
     menu.querySelectorAll('[data-item-sticker]').forEach(button=>button.onclick=()=>{formDraft.sticker=button.dataset.itemSticker;menu.remove();renderPopupBody();document.querySelector('[data-sticker-picker]')?.focus({preventScroll:true});});
     menu.onkeydown=event=>{if(event.key==='Escape'){event.stopPropagation();menu.remove();anchor.setAttribute('aria-expanded','false');anchor.focus({preventScroll:true});}};
     menu.querySelector('button')?.focus({preventScroll:true});
   });
   document.querySelectorAll('[data-item-sticker]').forEach(b=>b.addEventListener('click',()=>{formDraft.sticker=b.dataset.itemSticker;renderPopupBody();}));
   document.getElementById('f-priority')?.addEventListener('change',e=>{formDraft.priority=Number(e.target.value);});
+  document.querySelector('.item-customization')?.addEventListener('toggle',e=>{
+    if(e.target.open&&!matchMedia('(prefers-reduced-motion: reduce)').matches)e.target.querySelector('.item-customization-body')?.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});
+  });
   document.getElementById('f-end-alarm')?.addEventListener('change', e => { formDraft.endAlarm = e.target.checked; });
   document.getElementById('f-group')?.addEventListener('change', e => { formDraft.groupId = e.target.value; formDraft.groupAssignee = ''; renderPopupBody(); });
   document.querySelectorAll('[data-ecolor]').forEach(b => b.addEventListener('click', () => { formDraft.color = b.dataset.ecolor; renderPopupBody(); }));
@@ -717,8 +725,10 @@ function wireSubtaskEditor(){
   if(!list) return;
   const paintAdd = () => {
     if(!add) return;
+    const wasHidden=add.hidden||add.style.display==='none';
     add.hidden = !(document.getElementById('f-title')?.value||'').trim() || formSubtasks.length >= 10 || (formSubtasks.length>0&&!subTitle(formSubtasks[formSubtasks.length-1]).trim());
     add.style.display = add.hidden ? 'none' : '';
+    if(wasHidden&&!add.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)add.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
     add.classList.toggle('plus-only', formSubtasks.length > 0);
     add.textContent = formSubtasks.length ? '+' : t(state.popupType==='habit'?'addSubhabit':'addSubtask');
     add.setAttribute('aria-label', t(state.popupType==='habit'?'addSubhabit':'addSubtask'));

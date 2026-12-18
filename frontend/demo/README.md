@@ -8,6 +8,13 @@ the active pane. Calendar size responds to its own controls and gestures on
 adjacent chrome. `tests/theme-layout-motion-ui.cjs` exercises the actual rendered
 app, including opening and closing motion and fixed chrome at both breakpoints.
 
+## Owner form review21–30 (2026-12-18.6)
+
+Date pills distinguish an implicit default from an explicit selection. Sticker
+choices live in their anchored popup; customization and add-child controls use
+eased entrance motion, disabled for reduced motion. Title focus keeps its
+underline. form-review.css owns the scoped overrides; no API/native change.
+
 ## Owner review items11–20 (2026-12-18.4)
 
 Finance has two summaries: net approved debt/receivable balance and installments.

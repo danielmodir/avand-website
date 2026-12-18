@@ -1,0 +1,17 @@
+/* Owner review21–30: title-adjacent actions and quiet, animated forms. */
+.device .workspace-caption{grid-template-columns:minmax(0,1fr) var(--space-9)}
+.device .workspace-caption>span{grid-column:1;grid-row:1}
+.device .workspace-caption>.workspace-share{grid-column:2;grid-row:1}
+.device #f-title:focus,.device #f-title:focus-visible{outline:none;box-shadow:none;border-bottom-color:var(--primary)}
+.device .item-sticker-trigger{border-radius:var(--radius-full);background:var(--surface-1);color:var(--text);width:var(--space-10);height:var(--space-10)}
+.device .item-sticker-trigger .item-sticker{display:grid;place-items:center;margin:0}
+.device .item-customization{border:1px solid var(--divider);border-radius:var(--radius-xl);padding:var(--space-3) var(--space-4);background:var(--surface-1);box-shadow:var(--shadow-soft)}
+.item-customization summary{list-style:none;min-height:var(--space-7);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.item-customization summary::-webkit-details-marker{display:none}
+.item-customization summary:after{content:'';width:var(--space-2);height:var(--space-2);border-inline-end:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);transition:transform .28s ease}
+.item-customization[open] summary:after{transform:rotate(225deg)}
+.item-customization-body{padding-block-start:var(--space-3)}
+.device .sticker-popover{z-index:5;transform-origin:var(--sticker-tip-x) top;animation:sticker-unfold .3s cubic-bezier(.2,.8,.2,1) both}
+.device .sticker-popover:before{right:auto;left:calc(var(--sticker-tip-x) - var(--space-2))}
+@keyframes sticker-unfold{from{opacity:0;transform:translateY(-8px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.device .sticker-popover{animation:none}.item-customization summary:after{transition:none}}

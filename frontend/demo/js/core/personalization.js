@@ -21,8 +21,11 @@ function itemPriorityCss(item,kind){
  if(!pref('itemPriorityColors'))return '';
  return `--item-priority-shadow:${itemPriorityColor(item,kind)}`;
 }
+function itemStickerOptionsHtml(){
+ return `<div class="item-sticker-options" role="group" aria-label="${t('itemSticker')}"><button type="button" data-item-sticker="" aria-pressed="${!formDraft.sticker}">${t('itemNoSticker')}</button>${ITEM_STICKERS.map(id=>`<button type="button" data-item-sticker="${id}" aria-label="${t('sticker_'+id)}" aria-pressed="${formDraft.sticker===id}">${itemStickerHtml({sticker:id})}</button>`).join('')}</div>`;
+}
 function itemCustomizationHtml(type){
- return `<details class="item-customization"><summary>${t('itemCustomize')}</summary><div class="item-sticker-options" role="group" aria-label="${t('itemSticker')}"><button type="button" data-item-sticker="" aria-pressed="${!formDraft.sticker}">${t('itemNoSticker')}</button>${ITEM_STICKERS.map(id=>`<button type="button" data-item-sticker="${id}" aria-label="${t('sticker_'+id)}" aria-pressed="${formDraft.sticker===id}">${itemStickerHtml({sticker:id})}</button>`).join('')}</div>${type==='event'?eventColorRow():`<label class="item-priority-label" for="f-priority">${t('itemPriority')}</label><select class="pop-field" id="f-priority">${[1,2,3,4].map(n=>`<option value="${n}" ${formDraft.priority===n?'selected':''}>${t('itemPriority'+n)}</option>`).join('')}</select>`}</details>`;
+ return `<details class="item-customization"><summary>${t('itemCustomize')}</summary><div class="item-customization-body">${type==='event'?eventColorRow():`<label class="item-priority-label" for="f-priority">${t('itemPriority')}</label><select class="pop-field" id="f-priority">${[1,2,3,4].map(n=>`<option value="${n}" ${formDraft.priority===n?'selected':''}>${t('itemPriority'+n)}</option>`).join('')}</select>`}</div></details>`;
 }
 function calendarItemRings(tasks,events){
  const rows=tasks.map(item=>({item,color:itemPriorityColor(item)})).concat(events.map(item=>({item,color:eventColor(item)||'var(--event-color)'})));
