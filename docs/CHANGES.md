@@ -27,7 +27,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — search and priority styling / assets 2026-12-18.11
+## Latest change — priority halo inside cards / assets 2026-12-18.12
+
+- Priority is a soft tint inside the background of task, habit and event
+  cards, including the expanded task capsule. Checkbox colors and normal
+  elevation continue to follow the selected theme.
+
+## Previous change — search and priority styling / assets 2026-12-18.11
 
 - Remove the rectangular focus frame around Search. Keyboard focus remains
   visible on the rounded search capsule.

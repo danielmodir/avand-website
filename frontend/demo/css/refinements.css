@@ -198,15 +198,13 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
   width:calc(var(--space-6) - var(--space-3));height:calc(var(--space-6) - var(--space-3));
 }
 
-/* A priority shadow belongs to the whole card, outside the swipe clipping area. */
-.device .swipe-wrap{
-  box-shadow:0 var(--space-1) var(--space-3) color-mix(in srgb,var(--item-priority-shadow,transparent) 32%,transparent);
+/* Fade the priority tint across the card's own background. */
+.device :is(.swipe-wrap:not(.task-checklist-capsule) > .item-card,
+  .task-checklist-capsule, .subtask-row:not(.is-selected), .user-event-card){
+  background-image:radial-gradient(ellipse at 50% 100%,
+    color-mix(in srgb,var(--item-priority-shadow,transparent) 24%,transparent), transparent 76%);
+  background-clip:padding-box;
 }
-.device .subtask-row:not(.is-selected){
-  box-shadow:inset 0 calc(-1 * var(--space-1)) var(--space-2) calc(-1 * var(--space-1))
-    color-mix(in srgb,var(--item-priority-shadow,transparent) 28%,transparent);
-}
-.device .user-event-card{
-  box-shadow:var(--shadow-soft-sm), 0 var(--space-1) var(--space-3)
-    color-mix(in srgb,var(--item-priority-shadow,transparent) 32%,transparent);
+.device .task-checklist-capsule:not(.swiping) > .item-card{
+  background-color:transparent;
 }
