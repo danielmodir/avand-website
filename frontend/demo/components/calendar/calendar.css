@@ -417,3 +417,15 @@
   #page-home > .home-cal-widget:not(.home-cal-full){ --cal-heading-time:0s; }
   .home-cal-grid-clip, #home-cal-grid{ transition:none; }
 }
+
+.home-cal-labels button,.home-cal-widget .cal-dropdown-item{
+  border:0;background:transparent;color:inherit;font-family:inherit;
+}
+.home-cal-labels button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:0}
+.home-cal-widget .cal-dropdown-item{display:block;width:100%;min-height:var(--space-7)}
+.home-cal-widget .cal-dropdown-item.active{color:var(--primary-text)}
+.home-cal-widget .cal-dropdown-item:hover,.home-cal-labels button:active{background:var(--bg-soft)}
+@media(max-width:959px){
+ .device #page-home > .home-cal-widget.home-cal-menu-open{overflow:visible}
+ .home-cal-widget.home-cal-menu-open{z-index:5}
+}

@@ -175,3 +175,8 @@
 .dashboard-library .dashboard-edit-icon,.dashboard-library input[type=search]{color:var(--color-cream)}
 .dashboard-library input[type=search]::placeholder{color:inherit;opacity:.7}
 .dashboard-library-card>.btn{background:var(--surface-solid)}
+
+.dashboard-cycle-wheel{width:min(calc(var(--space-8) * 2), 100%)}
+.dashboard-cycle-wheel .period-wheel-center{padding:0 var(--space-5)}
+.dashboard-cycle-wheel .period-center-main,.dashboard-cycle-wheel .period-center-sub{font-size:var(--font-size-xs);line-height:1.2}
+.dashboard-cycle-wheel .period-arc{cursor:default}

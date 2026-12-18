@@ -207,6 +207,17 @@ function clampDropdowns(){
   ['month-dropdown','year-dropdown','home-month-dropdown','home-year-dropdown','sec-month-dropdown','sec-year-dropdown','home-sec-month-dropdown','home-sec-year-dropdown'].forEach(id => {
     const el = document.getElementById(id);
     if(!el) return;
+    const home = el.closest('.home-cal-widget');
+    if(home && (id === 'home-month-dropdown' || id === 'home-year-dropdown')){
+      const label = home.querySelector(id === 'home-month-dropdown' ? '#home-cal-month-label' : '#home-cal-year-label');
+      const anchor = label.getBoundingClientRect(), bounds = home.getBoundingClientRect();
+      const left = Math.max(8, Math.min(bounds.width - el.offsetWidth - 8, anchor.left - bounds.left + (anchor.width - el.offsetWidth) / 2));
+      el.style.transform = 'none';
+      el.style.left = left + 'px';
+      el.style.top = (anchor.bottom - bounds.top + 6) + 'px';
+      el.style.maxHeight = Math.min(220, Math.max(80, innerHeight - anchor.bottom - 16)) + 'px';
+      return;
+    }
     el.style.transform = 'translateX(-50%)';
     const card = el.closest('.desktop-box') || el.closest('.card') || el.parentElement;
     const bounds = card.getBoundingClientRect();
@@ -227,7 +238,7 @@ function scrollYearDropdownActive(){
     const el = document.getElementById(id);
     if(!el) return;
     const active = el.querySelector('.cal-dropdown-item.active');
-    if(active) active.scrollIntoView({ block:'center' });
+    if(active) el.scrollTop = active.offsetTop - (el.clientHeight - active.offsetHeight) / 2;
   });
 }
 
@@ -244,8 +255,15 @@ function attachCalendarGestures(){
 
 function attachRollGesture(el, onChange){
   if(!el) return;
-  let startY = null, startX = null, moved = false;
-  el.addEventListener('pointerdown', e => { startY = e.clientY; startX = e.clientX; moved = false; e.stopPropagation(); });
+  let startY = null, startX = null, moved = false, dragged = false;
+  const button = el.tagName === 'BUTTON';
+  if(button) el.addEventListener('click', event => {
+    if(!dragged) onChange('tap');
+    dragged = false;
+    event.stopPropagation();
+  });
+  el.addEventListener('pointercancel', () => { startY = null; dragged = false; });
+  el.addEventListener('pointerdown', e => { startY = e.clientY; startX = e.clientX; moved = false; dragged = false; e.stopPropagation(); });
   el.addEventListener('pointermove', e => {
     if(startY === null) return;
     if(Math.abs(e.clientY - startY) > 8 || Math.abs(e.clientX - startX) > 8) moved = true;
@@ -253,8 +271,9 @@ function attachRollGesture(el, onChange){
   el.addEventListener('pointerup', e => {
     if(startY === null) return;
     const dy = e.clientY - startY;
+    dragged = moved;
     if(moved && Math.abs(dy) > 28) onChange(dy < 0 ? 1 : -1);
-    else if(!moved) onChange('tap');
+    else if(!moved && !button) onChange('tap');
     startY = null;
   });
 }

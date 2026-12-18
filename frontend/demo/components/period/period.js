@@ -105,17 +105,21 @@ function periodArcPath(cx, cy, r, a0, a1){
 }
 
 function periodWheelSvg(pd = state.period){
+  const {len,segments} = periodCycleSegments(pd);
+  return periodCycleWheelSvg(len,segments,daysBetween(computePeriodCycleStart(pd),today));
+}
+
+function periodCycleWheelSvg(len, segments, currentDay, interactive = true){
   const size = 240, c = size / 2, r = 94, gap = 0.035; // radians between arcs
-  const { len, segments } = periodCycleSegments(pd);
   const angle = day => (day / len) * 2 * Math.PI - Math.PI / 2;
   const arcs = segments.map((s, i) => {
     const a0 = angle(s.start) + gap / 2, a1 = angle(s.start + s.len) - gap / 2;
-    return `<path class="period-arc" data-seg="${i}" d="${periodArcPath(c, c, r, a0, a1)}" stroke="${PERIOD_PHASE_COLOR[s.cat]}" tabindex="0" role="button" aria-label="${escapeAttr(t(PERIOD_PHASE_LABEL[s.cat]))}"></path>`;
+    return `<path class="period-arc" data-seg="${i}" d="${periodArcPath(c, c, r, a0, a1)}" stroke="${PERIOD_PHASE_COLOR[s.cat]}" ${interactive?`tabindex="0" role="button" aria-label="${escapeAttr(t(PERIOD_PHASE_LABEL[s.cat]))}"`: ''}></path>`;
   }).join('');
-  const todayIdx = Math.min(len - 1, Math.max(0, daysBetween(computePeriodCycleStart(pd), today)));
+  const todayIdx = Math.min(len - 1, Math.max(0, currentDay));
   const ta = angle(todayIdx + 0.5);
   const todayDot = `<circle class="period-today-dot" cx="${(c + r * Math.cos(ta)).toFixed(2)}" cy="${(c + r * Math.sin(ta)).toFixed(2)}" r="7"></circle>`;
-  return `<svg viewBox="0 0 ${size} ${size}" class="period-wheel">${arcs}${todayDot}</svg>`;
+  return `<svg viewBox="0 0 ${size} ${size}" class="period-wheel" ${interactive?'':'aria-hidden="true"'}>${arcs}${todayDot}</svg>`;
 }
 
 function periodCenterDefault(cats, pd = state.period, own = true){

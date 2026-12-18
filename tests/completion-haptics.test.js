@@ -25,7 +25,7 @@ test('task completion pulses once; repeated set, undo and future completion stay
   c.applyQuicksetState(cb('toggle-task','a'),true);
   c.applyQuicksetState(cb('toggle-task','a'),false); assert.deepEqual(pulses,[35]);
   c.applyQuicksetState(cb('toggle-task','a',{date:'2026-12-12'}),true);
-  assert.equal(c.state.tasks[0].done,false);
+  assert.equal(c.state.tasks[0].done,true); assert.deepEqual(pulses,[35]);
 });
 test('finishing last subtask emits a single parent completion pulse',()=>{
   const {c,pulses}=fixture(); c.state.tasks=[{id:'a',done:false,subtasks:[{id:'s',date:day,done:false}]}];

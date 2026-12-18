@@ -390,11 +390,10 @@ function completionHaptic(before,after){
 function applyQuicksetState(cb, wantDone, markSkipped){
   const action = cb.dataset.action;
   const isSkipped = !!markSkipped && !wantDone;
-  // Nothing can be done (or "not done") on a day that hasn't come yet;
-  // clearing an old mark on such a day is still allowed.
+  // Habits still track days as they happen. Tasks may be completed ahead of time.
   const sub = action === 'toggle-subtask' ? state.tasks.find(x => x.id === cb.dataset.taskId)?.subtasks?.find(s => s.id === cb.dataset.subId) : null;
   const day = cb.dataset.date || sub?.date || cb.closest('[data-date]')?.dataset.date;
-  if((wantDone || isSkipped) && day && day > dateKey(today)){ showToast(t('futureNotYet')); return; }
+  if(action === 'toggle-habit' && (wantDone || isSkipped) && day && day > dateKey(today)){ showToast(t('futureNotYet')); return; }
   const kind=action==='toggle-habit'?'habit':'task';
   const item=kind==='habit'?state.habits.find(h=>h.id===cb.dataset.id):state.tasks.find(x=>x.id===(cb.dataset.taskId||cb.dataset.id));
   if(!item)return;

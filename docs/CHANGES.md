@@ -27,7 +27,23 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — priority halo inside cards / assets 2026-12-18.12
+## Latest change — calendar, initial widgets and task occurrences / assets 2026-12-18.13
+
+- Restore the mobile month and year controls and anchor their lists below
+  the corresponding labels. Keep the existing drag-driven calendar heading.
+- Initialize the recommended Profile widgets without the first-run questions.
+  Keep saved layouts and the manually opened tutorial.
+- Use the Period desk's wheel and current-day marker on the Profile widget.
+  Keep the existing cycle visibility restrictions.
+- Refresh a same-origin snapshot of NerkhAra market prices and MET Norway's
+  Tehran weather for each Pages deployment. The widgets show when the data
+  applies and identify aged values. The configured app can still request
+  data from its own public routes. See the [weather source terms](https://api.met.no/doc/TermsOfService).
+- Allow future task marks. Same-name pending task occurrences prevent another
+  addition on that day, including overlapping planned repeats. After marking
+  the earlier occurrence, same-day copies use numbered titles.
+
+## Previous change — priority halo inside cards / assets 2026-12-18.12
 
 - Priority is a soft tint inside the background of task, habit and event
   cards, including the expanded task capsule. Checkbox colors and normal

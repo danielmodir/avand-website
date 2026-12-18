@@ -128,19 +128,10 @@ async function handleEmailLink(){
   catch(err){ showToast(authErrorMessage(err)); }
 }
 
-/* On entering the app, at most one thing on top of it, in this order: a
-   birthday greeting, a message from the team, the gentle period question,
-   the first-visit tour. */
+/* Birthday greetings and notices remain available without first-run questions. */
 function welcomeChain(){
   maybeShowBirthday();
-  if(document.getElementById('bday-overlay')) return;
-  setTimeout(() => {
-    maybeShowNotice().catch(() => false).then(shown => {
-      if(shown) return;
-      maybeAskPeriod();
-      if(!document.getElementById('period-ask-overlay')) maybeStartFirstTour();
-    });
-  }, 400);
+  if(!document.getElementById('bday-overlay')) setTimeout(() => { maybeShowNotice().catch(() => false); }, 400);
 }
 
 async function boot(){

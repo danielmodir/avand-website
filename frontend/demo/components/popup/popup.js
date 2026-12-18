@@ -928,6 +928,45 @@ function reminderWindowActivation(previous, next, type, now){
     && Number.isFinite(since) && since > 0 ? since : now;
 }
 
+function taskTitleFamily(title){
+  return title.trim().replace(/\s*#[0-9۰-۹٠-٩]+$/, '').toLocaleLowerCase();
+}
+
+function taskNumber(title){
+  const suffix = /#([0-9۰-۹٠-٩]+)$/.exec(title.trim())?.[1];
+  return suffix ? Number(suffix.replace(/[۰-۹٠-٩]/g,digit => String(digit.charCodeAt(0) - (digit >= '۰' ? 0x06F0 : 0x0660)))) : null;
+}
+
+function planTaskName(draft, tasks){
+  const title = draft.title.trim();
+  const family = taskTitleFamily(title);
+  const related = tasks.filter(task => !task.groupId && taskTitleFamily(task.title || '') === family &&
+    !isItemPendingDeletion('task',task.id));
+  const day = parseDateKey(draft.date);
+  const sameDay = related.filter(task => occursOnDate(task,day));
+  const pending = (task, date) => occursOnDate(task,date) && !['done','not_done'].includes(taskStatusOn(task,dateKey(date)));
+  if(sameDay.some(task => pending(task,day))) return {error:'duplicateTaskPending'};
+  if(draft.recurrence.mode || draft.timeMode === 'range'){
+    const last = draft.recurrence.mode ? stepYear(day,5) : parseDateKey(draft.endDate || draft.date);
+    for(let d=addDays(day,1); related.length && d<=last; d=addDays(d,1)){
+      if(occursOnDate(draft,d) && related.some(task=>pending(task,d))) return {error:'duplicateTaskSchedule'};
+    }
+  }
+  if(!sameDay.length) return {title,renames:[]};
+  const base = title.replace(/\s*#[0-9۰-۹٠-٩]+$/, '');
+  const used = new Set(sameDay.map(task => taskNumber(task.title)).filter(n=>Number.isSafeInteger(n)&&n>0));
+  const next = () => {
+    let n=1;
+    while(used.has(n)) n++;
+    used.add(n);
+    return n;
+  };
+  const renames = sameDay.filter(task=>taskNumber(task.title)==null).map(task=>({
+    task, previous:task.title, title:task.title.trim()+' #'+next(),
+  }));
+  return {title:base+' #'+next(),renames};
+}
+
 async function submitPopup(){
   if(formDraft.attachmentReads){ showToast(t('attachmentReading')); return; }
   if(formDraft.savingAssignedTask) return;
@@ -994,20 +1033,12 @@ async function submitPopup(){
     }
   } else if(type === 'task'){
     const existing = state.editingId ? findItem('task', state.editingId) : null;
-    // The same name as a task you already have: ask, then number it (#2, #3 …).
-    let name = title;
-    if(!existing){
-      const base = s => s.trim().replace(/\s*#[0-9۰-۹]+$/, '').toLowerCase();
-      const same = state.tasks.filter(x => !x.groupId && base(x.title || '') === base(title));
-      if(same.length){
-        if(!confirm(t('dupTitleConfirm').replace('{title}', title))) return;
-        name = base(title) === title.toLowerCase() ? `${title} #${dig(same.length + 1)}` : title;
-      }
-    }
+    const naming = existing ? {title,renames:[]} : planTaskName({...formDraft,title,recurrence},state.tasks);
+    if(naming.error){ showToast(t(naming.error)); return; }
     const obj = {
       id: state.editingId || uid(),
       priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
-      title: name,
+      title: naming.title,
       category: (formDraft.category||'').trim(),
       description: (formDraft.description||'').trim(),
       photos: [...formPhotos],
@@ -1038,7 +1069,14 @@ async function submitPopup(){
         showToast(groupErrorText(err)); loadGroups(); return;
       } finally { draft.savingAssignedTask = false; }
       if(formDraft !== draft) return;
-    } else if(!upsert('tasks', obj)) return;
+    } else {
+      naming.renames.forEach(change=>{change.task.title=change.title;});
+      if(!upsert('tasks', obj)){
+        naming.renames.forEach(change=>{change.task.title=change.previous;});
+        return;
+      }
+      naming.renames.forEach(change=>cloudSync(()=>Cloud.saveTask(change.task)));
+    }
     if(!state.editingId) trackEvent('first_task', true); // opt-in anonymous count (js/core/stats.js)
   } else if(type === 'habit'){
     const selectedGoal = formDraft.goal || {period:'daily',target:1};

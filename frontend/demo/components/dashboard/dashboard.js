@@ -29,9 +29,9 @@ const MainDashboard = (() => {
     if(state.guest || saved?.onboardingCompleted || saved?.widgets?.length)return;
     let legacy=null;
     try{legacy=JSON.parse(localStorage.getItem('tj-profile-widgets:'+user()) || 'null');}catch(e){}
-    if(!Array.isArray(legacy))return;
     const types={occasionsDesktop:'W01',planning:'W06',habitsDesktop:'W08',financeDesktop:'W09',periodDesktop:'W11'};
-    const next=DashboardModel.defaults(legacy.map(key=>types[key]).filter(Boolean));
+    const initial = Array.isArray(legacy) ? legacy.map(key=>types[key]).filter(Boolean) : ['W01','W05','W07','W04'].filter(type=>available(reg(type)));
+    const next=DashboardModel.defaults(initial);
     persist(next);
   }
   function doc(){ account(); return draft || DashboardModel.normalize(state.settings.prefs?.mainDashboard); }
@@ -170,9 +170,11 @@ const MainDashboard = (() => {
     }else if(w.type==='W10'){
       html=`<dl class="dashboard-balances"><dt>${esc(t('dashReceivable'))}</dt><dd>${esc(dig(Number(data.receivable).toLocaleString('en-US')))} ${esc(t('financeToman'))}</dd><dt>${esc(t('dashDebt'))}</dt><dd>${esc(dig(Number(data.debt).toLocaleString('en-US')))} ${esc(t('financeToman'))}</dd></dl>`;
     }else if(w.type==='W11'){
-      const length=data.cycleLength,arcs=(data.segments||[]).map(s=>`<circle class="dashboard-cycle-${s.cat}" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="${s.len/length*100} 100" stroke-dashoffset="${-s.start/length*100}"/>`).join('');
-      html=`<div class="dashboard-ring" role="img" aria-label="${attr(t('dashW11'))}"><svg viewBox="0 0 64 64" aria-hidden="true">${arcs}</svg><strong>${esc(dig(data.cycleDay))}</strong></div>`;
-      html+=`<p class="dashboard-summary">${esc(t('dashCycleDay').replace('{day}',dig(data.cycleDay??data.day??'—')).replace('{length}',dig(data.cycleLength??'—')))}</p><p>${esc(data.phaseLabel||data.phase||'')}</p><small>${esc(t('dashCycleEstimate'))}</small>`;
+      const label=t('dashCycleDay').replace('{day}',dig(data.cycleDay)).replace('{length}',dig(data.cycleLength));
+      html=`<div class="period-wheel-wrap dashboard-cycle-wheel" role="img" aria-label="${attr(data.phaseLabel + ' · ' + label)}">
+        ${periodCycleWheelSvg(data.cycleLength,data.segments,data.cycleDay - 1,false)}
+        <div class="period-wheel-center" aria-hidden="true"><span class="period-center-main">${esc(data.phaseLabel)}</span><span class="period-center-sub">${esc(label)}</span></div>
+      </div>`;
     }else{
       const rows=(data.rows||[]).slice(0,size==='S'?1:size==='M'?3:8);
       html=`<ul class="dashboard-rows">${rows.map((row,i)=>`<li><button type="button" class="dashboard-row" data-dash="open-row" data-id="${attr(w.id)}" data-row="${i}"><span class="dashboard-row-title">${esc(row.title||'')}</span>${rowMeta(row,w)?`<small>${esc(rowMeta(row,w))}</small>`:''}${row.percent!=null?`<progress max="100" value="${Math.max(0,Math.min(100,Number(row.percent)||0))}" aria-label="${attr(row.title)}"></progress>`:''}</button></li>`).join('')}</ul>`;
@@ -198,7 +200,6 @@ const MainDashboard = (() => {
   function renderDashboard(){
     document.querySelectorAll('body > .dashboard-dock').forEach(el=>el.remove());
     account();const current=doc();lastDevice=device();
-    if(!current.onboardingCompleted && !draft) return `<section class="main-dashboard dashboard-onboarding" dir="${lang()==='fa'?'rtl':'ltr'}"><h2>${esc(t('mainDashboardDesktop'))}</h2><p>${esc(t('dashWelcome'))}</p><div class="dashboard-actions">${button('recommended','dashRecommended','','btn btn-primary')}${button('choose','dashChoose')}${button('empty','dashStartEmpty')}</div></section>`;
     const editing=!!draft,layoutScope=editing?scope:device(),cols=editing?editingColumns():viewColumns(layoutScope);
     lastColumns=cols;
     const placements=DashboardModel.layout(current,layoutScope,cols).sort((a,b)=>a.y-b.y||a.x-b.x);

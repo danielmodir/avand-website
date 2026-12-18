@@ -139,23 +139,23 @@ function renderHomeCalWidget(fullScreen){
   };
   const monthDropdown = state.monthDropdownOpen ? `
     <div class="cal-dropdown" id="home-month-dropdown">
-      ${Array.from({length:12},(_,i)=>i).map(i => `<div class="cal-dropdown-item ${(i+1)===primaryMonthOf(d)?'active':''}" data-action="home-pick-month" data-month="${i}">${monthNameFor(i)}</div>`).join('')}
+      ${Array.from({length:12},(_,i)=>i).map(i => `<button type="button" class="cal-dropdown-item ${(i+1)===primaryMonthOf(d)?'active':''}" data-action="home-pick-month" data-month="${i}">${monthNameFor(i)}</button>`).join('')}
     </div>` : '';
   const yearDropdown = state.yearDropdownOpen ? `
     <div class="cal-dropdown" id="home-year-dropdown">
-      ${yearRangeFor().map(y => `<div class="cal-dropdown-item ${y===primaryYearOf(d)?'active':''}" data-action="home-pick-year" data-year="${y}">${toSysDigits(y,primarySystem())}</div>`).join('')}
+      ${yearRangeFor().map(y => `<button type="button" class="cal-dropdown-item ${y===primaryYearOf(d)?'active':''}" data-action="home-pick-year" data-year="${y}">${toSysDigits(y,primarySystem())}</button>`).join('')}
     </div>` : '';
   return `
-    <div class="home-cal-widget ${fullScreen?'home-cal-full':''}" id="home-cal-widget" dir="${lang()==='fa'?'rtl':'ltr'}">
+    <div class="home-cal-widget ${monthDropdown||yearDropdown?'home-cal-menu-open':''} ${fullScreen?'home-cal-full':''}" id="home-cal-widget" dir="${lang()==='fa'?'rtl':'ltr'}">
       <div class="cal-topbar home-cal-topbar">
         <div class="cal-corner-arrow ${lang()==='fa'?'right':'left'}" data-action="home-prev-month" aria-label="${t('prev')}">${lang()==='fa'?ICONS.chevronRight:ICONS.chevronLeft}</div>
         <div class="home-cal-labels">
-          <span class="cal-label" id="home-cal-month-label">${disp.monthLabel}</span>
-          <span class="cal-label" id="home-cal-year-label">${disp.yearLabel}</span>
+          <button type="button" class="cal-label" id="home-cal-month-label" aria-expanded="${state.monthDropdownOpen}">${disp.monthLabel}</button>
+          <button type="button" class="cal-label" id="home-cal-year-label" aria-expanded="${state.yearDropdownOpen}">${disp.yearLabel}</button>
         </div>
         <div class="cal-corner-arrow ${lang()==='fa'?'left':'right'}" data-action="home-next-month" aria-label="${t('next')}">${lang()==='fa'?ICONS.chevronLeft:ICONS.chevronRight}</div>
-        ${monthDropdown}${yearDropdown}
       </div>
+      ${monthDropdown}${yearDropdown}
       <div class="home-cal-details">
         ${calendarSecondaryHeading(d)}
         <div class="weekday-header">${weekdayOrder().map(calendarWeekdayHeader).join('')}</div>

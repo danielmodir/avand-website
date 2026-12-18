@@ -1279,3 +1279,6 @@ Object.assign(STRINGS.fa, {
   attachmentReading:'صبر کن تا خواندن پیوست‌ها تمام شود.',
   attachmentStorageFull:'فضای کافی برای ذخیرهٔ تسک نیست. یک فایل را بردار و دوباره امتحان کن.',
 });
+
+Object.assign(STRINGS.fa,{duplicateTaskPending:'یک تسک با همین عنوان در این روز باز است. اول وضعیت آن را ثبت کن.',duplicateTaskSchedule:'این زمان‌بندی با تسک باز دیگری با همین عنوان تداخل دارد.',weatherTehran:'تهران',weatherNearYou:'نزدیک شما',liveDataAsOf:'به‌روزرسانی',weatherSourceCredit:'مؤسسهٔ هواشناسی نروژ'});
+Object.assign(STRINGS.en,{duplicateTaskPending:'A task with this title is already open for this day. Mark its status first.',duplicateTaskSchedule:'This schedule overlaps an open task with the same title.',weatherTehran:'Tehran',weatherNearYou:'Near you',liveDataAsOf:'Updated',weatherSourceCredit:'Norwegian Meteorological Institute'});
