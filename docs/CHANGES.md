@@ -27,7 +27,20 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — workspace controls and form labels / assets 2026-12-18.9
+## Latest change — task steps, sticker menu and files / assets 2026-12-18.10
+
+- The task editor shows Add step after a title is entered, then shows + only
+  when the last step has text. Newly available controls enter from above.
+  The sticker trigger sits to the right of the title and opens an anchored,
+  themed picker. Both animations respect reduced motion.
+- Tasks and subtasks accept images, PDF and Office attachments through the
+  description control. Documents display their names and open as downloads.
+  The offline demo saves them with the task and reports storage failures.
+- PHP uses its existing private settings/sync document. Django validates
+  planning uploads and streams documents as private downloads through the
+  existing task attachment relation. GitHub Pages serves the shared demo.
+
+## Previous change — workspace controls and form labels / assets 2026-12-18.9
 
 - Retire the group planning workspace, management card, tour, and shared
   item forms. Friends keeps group memberships, invite links, and split

@@ -169,7 +169,7 @@ function itemDetailsHtml(type, item, day){
     ${!g ? `<div class="occ-share-row">${type === 'habit' || (type === 'event' && item.kind) ? shareCardBtn(type, item.id) : ''}<button type="button" class="btn btn-outline btn-small share-card-btn" data-action="share-item-link" data-kind="${type}" data-id="${escapeAttr(item.id)}">${ICONS.shareIcon}<span>${t('itemShareLink')}</span></button></div>` : ''}
     <div class="section-title">${t('description')}</div>
     ${item.description ? `<p class="details-desc">${escapeHtml(item.description)}</p>` : `<p class="details-desc empty">${t('detailsNoDescription')}</p>`}
-    ${(item.photos || []).length ? `<div class="photo-add-row">${item.photos.map(p => `<div class="photo-thumb"><img loading="lazy" decoding="async" src="${p}" alt=""></div>`).join('')}</div>` : ''}
+    ${(item.photos || []).length ? `<div class="photo-add-row">${taskAttachmentsHtml(item.photos)}</div>` : ''}
     ${subs ? `<div class="section-title">${t('subtasksLabel')}</div><ul class="details-subtasks">${subs}</ul>` : ''}`;
 }
 
@@ -199,6 +199,7 @@ function openItemDetails(type, id, originEl){
 }
 
 function closePopup(){
+  if(tjMenuOwner?.matches('[data-sticker-picker]')) closeTjMenu();
   state.popupOpen = false; state.editingId = null; state.editingParentId = null; state.popupSubView = null;
   document.getElementById('add-popup').classList.remove('show');
   document.getElementById('popup-overlay').classList.remove('show');
@@ -237,14 +238,30 @@ function popupIconRow(type){
   return `<div class="popup-icon-row">${icons.map(i => `<button type="button" class="popup-icon-btn ${i.set?'set':''} ${i.disabled?'disabled':''}" data-action="${i.disabled?'notification-coming-soon':'open-subview'}" data-sub="${i.key}" title="${escapeAttr(i.label)}">${i.icon.replace('<svg ','<svg aria-hidden="true" ')}<span class="popup-option-title">${escapeHtml(i.label)}</span></button>`).join('')}</div>`;
 }
 
+const TASK_ATTACHMENT_LIMIT = 3;
+
+function taskAttachmentsHtml(attachments, editable = false){
+  return attachments.map((url,i) => {
+    const file = taskDocumentInfo(url);
+    const image = typeof url === 'string' && /^(?:blob:|data:image\/(?:webp|jpeg|png|gif);base64,)/i.test(url);
+    if(!file && !image) return '';
+    const content = file
+      ? `<a class="task-document-link" href="${escapeAttr(file.url)}" download="${escapeAttr(file.name)}">${ICONS.paperclip}<span>${escapeHtml(file.name)}</span></a>`
+      : `<img loading="lazy" decoding="async" src="${escapeAttr(url)}" alt="">`;
+    const remove = editable
+      ? `<button type="button" class="rm" data-rmphoto="${i}" aria-label="${escapeAttr(t('removeAttachment'))}">×</button>` : '';
+    return `<div class="photo-thumb ${file?'document-thumb':''}">${content}${remove}</div>`;
+  }).join('');
+}
+
 function descriptionBlock(withPhotos = true){
   return `
     <div class="field desc-wrap">
       <textarea id="f-description" placeholder="${t('description')}">${escapeHtml(formDraft.description||'')}</textarea>
-      ${withPhotos ? `<button type="button" class="desc-clip-btn ${formPhotos.length?'has-files':''}" id="desc-clip-btn" aria-label="${escapeAttr(t('formAttachPhoto'))}">${ICONS.paperclip}</button>
-      <input type="file" id="f-photo-input" accept="image/*" multiple style="display:none;">` : ''}
+      ${withPhotos ? `<button type="button" class="desc-clip-btn ${formPhotos.length?'has-files':''}" id="desc-clip-btn" aria-label="${escapeAttr(t('formAttachFile'))}">${ICONS.paperclip}</button>
+      <input type="file" id="f-photo-input" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,application/pdf,application/msword,application/vnd.ms-excel,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple style="display:none;">` : ''}
     </div>
-    ${withPhotos && formPhotos.length ? `<div class="photo-add-row" style="margin-top:8px;">${formPhotos.map((p,i) => `<div class="photo-thumb"><img loading="lazy" decoding="async" src="${p}"><button type="button" class="rm" data-rmphoto="${i}" aria-label="${escapeAttr(t('removePhoto'))}">×</button></div>`).join('')}</div>` : ''}
+    ${withPhotos ? `<div class="photo-add-row" id="task-attachment-list">${taskAttachmentsHtml(formPhotos, true)}</div>` : ''}
   `;
 }
 
@@ -252,7 +269,7 @@ function subtasksBlock(){
   return `
     <div class="field">
       <div class="subtasks-list" id="subtasks-list" role="group" aria-label="${escapeAttr(t('subtasksLabel'))}" tabindex="0">${subtasksListHtml()}</div>
-      ${formSubtasks.length < 10 ? `<button type="button" class="add-ghost-btn${formSubtasks.length > 0 ? ' plus-only' : ''}" id="add-subtask-btn">${formSubtasks.length === 0 ? t(state.popupType==='habit'?'addSubhabit':'addSubtask') : '+'}</button>` : ''}
+      <button hidden type="button" class="add-ghost-btn${formSubtasks.length > 0 ? ' plus-only' : ''}" id="add-subtask-btn">${formSubtasks.length === 0 ? t(state.popupType==='habit'?'addSubhabit':'addSubtask') : '+'}</button>
     </div>`;
 }
 
@@ -600,6 +617,7 @@ function wireTrackerSubview(){
 function renderPopupBody(){
   const body = document.querySelector('#add-popup .popup-body');
   if(!body) return;
+  if(tjMenuOwner?.matches('[data-sticker-picker]')) closeTjMenu();
   // A subpage (repeat, reminder) has its own Confirm: the form's Save hides meanwhile.
   document.getElementById('add-popup')?.classList.toggle('in-subview', !!state.popupSubView);
   if(state.popupSubView){
@@ -608,7 +626,10 @@ function renderPopupBody(){
     return;
   }
   body.innerHTML = `
-    <button type="button" class="item-sticker-trigger" data-sticker-picker aria-label="${t('itemSticker')}">${itemStickerHtml(formDraft)||ICONS.cakeIcon||ICONS.star}</button><div class="float-field"><input type="text" id="f-title" placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label for="f-title">${t('titleLabel')}</label></div>
+    <div class="popup-title-row">
+      <div class="float-field" dir="${lang()==='fa'?'rtl':'ltr'}"><input type="text" id="f-title" placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label for="f-title">${t('titleLabel')}</label></div>
+      <button type="button" class="item-sticker-trigger" data-sticker-picker aria-haspopup="dialog" aria-expanded="false" aria-label="${escapeAttr(t('itemSticker'))}">${itemStickerHtml(formDraft)||ITEM_STICKER_ICON}</button>
+    </div>
     ${((state.popupType === 'task' && !state.editingParentId)||state.popupType === 'habit'&&!formDraft.groupId) ? subtasksBlock() : ''}
     ${formBody(state.popupType)}
     ${state.popupType === 'task' && !state.editingParentId && formDraft.endTime ? `<label class="field-label"><input type="checkbox" id="f-end-alarm" ${formDraft.endAlarm ? 'checked' : ''}> ${t('taskEndAlarm')}</label>` : ''}
@@ -633,15 +654,28 @@ function habitGoalFields(){
       <input id="f-habit-goal-target" aria-describedby="habit-goal-help" type="number" inputmode="numeric" min="1" max="${limit}" step="1" value="${goal.target}"></div>` : ''}`;
 }
 
-/* The group drop-down (only with groups, never for a subtask) and, for a
-   task or habit in a group, how it's ticked. */
+function openItemStickerMenu(anchor){
+  if(tjMenuOwner === anchor){ closeTjMenu(); return; }
+  const menu = tjMenu(anchor, itemStickerOptionsHtml(), 'sticker-popover');
+  menu.setAttribute('role','dialog');
+  menu.setAttribute('aria-label',t('itemSticker'));
+  menu.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  menu.addEventListener('click', event => {
+    const button = event.target.closest('[data-item-sticker]');
+    if(!button) return;
+    formDraft.sticker = button.dataset.itemSticker;
+    anchor.innerHTML = itemStickerHtml(formDraft) || ITEM_STICKER_ICON;
+    closeTjMenu();
+    anchor.focus({preventScroll:true});
+  });
+}
+
 function wireMainFormInteractivity(){
-  document.querySelector('[data-sticker-picker]')?.addEventListener('click',()=>{const picker=document.querySelector('.item-sticker-options');if(picker){picker.closest('details').open=true;picker.querySelector('button')?.focus();}});
+  document.querySelector('[data-sticker-picker]')?.addEventListener('click', event => openItemStickerMenu(event.currentTarget));
   const customization = document.querySelector('#add-popup .item-customization');
   customization?.addEventListener('toggle', () => {
     if(customization.isConnected) formDraft.customizationOpen = customization.open;
   });
-  document.querySelectorAll('[data-item-sticker]').forEach(b=>b.addEventListener('click',()=>{formDraft.customizationOpen=customization?.open;formDraft.sticker=b.dataset.itemSticker;renderPopupBody();}));
   document.getElementById('f-priority')?.addEventListener('change',e=>{formDraft.priority=Number(e.target.value);});
   document.getElementById('f-end-alarm')?.addEventListener('change', e => { formDraft.endAlarm = e.target.checked; });
   document.querySelectorAll('[data-ecolor]').forEach(b => b.addEventListener('click', () => { formDraft.customizationOpen = customization?.open; formDraft.color = b.dataset.ecolor; renderPopupBody(); }));
@@ -653,23 +687,57 @@ function wireMainFormInteractivity(){
   document.querySelectorAll('[data-epreset]').forEach(b => b.addEventListener('click', () => { applyEventPreset(b.dataset.epreset); renderPopupBody(); }));
   document.getElementById('f-challenge')?.addEventListener('change', e => { formDraft.challenge = Number(e.target.value) || 0; });
   document.getElementById('f-description')?.addEventListener('input', e => { formDraft.description = e.target.value; });
-  document.getElementById('desc-clip-btn')?.addEventListener('click', () => document.getElementById('f-photo-input').click());
-  document.getElementById('f-photo-input')?.addEventListener('change', (e) => {
-    const picked = Array.from(e.target.files).slice(0, 3 - formPhotos.length);
-    const oversized = picked.some(f => f.size > MAX_UPLOAD_BYTES);
-    const files = picked.filter(f => f.size <= MAX_UPLOAD_BYTES);
-    if(oversized) showToast(t('fileTooLarge'));
-    let remaining = files.length;
-    if(remaining === 0) return;
-    const photoDraft=formDraft,photoOwner=String(state.profile.userId||'');
-    files.forEach(file => imageToWebp(file, 1280, (url,error) => {
-      if(formDraft!==photoDraft||String(state.profile.userId||'')!==photoOwner||!state.popupOpen)return;
-      if(url) formPhotos.push(url);else showToast(t(error||'photoReadFailed'));
-      remaining--; if(remaining===0) renderPopupBody();
-    }));
-  });
-  document.querySelectorAll('[data-rmphoto]').forEach(b => b.addEventListener('click', () => { formPhotos.splice(Number(b.dataset.rmphoto),1); renderPopupBody(); }));
+  wireTaskAttachments();
   wireSubtaskEditor();
+}
+
+function wireTaskAttachments(){
+  const picker = document.getElementById('f-photo-input');
+  if(!picker) return;
+  document.getElementById('desc-clip-btn').addEventListener('click', () => picker.click());
+  const paint = () => {
+    const list = document.getElementById('task-attachment-list');
+    if(list) list.innerHTML = taskAttachmentsHtml(formPhotos, true);
+    document.getElementById('desc-clip-btn')?.classList.toggle('has-files', !!formPhotos.length);
+  };
+  document.getElementById('task-attachment-list').addEventListener('click', event => {
+    const remove = event.target.closest('[data-rmphoto]');
+    if(!remove) return;
+    formPhotos.splice(Number(remove.dataset.rmphoto),1);
+    paint();
+    document.getElementById('desc-clip-btn')?.focus({preventScroll:true});
+  });
+  picker.addEventListener('change', async () => {
+    const draft = formDraft, owner = String(state.profile.userId || '');
+    const room = TASK_ATTACHMENT_LIMIT - formPhotos.length - (draft.attachmentReads || 0);
+    const selected = Array.from(picker.files);
+    picker.value = '';
+    if(selected.length > room) showToast(t('attachmentLimit'));
+    const files = selected.slice(0, Math.max(0, room)).filter(file => {
+      if(file.size > MAX_UPLOAD_BYTES){ showToast(t('fileTooLarge')); return false; }
+      return true;
+    });
+    if(!files.length) return;
+    draft.attachmentReads = (draft.attachmentReads || 0) + files.length;
+    const results = await Promise.all(files.map(async file => {
+      try {
+        if(file.type.startsWith('image/')){
+          const image = await new Promise(resolve => imageToWebp(file,1280,(url,error) => resolve({url,error})));
+          return image;
+        }
+        if(!/\.(?:pdf|docx?|xlsx?|pptx?)$/i.test(file.name)) return {error:'attachmentFormat'};
+        const data = await taskDocumentData(file, file.name);
+        return taskDocumentInfo(data) ? {url:data} : {error:'attachmentFormat'};
+      } catch(_) { return {error:'photoReadFailed'}; }
+    }));
+    draft.attachmentReads -= files.length;
+    if(formDraft !== draft || String(state.profile.userId || '') !== owner || !state.popupOpen) return;
+    results.forEach(({url,error}) => {
+      if(url) formPhotos.push(url);
+      else showToast(t(error || 'photoReadFailed'));
+    });
+    paint();
+  });
 }
 
 /* Change only the affected row: existing inputs, selections and outer scroll
@@ -680,15 +748,18 @@ function wireSubtaskEditor(){
   if(!list) return;
   const paintAdd = () => {
     if(!add) return;
-    add.hidden = formSubtasks.length >= 10;
-    add.style.display = add.hidden ? 'none' : '';
+    const last = formSubtasks[formSubtasks.length - 1];
+    const waitingForText = state.popupType === 'task' &&
+      (!document.getElementById('f-title').value.trim() || !!last && !subTitle(last).trim());
+    add.hidden = formSubtasks.length >= 10 || waitingForText;
     add.classList.toggle('plus-only', formSubtasks.length > 0);
     add.textContent = formSubtasks.length ? '+' : t(state.popupType==='habit'?'addSubhabit':'addSubtask');
     add.setAttribute('aria-label', t(state.popupType==='habit'?'addSubhabit':'addSubtask'));
   };
   paintAdd();
+  document.getElementById('f-title').addEventListener('input', paintAdd);
   add?.addEventListener('click', () => {
-    if(formSubtasks.length >= 10) return;
+    if(add.hidden) return;
     const index = formSubtasks.length;
     formSubtasks.push(newSubtask({ date: formDraft.date }, ''));
     list.insertAdjacentHTML('beforeend', subtaskEditRowHtml(formSubtasks[index], index));
@@ -703,6 +774,7 @@ function wireSubtaskEditor(){
     if(!e.target.matches('[data-subidx]')) return;
     const sub = formSubtasks[Number(e.target.dataset.subidx)];
     if(sub) sub.title = sub.text = e.target.value;
+    paintAdd();
   });
   list.addEventListener('click', e => {
     const button = e.target.closest('[data-rmsubtask]');
@@ -716,7 +788,7 @@ function wireSubtaskEditor(){
       row.querySelector('button').dataset.rmsubtask = i;
     });
     paintAdd();
-    (list.children[Math.min(index, list.children.length - 1)]?.querySelector('input') || add)?.focus({ preventScroll:true });
+    (list.children[Math.min(index, list.children.length - 1)]?.querySelector('input') || (add && !add.hidden ? add : document.getElementById('f-title')))?.focus({ preventScroll:true });
     list.scrollTop = priorScroll;
   });
 }
@@ -857,6 +929,7 @@ function reminderWindowActivation(previous, next, type, now){
 }
 
 async function submitPopup(){
+  if(formDraft.attachmentReads){ showToast(t('attachmentReading')); return; }
   if(formDraft.savingAssignedTask) return;
   const title = (formDraft.title||'').trim();
   // The title is required: say so and put the cursor there.
@@ -899,7 +972,9 @@ async function submitPopup(){
     const parent = state.tasks.find(x => x.id === state.editingParentId);
     const sub = parent?.subtasks.find(s => s.id === state.editingId);
     if(sub){
-      Object.assign(sub, {
+      const index = parent.subtasks.indexOf(sub);
+      parent.subtasks[index] = {
+        ...sub,
         title, text: title,
         priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
         description: (formDraft.description||'').trim(),
@@ -909,7 +984,12 @@ async function submitPopup(){
         endDate: formDraft.timeMode==='range' ? formDraft.endDate : null,
         ...times,
         notification
-      });
+      };
+      if(REAL_LOGIN_DISABLED && !saveLocalData()){
+        parent.subtasks[index] = sub;
+        showToast(t('attachmentStorageFull'));
+        return;
+      }
       if(parent.groupId) groupSaveItem('task', parent); else cloudSync(() => Cloud.saveTask(parent));
     }
   } else if(type === 'task'){
@@ -948,6 +1028,7 @@ async function submitPopup(){
     const group = groupById(formDraft.groupId);
     if(group?.supergroup){
       if(!group.members.some(m => String(m.id) === formDraft.groupAssignee)){
+        showToast(t('groupChooseAssignee')); return;
       }
       const draft = formDraft;
       draft.savingAssignedTask = true;
@@ -957,7 +1038,7 @@ async function submitPopup(){
         showToast(groupErrorText(err)); loadGroups(); return;
       } finally { draft.savingAssignedTask = false; }
       if(formDraft !== draft) return;
-    } else upsert('tasks', obj);
+    } else if(!upsert('tasks', obj)) return;
     if(!state.editingId) trackEvent('first_task', true); // opt-in anonymous count (js/core/stats.js)
   } else if(type === 'habit'){
     const selectedGoal = formDraft.goal || {period:'daily',target:1};
@@ -1044,6 +1125,11 @@ function upsert(arrKey, obj){
     projectGroupMarks(obj, kind);
   }
   if(idx >= 0) arr[idx] = obj; else arr.push(obj);
+  if(arrKey === 'tasks' && REAL_LOGIN_DISABLED && !saveLocalData()){
+    if(idx >= 0) arr[idx] = prev; else arr.pop();
+    showToast(t('attachmentStorageFull'));
+    return false;
+  }
   const left = prev && prev.groupId && prev.groupId !== gid ? prev : null;
   if(prev && !prev.groupId && gid) cloudSync(() => CLOUD_DELETE_BY_ARRKEY[arrKey](prev.id));
   if(left) groupCloud(() => Cloud.deleteGroupItem(left.groupId, left.id).then(() => gid ? Cloud.saveGroupItem(gid, kind, groupItemData(obj), obj.doneMode) : null));
@@ -1052,4 +1138,5 @@ function upsert(arrKey, obj){
   if(!gid && !prev && formDraft.academicLink) UniversityDesk.attach(formDraft.academicLink, obj.id);
   syncAndroidSchedule(false);
   syncPushSchedule(false);
+  return true;
 }

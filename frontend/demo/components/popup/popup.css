@@ -51,11 +51,27 @@
 .remove-x{ order:-1; width:19px; height:19px; border-radius:0; border:none; background:transparent; color:var(--error); cursor:pointer; flex:0 0 auto; font-size:11px; }
 .add-ghost-btn{ display:block; width:100%; text-align:center; border:none; background:transparent; color:var(--primary-text); padding:6px 2px; font-size:10px; font-weight:700; cursor:pointer; font-family:inherit; }
 .add-ghost-btn.plus-only{ font-size:18px; }
+.add-ghost-btn[hidden]{display:none}
+.add-ghost-btn:not([hidden]){animation:subtask-action-enter .24s var(--ease-standard) both}
+@keyframes subtask-action-enter{
+  from{opacity:0;transform:translateY(calc(-1 * var(--space-2)))}
+  to{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){.add-ghost-btn:not([hidden]){animation:none}}
+.device #add-popup .subtask-edit-row input[type="text"]{font-size:var(--font-size-sm)}
 .photo-add-row{ display:flex; gap:8px; flex-wrap:wrap; }
 .photo-thumb{ position:relative; width:56px; height:56px; }
 .photo-thumb img{ width:100%; height:100%; object-fit:cover; border-radius:10px; border:1px solid var(--border); }
 .photo-thumb .rm{ position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:var(--error); color:var(--on-error); border:none; font-size:11px; cursor:pointer; line-height:1; }
 .device.lang-fa .photo-thumb .rm{ right:auto; left:-6px; }
+.photo-thumb.document-thumb{width:auto;max-width:100%;height:auto;min-width:0}
+.task-document-link{
+  display:flex;align-items:center;gap:var(--space-2);min-width:0;
+  padding:var(--space-2) var(--space-3);border:1px solid var(--border);
+  border-radius:var(--radius-full);color:var(--primary-text);font-size:var(--font-size-sm);
+}
+.task-document-link svg{width:var(--space-4);height:var(--space-4);flex-shrink:0}
+.task-document-link span{overflow-wrap:anywhere;min-width:0}
 .photo-add-btn{ width:56px; height:56px; border-radius:10px; border:1.5px dashed var(--border); background:var(--bg-soft); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-muted); }
 .photo-add-btn svg{ width:18px; height:18px; }
 /* popup icon row + subviews */

@@ -22,8 +22,12 @@ function itemPriorityCss(item,kind){
  const index=Math.max(1,Math.min(4,Number(item?.priority)||4))-1;
  return `--${kind}-color:${itemPriorityColor(item,kind)};--${kind}-on:${['var(--on-error)','var(--on-warning)','var(--on-info)','var(--text-inverse)'][index]}`;
 }
+const ITEM_STICKER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h7l8-8V6a3 3 0 0 0-3-3z"/><path d="M13 21v-5a3 3 0 0 1 3-3h5"/><path d="M8 8h.01M14 8h.01M8 12q2 2 4 0" stroke-linecap="round"/></svg>';
+function itemStickerOptionsHtml(){
+  return `<div class="item-sticker-options" role="group" aria-label="${t('itemSticker')}"><button type="button" data-item-sticker="" aria-pressed="${!formDraft.sticker}">${t('itemNoSticker')}</button>${ITEM_STICKERS.map(id=>`<button type="button" data-item-sticker="${id}" aria-label="${t('sticker_'+id)}" aria-pressed="${formDraft.sticker===id}">${itemStickerHtml({sticker:id})}</button>`).join('')}</div>`;
+}
 function itemCustomizationHtml(type){
- return `<details class="item-customization" ${formDraft.customizationOpen?'open':''}><summary>${t('itemCustomize')}${ICONS.chevronDown}</summary><div class="item-customization-body"><div class="item-sticker-options" role="group" aria-label="${t('itemSticker')}"><button type="button" data-item-sticker="" aria-pressed="${!formDraft.sticker}">${t('itemNoSticker')}</button>${ITEM_STICKERS.map(id=>`<button type="button" data-item-sticker="${id}" aria-label="${t('sticker_'+id)}" aria-pressed="${formDraft.sticker===id}">${itemStickerHtml({sticker:id})}</button>`).join('')}</div>${type==='event'?eventColorRow():`<label class="item-priority-label" for="f-priority">${t('itemPriority')}</label><select class="pop-field" id="f-priority">${[1,2,3,4].map(n=>`<option value="${n}" ${formDraft.priority===n?'selected':''}>${t('itemPriority'+n)}</option>`).join('')}</select>`}</div></details>`;
+ return `<details class="item-customization" ${formDraft.customizationOpen?'open':''}><summary>${t('itemCustomize')}${ICONS.chevronDown}</summary><div class="item-customization-body">${type==='event'?eventColorRow():`<label class="item-priority-label" for="f-priority">${t('itemPriority')}</label><select class="pop-field" id="f-priority">${[1,2,3,4].map(n=>`<option value="${n}" ${formDraft.priority===n?'selected':''}>${t('itemPriority'+n)}</option>`).join('')}</select>`}</div></details>`;
 }
 function calendarItemRings(tasks,events){
  const rows=tasks.map(item=>({item,color:itemPriorityColor(item)})).concat(events.map(item=>({item,color:eventColor(item)||'var(--event-color)'})));

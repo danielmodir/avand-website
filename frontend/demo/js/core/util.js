@@ -228,3 +228,26 @@ function imageToWebp(file, maxSide, done){
 function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function escapeAttr(s){ return escapeHtml(s); }
+
+/* Private planning documents use a data URL with its original name.
+   Use an inert MIME type for downloading, including legacy documents. */
+function taskDocumentInfo(url){
+  if(typeof url !== 'string') return null;
+  const match = /^data:application\/(?:octet-stream|pdf|msword|vnd\.[a-z0-9.+-]+);name=([^;,]+);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(url);
+  if(!match) return null;
+  let name;
+  try { name = decodeURIComponent(match[1]); } catch(_) { return null; }
+  if(!name || /[\x00-\x1f/\\]/.test(name)) return null;
+  return {name, url:'data:application/octet-stream;base64,' + match[2]};
+}
+
+function taskDocumentData(blob, name){
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve('data:application/octet-stream;name=' + encodeURIComponent(name) + ';base64,' +
+      String(reader.result).split(',')[1]);
+    reader.onerror = reject;
+    reader.onabort = reject;
+    reader.readAsDataURL(blob);
+  });
+}

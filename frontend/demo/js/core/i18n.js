@@ -1264,3 +1264,18 @@ Object.assign(STRINGS.en,{"itemCustomize": "Customize", "itemSticker": "Choose s
 
 Object.assign(STRINGS.fa,{"dashW12": "قیمت ارز و فلزات", "dashDescW12": "دلار آزاد، یورو، هر گرم نقره ۹۹۹ و طلای ۱۸ عیار", "dashW13": "آب‌وهوا", "dashDescW13": "هوای منطقه با اجازهٔ موقعیت مکانی", "market_usd": "دلار آزاد", "market_eur": "یورو", "market_silver-999": "نقره ۹۹۹ · هر گرم", "market_gold-18k": "طلای ۱۸ عیار · هر گرم", "liveUnavailable": "فعلاً اطلاعات در دسترس نیست", "liveNeedsConnection": "برای دریافت اطلاعات به سرور متصل شوید", "liveStale": "آخرین اطلاعات ذخیره‌شده", "liveUpdated": "به‌روزرسانی", "liveSource": "منبع", "livePlay": "پخش خودکار", "livePause": "توقف جابه‌جایی خودکار", "weatherDenied": "دسترسی به موقعیت ممکن نشد؛ دوباره امتحان کنید", "weatherLocationHint": "نمایش هوای منطقه با اجازهٔ شما", "weatherLoading": "در حال دریافت موقعیت و هوا…", "weatherLocate": "استفاده از موقعیت من", "weatherChangeLocation": "تازه‌سازی موقعیت", "weatherClear": "صاف", "weatherCloud": "ابری", "weatherFog": "مه‌آلود", "weatherRain": "بارانی", "weatherSnow": "برفی", "weatherStorm": "رعدوبرق"});
 Object.assign(STRINGS.en,{"dashW12": "Currencies and metals", "dashDescW12": "Free-market USD, EUR, 999 silver/g and 18K gold/g", "dashW13": "Weather", "dashDescW13": "Local weather with location permission", "market_usd": "US dollar \u00b7 free market", "market_eur": "Euro", "market_silver-999": "999 silver \u00b7 per gram", "market_gold-18k": "18K gold \u00b7 per gram", "liveUnavailable": "Data is temporarily unavailable", "liveNeedsConnection": "Connect to receive updates", "liveStale": "Last available data", "liveUpdated": "Updated", "liveSource": "Source", "livePlay": "Play automatically", "livePause": "Pause rotation", "weatherDenied": "Location unavailable. Try again.", "weatherLocationHint": "Local weather with your permission", "weatherLoading": "Getting location and weather\u2026", "weatherLocate": "Use my location", "weatherChangeLocation": "Refresh location", "weatherClear": "Clear", "weatherCloud": "Cloudy", "weatherFog": "Fog", "weatherRain": "Rain", "weatherSnow": "Snow", "weatherStorm": "Thunderstorm"});
+
+Object.assign(STRINGS.en, {
+  formAttachFile:'Attach a file', removeAttachment:'Remove attachment',
+  attachmentLimit:'You can attach up to three files.',
+  attachmentFormat:'Choose an image, PDF, or Word, Excel or PowerPoint file.',
+  attachmentReading:'Wait for the attachments to finish loading.',
+  attachmentStorageFull:'This device has no space to save the task. Remove a file and try again.',
+});
+Object.assign(STRINGS.fa, {
+  formAttachFile:'پیوست فایل', removeAttachment:'برداشتن پیوست',
+  attachmentLimit:'حداکثر سه فایل می‌توانی پیوست کنی.',
+  attachmentFormat:'یک عکس، PDF یا فایل ورد، اکسل یا پاورپوینت انتخاب کن.',
+  attachmentReading:'صبر کن تا خواندن پیوست‌ها تمام شود.',
+  attachmentStorageFull:'فضای کافی برای ذخیرهٔ تسک نیست. یک فایل را بردار و دوباره امتحان کن.',
+});

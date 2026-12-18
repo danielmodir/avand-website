@@ -144,7 +144,11 @@
       clearSession();
       if (api.onSessionExpired) api.onSessionExpired();
     }
-    if(opts.blob&&res.ok){const blob=await res.blob();if(s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});return blob;}
+    if(opts.blob&&res.ok){
+      const blob=await res.blob();
+      if(s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});
+      return { blob, disposition:res.headers.get('Content-Disposition') };
+    }
     if (opts.raw) return res;
     var text = await res.text();
     if(opts.auth!==false&&s&&loadSession()?.user_id!==s.user_id)throw ApiError(401,{error:'session_changed'});
@@ -463,8 +467,10 @@
   /* Files are private (served only with the owner's token), so they are
      fetched as blobs and shown through object URLs. */
   async function fileUrl(fileId) {
-    var blob = await request('GET', '/files/' + fileId, undefined, { blob: true });
-    var url = URL.createObjectURL(blob);
+    const {blob, disposition} = await request('GET', '/files/' + fileId, undefined, { blob: true });
+    const fileName = /filename\*=UTF-8''([^;]+)|filename="((?:[^"\\]|\\.)*)"/i.exec(disposition || '');
+    const name = fileName && (fileName[1] ? decodeURIComponent(fileName[1]) : fileName[2].replace(/\\(.)/g,'$1'));
+    const url = blob.type.startsWith('image/') ? URL.createObjectURL(blob) : await taskDocumentData(blob, name || 'attachment');
     photoFiles[url] = fileId;
     return url;
   }
@@ -475,7 +481,7 @@
       (item.photoFileIds || []).forEach(function (fileId) {
         fileUrl(fileId).then(function (url) {
           if (url && api.onPhotoLoaded) api.onPhotoLoaded(item.id, url);
-        });
+        }).catch(function () {}); // an unavailable attachment must not block opening the task
       });
     });
     if (avatarFileId) fileUrl(avatarFileId).then(function (url) {
@@ -493,7 +499,7 @@
   async function uploadPhoto(photo, module) {
     if (photoFiles[photo]) return photoFiles[photo];
     var form = new FormData();
-    form.append('file', dataUrlToBlob(photo), 'photo');
+    form.append('file', dataUrlToBlob(photo), taskDocumentInfo(photo)?.name || 'photo');
     form.append('module', module);
     var res = await request('POST', '/files', form);
     photoFiles[photo] = res.id;

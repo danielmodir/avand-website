@@ -13,7 +13,7 @@ from apps.common.exceptions import ApiError
 from . import serializers as s
 from .models import AppContent, AppRelease, AuthSession, LegalDocument, Module, Profile, StoredFile, UserModule, UserSettings
 from .services import accounts
-from .services.files import delete_physical, file_path, store_image
+from .services.files import delete_physical, file_path, store_file, store_image
 
 
 class PublicView(APIView):
@@ -366,7 +366,7 @@ class FileUploadView(APIView):
         upload = request.FILES.get("file")
         if upload is None:
             raise ApiError("file_required")
-        stored = store_image(request.user, upload, request.data.get("module") or "planning")
+        stored = store_file(request.user, upload, request.data.get("module") or "planning")
         return Response({"id": str(stored.id), "width": stored.width, "height": stored.height, "size_bytes": stored.size_bytes}, status=status.HTTP_201_CREATED)
 
 
@@ -377,7 +377,13 @@ class FileDetailView(APIView):
         stored = StoredFile.objects.filter(id=file_id, owner=request.user, deleted_at__isnull=True).first()
         if stored is None or not file_path(stored).exists():
             raise Http404
-        response = FileResponse(open(file_path(stored), "rb"), content_type=stored.mime)
+        document = not stored.mime.startswith("image/")
+        response = FileResponse(
+            open(file_path(stored), "rb"), content_type=stored.mime,
+            as_attachment=document, filename=stored.original_name if document else "",
+        )
+        if document:
+            response["Access-Control-Expose-Headers"] = "Content-Disposition"
         # Never cached: browsers don't key their cache on Authorization, so a
         # cached copy would be shown to the next person using the same browser.
         response["Cache-Control"] = "private, no-store"
