@@ -6,9 +6,11 @@ function financeDisplayNumber(value,inRial){
   if(inRial&&number!==0)text+='0';
   return text.replace(/\B(?=(\d{3})+(?!\d))/g,',');
 }
-function financeDateField(label,{id='',name='',value='',required=false}={}){
-  return `<label class="finance-field"><span>${escapeHtml(label)}</span><input type="hidden" class="finance-date-value" ${id?`id="${escapeAttr(id)}"`:''} ${name?`name="${escapeAttr(name)}"`:''} value="${escapeAttr(value)}"><span class="finance-date-controls"><button type="button" class="btn btn-outline finance-date-button" data-finance-date>${ICONS.calendarIcon||''}<span>${value?escapeHtml(formatDateLabel(value)):t('financePickDate')}</span></button>${required?'':`<button type="button" class="popup-close" data-finance-date-clear aria-label="${escapeAttr(t('financeClearDate'))}">${ICONS.close||'×'}</button>`}</span></label>`;
+function financeDateField(label,{id='',name='',value,required=false}={}){
+  value=value===undefined?dateKey(today):value;
+  return `<label class="finance-field"><span>${escapeHtml(label)}</span><input type="text" class="finance-date-display" data-finance-date value="${escapeAttr(value?formatDateLabel(value):t('financePickDate'))}" readonly aria-haspopup="dialog"><input type="hidden" class="finance-date-value" ${id?`id="${escapeAttr(id)}"`:''} ${name?`name="${escapeAttr(name)}"`:''} value="${escapeAttr(value)}"></label>`;
 }
+
 const FinanceDesk = (function () {
   'use strict';
   let data = null, owner = null, syncing = null, busy = false, error = '';
@@ -18,9 +20,14 @@ const FinanceDesk = (function () {
   document.addEventListener('click',e=>{
     const button=e.target.closest('[data-finance-date],[data-finance-date-clear]');if(!button)return;
     const field=button.closest('.finance-field'),input=field?.querySelector('.finance-date-value'),uid=currentOwner();if(!input)return;
-    const paint=value=>{if(!input.isConnected||uid!==currentOwner())return;input.value=value;field.querySelector('[data-finance-date] span').textContent=value?formatDateLabel(value):t('financePickDate');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));};
+    const paint=value=>{if(!input.isConnected||uid!==currentOwner())return;input.value=value;field.querySelector('[data-finance-date]').value=value?formatDateLabel(value):t('financePickDate');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));};
     if(button.hasAttribute('data-finance-date-clear')){paint('');return;}
     openDatePicker({value:input.value,title:field.querySelector('span').textContent,onPick:paint});
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.target.matches('[data-finance-date]')&&['Enter',' '].includes(e.key)){
+      e.preventDefault();e.target.click();
+    }
   });
   let transactionBefore=null,transactionsLoading=false,transactionGeneration=0,ledgerLimit=100;
   function financeErrorMessage(){
@@ -401,7 +408,7 @@ const FinanceDesk = (function () {
       ${choosing ? `<div class="finance-entry-choices">${['debt','receivable','income','expense'].map(value => `<button type="button" class="btn btn-outline" data-entry-kind="${value}">${t('financeEntry'+value)}</button>`).join('')}</div>` : !debt && !accounts.length ? `<div class="finance-form"><p class="finance-hint">${t('financeNoAccounts')}</p><button type="button" class="btn btn-primary" id="finance-entry-add-account">${t('financeAddAccount')}</button></div>` : `<form class="finance-form" id="finance-entry-form">
       ${debt ? `<label class="finance-field">${t('financeDebtPerson')}<select id="finance-entry-person" required><option value="">${t('friendChoosePerson')}</option>${friends.map(c=>`<option value="${escapeAttr(String(c.id))}">${escapeHtml(String(c.username||c.name||'').replace(/^@+/,''))}${c.userId?' · '+escapeHtml(c.userId):''}</option>`).join('')}</select></label>${!friends.length?`<p class="finance-hint">${t('friendAddBeforeDebt')}</p>`:''}<label class="finance-field">${t('financeDebtSubject')}<input id="finance-entry-subject" maxlength="160" required></label><p class="finance-hint">${t('friendDebtNeedsApproval')}</p>` : `<label class="finance-field">${t('financeAccount')}<select id="finance-entry-account" required>${accounts.map(a => `<option value="${escapeAttr(a.client_id)}" ${a.client_id === (accountClientId || selectedAccount) ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}</select></label>`}
       <label class="finance-field">${t('financeAmount')}<input class="finance-money-input" id="finance-entry-amount" inputmode="numeric" required></label>
-      ${debt ? `${financeDateField(t('financeDebtDue'),{id:'finance-entry-due'})}` : `<label class="finance-field">${t('financeNote')}<input id="finance-entry-note" maxlength="2000"></label>`}
+      ${debt ? `${financeDateField(t('financeDebtDue'),{id:'finance-entry-due'})}` : `<label class="finance-field">${t('financeNote')}<input id="finance-entry-note" maxlength="2000"></label>${financeDateField(t('financeTransactionDate'),{id:'finance-entry-date',required:true})}`}
       <p class="finance-error" role="alert" hidden></p><button type="submit" class="btn btn-primary">${t('add')}</button></form>`}</div>`;
     overlay.querySelector('.popup-close').onclick = closeEntryDialog;
     overlay.querySelectorAll('[data-entry-kind]').forEach(button => { button.onclick = () => openEntryDialog(button.dataset.entryKind); });
@@ -419,7 +426,7 @@ const FinanceDesk = (function () {
         if(debt){
           if(!friends.some(c=>String(c.id)===value('person'))||!amount(value('amount')))throw new Error('validation_error');
           saved=await window.FriendActivity.create({clientId:requestId,friendId:value('person'),kind:'debt',title:value('subject').trim(),amount:amount(value('amount')),date:value('due'),debtDirection:kind==='debt'?'sender':'recipient'});
-        }else saved=await post(kind,value('amount'),value('account'),null,value('note'));
+        }else {const when=parseDateKey(value('date')),now=new Date();when.setHours(now.getHours(),now.getMinutes(),now.getSeconds(),0);saved=await post(kind,value('amount'),value('account'),null,value('note'),null,null,when.toISOString());}
       }catch(e){error='financeSaveError';}
       if(overlay.querySelector('form') !== form || !state.financeEntryOpen) return;
       if(saved){ closeEntryDialog(); showToast(t(debt?'friendDebtPending':'financeEntrySaved')); return; }
@@ -728,7 +735,7 @@ const FinanceDesk = (function () {
       note: note, source_id: stableId || '', occurred_at: occurredAt,
     }});
   }
-  async function post(kind, rawAmount, accountClientId, destinationClientId, note, categoryClientId, stableId) {
+  async function post(kind, rawAmount, accountClientId, destinationClientId, note, categoryClientId, stableId, occurredAt = new Date().toISOString()) {
     if (!data || owner!==currentOwner() || busy) return;
     const value = amount(rawAmount);
     if (!value) { error = 'invalid_amount'; render(); return; }
@@ -736,7 +743,7 @@ const FinanceDesk = (function () {
     let saved = false;
     busy = true;
     try {
-      addLocalTransaction(kind, value, accountClientId, destinationClientId || null, String(note || '').slice(0, 2000), categoryClientId || null, stableId || null);
+      addLocalTransaction(kind, value, accountClientId, destinationClientId || null, String(note || '').slice(0, 2000), categoryClientId || null, stableId || null, occurredAt);
       error = '';
       await save(); saved = true; render(); await sync(); return true;
     } catch (e) {
@@ -935,7 +942,8 @@ const FinanceDesk = (function () {
     if(!plans.length)return `<p class="finance-hint">${t('financeNoInstallments')}</p>`;
     return `<section class="installment-list"><h3 class="section-title">${t('financeInstallments')}</h3>${plans.map(p=>{
       const {paid,next,left}=installmentSummary(p),percent=paid.size/p.count*100;
-      return `<article class="finance-installment"><header><b>${escapeHtml(p.name)}</b></header><div class="installment-meta"><small>${dig(paid.size)} / ${dig(p.count)} · ${t('financeInstallmentRemaining')} ${displayMoney(left)}</small><svg class="installment-progress-ring" viewBox="0 0 40 40" role="img" aria-label="${dig(paid.size)} / ${dig(p.count)}"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${percent} 100"/></svg></div>${next?`<div class="installment-next"><span>${formatDateLabel(next.due_date)} · ${displayMoney(next.amount_toman)}</span><button type="button" class="btn btn-outline btn-small" data-installment-pay="${escapeAttr(p.client_id)}" data-index="${next.index}">${t('financeInstallmentPay')}</button></div>`:`<small>${t('financeInstallmentPaid')}</small>`}</article>`;
+      return `<article class="finance-installment"><header><b>${escapeHtml(p.name)}</b></header><div class="habit-summary-donut installment-donut" role="img" aria-label="${dig(paid.size)} / ${dig(p.count)}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="habit-summary-ring" cx="32" cy="32" r="27"/><circle class="habit-summary-progress" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-percent}"/></svg><span>${dig(Math.round(percent))}%</span></div><div class="installment-meta"><small>${dig(paid.size)} / ${dig(p.count)} · ${t('financeInstallmentRemaining')} ${displayMoney(left)}</small></div>${next?`<div class="installment-next"><span>${formatDateLabel(next.due_date)} · ${displayMoney(next.amount_toman)}</span><button type="button" class="btn btn-outline btn-small" data-installment-pay="${escapeAttr(p.client_id)}" data-index="${next.index}">${t('financeInstallmentPay')}</button></div>`:`<small>${t('financeInstallmentPaid')}</small>`}</article>`;
+
     }).join('')}</section>`;
   }
   async function changeInstallment(action,body){
@@ -1000,17 +1008,16 @@ const FinanceDesk = (function () {
     return {status:rows.length?'ready':'empty',masked:false,...totals,net:totals.receivable-totals.debt,rows:rows.map(row=>({kind:row.kind,subject:row.subject||'',remaining:Number(row.remaining_toman)}))};
   }
   function renderDebtCapsules(){
-    const rows=visibleDeskDebts(),kinds=['debt','receivable','installment'].filter(kind=>pref(({debt:'financeShowDebtCapsule',receivable:'financeShowReceivableCapsule',installment:'financeShowInstallmentCapsule'})[kind]));
+    const rows=visibleDeskDebts().filter(r=>Number(r.remaining_toman)>0);
+    const net=rows.reduce((sum,row)=>sum+(row.kind==='receivable'?1:-1)*Number(row.remaining_toman),0);
+    const title=amountsHidden?t('friendBalance'):t(net>0?'friendNetCreditor':net<0?'friendNetDebtor':'friendNetSettled');
+    const kinds=['net','installment'].filter(kind=>pref(kind==='net'?'financeShowDebtCapsule':'financeShowInstallmentCapsule'));
     if(!kinds.length)return '';
+    const people=new Map();rows.forEach(row=>{const key=String(row.person||row.subject||t('financeDebtPerson')).trim();people.set(key,(people.get(key)||0)+(row.kind==='receivable'?1:-1)*Number(row.remaining_toman));});
     return `<div class="finance-debt-capsules" style="--finance-capsule-count:${kinds.length}">${kinds.map(kind=>{
-      const people=new Map();
-      rows.filter(r=>r.kind===kind&&Number(r.remaining_toman)>0).forEach(r=>{
-        const name=String(r.person||r.subject||t('financeDebtPerson')).trim();
-        people.set(name,(people.get(name)||0)+Number(r.remaining_toman));
-      });
-      const total=kind==='installment'?activeInstallments().reduce((sum,p)=>sum+installmentSummary(p).left,0):[...people.values()].reduce((sum,n)=>sum+n,0);
-      const title=t(kind==='installment'?'financeInstallments':'financeEntry'+kind);
-      return `<details class="finance-debt-capsule" data-finance-capsule="${kind}" ${openCapsules.has(kind)?'open':''}><summary><span class="finance-debt-label">${title}</span><strong dir="auto">${displayMoney(total)}</strong><svg class="finance-debt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="finance-debt-people">${kind==='installment'?renderInstallments():people.size?`<ul>${[...people].map(([name,value])=>`<li><span>${escapeHtml(name)}</span><b dir="auto">${displayMoney(value)}</b></li>`).join('')}</ul>`:`<p class="finance-hint">${t('financeNoDebts')}</p>`}</div></details>`;
+      const total=kind==='net'?Math.abs(net):activeInstallments().reduce((sum,p)=>sum+installmentSummary(p).left,0);
+      if(kind==='installment')return `<div class="finance-debt-capsule finance-installment-summary" data-finance-capsule="installment"><span class="finance-debt-label">${t('financeInstallments')}</span><strong dir="auto">${displayMoney(total)}</strong></div>`;
+      return `<details class="finance-debt-capsule" data-finance-capsule="net" ${openCapsules.has('net')?'open':''}><summary><span class="finance-debt-label">${title}</span><strong dir="auto">${displayMoney(total)}</strong><svg class="finance-debt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="finance-debt-people">${people.size?`<ul>${[...people].map(([name,value])=>`<li><span>${escapeHtml(name)}</span><b dir="auto">${displayMoney(Math.abs(value))}</b><small>${amountsHidden?'':t(value>0?'friendNetCreditor':value<0?'friendNetDebtor':'friendNetSettled')}</small></li>`).join('')}</ul>`:`<p class="finance-hint">${t('financeNoDebts')}</p>`}</div></details>`;
     }).join('')}</div>`;
   }
   async function loadMoreTransactions(){
@@ -1069,6 +1076,7 @@ const FinanceDesk = (function () {
       </div></div></div>
       ${renderDebtCapsules()}
       <div class="planning-actions finance-entry-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="finance-new-entry" aria-label="${t('financeAddEntry')}" aria-expanded="${entryMenuOpen}" aria-controls="finance-entry-options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><div class="finance-entry-options ${entryMenuOpen?'show':''}" id="finance-entry-options" aria-hidden="${!entryMenuOpen}" ${entryMenuOpen?'':'inert'}>${['debt','receivable','income','expense','installment'].map((kind,i)=>`<button type="button" style="--menu-delay:${i*25}ms" class="btn btn-outline" data-entry-kind="${kind}" data-action="finance-entry-kind" data-kind="${kind}">${t('financeEntry'+kind)}</button>`).join('')}</div></div>
+      ${pref('financeShowInstallmentCapsule')&&activeInstallments().length?renderInstallments():''}
       ${renderDeskLedger()}
       ${data.pending.length ? `<p class="finance-hint">${t('financePending')}: ${dig(data.pending.length)}</p>` : ''}
       ${error ? `<p class="finance-error" role="alert">${financeErrorMessage()}</p>` : ''}

@@ -262,3 +262,24 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
  .device #home-cal-grid .day-cell{transition:font-size .72s cubic-bezier(.4,0,.2,1)}
 }
 @media(prefers-reduced-motion:reduce){.device #page-home .home-cal-grid-clip,.device #page-home #home-cal-grid,.device #home-cal-grid .day-cell{transition:none}}
+.device .occasion-calendar-source{font-size:var(--font-size-xs);font-weight:400;line-height:1.5;color:var(--text-muted);opacity:.75;margin-block-start:var(--space-1)}
+.device .swipe-wrap.checklist-capsule{border:0;border-bottom:1px solid var(--divider);border-radius:0;background:transparent;box-shadow:none!important;margin:0}
+.device .checklist-capsule>.item-card,.device .checklist-capsule .checklist-reveal{background:var(--bg);border-radius:0;box-shadow:none}
+.device .checklist-reveal .subtask-children,.device .checklist-reveal .subhabit-children{border:0;border-radius:0;background:transparent}
+.device .subtask-row,.device .subhabit-row{border:0;border-bottom:1px solid var(--divider);border-radius:0;box-shadow:none}
+.device .subtask-row:before,.device .subtask-row:after{display:none}
+.device .finance-date-display{cursor:pointer;text-align:start}
+.finance-transaction-actions{display:flex;align-items:center;gap:var(--space-2);border-radius:var(--radius-full);padding:var(--space-1);background:var(--surface-2);margin-block-start:var(--space-4)}
+.finance-transaction-actions>.btn{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;border:0;border-radius:var(--radius-full);background:var(--surface-solid)}
+.device .finance-installment-summary{display:flex;align-items:center;justify-content:center;min-height:var(--finance-debt-height)}
+.device .finance-installment-summary>.finance-debt-label{background:var(--surface-solid)}
+.device .finance-desk>.installment-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--space-10) * 4)),1fr));gap:var(--space-3);margin-block:var(--space-4)}
+.device .finance-desk>.installment-list>.section-title{grid-column:1/-1}
+.device .finance-desk>.installment-list>.finance-installment{aspect-ratio:1;min-width:0;margin:0;padding:var(--space-3);border-radius:var(--radius-md);display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:var(--space-2)}
+.device .installment-donut{width:var(--space-16,64px);height:var(--space-16,64px);flex-basis:var(--space-16,64px);align-self:center}
+.device .installment-donut svg{fill:none;stroke-width:6}
+.device .installment-donut .habit-summary-progress{stroke:var(--primary);stroke-linecap:round}
+.device .finance-installment .installment-meta{display:block;text-align:center}
+.device .finance-installment header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.device .swipe-wrap[data-swipe-type="task"],.device .swipe-wrap[data-swipe-type="habit"]{border:0;border-bottom:1px solid var(--divider);border-radius:0;background:transparent;margin:0}
+.device .swipe-wrap[data-swipe-type="task"]>.item-card,.device .swipe-wrap[data-swipe-type="habit"]>.item-card{border:0;border-radius:0;background:var(--bg)}

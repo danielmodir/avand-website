@@ -97,8 +97,8 @@ const FinanceRecurrences = (function () {
         <label class="finance-field">${t('financeAmount')}<input id="finance-recurrence-amount" type="text" inputmode="numeric"></label>
         <label class="finance-field">${t('financeAccount')}<select id="finance-recurrence-account">${options}</select></label>
         <label class="finance-field">${t('financeRecurrenceFrequency')}<select id="finance-recurrence-frequency">${frequencies.map(k => `<option value="${k}" ${k === 'monthly' ? 'selected' : ''}>${t('financeRecurrence'+k)}</option>`).join('')}</select></label>
-        <label class="finance-field">${t('financeBudgetStart')}<input id="finance-recurrence-start" type="date" value="${today}"></label>
-        <label class="finance-field">${t('financeRecurrenceEnd')}<input id="finance-recurrence-end" type="date"></label>
+        ${financeDateField(t('financeBudgetStart'),{id:'finance-recurrence-start',value:today,required:true})}
+        ${financeDateField(t('financeRecurrenceEnd'),{id:'finance-recurrence-end'})}
         <label class="finance-field">${t('financeRecurrenceReminder')}<input id="finance-recurrence-reminder" type="time" aria-describedby="finance-recurrence-reminder-hint"></label>
         <small id="finance-recurrence-reminder-hint">${t('financeRecurrenceReminderHint')}</small>
         <button type="button" class="btn btn-primary" data-action="finance-recurrence-create">${t('financeRecurrenceAdd')}</button>

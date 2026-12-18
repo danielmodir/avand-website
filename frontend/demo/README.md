@@ -1,5 +1,13 @@
 # /demo/ — app prototype
 
+## Owner review items11–20 (2026-12-18.4)
+
+Finance has two summaries: net approved debt/receivable balance and installments.
+Installment cards remain independently visible and reuse the habit donut.
+Date controls match regular fields, use the internal calendar and default today.
+The existing debt visibility preference controls the combined summary; legacy
+receivable preferences remain readable. No API/schema/native changes.
+
 ## Owner visual corrections (2026-12-18.3)
 
 Calendar title/grid movement and slower desk paging are measured in browser

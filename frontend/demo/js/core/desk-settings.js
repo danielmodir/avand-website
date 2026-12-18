@@ -11,7 +11,6 @@ const DESK_SETTINGS_ROWS = {
   ],
   finance:[
     ['financeShowDebtCapsule','prefFinanceDebtCapsule','prefFinanceDebtCapsuleSub'],
-    ['financeShowReceivableCapsule','prefFinanceReceivableCapsule','prefFinanceReceivableCapsuleSub'],
     ['financeShowInstallmentCapsule','prefFinanceInstallmentCapsule','prefFinanceInstallmentCapsuleSub'],
     ['financeInRial','prefFinanceRial','prefFinanceRialSub'],
     ['financeShowCombinedSavings','prefFinanceShowCombinedSavings','prefFinanceShowCombinedSavingsSub'],

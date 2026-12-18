@@ -27,7 +27,25 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — owner visual corrections 2/4/5/7/8/9 / assets2026-12-18.3
+## Latest change — owner review items11–20 / assets2026-12-18.4
+
+- Quieter occasion source labels; task/habit rows and children use only faint
+  bottom separators. Finance date controls look like ordinary fields, use the
+  internal picker and default to today, including recurring payment dates.
+  Income/expense creation forwards the selected date through existing occurred_at.
+- Transaction Edit/Delete share a horizontal themed capsule. Two Finance
+  summaries replace three: approved remaining receivables minus debts determines
+  Creditor/Debtor/Settled; installments retain their own summary. Hidden amounts
+  also hide the balance status. Existing debt visibility preference controls the
+  combined capsule; legacy receivable preference is retained without deleting data.
+- Active installment cards stand independently below the creation controls,
+  with square layouts and the habit donut showing distinct valid paid indices.
+  Settings visibility and completed-plan exclusion remain intact.
+- No API, schema or native change. GitHub Pages publication authorized by owner;
+  main host/API/APK publication remains separate. Verification:293 Node tests;
+  browser evidence recorded in docs/qa/finance-review-2026-12-18.fa.md.
+
+## Previous change — owner visual corrections 2/4/5/7/8/9 / assets2026-12-18.3
 
 - Owner accepted items1/3/6/10, corrected2/4/5/7/8 and cancelled9. Further
   numbered work is paused for their review. Calendar title and grid position

@@ -3,7 +3,7 @@ function lang(){ return state.settings.language; }
 const STRINGS = {
   en: {
     financeNoInstallments:'No installment plans yet.',financeClearDate:'Clear date',financePickDate:'Choose a date',
-    prefFinanceDebtCapsule:'Debt capsule',prefFinanceDebtCapsuleSub:'Show or hide the debt summary without deleting records.',
+    prefFinanceDebtCapsule:'Net balance capsule',prefFinanceDebtCapsuleSub:'Show the combined amount you owe or are owed without deleting records.',
     prefFinanceReceivableCapsule:'Receivables capsule',prefFinanceReceivableCapsuleSub:'Show or hide the receivables summary without deleting records.',
     prefFinanceInstallmentCapsule:'Installments capsule',prefFinanceInstallmentCapsuleSub:'Show or hide installment cards without deleting plans.',
     financeLinkedAmount:'This payment belongs to a debt, installment or recurring schedule. Its amount is managed with that payment.',
@@ -601,7 +601,7 @@ const STRINGS = {
   },
   fa: {
     financeNoInstallments:'هنوز برنامه قسطی ثبت نشده.',financeClearDate:'پاک کردن تاریخ',financePickDate:'انتخاب تاریخ',
-    prefFinanceDebtCapsule:'کپسول بدهی‌ها',prefFinanceDebtCapsuleSub:'نمایش یا پنهان کردن خلاصه بدهی‌ها، بدون حذف اطلاعات.',
+    prefFinanceDebtCapsule:'کپسول حساب طلب و بدهی',prefFinanceDebtCapsuleSub:'نمایش یا پنهان کردن مانده خالص طلب و بدهی، بدون حذف اطلاعات.',
     prefFinanceReceivableCapsule:'کپسول طلب‌ها',prefFinanceReceivableCapsuleSub:'نمایش یا پنهان کردن خلاصه طلب‌ها، بدون حذف اطلاعات.',
     prefFinanceInstallmentCapsule:'کپسول قسط‌ها',prefFinanceInstallmentCapsuleSub:'نمایش یا پنهان کردن کارت‌های قسط، بدون حذف برنامه‌ها.',
     financeLinkedAmount:'این پرداخت به بدهی، قسط یا برنامه تکرارشونده وصل است. مبلغ آن از همان پرداخت مدیریت می‌شود.',

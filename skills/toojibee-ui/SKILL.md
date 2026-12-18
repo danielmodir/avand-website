@@ -130,3 +130,10 @@ licenses and accessibility, read [privacy and accessibility requirements](refere
 Management cards must remain separated in RTL: border-box sizing, wider grid
 gutters and enough height for descriptions and switches. Show small muted
 equivalent dates below calendar headings, controlled in Calendar Settings.
+
+Owner review11–20,2026-12-18: task/habit rows and children have only a faint
+bottom separator. Occasion source labels are secondary. Finance dates match
+ordinary input fields, use the internal picker and default today. Transaction
+Edit/Delete share one horizontal capsule. Merge debt/receivable summaries into
+one signed net status beside the installment summary. Installment square cards
+stand independently, with the same donut treatment as habit summaries.
