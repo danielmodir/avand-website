@@ -27,7 +27,19 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — first five workspace changes / assets 2026-12-18.7
+## Latest change — occasions and task steps / assets 2026-12-18.8
+
+- The calendar shows an animated bookmark beside marked occasions. Expanded
+  occasions show their category and calendar under the title.
+- The occasion reminder dialog uses the shared time picker plus delivery and
+  lead controls. Save replaces the active plan, and its time becomes the
+  action label. Legacy preferences schedule the first valid enabled plan.
+  The Django settings API preserves the optional delivery field and vends
+  legacy records as written. PHP uses its existing settings document.
+- Task steps open inside the parent capsule with a thin divider between rows.
+  This release targets GitHub Pages and the shared demo assets.
+
+## Previous change — first five workspace changes / assets 2026-12-18.7
 
 - Remove the app banner border and shadow and the full-screen calendar entry
   buttons. The ordinary month calendar remains available.

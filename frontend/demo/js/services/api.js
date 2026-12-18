@@ -728,7 +728,8 @@
       out.occasionReminders = {};
       Object.keys(p.occasion_reminders).forEach(function (key) {
         out.occasionReminders[key] = (p.occasion_reminders[key] || []).map(function (r) {
-          return { id: r.id, daysBefore: r.days_before, time: r.time, enabled: r.enabled };
+          return { id: r.id, daysBefore: r.days_before, time: r.time, enabled: r.enabled,
+            ...(r.delivery === undefined ? {} : { delivery: r.delivery }) };
         });
       });
     }
@@ -745,7 +746,8 @@
       out.occasion_reminders = {};
       Object.keys(p.occasionReminders).forEach(function (key) {
         out.occasion_reminders[key] = (p.occasionReminders[key] || []).map(function (r) {
-          return { id: r.id, days_before: r.daysBefore, time: r.time, enabled: !!r.enabled };
+          return { id: r.id, days_before: r.daysBefore, time: r.time, enabled: !!r.enabled,
+            ...(r.delivery === undefined ? {} : { delivery: r.delivery }) };
         });
       });
     }

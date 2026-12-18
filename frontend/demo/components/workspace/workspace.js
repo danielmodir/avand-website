@@ -12,7 +12,7 @@ function renderOccasionsPane(d, events){
   const occasionsHtml = items === null ? loadingSkeleton(2) : (() => {
     return items.length ? items.map(it => {
       const open = state.occasionEditorKey === it.key;
-      return `<article class="occasion-card ${open?'expanded':''}" data-occasion-card="${escapeAttr(it.key)}"><button type="button" class="occasion-row occasion-open ${it.is_holiday?'holiday':''}" data-action="occasion-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}</span></button>${open ? renderOccasionDetails(it,d) : ''}</article>`;
+      return `<article class="occasion-card ${open?'expanded':''}" data-occasion-card="${escapeAttr(it.key)}"><button type="button" class="occasion-row occasion-open ${it.is_holiday?'holiday':''}" data-action="occasion-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}${open?`<small class="occasion-calendar-source">${escapeHtml(t('occasionCategory'+occasionCategory(it)))} · ${escapeHtml(t(it.calendar))}</small>`:''}</span></button>${open ? renderOccasionDetails(it,d) : ''}</article>`;
     }).join('') : '';
   })();
   const dayEvents = pref('occasionsShowEvents') ? (events || []).filter(e => eventVisibleIn(e, 'occasions')) : [];
@@ -23,25 +23,6 @@ function renderOccasionsPane(d, events){
   const share = '';
   if(!occasionsHtml && !eventsHtml) return `<div class="empty-hint occasion-empty">${t('noOccasionsToday')}</div>` + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
   return occasionsHtml + eventsHtml + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
-}
-
-function renderOccasionReminderEditor(key, list){
-  const row = r => `<div class="occasion-reminder-row" data-reminder-id="${escapeAttr(r.id)}">
-    <label>${t('occasionReminderDays')}<input class="occ-days" type="number" min="0" max="56" step="1" value="${r.daysBefore}" inputmode="numeric"></label>
-    <label>${t('occasionReminderTime')}<input class="occ-time" type="time" value="${escapeAttr(r.time)}"></label>
-    <button type="button" class="btn" data-action="occasion-reminder-toggle" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}" aria-pressed="${!!r.enabled}">${t(r.enabled ? 'occasionReminderOn' : 'occasionReminderOff')}</button>
-    <button type="button" class="btn" data-action="occasion-reminder-save" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}">${t('occasionReminderSave')}</button>
-    <button type="button" class="btn" data-action="occasion-reminder-delete" data-key="${escapeAttr(key)}" data-id="${escapeAttr(r.id)}">${t('occasionReminderDelete')}</button>
-  </div>`;
-  return `<div class="occasion-reminder-editor" data-key="${escapeAttr(key)}">
-    <div class="section-title">${t('occasionReminder')}</div>
-    ${list.map(row).join('')}
-    ${list.length < 10 ? `<div class="occasion-reminder-row occasion-reminder-new">
-      <label>${t('occasionReminderDays')}<input class="occ-days" type="number" min="0" max="56" step="1" value="0" inputmode="numeric"></label>
-      <label>${t('occasionReminderTime')}<input class="occ-time" type="time" value="" required></label>
-      <button type="button" class="btn btn-primary" data-action="occasion-reminder-add" data-key="${escapeAttr(key)}">${t('occasionReminderAdd')}</button>
-    </div>` : ''}
-  </div>`;
 }
 
 /* The day's prayer times (js/core/prayer.js) for the chosen city; on today

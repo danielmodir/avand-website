@@ -19,6 +19,7 @@ class OccasionReminderSettingsTests(SimpleTestCase):
             {key: [{"id": "a", "days_before": -1, "time": "09:30", "enabled": True}]},
             {key: [{"id": "a", "days_before": 7, "time": "25:00", "enabled": True}]},
             {key: [{"id": "a", "days_before": 7, "time": "09:30", "enabled": "yes"}]},
+            {key: [{"id": "a", "days_before": 7, "time": "09:30", "enabled": True, "delivery": "unknown"}]},
             {"bad|key": [{"id": "a", "days_before": 7, "time": "09:30", "enabled": True}]},
         ):
             serializer = SettingsSerializer(UserSettings(), data={"preferences": {"occasion_reminders": plans}}, partial=True)
@@ -31,7 +32,7 @@ class OccasionReminderApiTests(ApiTestCase):
         first = client.get("/api/v1/me/settings").json()
         self.assertEqual(first["preferences"]["occasion_reminders"], {})
         key = "jalali:1:1:%D9%86%D9%88%D8%B1%D9%88%D8%B2"
-        plans = {key: [{"id": "morning", "days_before": 7, "time": "09:30", "enabled": True}]}
+        plans = {key: [{"id": "morning", "days_before": 7, "time": "09:30", "enabled": True, "delivery": "alarm"}]}
         saved = client.patch("/api/v1/me/settings", {
             "preferences": {"occasion_reminders": plans}, "version": first["version"]}, format="json")
         self.assertEqual(saved.status_code, 200, saved.content)

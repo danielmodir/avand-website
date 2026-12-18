@@ -22,10 +22,10 @@ test('occasion identity stays stable when its official occurrence date changes',
   assert.equal(key.includes('|'), false);
 });
 
-test('only enabled occasion reminders create slots at the chosen time and lead', () => {
+test('only the first active occasion plan delivers, including legacy arrays', () => {
   const key = c.occasionRuleKey('jalali', 1, 1, 'نوروز');
   c.state.settings.prefs.occasionReminders[key] = [
-    { id: 'morning', daysBefore: 0, time: '10:30', enabled: true },
+    { id: 'morning', daysBefore: 0, time: '10:30', enabled: true, delivery: 'alarm' },
     { id: 'early', daysBefore: 7, time: '08:00', enabled: true },
     { id: 'off', daysBefore: 0, time: '09:00', enabled: false },
   ];
@@ -36,11 +36,15 @@ test('only enabled occasion reminders create slots at the chosen time and lead',
   assert.equal(today.length, 1);
   assert.equal(today[0].at, new Date(2026, 2, 21, 10, 30).getTime());
   assert.equal(today[0].date, '2026-03-21');
+  assert.equal(today[0].delivery, 'alarm');
   assert.match(today[0].slot, /morning/);
+  assert.equal(c.occasionReminderSlots(new Date(2026, 2, 14)).length, 0);
+  c.state.settings.prefs.occasionReminders[key].shift();
   const early = Array.from(c.occasionReminderSlots(new Date(2026, 2, 14)));
   assert.equal(early.length, 1);
   assert.equal(early[0].date, '2026-03-21');
   assert.equal(early[0].at, new Date(2026, 2, 14, 8).getTime());
+  assert.equal(early[0].delivery, 'notification');
   c.state.settings.prefs.occasionReminders = {};
   assert.equal(c.occasionReminderSlots(day).length, 0);
 });
@@ -56,4 +60,8 @@ test('Django settings mapping preserves nested reminder plans', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(sent.occasion_reminders[key][0])),
     { id: 'one', days_before: 7, time: '09:30', enabled: true });
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.prefsFromApi(sent).occasionReminders)), plan);
+  plan[key][0].delivery = 'alarm';
+  const withAlarm = ctx.prefsToApi({ occasionReminders: plan });
+  assert.equal(withAlarm.occasion_reminders[key][0].delivery, 'alarm');
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.prefsFromApi(withAlarm).occasionReminders)), plan);
 });

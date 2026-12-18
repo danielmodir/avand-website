@@ -136,7 +136,7 @@ function taskRow(task, key, scope='items'){
   const open = subs.length > 0 && !!state.expandedTasks[task.id];
   const sel = isSelected('task', task.id);
   const revealId = checklistRevealId('task',task.id,key,scope);
-  return `<div class="swipe-wrap task-wrap ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task)}>
+  return `<div class="swipe-wrap task-wrap ${subs.length?'task-checklist-capsule':''} ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task)}>
     <div class="swipe-delete-bg">${ICONS.trash}</div>
     <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" style="${itemPriorityCss(task,'task')}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
       ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" data-item-title="${escapeAttr(task.title)}" aria-label="${escapeAttr(checkboxLabel(task.title, done, skipped))}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
@@ -148,14 +148,11 @@ function taskRow(task, key, scope='items'){
       ${task.pinned && !task.groupId ? `<span class="task-pin" role="img" aria-label="${escapeAttr(t('taskPinned'))}">${taskPushpinIcon()}</span>` : ''}
       ${subs.length ? checklistToggleHtml('task',task.id,open,revealId) : ''}
     </div>
-  </div>
-  ${subs.length ? checklistRevealHtml(revealId,open,`<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>`) : ''}`;
+    ${subs.length ? checklistRevealHtml(revealId,open,`<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>`) : ''}
+  </div>`;
 }
 
-/* One row of the cascading block under an open task: same checkbox and
-   title as a task row, smaller, joined to its siblings by the cascade
-   line. Tap the title to edit it like any task; long-press or
-   right-click to select it. */
+/* Open the child by its title, or hold it to select it. */
 function subtaskRow(task, s){
   const title = subTitle(s);
   const sel = isSelected('subtask', s.id);

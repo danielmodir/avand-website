@@ -113,6 +113,18 @@
 .day-cell .bday-cake{ position:absolute; top:1px; inset-inline-end:2px; width:13px; height:13px; color:var(--primary-text); z-index:2; pointer-events:none; }
 .day-cell.birthday.selected .bday-cake, .day-cell.birthday.today .bday-cake{ color:var(--text); }
 .cf-head .bday-cake{ width:13px; height:13px; color:var(--primary-text); flex:0 0 auto; }
+.calendar-occasion-bookmark{
+  display:inline-flex; width:var(--space-3); height:var(--space-3);
+  color:var(--primary-text); pointer-events:none; animation:occasion-bookmark-bob 2.4s ease-in-out infinite;
+}
+.calendar-occasion-bookmark svg{ width:100%; height:100%; }
+.day-cell .calendar-occasion-bookmark{ position:absolute; inset-block-start:var(--space-1); inset-inline-start:var(--space-1); z-index:2; }
+.day-cell.selected .calendar-occasion-bookmark,.day-cell.today .calendar-occasion-bookmark{ color:var(--text); }
+@keyframes occasion-bookmark-bob{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(calc(-1 * var(--space-1))); }
+}
+@media(prefers-reduced-motion:reduce){ .calendar-occasion-bookmark{ animation:none; } }
 /* Press feedback: only the circle shrinks (the cell stays put, see theme.css). */
 .day-cell.press .day-cell-bg{ opacity:1; transform:translate(-50%,-50%) scale(.88); }
 .day-cell.press:not(.selected) .day-cell-bg{ background:var(--primary-soft); }

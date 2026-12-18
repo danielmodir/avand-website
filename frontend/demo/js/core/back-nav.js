@@ -34,6 +34,7 @@ function openLayers(){
   }
   if(typeof groupDraft!=='undefined' && groupDraft) layers.push('group-dialog');
   if(state.authOpen) layers.push('auth');
+  if(document.getElementById('occasion-reminder-modal')) layers.push('occasion-reminder');
   if(state.financeAccountOpen) layers.push('finance-account');
   if(document.querySelector('.finance-entry-options.show')) layers.push('finance-entry-menu');
   if(state.financeEntryOpen) layers.push('finance-entry');
@@ -52,6 +53,7 @@ function closeLayer(layer){
   if(layer === 'finance-account') return FinanceDesk.closeAccountDialog();
   if(layer === 'date-picker') return closeDatePicker();
   if(layer === 'auth') return closeAuth();
+  if(layer === 'occasion-reminder') return closeOccasionReminderDialog();
   if(layer === 'popup-sub'){ repeatDraft = null; reminderDraft = null; state.popupSubView = null; renderPopupBody(); return; }
   if(layer === 'popup') return closePopup();
   if(layer === 'quiz') return closePeriodQuiz();

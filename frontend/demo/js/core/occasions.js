@@ -156,6 +156,25 @@ function occasionsForDate(d){
     idx[`hijri|${h.hm}|${h.hd}`] || [],occDynamic.filter(item=>occasionRuleMatches(item,d)));
 }
 
+const OCCASION_BOOKMARK_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3a1 1 0 0 0-1 1v17l7-4.5 7 4.5V4a1 1 0 0 0-1-1z"/></svg>';
+
+function calendarOccasionBookmark(day){
+  const marks = state.settings.prefs?.occasionStars;
+  if(!marks || !Object.keys(marks).length) return '';
+  const marked = (occasionsForDate(day) || []).some(item => Object.prototype.hasOwnProperty.call(marks, item.key));
+  return marked ? `<span class="calendar-occasion-bookmark" role="img" aria-label="${escapeAttr(t('occasionBookmarked'))}">${OCCASION_BOOKMARK_ICON}</span>` : '';
+}
+
+function validOccasionReminder(plan){
+  return plan && Number.isInteger(plan.daysBefore) && plan.daysBefore >= 0 && plan.daysBefore <= 56 &&
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(plan.time);
+}
+
+function activeOccasionReminder(key){
+  const plans = state.settings.prefs?.occasionReminders?.[key];
+  return Array.isArray(plans) ? plans.find(plan => plan?.enabled && validOccasionReminder(plan)) : undefined;
+}
+
 /* Optional per-occasion plans share the task/event notification pipeline.
    Each plan has its own ID, lead in days and wall-clock time. Nothing is
    scheduled by default, and an updated official date shifts future slots. */
@@ -163,33 +182,30 @@ function occasionReminderSlots(day){
   const plans = state.settings.prefs?.occasionReminders || {};
   if(!plans || typeof plans !== 'object' || Array.isArray(plans)) return [];
   const leads = new Set();
-  Object.values(plans).forEach(list => {
-    if(Array.isArray(list)) list.forEach(r => {
-      if(r?.enabled && Number.isInteger(r.daysBefore) && r.daysBefore >= 0 && r.daysBefore <= 56 && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)) leads.add(r.daysBefore);
-    });
+  Object.keys(plans).forEach(key => {
+    const plan = activeOccasionReminder(key);
+    if(plan) leads.add(plan.daysBefore);
   });
   const out = [];
   leads.forEach(ahead => {
     const occurrence = addDays(day, ahead);
     (occasionsForDate(occurrence) || []).forEach(o => {
-      const reminders = plans[o.key];
-      if(!Array.isArray(reminders)) return;
-      reminders.forEach(r => {
-        if(!r.enabled || r.daysBefore !== ahead || !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)) return;
-        const at = atTimeOn(day, r.time), date = dateKey(occurrence);
-        out.push({ slot: `occasion|occasion|${o.key}|${date}|${r.id}|${at}`, kind: 'occasion', id: o.key,
-          date, title: o.event_name, body: ahead ? `${ahead} ${t('occasionDaysAhead')}` : t('occasionToday'), at,
-          item: { id: o.key, title: o.event_name } });
-      });
+      const plan = activeOccasionReminder(o.key);
+      if(!plan || plan.daysBefore !== ahead) return;
+      const at = atTimeOn(day, plan.time), date = dateKey(occurrence);
+      out.push({ slot: `occasion|occasion|${o.key}|${date}|${plan.id}|${at}`, kind: 'occasion', id: o.key,
+        date, title: o.event_name, body: ahead ? `${ahead} ${t('occasionDaysAhead')}` : t('occasionToday'), at,
+        delivery: plan.delivery === 'alarm' ? 'alarm' : 'notification',
+        item: { id: o.key, title: o.event_name } });
     });
   });
   return out;
 }
 
 function saveOccasionReminderList(key, list){
-  if(!key || !Array.isArray(list) || list.length > 10 || list.some(r =>
-    !r.id || !Number.isInteger(r.daysBefore) || r.daysBefore < 0 || r.daysBefore > 56 ||
-    !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time) || typeof r.enabled !== 'boolean')) return false;
+  if(!key || !Array.isArray(list) || list.length > 1 || list.some(plan =>
+    !validOccasionReminder(plan) || !plan.id || typeof plan.enabled !== 'boolean' ||
+    (plan.delivery !== undefined && !['notification','alarm'].includes(plan.delivery)))) return false;
   const old = state.settings.prefs?.occasionReminders || {};
   const next = Object.assign({}, old);
   if(list.length) next[key] = list;
