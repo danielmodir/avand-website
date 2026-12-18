@@ -27,7 +27,19 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — occasions and task steps / assets 2026-12-18.8
+## Latest change — workspace controls and form labels / assets 2026-12-18.9
+
+- Retire the group planning workspace, management card, tour, and shared
+  item forms. Friends keeps group memberships, invite links, and split
+  bills through the existing APIs. Historical planning records
+  stay in the API and raw cache, outside the active app views and schedules.
+- Give each workspace a fixed Share column to the left of its title.
+- The task and event date controls show the picked date or the inclusive
+  day count for a range. Configured reminders show their actual clock time.
+  The personalization controls expand inside a capsule using theme tokens.
+- Shared demo assets. No changes to the deployment of the main host or APK.
+
+## Previous change — occasions and task steps / assets 2026-12-18.8
 
 - The calendar shows an animated bookmark beside marked occasions. Expanded
   occasions show their category and calendar under the title.

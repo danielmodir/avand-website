@@ -15,10 +15,6 @@ let formWeekdays = new Set();
 
 let formDraft = {};
 
-/* Set by a group's "+" (components/groups/groups.js) just before opening
-   the form, so the new item starts in that group. */
-let popupPresetGroup = null;
-
 function findItem(type, id){
   if(type === 'task') return findTaskOrSub(id).item; // tasks and subtasks share the editor
   const key = type === 'task' ? 'tasks' : type === 'habit' ? 'habits' : 'events';
@@ -37,6 +33,7 @@ function resetFormDraft(type, existing){
     location: existing ? (existing.location || '') : '',
     meetingUrl: existing ? (existing.meetingUrl || '') : '',
     description: existing ? (existing.description || '') : '',
+    dateSelected: !!existing?.date,
     timeMode: existing ? (existing.timeMode || 'single') : 'single',
     // A new item goes on the day picked in the calendar (homeDate), not today.
     date: existing ? existing.date : dateKey(state.homeDate || today),
@@ -66,7 +63,7 @@ function resetFormDraft(type, existing){
       text: existing ? (existing.notification?.text || '') : ''
     },
     // Group planning: which group (none = just me) and how it's ticked.
-    groupId: existing ? (existing.groupId || '') : (popupPresetGroup || ''),
+    groupId: existing ? (existing.groupId || '') : '',
     groupAssignee: existing?.groupAssignee || '',
     originalAssignee: existing?.groupAssignee || '',
     doneMode: existing?.doneMode === 'shared' ? 'shared' : 'each',
@@ -76,7 +73,6 @@ function resetFormDraft(type, existing){
     tracker: existing && habitTracker(existing) ? Object.assign({}, existing.tracker) : null,
     goal: existing?.goal ? Object.assign({}, existing.goal) : {period:existing ? 'daily' : 'weekly',target:1},
   };
-  popupPresetGroup = null;
   formPhotos = existing ? [...(existing.photos||[])] : [];
   formSubtasks = existing ? (existing[state.popupType==='habit'?'subhabits':'subtasks'] || []).map(s => ({...s,completedDates:[...(s.completedDates||[])]})) : [];
   formWeekdays = new Set(existing ? (existing.recurrence?.weekdays||[]) : []);
@@ -209,11 +205,32 @@ function closePopup(){
 }
 
 /* ---- main form body (per type) ---- */
+function popupDateLabel(){
+  if(!formDraft.dateSelected) return t('dateTitle');
+  if(formDraft.timeMode !== 'range' || !formDraft.endDate) return formatDateLabel(formDraft.date);
+  const count = daysBetween(parseDateKey(formDraft.date), parseDateKey(formDraft.endDate)) + 1;
+  return t('dtDaysCount').replace('{n}', dig(count));
+}
+
+function popupReminderLabel(){
+  const reminder = formDraft.notification;
+  const fallback = t(reminder.delivery === 'alarm' ? 'deliveryAlarm' : 'reminderTitle');
+  if(!reminder.type) return fallback;
+  if(reminder.type === 'before' || reminder.type === 'countdown'){
+    if(!formDraft.startTime || !formDraft.date) return fallback;
+    const from = reminder.type === 'countdown' ? countdownStart(reminder) :
+      new Date(atTimeOn(parseDateKey(formDraft.date), formDraft.startTime) - Math.max(1, Number(reminder.minutesBefore) || 15) * 60000);
+    return dig(String(from.getHours()).padStart(2, '0') + ':' + String(from.getMinutes()).padStart(2, '0'));
+  }
+  const time = reminder.type === 'repeat' && !reminder.windowEnd ? formDraft.startTime || reminder.time : reminder.time;
+  return time ? dig(time) : fallback;
+}
+
 function popupIconRow(type){
   const icons = [];
-  if(type !== 'habit') icons.push({ key:'calendar', icon:ICONS.calendarIcon, label:t('dateTitle'), set: formDraft.timeMode==='range' || formDraft.date !== dateKey(today) || !!formDraft.startTime || !!formDraft.endTime });
+  if(type !== 'habit') icons.push({ key:'calendar', icon:ICONS.calendarIcon, label:popupDateLabel(), set:formDraft.dateSelected });
   if(!state.editingParentId) icons.push({ key:'repeat', icon:ICONS.repeatIcon, label:t('repeatTitle'), set: !!formDraft.recurrence.mode });
-  icons.push({ key:'notification', icon:formDraft.notification.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon, label:t(formDraft.notification.delivery==='alarm'?'deliveryAlarm':'reminderTitle'), set: !!formDraft.notification.type });
+  icons.push({ key:'notification', icon:formDraft.notification.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon, label:popupReminderLabel(), set: !!formDraft.notification.type });
   if(type === 'habit'){
     icons.push({ key:'tracker', icon:formDraft.tracker?.kind === 'timer' ? ICONS.timerIcon : ICONS.counterIcon, set:!!formDraft.tracker, label:t('trackerTools') });
   }
@@ -308,6 +325,7 @@ function applyEventPreset(p){
     const j = toJalali(today.getFullYear(), today.getMonth() + 1, today.getDate());
     const g = toGregorian(j.jy + 1, 1, 1);
     formDraft.date = formDraft.endDate = dateKey(new Date(g.gy, g.gm - 1, g.gd));
+    formDraft.dateSelected = true;
   }
 }
 
@@ -595,7 +613,6 @@ function renderPopupBody(){
     ${formBody(state.popupType)}
     ${state.popupType === 'task' && !state.editingParentId && formDraft.endTime ? `<label class="field-label"><input type="checkbox" id="f-end-alarm" ${formDraft.endAlarm ? 'checked' : ''}> ${t('taskEndAlarm')}</label>` : ''}
     ${state.popupType === 'habit' ? habitGoalFields() : ''}
-    ${groupFieldHtml()}
   `;
   wireMainFormInteractivity();
   document.getElementById('f-habit-goal-target')?.addEventListener('input', e => {
@@ -618,40 +635,16 @@ function habitGoalFields(){
 
 /* The group drop-down (only with groups, never for a subtask) and, for a
    task or habit in a group, how it's ticked. */
-function groupFieldHtml(){
-  if(state.editingParentId || !groupsAvailable() || !state.groups.some(x => groupCanAdd(x) || x.id === formDraft.groupId)) return '';
-  const g = formDraft.groupId ? groupById(formDraft.groupId) : null;
-  return `
-    <div class="field group-field"${g ? ` style="--group-c:${g.color}"` : ''}>
-      <label class="field-label" for="f-group">${t('groupField')}</label>
-      <div class="group-select-wrap">${g ? '<span class="group-dot" aria-hidden="true"></span>' : ''}
-        <select class="settings-select" id="f-group" style="width:100%;">
-          <option value="">${t('groupNone')}</option>
-          ${state.groups.filter(x => groupCanAdd(x) || x.id === formDraft.groupId).map(x => `<option value="${escapeAttr(x.id)}" ${x.id === formDraft.groupId ? 'selected' : ''}>${escapeHtml(x.name)}</option>`).join('')}
-        </select>
-      </div>
-      ${g?.supergroup && state.popupType === 'task' ? `
-        <label class="field-label" for="f-assignee">${t('groupAssignee')}</label>
-        <select class="settings-select" id="f-assignee" required>
-          <option value="">${t('groupChooseAssignee')}</option>
-          ${g.members.map(m => `<option value="${escapeAttr(String(m.id))}" ${String(m.id) === formDraft.groupAssignee ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
-        </select>` : g && state.popupType !== 'event' ? `
-        <label class="field-label" for="f-done-mode" style="margin-top:10px;">${t('groupDoneMode')}</label>
-        <select class="settings-select" id="f-done-mode" style="width:100%;">
-          <option value="each" ${formDraft.doneMode !== 'shared' ? 'selected' : ''}>${t('groupDoneEach')}</option>
-          <option value="shared" ${formDraft.doneMode === 'shared' ? 'selected' : ''}>${t('groupDoneShared')}</option>
-        </select>` : ''}
-      ${g && state.popupType === 'habit' ? challengeFieldHtml() : ''}
-    </div>`;
-}
-
 function wireMainFormInteractivity(){
   document.querySelector('[data-sticker-picker]')?.addEventListener('click',()=>{const picker=document.querySelector('.item-sticker-options');if(picker){picker.closest('details').open=true;picker.querySelector('button')?.focus();}});
-  document.querySelectorAll('[data-item-sticker]').forEach(b=>b.addEventListener('click',()=>{formDraft.sticker=b.dataset.itemSticker;renderPopupBody();}));
+  const customization = document.querySelector('#add-popup .item-customization');
+  customization?.addEventListener('toggle', () => {
+    if(customization.isConnected) formDraft.customizationOpen = customization.open;
+  });
+  document.querySelectorAll('[data-item-sticker]').forEach(b=>b.addEventListener('click',()=>{formDraft.customizationOpen=customization?.open;formDraft.sticker=b.dataset.itemSticker;renderPopupBody();}));
   document.getElementById('f-priority')?.addEventListener('change',e=>{formDraft.priority=Number(e.target.value);});
   document.getElementById('f-end-alarm')?.addEventListener('change', e => { formDraft.endAlarm = e.target.checked; });
-  document.getElementById('f-group')?.addEventListener('change', e => { formDraft.groupId = e.target.value; formDraft.groupAssignee = ''; renderPopupBody(); });
-  document.querySelectorAll('[data-ecolor]').forEach(b => b.addEventListener('click', () => { formDraft.color = b.dataset.ecolor; renderPopupBody(); }));
+  document.querySelectorAll('[data-ecolor]').forEach(b => b.addEventListener('click', () => { formDraft.customizationOpen = customization?.open; formDraft.color = b.dataset.ecolor; renderPopupBody(); }));
   document.getElementById('f-show-in-planning')?.addEventListener('change', e => { formDraft.showInPlanning = e.target.checked; });
   document.getElementById('f-show-in-occasions')?.addEventListener('change', e => { formDraft.showInOccasions = e.target.checked; });
   document.getElementById('f-event-location')?.addEventListener('input', e => { formDraft.location = e.target.value; });
@@ -659,8 +652,6 @@ function wireMainFormInteractivity(){
   document.querySelectorAll('[data-ekind]').forEach(b => b.addEventListener('click', () => { applyEventKind(b.dataset.ekind); renderPopupBody(); }));
   document.querySelectorAll('[data-epreset]').forEach(b => b.addEventListener('click', () => { applyEventPreset(b.dataset.epreset); renderPopupBody(); }));
   document.getElementById('f-challenge')?.addEventListener('change', e => { formDraft.challenge = Number(e.target.value) || 0; });
-  document.getElementById('f-assignee')?.addEventListener('change', e => { formDraft.groupAssignee = e.target.value; });
-  document.getElementById('f-done-mode')?.addEventListener('change', e => { formDraft.doneMode = e.target.value === 'shared' ? 'shared' : 'each'; });
   document.getElementById('f-description')?.addEventListener('input', e => { formDraft.description = e.target.value; });
   document.getElementById('desc-clip-btn')?.addEventListener('click', () => document.getElementById('f-photo-input').click());
   document.getElementById('f-photo-input')?.addEventListener('change', (e) => {
@@ -957,7 +948,6 @@ async function submitPopup(){
     const group = groupById(formDraft.groupId);
     if(group?.supergroup){
       if(!group.members.some(m => String(m.id) === formDraft.groupAssignee)){
-        showToast(t('groupChooseAssignee')); document.getElementById('f-assignee')?.focus(); return;
       }
       const draft = formDraft;
       draft.savingAssignedTask = true;

@@ -51,18 +51,15 @@ function searchFind(q){
     ['task','habit','event'].forEach(kind => {
       (kind==='event'&&typeof calendarEventRows==='function'?calendarEventRows():(state[kind + 's'] || [])).forEach(item => {
         if(typeof isItemPendingDeletion==='function'&&isItemPendingDeletion(kind,item.id))return;
-        // Group data only belongs in search while membership is still cached.
-        if(item.groupId && !(state.groups || []).some(g => g.id === item.groupId)) return;
-        const group = (state.groups || []).find(g => g.id === item.groupId);
-        const meta = group?.name || '';
-        if(searchNorm(item.title + ' ' + (item.description || '') + ' ' + meta).includes(nq)){
-          rows.push({kind, id:item.id, title:item.title, meta, groupId:item.groupId,
+        if(item.groupId) return;
+        if(searchNorm(item.title + ' ' + (item.description || '')).includes(nq)){
+          rows.push({kind, id:item.id, title:item.title,
             date:searchEventDate(Object.assign({}, item, {date:item.date || item.startDate || todayKey}))});
         }
         if(kind === 'task') (item.subtasks || []).forEach(sub => {
           if(typeof isItemPendingDeletion==='function'&&isItemPendingDeletion('task',sub.id))return;
           if(searchNorm(sub.title).includes(nq)) rows.push({kind:'task', id:sub.id, parentId:item.id,
-            title:sub.title, meta:item.title, groupId:item.groupId, date:item.date || todayKey});
+            title:sub.title, meta:item.title, date:item.date || todayKey});
         });
       });
     });
@@ -136,7 +133,7 @@ function searchTypeLabel(row){
 }
 function searchWorkspaceLabel(row){
   if(row.kind==='friend'||row.kind==='friend-activity')return t('connections');
-  if(row.groupId||row.kind==='group')return t('groupsDesktop');
+  if(row.kind==='group')return t('friendGroups');
   if(row.source==='university')return t('universityDesktop');
   if(row.source==='finance'||['account','transaction','debt','budget','saving','installment'].includes(row.kind))return t('financeDesktop');
   return t(row.kind==='workspace'?row.deskKey:row.kind==='task'?'planning':row.kind==='habit'?'habitsDesktop':'occasionsDesktop');
@@ -155,7 +152,7 @@ function refreshOpenSearch(){
 function searchDeskIndex(kind){
   const keys = deskKeys();
   const want = ['occasion','event'].includes(kind) ? 'occasionsDesktop' : kind === 'habit' ? 'habitsDesktop' :
-    kind === 'group' ? 'groupsDesktop' : ['account','transaction','debt','budget','saving','installment'].includes(kind) ? 'financeDesktop' : 'planning';
+    ['account','transaction','debt','budget','saving','installment'].includes(kind) ? 'financeDesktop' : 'planning';
   return keys.indexOf(want);
 }
 
@@ -182,14 +179,9 @@ function goToSearchResult(key, kind){
   }
   if(['task','habit','event'].includes(row.kind) && row.id){
     const parent = (row.kind==='event'&&typeof calendarEventRows==='function'?calendarEventRows():(state[row.kind + 's'] || [])).find(item => item.id === (row.parentId || row.id));
-    if(!parent) return;
+    if(!parent || parent.groupId) return;
     const item = row.parentId ? (parent.subtasks || []).find(sub => sub.id === row.id) : parent;
     if(!item) return;
-    if(parent.groupId){
-      if(!(state.groups || []).some(g => g.id === parent.groupId)) return;
-      if(typeof openGroupView === 'function') return openGroupView(parent.groupId);
-      return;
-    }
     if(typeof openPopup === 'function') openPopup(row.kind, null, item);
   }
 }

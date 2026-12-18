@@ -73,7 +73,6 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'group-new'){ openGroupDialog(null); return; }
   if(action === 'group-open'){ openGroupDialog(el.dataset.id); return; }
   if(action === 'group-view'){ openGroupView(el.dataset.id); return; }
-  if(action === 'toggle-groups-enabled'){ setPref('groupsEnabled', !pref('groupsEnabled')); render(); return; }
 
   if(action === 'open-popup'){ openPopup(el.dataset.type, el, null); return; }
   if(action === 'view-item'){ openItemDetails(el.dataset.type, el.dataset.id, el); return; } // tap: details first (popup.js)
@@ -235,6 +234,7 @@ document.getElementById('device').addEventListener('click', (e) => {
       time: { start: formDraft.startTime, end: formDraft.endTime },
       onPick: (start, end, time) => {
         formDraft.date = start; formDraft.endDate = end;
+        formDraft.dateSelected = true;
         formDraft.timeMode = start === end ? 'single' : 'range';
         if(time){ formDraft.startTime = time.start; formDraft.endTime = time.end; }
         renderPopupBody();

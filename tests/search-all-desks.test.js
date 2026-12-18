@@ -17,13 +17,14 @@ test('all local planning types, subtasks, groups and accepted friends are search
   const c=fixture();
   c.state.tasks=[{id:'t',title:'مشترك task',date:'2026-12-05',subtasks:[{id:'s',title:'مشترك sub'}]}];
   c.state.habits=[{id:'h',title:'مشترك habit',startDate:'2026-12-05'}];
-  c.state.events=[{id:'e',title:'مشترك event',date:'2026-12-05',groupId:'g'}];
+  c.state.events=[{id:'e',title:'مشترك event',date:'2026-12-05'},{id:'legacy',title:'مشترك group event',date:'2026-12-05',groupId:'g'}];
   c.state.groups=[{id:'g',name:'مشترك group'}];
   c.state.connections=[{id:'f',name:'مشترك friend',status:'accepted'},{id:'blocked',name:'مشترك blocked',status:'blocked'}];
   const rows=c.searchFind('مشترک');
   assert.deepEqual(new Set(rows.map(r=>r.kind)),new Set(['task','habit','event','group','friend']));
   assert.equal(rows.some(r=>r.id==='s'),true);
   assert.equal(rows.some(r=>r.id==='blocked'),false);
+  assert.equal(rows.some(r=>r.id==='legacy'),false);
   assert.equal(c.searchNorm('عَرَبِي كِتاب'),c.searchNorm('عربی کتاب'));
 });
 test('finance search only uses provider data and guest searches contain no private records',()=>{

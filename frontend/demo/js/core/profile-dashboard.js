@@ -1,7 +1,7 @@
 /* Legacy profile extras stay account-local; the unified widget registry uses synced preferences. */
 function profileWidgetSelection(){
   const defaults=['occasionsDesktop','planning','habitsDesktop'];
-  try{const saved=JSON.parse(localStorage.getItem('tj-profile-widgets:'+state.profile.userId));return Array.isArray(saved)?[...new Set(saved.filter(k=>['planning','habitsDesktop','financeDesktop','occasionsDesktop','groupsDesktop','periodDesktop','universityDesktop'].includes(k)))]:defaults;}catch(e){return defaults;}
+  try{const saved=JSON.parse(localStorage.getItem('tj-profile-widgets:'+state.profile.userId));return Array.isArray(saved)?[...new Set(saved.filter(k=>['planning','habitsDesktop','financeDesktop','occasionsDesktop','periodDesktop','universityDesktop'].includes(k)))]:defaults;}catch(e){return defaults;}
 }
 function saveProfileWidgets(keys){
   try{localStorage.setItem('tj-profile-widgets:'+state.profile.userId,JSON.stringify(keys));}catch(e){showToast(t('saveFailed'));return;}
@@ -25,12 +25,11 @@ function profileWidgetBody(key){
     const rows=FinanceDesk.searchEntries().filter(r=>r.kind==='account');
     return rows.length?rows.map(r=>`<p><b>${escapeHtml(r.title)}</b> · ${escapeHtml(r.meta)}</p>`).join(''):`<p>${t('profileWidgetFinanceEmpty')}</p>`;
   }
-  if(key==='groupsDesktop')return `<strong>${dig(state.groups.length)}</strong><p>${t('friendGroups')}</p>`;
   if(key==='periodDesktop')return `<strong>${dig(periodViews().length)}</strong><p>${t('periodDesktop')}</p>`;
   return '';
 }
 function renderProfileDashboard(){
-  const extras=deskKeys().filter(k=>['groupsDesktop','universityDesktop'].includes(k)),selected=profileWidgetSelection();
+  const extras=deskKeys().filter(k=>['universityDesktop'].includes(k)),selected=profileWidgetSelection();
   const legacy=extras.length?`<section class="profile-dashboard"><details class="profile-widget-picker"><summary>${t('profileExtraWidgets')}</summary>${extras.map(k=>`<button type="button" class="profile-widget-choice" role="switch" aria-checked="${selected.includes(k)}" data-profile-widget="${k}">${selected.includes(k)?'✓ ':'+ '}${escapeHtml(t(k))}</button>`).join('')}</details><div class="profile-widget-grid">${selected.filter(k=>extras.includes(k)).map(k=>`<article class="profile-widget"><div class="profile-widget-top"><button type="button" data-profile-widget-open="${k}">${escapeHtml(t(k))}</button><button type="button" data-profile-widget-up="${k}" aria-label="${t('profileWidgetMoveUp')}">↑</button></div>${profileWidgetBody(k)}</article>`).join('')}</div></section>`:'';
   return MainDashboard.render()+legacy;
 }
@@ -43,7 +42,7 @@ document.addEventListener('click',e=>{
 });
 
 function renderWorkspaceWidgetToggle(key){
-  const supported=['planning','habitsDesktop','financeDesktop','occasionsDesktop','groupsDesktop','periodDesktop'];
+  const supported=['planning','habitsDesktop','financeDesktop','occasionsDesktop','periodDesktop'];
   if(!supported.includes(key)||state.guest)return '';
   const specs=typeof DashboardModel!=='undefined'?DashboardModel.registry.filter(w=>w.desk===key):[];
   if(specs.length && typeof MainDashboard!=='undefined')return specs.map(w=>{

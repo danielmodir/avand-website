@@ -1,14 +1,4 @@
-/* ============ GROUP PLANNING (data) ============
-   Groups come from our own API (Cloud.groups(): lib/groups.php or Django
-   apps/social/groups.py). A group's tasks, habits and events are put into
-   state.tasks / habits / events like the person's own, marked with
-   groupId, so the desks, calendar, search and reminders show them as
-   usual. They're never part of the person's own synced document (the API
-   clients leave groupId items out); they're saved to the group instead.
-
-   Ticks are "marks" on the server: one per person per day (or "once" for a
-   one-off task, "once:<subtask id>" for a subtask). doneMode 'each': my
-   own mark is my tick; 'shared': anyone's mark is everybody's tick. */
+/* Friend group membership is shared with split bills. Keep the original API payload in cache. */
 const GROUP_KIND_KEY = { task: 'tasks', habit: 'habits', event: 'events' };
 const GROUP_CACHE_KEY = 'toojibee-groups-v1';
 const GROUP_LOCAL_FIELDS = ['groupId', 'groupAssignee', 'groupProgress', 'doneMode', 'groupMine', 'groupBy', 'groupMarks', 'pinned', 'progress',
@@ -43,21 +33,6 @@ function applyGroupsPayload(p, fromCache){
     admin: !!g.admin, supergroup: g.group_type === 'supergroup', token: g.token || '', members: g.members || [],
   }));
   ['tasks', 'habits', 'events'].forEach(k => { state[k] = state[k].filter(x => !x.groupId); });
-  (p && p.items || []).forEach(it => {
-    const k = GROUP_KIND_KEY[it.kind];
-    if(!k || !groupById(String(it.group))) return;
-    const item = Object.assign({}, it.data || {}, {
-      id: it.id, groupId: String(it.group), doneMode: it.done_mode === 'shared' ? 'shared' : 'each',
-      groupProgress: it.kind === 'task' && groupById(String(it.group)).supergroup ? it.progress || 'not_started' : null,
-      groupAssignee: it.assignee || null, groupMine: !!it.mine, groupBy: it.by || null, groupMarks: (it.marks || []).slice(), pinned: false,
-    });
-    item.recurrence = item.recurrence || { mode: null, interval: 1, weekdays: [] };
-    item.notification = item.notification || { type: null };
-    if(it.kind === 'task') item.subtasks = (item.subtasks || []).map(s => normalizeSubtask(s, item));
-    if(it.kind === 'habit') item.startDate = item.startDate || dateKey(today);
-    projectGroupMarks(item, it.kind);
-    state[k].push(item);
-  });
   state.groupsLoaded = true;
   if(!fromCache) saveGroupsCache(p);
 }
@@ -115,9 +90,9 @@ function loadGroups(){
   if(!groupsAvailable()) return Promise.resolve();
   if(groupsLoading) return groupsLoading;
   groupsLoading = Cloud.groups().then(p => {
-    const before = JSON.stringify([state.groups, state.tasks.filter(x => x.groupId), state.habits.filter(x => x.groupId), state.events.filter(x => x.groupId)]);
+    const before = JSON.stringify(state.groups);
     applyGroupsPayload(p);
-    const after = JSON.stringify([state.groups, state.tasks.filter(x => x.groupId), state.habits.filter(x => x.groupId), state.events.filter(x => x.groupId)]);
+    const after = JSON.stringify(state.groups);
     if(before !== after && !state.popupOpen && !state.selection) render();
   }).catch(() => { /* offline: keep what we had */ }).finally(() => { groupsLoading = null; });
   return groupsLoading;
@@ -219,7 +194,7 @@ async function joinPendingGroup(){
     const p = await Cloud.joinGroup(code);
     applyGroupsPayload(p);
     showToast(t('groupJoined').replace('{name}', p.name || ''));
-    goToGroupsDesk();
+    showFriendGroups();
     render();
   }catch(err){ showToast(groupErrorText(err)); }
 }

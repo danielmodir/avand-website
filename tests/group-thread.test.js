@@ -18,13 +18,13 @@ test('group overview uses one accessible avatar/name row per real group',()=>{
   assert.match(html,/class="groups-list"/); assert.equal((html.match(/class="group-person"/g)||[]).length,2);
   assert.doesNotMatch(html,/group-tile|groups-grid/); assert.match(html,/Study &lt;team>/);
 });
-test('thread keeps only the group items and offers direct supported actions to admins',()=>{
-  const c=fixture(); c.itemsForDate=()=>({tasks:[{groupId:'g',title:'Real task'},{groupId:'other',title:'Other task'}],habits:[],events:[]});
-  const html=c.groupThreadMarkup(group({admin:true}),new Date());
-  assert.match(html,/Real task/); assert.doesNotMatch(html,/Other task/);
-  for(const kind of ['task','habit','event']) assert.match(html,new RegExp('data-gv-kind="'+kind+'"'));
-  assert.doesNotMatch(html,/data-gv-kind="(?:message|debt)"/);
-  assert.match(html,/data-gv="more"/); assert.match(html,/data-gv="close"/);
+test('friend group keeps split actions and drops planning actions',()=>{
+  const c=fixture();
+  const html=c.groupThreadMarkup(group({admin:true}));
+  assert.match(html,/data-gv="splits"/);
+  assert.match(html,/data-gv="more"/);
+  assert.match(html,/data-gv="close"/);
+  assert.doesNotMatch(html,/data-gv-kind|group-view-day/);
 });
 
 test('group display preferences sort rows and hide member counts while keeping owner role',()=>{
@@ -35,12 +35,19 @@ test('group display preferences sort rows and hide member counts while keeping o
   assert.doesNotMatch(html,/groupMembersN/); assert.match(html,/groupOwnerBadge/);
   assert.equal(c.state.groups[0].name,'Z');
 });
-test('members cannot add by UI or forged handler calls; valid action retains thread',()=>{
-  const c=fixture(); const g=group({owner:false,admin:false}); c.state.groups=[g]; c.itemsForDate=()=>({tasks:[],habits:[],events:[]});
-  assert.doesNotMatch(c.groupThreadMarkup(g,new Date()),/data-gv-kind/);
-  const calls=[]; c.openPopup=(...args)=>calls.push(args);
-  c.openGroupItem('task',{},g.id); assert.equal(calls.length,0);
-  g.admin=true; c.openGroupItem('message',{},g.id); assert.equal(calls.length,0);
-  c.openGroupItem('habit',{},g.id); assert.equal(calls.length,1); assert.equal(calls[0][0],'habit');
-  assert.equal(vm.runInContext('popupPresetGroup',c),'g');
+test('loading a legacy group preserves its raw records without putting them on personal desks',()=>{
+  const source=fs.readFileSync('frontend/demo/js/core/groups.js','utf8');
+  const start=source.indexOf('function applyGroupsPayload(');
+  const end=source.indexOf('/* The item',start);
+  const personal={id:'personal'}, legacy={id:'legacy',groupId:'g'};
+  const payload={groups:[group({})],items:[{id:'legacy',kind:'task',group:'g'}]};
+  let cached;
+  const c=vm.createContext({state:{tasks:[personal,legacy],habits:[],events:[]},ITEM_COLOR_CHOICES:['black'],
+    saveGroupsCache(value){cached=value;}});
+  vm.runInContext(source.slice(start,end),c);
+  c.applyGroupsPayload(payload);
+  assert.deepEqual(Array.from(c.state.tasks),[personal]);
+  assert.equal(c.state.groups[0].id,'g');
+  assert.equal(cached,payload);
+  assert.equal(payload.items[0].id,'legacy');
 });

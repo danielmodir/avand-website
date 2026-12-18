@@ -5,7 +5,7 @@ const MENU_PARENT = {
   // Monthly-cycle settings live with the desks in Management (its gear), not in Settings.
   'settings-period': 'admin',
   'settings-planning': 'admin', 'settings-occasions': 'admin',
-  'settings-habits':'admin', 'settings-finance':'admin', 'settings-groups':'admin'
+  'settings-habits':'admin', 'settings-finance':'admin'
 };
 
 function initials(name){
@@ -51,7 +51,6 @@ function renderMenu(){
   if(sub === 'settings-planning') return renderPlanningSettings();
   if(sub === 'settings-habits') return subHeader(t('habitsDesktop') + ' · ' + t('settings')) + renderDeskSettings('habits');
   if(sub === 'settings-finance') return subHeader(t('financeDesktop') + ' · ' + t('settings')) + renderDeskSettings('finance');
-  if(sub === 'settings-groups') return subHeader(t('groupsDesktop') + ' · ' + t('settings')) + renderDeskSettings('groups');
   if(sub === 'settings-occasions') return renderOccasionsSettings();
   /* No button opens the menu panel with no data-sub anymore (the
      hamburger entry point is gone — Profile/Store/Management each have
@@ -801,14 +800,6 @@ function renderAdminPanel(){
       <div class="desktop-manage-desc">${t('universityDesktopSub')}</div>
 <div class="switch ${pref('universityDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="universityDeskEnabled"><div class="knob"></div></div>
     </div>` : ''}
-    ${Cloud.supportsGroups && !REAL_LOGIN_DISABLED ? `
-      <div class="desktop-manage-card">
-        <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-groups" aria-label="${escapeAttr(t('groupsDesktop') + ' · ' + t('settings'))}">${ICONS.gearIcon}</button>
-        <div class="desktop-manage-title">${t('groupsDesktop')}</div>
-        <div class="desktop-manage-desc">${t('groupsDesktopSub')}</div>
-        <div class="switch ${pref('groupsEnabled')?'on':''}" data-action="toggle-groups-enabled"><div class="knob"></div></div>
-      </div>
-    ` : ''}
     ${(state.profile.gender === 'female' && periodAgeOk()) || periodViews().length ? `
       <div class="desktop-manage-card">
         <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-period" aria-label="${t('settings')}">${ICONS.gearIcon}</button>
@@ -949,7 +940,7 @@ function renderGeneralSettings(){
   return `
     ${subHeader(t('generalSettings'))}
     ${personalizationSettingsHtml()}
-    <div class="settings-row"><div><label class="lbl" for="dashboard-default-desk">${t('dashDefaultDesk')}</label><div class="sub">${t('dashDefaultHint')}</div></div><select class="settings-select" id="dashboard-default-desk"><option value="profile" ${['profile','dashboard'].includes(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))?'selected':''}>${escapeHtml(t('profile'))}</option>${deskKeys().filter(key=>key!=='profile').map(key=>{const value=({occasionsDesktop:'occasions',habitsDesktop:'habits',financeDesktop:'finance',periodDesktop:'period',groupsDesktop:'groups',universityDesktop:'university'})[key]||key;return `<option value="${value}" ${(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))===value?'selected':''}>${escapeHtml(t(key))}</option>`;}).join('')}</select></div>
+    <div class="settings-row"><div><label class="lbl" for="dashboard-default-desk">${t('dashDefaultDesk')}</label><div class="sub">${t('dashDefaultHint')}</div></div><select class="settings-select" id="dashboard-default-desk"><option value="profile" ${['profile','dashboard'].includes(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))?'selected':''}>${escapeHtml(t('profile'))}</option>${deskKeys().filter(key=>key!=='profile').map(key=>{const value=({occasionsDesktop:'occasions',habitsDesktop:'habits',financeDesktop:'finance',periodDesktop:'period',universityDesktop:'university'})[key]||key;return `<option value="${value}" ${(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))===value?'selected':''}>${escapeHtml(t(key))}</option>`;}).join('')}</select></div>
     <div class="settings-row">
       <div><div class="lbl">${t('language')}</div><div class="sub">${t('languageSub')}</div></div>
       <div class="toggle-pair" style="width:120px;">

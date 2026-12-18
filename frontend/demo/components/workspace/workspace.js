@@ -99,7 +99,6 @@ function deskKeys(){
   if(!state.guest && pref('habitsDeskEnabled')) keys.push('habitsDesktop');
   if(!state.guest && pref('financeDeskEnabled')) keys.push('financeDesktop');
   if(UNIVERSITY_DESK_AVAILABLE && !state.guest && pref('universityDeskEnabled') && typeof UniversityDesk !== 'undefined') keys.push('universityDesktop');
-  if(pref('groupsEnabled') && groupsAvailable()) keys.push('groupsDesktop'); // needs our API and an account
   if(pref('periodDeskEnabled') && periodViews().length) keys.push('periodDesktop');
   return keys;
 }
@@ -140,7 +139,6 @@ function renderDesktops(d, data){
     if(key === 'habitsDesktop') return { key, html: (pref('habitsShowReport') ? renderHabitSummary(d) : '') + renderDeskAddButton('habit') + renderHabitDesk(d, habits) };
     if(key === 'financeDesktop') return { key, html: FinanceDesk.renderDesk() };
     if(key === 'universityDesktop') return { key, html: UniversityDesk.renderDesk() };
-    if(key === 'groupsDesktop') return { key, html: renderGroupsPane(d) };
     return { key, html: renderPeriodPage('') + renderArticleStrip('app_period') };
   });
   /* Every desktop switched off: on a phone the app becomes a full-screen
