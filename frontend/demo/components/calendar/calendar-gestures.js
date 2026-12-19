@@ -415,12 +415,6 @@ function homeCalMetrics(){
   return { clip, grid, widget:clip.closest('.home-cal-widget'), rowGap, rowH, total, rowIndex, heightFor };
 }
 
-function beginHomeCalResize(m){
-  m.widget.classList.add('cal-resizing');
-  m.clip.style.transition = 'none';
-  m.grid.style.transition = 'none';
-}
-
 // Draws the grid at any (fractional) number of visible rows — the window
 // slides so the selected day's row stays in view, like the snapped sizes.
 function drawHomeCalAt(m, rows){
@@ -440,14 +434,15 @@ function attachHomeCalDrag(){
   let drawFrame = 0, pendingRows = null;
   const stopDrawing = () => { if(drawFrame) cancelAnimationFrame(drawFrame); drawFrame = 0; pendingRows = null; };
 
-  const rowsFor = d => d === 'compact' ? 1 : d === 'mid' ? Math.min(2, m.total) : m.total;
-
   function onDown(e, isHandle){
     if(!e.isPrimary || e.button !== 0 || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
     startX = e.clientX; startY = e.clientY; moved = false; axis = null; fromHandle = isHandle;
     lastY = e.clientY; lastT = e.timeStamp; velocity = 0;
     m = homeCalMetrics();
-    if(m) startRows = rowsFor(state.calDensity || 'full');
+    if(m){
+      const height = m.clip.getBoundingClientRect().height;
+      startRows = Math.max(1, Math.min(m.total, (height + m.rowGap) / (m.rowH + m.rowGap)));
+    }
     // Only the handle captures the pointer: capturing on the grid surface
     // would steal pointerup from the day cells (tap to pick a day).
     if(isHandle){ try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(err){} }
@@ -459,7 +454,6 @@ function attachHomeCalDrag(){
     if(!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
       axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
       moved = true;
-      if(axis === 'y') beginHomeCalResize(m);
     }
     if(axis !== 'y') return;
     const dt = Math.max(1, e.timeStamp - lastT);
@@ -472,7 +466,12 @@ function attachHomeCalDrag(){
     // Once per frame: a phone sends touch moves faster than it can lay
     // the page out, and each draw moves everything under the calendar.
     pendingRows = rows;
-    if(!drawFrame) drawFrame = requestAnimationFrame(() => { drawFrame = 0; if(m && pendingRows != null) drawHomeCalAt(m, pendingRows); });
+    if(!drawFrame) drawFrame = requestAnimationFrame(() => {
+      drawFrame = 0;
+      if(!m || pendingRows == null) return;
+      if(!m.widget.classList.contains('cal-resizing')) m.widget.classList.add('cal-resizing');
+      drawHomeCalAt(m, pendingRows);
+    });
   }
   function onUp(e){
     if(startY === null) return;
@@ -568,8 +567,6 @@ function setCalDensity(density){
   if(widget.classList.contains('cal-resizing')){
     widget.classList.remove('cal-resizing');
     widget.style.removeProperty('--cal-open');
-    widget.querySelector('#home-cal-grid-clip').style.transition = '';
-    widget.querySelector('#home-cal-grid').style.transition = '';
   }
   positionHomeCalGrid();
 }
@@ -639,8 +636,10 @@ const BACK_TODAY_GAP = 8;
 
 let backTodayFollowUntil = 0;
 function followBackTodayButton(){
+  if(window.innerWidth >= 960) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ syncBackTodayButton(); return; }
   const running = backTodayFollowUntil > performance.now();
-  backTodayFollowUntil = performance.now() + 480; // a bit longer than the .42s resize
+  backTodayFollowUntil = performance.now() + 700; // follow through the .65s calendar resize
   if(running) return;
   const tick = () => {
     syncBackTodayButton();

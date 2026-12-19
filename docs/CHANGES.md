@@ -27,7 +27,15 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — remove overlapping UI surfaces / assets 2026-12-18.15
+## Latest change — synchronized calendar header resize / assets 2026-12-18.16
+
+- Move and fade the secondary dates, weekdays and navigation arrows together
+  with the calendar grid and month/year title. The motion follows the finger
+  and uses a shared easing curve when it settles.
+- Keep the home calendar frame and row metrics stable across densities so
+  releasing a drag cannot leave a sudden empty area or shift the day row.
+
+## Previous change — remove overlapping UI surfaces / assets 2026-12-18.15
 
 - Put calendar headings and desk summary labels inside their own frames so
   an overlay cannot cover text or icons. Keep the calendar heading motion
