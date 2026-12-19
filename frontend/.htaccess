@@ -48,6 +48,7 @@ ErrorDocument 404 /404.html
   AddType font/woff2 .woff2
   AddType application/manifest+json .webmanifest
   AddType image/svg+xml .svg
+  AddType image/avif .avif
   AddType application/json .json
   AddType text/javascript .js
   # The Android app (frontend/download/, deploy/build-android.ps1).
@@ -72,7 +73,7 @@ ErrorDocument 404 /404.html
     Header set Cache-Control "no-cache"
   </Files>
   # Images and data keep a fixed name when replaced: a week / a day.
-  <FilesMatch "\.(svg|png|jpg|jpeg|webp|ico)$">
+  <FilesMatch "\.(svg|png|jpg|jpeg|webp|avif|ico)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
   <FilesMatch "\.json$">
@@ -88,8 +89,14 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 # --- Compression (smaller pages on slow networks) ---
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/javascript application/javascript application/json image/svg+xml application/manifest+json
+</IfModule>
+<IfModule !mod_brotli.c>
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/json image/svg+xml application/manifest+json
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml application/manifest+json
+</IfModule>
+
 </IfModule>
 
 # No directory listings.

@@ -3,6 +3,10 @@
 
     <!-- The project's own API (toojibee.ir/api/v1) and app-file updates. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Weather widget: approximate foreground location, only after the user's action. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Optional bank transaction drafts from future SMS, after in-app opt-in. -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <!-- Reminders: shown by the phone, at their time, after a restart too. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -10,6 +14,11 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- navigator.vibrate() on press-and-hold (js/core/util.js haptic). -->
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:allowBackup="false"
@@ -45,8 +54,17 @@
 
         <!-- A share card picture, readable only by the app it is shared with (ShareFiles.kt). -->
         <provider android:name=".ShareFiles" android:authorities="ir.toojibee.app.share" android:exported="false" android:grantUriPermissions="true" />
+        <activity android:name=".AlarmActivity" android:exported="false"
+            android:excludeFromRecents="true" android:launchMode="singleTask"
+            android:showWhenLocked="true" android:turnScreenOn="true" />
+        <service android:name=".AlarmSoundService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <receiver android:name=".AlarmActionReceiver" android:exported="false" />
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".ActionReceiver" android:exported="false" />
+        <receiver android:name=".BankSmsReceiver" android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED" /></intent-filter>
+        </receiver>
         <!-- The hidden page that applies ticks made while the app is closed (PhoneActions.kt). -->
         <service android:name=".ActionJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
@@ -67,6 +85,50 @@
         <receiver android:name=".PeriodWidget" android:exported="true" android:label="@string/widget_period">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_period" />
+        </receiver>
+        <receiver android:name=".OccasionsWidget" android:exported="true" android:label="@string/widget_w01">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
+        </receiver>
+        <receiver android:name=".CountdownsWidget" android:exported="true" android:label="@string/widget_w02">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
+        </receiver>
+        <receiver android:name=".StarredOccasionsWidget" android:exported="true" android:label="@string/widget_w03">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
+        </receiver>
+        <receiver android:name=".EventsWidget" android:exported="true" android:label="@string/widget_w04">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
+        </receiver>
+        <receiver android:name=".TasksWidget" android:exported="true" android:label="@string/widget_w05">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
+        </receiver>
+        <receiver android:name=".TaskReportWidget" android:exported="true" android:label="@string/widget_w06">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
+        </receiver>
+        <receiver android:name=".HabitsWidget" android:exported="true" android:label="@string/widget_w07">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
+        </receiver>
+        <receiver android:name=".HabitReportWidget" android:exported="true" android:label="@string/widget_w08">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
+        </receiver>
+        <receiver android:name=".BalanceWidget" android:exported="true" android:label="@string/widget_w09">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
+        </receiver>
+        <receiver android:name=".DebtsWidget" android:exported="true" android:label="@string/widget_w10">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
+        </receiver>
+        <receiver android:name=".CycleWidget" android:exported="true" android:label="@string/widget_w11">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
         </receiver>
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

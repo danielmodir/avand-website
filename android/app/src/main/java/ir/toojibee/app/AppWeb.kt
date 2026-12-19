@@ -1,10 +1,12 @@
 package ir.toojibee.app
 
 import android.annotation.SuppressLint
+import android.util.TypedValue
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
+import kotlin.math.roundToInt
 
 /** What every WebView of the app shares: the screen's and the hidden page's (PhoneActions). */
 object AppWeb {
@@ -13,8 +15,9 @@ object AppWeb {
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
-            textZoom = 100 // the layout is the web app's; the phone's font size doesn't stretch it
-            setSupportZoom(false)
+            setSupportZoom(true)
+            builtInZoomControls = true
+            displayZoomControls = false
             allowFileAccess = false
             allowContentAccess = false
             @Suppress("DEPRECATION") allowFileAccessFromFileURLs = false
@@ -25,6 +28,16 @@ object AppWeb {
             mediaPlaybackRequiresUserGesture = true
             userAgentString = "$userAgentString ToojibeeAndroid/${BuildConfig.VERSION_NAME}"
         }
+        applyTextScale(web)
+    }
+
+    /** Convert a body-text reference through Android's own SP mapping, which
+     * supports non-linear scaling on newer systems; do not multiply fontScale. */
+    fun applyTextScale(web: WebView) {
+        val metrics = web.resources.displayMetrics
+        val base = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, metrics)
+        val scaled = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, metrics)
+        web.settings.textZoom = if (base > 0) (100f * scaled / base).roundToInt().coerceAtLeast(1) else 100
     }
 
     /* ---- what the page may hand the bridge (window.ToojibeeAndroid) ----

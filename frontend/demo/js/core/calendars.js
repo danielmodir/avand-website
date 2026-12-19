@@ -264,7 +264,7 @@ function dayCellDateHtml(d){
   };
   const sysOrder = ['gregorian','jalali','hijri'];
   const subVals = sysOrder.filter(s => s !== primarySystem() && en[s]).map(s => nums[s]());
-  const sub = subVals.length ? `<span class="day-cell-sub">${subVals.join(' / ')}</span>` : '';
+  const sub = pref('calendarSecondaryDates') && subVals.length ? `<span class="day-cell-sub">${subVals.join(' / ')}</span>` : '';
   return `<span class="day-cell-num">${primary}</span>${sub}`;
 }
 

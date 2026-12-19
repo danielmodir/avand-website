@@ -78,7 +78,7 @@ TOOLS = [
          "end_date": _date("Last day, for a task that spans several days."),
          "start_time": _time("Start time."), "end_time": _time("End time."),
          "description": {"type": "string"}, "category": {"type": "string"},
-         "subtasks": {"type": "array", "items": {"type": "string"}, "maxItems": 3, "description": "Up to 3 subtask titles."},
+         "subtasks": {"type": "array", "items": {"type": "string"}, "maxItems": 10, "description": "Up to 10 subtask titles."},
          "pinned": {"type": "boolean"}, "repeat": REPEAT, "reminder_time": REMINDER,
      }, "required": ["title"]}, "annotations": RW},
     {"name": "add_habit", "title": "Add a habit",
@@ -116,7 +116,7 @@ TOOLS = [
 TOOL_NAMES = {t["name"] for t in TOOLS}
 
 INSTRUCTIONS = (
-    "Toojibee is this person's planner: tasks (one-off or repeating, up to 3 subtasks), habits (ticked per day) and events. "
+    "Toojibee is this person's planner: tasks (one-off or repeating, up to 10 subtasks), habits (ticked per day) and events. "
     "Start with get_day (today by default) or list_items; every change needs an id from them. "
     "Dates are Gregorian YYYY-MM-DD and times HH:MM, in Iran time; the reply of get_day also gives the Jalali (Persian) date. "
     "Weekdays are numbers, 0 = Sunday … 6 = Saturday. Write titles in the language the person uses."
@@ -468,8 +468,8 @@ def call(user_id, name, a):
             p = Planner(user_id)
             return {"added": p.out("event", p.find(row["id"])[1])}
         subs = a.get("subtasks") or []
-        if not isinstance(subs, list) or len(subs) > 3 or any(not isinstance(x, str) or not x.strip() or len(x) > 300 for x in subs):
-            raise ToolError('"subtasks" is a list of at most 3 titles (1 to 300 characters each).')
+        if not isinstance(subs, list) or len(subs) > 10 or any(not isinstance(x, str) or not x.strip() or len(x) > 300 for x in subs):
+            raise ToolError('"subtasks" is a list of at most 10 titles (1 to 300 characters each).')
         data.update(pinned=bool(bool_arg(a, "pinned")), category_id=category_id(p, text_arg(a, "category", 40)))
         row = save(Task, s.TaskSerializer, user_id, uuid7(), data)
         for i, title in enumerate(subs):

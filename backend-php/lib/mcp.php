@@ -130,7 +130,7 @@ function tj_mcp_handle(?string $key = null): void {
                 'protocolVersion' => in_array($asked, TJ_MCP_VERSIONS, true) ? $asked : TJ_MCP_VERSIONS[1],
                 'capabilities'    => ['tools' => ['listChanged' => false]],
                 'serverInfo'      => ['name' => 'toojibee', 'title' => 'Toojibee', 'version' => '1.0.0'],
-                'instructions'    => "Toojibee is this person's planner: tasks (one-off or repeating, up to 3 subtasks), habits (ticked per day) and events. "
+                'instructions'    => "Toojibee is this person's planner: tasks (one-off or repeating, up to 10 subtasks), habits (ticked per day) and events. "
                     . 'Start with get_day (today by default) or list_items; every change needs an id from them. '
                     . 'Dates are Gregorian YYYY-MM-DD and times HH:MM, in Iran time; the reply of get_day also gives the Jalali (Persian) date. '
                     . 'Weekdays are numbers, 0 = Sunday … 6 = Saturday. Write titles in the language the person uses.',
@@ -195,7 +195,7 @@ function tj_mcp_tools(): array {
              'end_date' => $date('Last day, for a task that spans several days.'),
              'start_time' => $time('Start time.'), 'end_time' => $time('End time.'),
              'description' => ['type' => 'string'], 'category' => ['type' => 'string'],
-             'subtasks' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 3, 'description' => 'Up to 3 subtask titles.'],
+             'subtasks' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 10, 'description' => 'Up to 10 subtask titles.'],
              'pinned' => ['type' => 'boolean'], 'repeat' => $repeat, 'reminder_time' => $reminder,
          ], 'required' => ['title']],
          'annotations' => $rw],
@@ -562,7 +562,7 @@ function tj_mcp_call(int $userId, string $name, array $a): array {
             $it = (object)['id' => tj_mcp_uuid(), 'title' => $title];
             if ($kind === 'task') {
                 $subs = $a['subtasks'] ?? [];
-                if (!is_array($subs) || count($subs) > 3) throw new TjMcpToolError('"subtasks" is a list of at most 3 titles.');
+                if (!is_array($subs) || count($subs) > 10) throw new TjMcpToolError('"subtasks" is a list of at most 10 titles.');
                 $it->category = (string)tj_mcp_text($a, 'category', 60);
             }
             $it->description = (string)tj_mcp_text($a, 'description', 2000);

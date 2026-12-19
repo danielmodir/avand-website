@@ -3,16 +3,17 @@
   "short_name": "توجیبی",
   "description": "توجیبی کار، عادت، رویداد و تقویم روزانه‌تون رو یک‌جا نگه می‌داره.",
   "start_url": "./",
+  "id": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#1A1708",
-  "theme_color": "#1A1708",
+  "theme_color": "#F5E7C6",
   "dir": "rtl",
   "lang": "fa",
   "icons": [
-    { "src": "../assets/icons/logo.svg?v=tj5", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "../assets/icons/icon-192.png?v=tj5", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "../assets/icons/icon-512.png?v=tj5", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "../assets/icons/logo.svg?v=tj9", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "../assets/icons/icon-192.png?v=tj9", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "../assets/icons/icon-512.png?v=tj9", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

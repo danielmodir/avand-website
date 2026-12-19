@@ -90,9 +90,11 @@ function habitCount(id, day, delta){
   if(!tr || tr.kind !== 'counter' || !trackerDayOk(day)) return;
   const cur = habitValue(h, day);
   const next = Math.max(0, Math.min(tr.target || 99999, cur + delta));
-  if(next === cur){ haptic(10); return; }
+  if(next === cur)return;
+  const before=captureCompletionState('habit',h,day);
   setHabitProgress(h, day, next);
-  if(syncTrackerTick(h, day)){ haptic(30); showToast(t('trackerReached')); } else haptic(8);
+  if(syncTrackerTick(h, day))showToast(t('trackerReached'));
+  completionHaptic(before,captureCompletionState('habit',h,day));
   saveTrackedHabit(h, day);
   paintTracker(h, day);
 }
@@ -105,8 +107,10 @@ function habitTimerToggle(id, day){
   if(r){
     const v = habitValue(h, r.day);
     delete all[id]; writeJson(TIMERS_KEY, all);
+    const before=captureCompletionState('habit',h,r.day);
     setHabitProgress(h, r.day, Math.round(v));
     const reached = syncTrackerTick(h, r.day);
+    completionHaptic(before,captureCompletionState('habit',h,r.day));
     saveTrackedHabit(h, r.day);
     if(reached) showToast(t('trackerReached'));
     if(r.day === day){ paintTracker(h, day); return; }
@@ -151,6 +155,7 @@ const TRACKER_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden=
 
 /* In place, no full render: the value, the play button and the tick. */
 function paintTracker(h, day){
+  if(typeof refreshHabitSummary === 'function') refreshHabitSummary();
   document.querySelectorAll(`.habit-tracker[data-hid="${CSS.escape(h.id)}"][data-day="${day}"]`).forEach(el => {
     const fresh = document.createElement('div');
     fresh.innerHTML = trackerHtml(h, day);
@@ -160,7 +165,7 @@ function paintTracker(h, day){
     const done = h.completedDates.includes(day), skipped = !done && (h.skippedDates || []).includes(day);
     paintCheckbox(cb, done, skipped);
   });
-  updateDayStatsInPlace();
+  if(typeof refreshDeskCompletionVisibility === 'function') refreshDeskCompletionVisibility('habit');
 }
 
 /* Once a second while a timer runs: its clock, and a countdown's end. */
@@ -176,12 +181,13 @@ function ensureTimerTicker(){
       const tr = habitTracker(h);
       if(tr.mode === 'down' && habitValue(h, r.day) >= (tr.minutes || 1) * 60){
         habitTimerToggle(id, r.day); // stops it, saves, ticks the day
-        haptic(60);
+
         try{ if('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(h.title, { body: t('trackerDone') }); }catch(e){ /* no notifications here */ }
         return;
       }
       document.querySelectorAll(`.habit-tracker[data-hid="${CSS.escape(id)}"][data-day="${r.day}"] .ht-value`).forEach(v => { v.textContent = trackerLabel(h, r.day); });
     });
+    if(typeof MainDashboard!=='undefined') MainDashboard.refresh();
   }, 1000);
 }
 

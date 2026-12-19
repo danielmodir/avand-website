@@ -71,7 +71,8 @@ function periodPhaseClass(day, col){
 }
 
 function syncPeriodDeskOnCalendar(activeKey){
-  document.getElementById('device')?.classList.toggle('period-desk-active', activeKey === 'periodDesktop');
+  const mode=state.settings.prefs?.periodCalendarMode||'desk';
+  document.getElementById('device')?.classList.toggle('period-desk-active', !state.period.discreet && mode!=='off' && (mode==='always'||activeKey==='periodDesktop'));
 }
 
 const rangeDotHtml =cls => cls.includes('rng-mark') ? '<span class="rng-dot" aria-hidden="true"></span>' : '';
@@ -101,11 +102,25 @@ function refreshCalendarRanges(){
    Always on (its setting was removed, 2026-10-25). */
 function dayDotsHtml(day){
   const {tasks, events} = itemsForDate(day);
+  if(pref('calendarItemRings')) return calendarItemRings(tasks,events);
   return (tasks.length ? '<span class="dot-task"></span>' : '') + (events.length ? `<span class="dot-event"${eventColor(events[0]) ? ` style="--event-color:${eventColor(events[0])}"` : ''}></span>` : '');
 }
 
 /* fullScreen: every workspace desktop is off (phone only) — the widget is
    the whole page, always the full month, with no expand/collapse handle. */
+function calendarSecondaryHeading(d){
+  if(!pref('calendarSecondaryDates')) return '';
+  const y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate();
+  const j=toJalali(y,m,day),h=toHijri(y,m,day);
+  const dates={
+    gregorian:`${monthName(m-1)} ${toSysDigits(y,'gregorian')}`,
+    jalali:`${jalaliMonthName(j.jm-1)} ${toSysDigits(j.jy,'jalali')}`,
+    hijri:`${hijriMonthName(h.hm-1)} ${toSysDigits(h.hy,'hijri')}`
+  };
+  const others=['gregorian','jalali','hijri'].filter(s=>s!==primarySystem()&&state.settings.calendarEnabled[s]);
+  return others.length?`<div class="cal-secondary-heading">${others.map(s=>`<span>${escapeHtml(dates[s])}</span>`).join('<span aria-hidden="true"> · </span>')}</div>`:'';
+}
+
 function renderHomeCalWidget(fullScreen){
   const d = state.homeDate;
   const disp = displayMonthYear(d);
@@ -117,30 +132,34 @@ function renderHomeCalWidget(fullScreen){
     const isToday = sameDay(day, today);
     const isSelected = sameDay(day, d);
     const rng = rangeCellClass(day, ranges, i % 7);
-    return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(day)?'holiday':''} ${isOwnBirthday(day)?'birthday':''} ${periodPhaseClass(day, i % 7)} ${rng}" data-date="${dateKey(day)}" aria-label="${dayLabel(day)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
-      <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(day)}${birthdayMarkHtml(day)}
+    return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(day)?'holiday':''} ${isWeekendOn(day)?'weekend':''} ${isOwnBirthday(day)?'birthday':''} ${periodPhaseClass(day, i % 7)} ${rng}" data-date="${dateKey(day)}" aria-label="${calendarDayAriaLabel(day)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
+      <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(day)}${birthdayMarkHtml(day)}${calendarOccasionBookmark(day)}
       <div class="day-dots">${dayDotsHtml(day)}</div>
     </button>`;
   };
   const monthDropdown = state.monthDropdownOpen ? `
     <div class="cal-dropdown" id="home-month-dropdown">
-      ${Array.from({length:12},(_,i)=>i).map(i => `<div class="cal-dropdown-item ${(i+1)===primaryMonthOf(d)?'active':''}" data-action="home-pick-month" data-month="${i}">${monthNameFor(i)}</div>`).join('')}
+      ${Array.from({length:12},(_,i)=>i).map(i => `<button type="button" class="cal-dropdown-item ${(i+1)===primaryMonthOf(d)?'active':''}" data-action="home-pick-month" data-month="${i}">${monthNameFor(i)}</button>`).join('')}
     </div>` : '';
   const yearDropdown = state.yearDropdownOpen ? `
     <div class="cal-dropdown" id="home-year-dropdown">
-      ${yearRangeFor().map(y => `<div class="cal-dropdown-item ${y===primaryYearOf(d)?'active':''}" data-action="home-pick-year" data-year="${y}">${toSysDigits(y,primarySystem())}</div>`).join('')}
+      ${yearRangeFor().map(y => `<button type="button" class="cal-dropdown-item ${y===primaryYearOf(d)?'active':''}" data-action="home-pick-year" data-year="${y}">${toSysDigits(y,primarySystem())}</button>`).join('')}
     </div>` : '';
   return `
-    <div class="home-cal-widget ${fullScreen?'home-cal-full':''}" id="home-cal-widget" dir="${lang()==='fa'?'rtl':'ltr'}">
+    <div class="home-cal-widget ${monthDropdown||yearDropdown?'home-cal-menu-open':''} ${fullScreen?'home-cal-full':''}" id="home-cal-widget" dir="${lang()==='fa'?'rtl':'ltr'}">
       <div class="cal-topbar home-cal-topbar">
         <div class="cal-corner-arrow ${lang()==='fa'?'right':'left'}" data-action="home-prev-month" aria-label="${t('prev')}">${lang()==='fa'?ICONS.chevronRight:ICONS.chevronLeft}</div>
-        <span class="cal-label" id="home-cal-month-label">${disp.monthLabel}</span>
-        <span class="cal-label" id="home-cal-year-label">${disp.yearLabel}</span>
+        <div class="home-cal-labels">
+          <button type="button" class="cal-label" id="home-cal-month-label" aria-expanded="${state.monthDropdownOpen}">${disp.monthLabel}</button>
+          <button type="button" class="cal-label" id="home-cal-year-label" aria-expanded="${state.yearDropdownOpen}">${disp.yearLabel}</button>
+        </div>
         <div class="cal-corner-arrow ${lang()==='fa'?'left':'right'}" data-action="home-next-month" aria-label="${t('next')}">${lang()==='fa'?ICONS.chevronLeft:ICONS.chevronRight}</div>
-        ${calFullBtnHtml()}
-        ${monthDropdown}${yearDropdown}
       </div>
-      <div class="weekday-header">${weekdayOrder().map(i=>`<span>${weekdayShort(i)}</span>`).join('')}</div>
+      ${monthDropdown}${yearDropdown}
+      <div class="home-cal-details">
+        ${calendarSecondaryHeading(d)}
+        <div class="weekday-header">${weekdayOrder().map(calendarWeekdayHeader).join('')}</div>
+      </div>
       <div class="home-cal-grid-clip" id="home-cal-grid-clip">
         <div id="home-cal-slide">
           <div class="month-grid" id="home-cal-grid">${cells.map(cellHtml).join('')}</div>
@@ -185,15 +204,15 @@ function renderCalendar(){
     const cells = monthMatrix(c);
     const ranges = taskRangeMap();
     body = `
-      <div class="weekday-header">${weekdayOrder().map(i=>`<span>${weekdayShort(i)}</span>`).join('')}</div>
+      <div class="weekday-header">${weekdayOrder().map(calendarWeekdayHeader).join('')}</div>
       <div class="month-grid" id="cal-month-grid">
         ${cells.map((d, i) => {
           const inMonth = cellInCurrentMonth(d, c);
           const isToday = sameDay(d, today);
           const isSelected = sameDay(d, state.homeDate);
           const rng = rangeCellClass(d, ranges, i % 7);
-          return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(d)?'holiday':''} ${isOwnBirthday(d)?'birthday':''} ${periodPhaseClass(d, i % 7)} ${rng}" data-date="${dateKey(d)}" aria-label="${dayLabel(d)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
-            <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(d)}${birthdayMarkHtml(d)}
+          return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(d)?'holiday':''} ${isWeekendOn(d)?'weekend':''} ${isOwnBirthday(d)?'birthday':''} ${periodPhaseClass(d, i % 7)} ${rng}" data-date="${dateKey(d)}" aria-label="${calendarDayAriaLabel(d)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
+            <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(d)}${birthdayMarkHtml(d)}${calendarOccasionBookmark(d)}
             <div class="day-dots">${dayDotsHtml(d)}</div>
           </button>`;
         }).join('')}
@@ -204,7 +223,7 @@ function renderCalendar(){
     body = `<div class="week-list">${days.map(d => {
       const {tasks,events} = itemsForDate(d);
       const n = tasks.length + events.length;
-      return `<div class="week-row ${sameDay(d,today)?'today':''}" data-action="pick-day" data-date="${dateKey(d)}">
+      return `<div class="week-row ${sameDay(d,today)?'today':''} ${isWeekendOn(d)?'weekend':''}" data-action="pick-day" data-date="${dateKey(d)}" aria-label="${calendarDayAriaLabel(d)}">
         <div class="wd"><span class="num">${displayDayNum(d)}</span><span class="name">${weekdayShort(d.getDay())}</span></div>
         <div class="counts">${n ? n + ' ' + (n>1?t('items'):t('item')) : t('nothingPlanned')}</div>
       </div>`;
@@ -213,7 +232,7 @@ function renderCalendar(){
     const {tasks, habits, events} = itemsForDate(c);
     body = `
       <div class="empty-hint" style="margin-bottom:10px; border-style:solid; background:var(--bg-soft); padding:10px 14px;">${dayLabel(c)}</div>
-      ${renderItemSections(tasks, habits, events, c)}
+      ${renderItemSections(tasks, habits, events, c, 'calendar-day')}
     `;
   }
 
@@ -242,9 +261,9 @@ function renderCalendar(){
         <span class="cal-label" id="cal-month-label" data-action="tap-month">${disp.monthLabel}</span>
         <span class="cal-label" id="cal-year-label" data-action="tap-year">${disp.yearLabel}</span>
         <div class="cal-corner-arrow ${lang()==='fa'?'left':'right'}" data-action="${nextAction}" aria-label="${t('next')}">${lang()==='fa'?ICONS.chevronLeft:ICONS.chevronRight}</div>
-        ${calFullBtnHtml()}
         ${monthDropdown}${yearDropdown}
       </div>
+      ${calendarSecondaryHeading(c)}
       <div class="cal-mode-tabs">
         <button class="${state.calMode==='day'?'active':''}" data-action="set-cal-mode" data-mode="day">${t('day')}</button>
         <button class="${state.calMode==='week'?'active':''}" data-action="set-cal-mode" data-mode="week">${t('week')}</button>
@@ -261,12 +280,7 @@ function renderCalendar(){
    day's occasions, events and tasks. A chip opens the item's editor;
    tapping a day picks it and returns to the normal view on that day.
    Back (js/core/back-nav.js), the button or Esc closes it. */
-const CAL_EXPAND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h7v2H7.4l4.3 4.3-1.4 1.4L6 7.4V11H4V4zm16 16h-7v-2h3.6l-4.3-4.3 1.4-1.4 4.3 4.3V13h2v7z"/></svg>';
 const CAL_SHRINK_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h2v7H4V9h3.6L3.3 4.7l1.4-1.4L9 7.6V4zm6 16h-2v-7h7v2h-3.6l4.3 4.3-1.4 1.4-4.3-4.3V20z"/></svg>';
-
-function calFullBtnHtml(){
-  return `<button type="button" class="cal-full-btn" data-action="toggle-cal-full" aria-label="${t('calFull')}" title="${t('calFull')}">${CAL_EXPAND_SVG}</button>`;
-}
 
 function calFullChips(day){
   const key = dateKey(day);
@@ -298,8 +312,8 @@ function renderCalFull(){
     const chips = calFullChips(day);
     const shown = chips.length > limit + 1 ? chips.slice(0, limit) : chips;
     const more = chips.length - shown.length;
-    return `<div class="cf-cell ${cellInCurrentMonth(day, c)?'':'other-month'} ${sameDay(day, today)?'today':''} ${sameDay(day, state.homeDate)?'selected':''} ${isHolidayOn(day)?'holiday':''} ${isOwnBirthday(day)?'birthday':''}" data-action="cal-full-pick" data-date="${dateKey(day)}" role="button" tabindex="0" aria-label="${dayLabel(day)}">
-      <div class="cf-head">${dayCellDateHtml(day)}${birthdayMarkHtml(day)}</div>
+    return `<div class="cf-cell ${cellInCurrentMonth(day, c)?'':'other-month'} ${sameDay(day, today)?'today':''} ${sameDay(day, state.homeDate)?'selected':''} ${isHolidayOn(day)?'holiday':''} ${isWeekendOn(day)?'weekend':''} ${isOwnBirthday(day)?'birthday':''}" data-action="cal-full-pick" data-date="${dateKey(day)}" role="button" tabindex="0" aria-label="${calendarDayAriaLabel(day)}">
+      <div class="cf-head">${dayCellDateHtml(day)}${birthdayMarkHtml(day)}${calendarOccasionBookmark(day)}</div>
       <div class="cf-chips">${shown.join('')}${more ? `<span class="cf-more">+${dig(more)}</span>` : ''}</div>
     </div>`;
   };
@@ -314,7 +328,8 @@ function renderCalFull(){
         </div>
         <button type="button" class="cf-today" data-action="cal-full-today">${t('today')}</button>
       </div>
-      <div class="weekday-header cf-weekdays">${weekdayOrder().map(i=>`<span>${weekdayShort(i)}</span>`).join('')}</div>
+      ${calendarSecondaryHeading(c)}
+      <div class="weekday-header cf-weekdays">${weekdayOrder().map(calendarWeekdayHeader).join('')}</div>
       <div class="cf-grid" id="cf-grid" style="grid-template-rows:repeat(${rows}, minmax(0, 1fr));">${cells.map(cellHtml).join('')}</div>
     </div>`;
 }

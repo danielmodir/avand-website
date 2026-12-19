@@ -1,0 +1,39 @@
+{
+  "assets": "2026-12-15.7",
+  "node": {
+    "passed": 280,
+    "failed": 0
+  },
+  "django": {
+    "passed": 68,
+    "failed": 0,
+    "modules": [
+      "planning",
+      "core.test_dashboard_preferences",
+      "calendar_data",
+      "social.test_groups"
+    ]
+  },
+  "migrationDrift": false,
+  "ui": {
+    "cases": 8,
+    "errors": [],
+    "external": []
+  },
+  "android": {
+    "source": "1.7.4",
+    "versionCode": 15,
+    "compileDebugKotlin": "passed",
+    "physicalDevice": "not tested",
+    "apkPackaged": false
+  },
+  "marketProxy": "live response verified, source timestamps/stale flags retained",
+  "weatherProxy": "503; live weather delivery unverified; mocked cases passed",
+  "phpRuntime": "not verified",
+  "deployment": false,
+  "remotePush": false,
+  "browserOpen": {
+    "8742": "observed",
+    "8743": "blocked by tool approval usage limit; manual link provided"
+  }
+}

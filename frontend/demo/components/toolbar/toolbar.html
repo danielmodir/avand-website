@@ -13,6 +13,9 @@
     <button type="button" class="toolbar-admin-btn" data-action="open-menu" data-sub="admin" title="Management" aria-label="Management">
       <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
     </button>
+    <button type="button" class="toolbar-admin-btn" id="toolbar-friends-btn" data-action="open-menu" data-sub="friends" aria-label="Friends">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="4"/><circle cx="18" cy="8" r="3"/><path d="M1 21v-3a8 8 0 0 1 16 0v3H1zm17 0v-3a10 10 0 0 0-2-6 6 6 0 0 1 8 6v3h-6z"/></svg>
+    </button>
     <!-- No period shortcut here (removed at the repo owner's request):
          the period desk is reached like any other, by swiping the
          workspace or from its title menu. -->
@@ -21,8 +24,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
     </button>
   </div>
-  <button class="fab-add" id="fab-add" data-action="toggle-add-menu" aria-label="Add">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"/></svg>
+  <button class="fab-add" id="fab-add" data-action="toggle-workspace-menu" aria-label="Workspace">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
   </button>
 </div>
 <!-- The bar the toolbar turns into while searching: magnifier on the left,

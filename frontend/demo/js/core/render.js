@@ -19,7 +19,24 @@ function setPageHtml(id, html){
     });
   }
   if(pageHtml[id] === html) return false;
+  const switchKey=node=>JSON.stringify(Object.entries(node.dataset).sort());
+  const switches=new Map([...el.querySelectorAll('.switch')].map(node=>[switchKey(node),{on:node.classList.contains('on'),left:node.querySelector('.knob')?.getBoundingClientRect().left,focused:document.activeElement===node}]));
+  const capsules=new Map([...el.querySelectorAll('[data-occasion-card]')].map(node=>[node.dataset.occasionCard,node.getBoundingClientRect().height]));
   el.innerHTML = html;
+  if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+    el.querySelectorAll('[data-occasion-card]').forEach(node=>{
+      const previous=capsules.get(node.dataset.occasionCard),height=node.getBoundingClientRect().height;
+      if(previous&&height&&previous!==height&&node.animate)node.animate([{height:previous+'px'},{height:height+'px'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
+    });
+    el.querySelectorAll('.switch').forEach(node=>{
+      const old=switches.get(switchKey(node)),knob=node.querySelector('.knob');
+      if(!old||old.on===node.classList.contains('on')||!knob)return;
+      const dx=old.left-knob.getBoundingClientRect().left;
+      if(Number.isFinite(dx)&&knob.animate)knob.animate([{transform:`translateX(${dx}px)`},{transform:'translateX(0)'}],{duration:200,easing:'ease-out'});
+      if(old.focused)node.focus({preventScroll:true});
+    });
+  }
+  el.querySelectorAll('.switch').forEach(node=>{if(switches.get(switchKey(node))?.focused)node.focus({preventScroll:true});});
   pageHtml[id] = html;
   return true;
 }
@@ -33,6 +50,11 @@ function forgetPageHtml(r){
    the desk under it (that day's items) — not the whole page, so nothing
    flashes or restarts (the calendars, their scroll and animations stay). */
 function selectDay(d){
+  const selectionOrigins = new Map();
+  document.querySelectorAll('#cal-month-grid, #home-cal-grid').forEach(grid => {
+    const cell = grid.querySelector('.day-cell.selected');
+    if(cell) selectionOrigins.set(grid.id, cell.querySelector('.day-cell-bg').getBoundingClientRect());
+  });
   state.selectedDate = d; state.homeDate = d;
   const key = dateKey(d);
   document.querySelectorAll('#cal-month-grid .day-cell[data-date], #home-cal-grid .day-cell[data-date]').forEach(c => {
@@ -49,10 +71,24 @@ function selectDay(d){
   old.replaceWith(fresh);
   if(state.daySheetOpen) renderDaySheet();
   attachDesktopPager();
-  attachSwipeToDelete(home);
+  attachSwipeToComplete(home);
   positionHomeCalGrid();
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    selectionOrigins.forEach((origin, id) => {
+      const cell = document.querySelector('#' + id + ' .day-cell.selected');
+      const circle = cell && cell.querySelector('.day-cell-bg');
+      if(!circle || !circle.animate) return;
+      const target = cell.getBoundingClientRect();
+      const dx = origin.left + origin.width / 2 - target.left - target.width / 2;
+      const dy = origin.top + origin.height / 2 - target.top - target.height / 2;
+      circle.getAnimations().forEach(animation => animation.cancel());
+      circle.animate([
+        { transform:'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(1)', opacity:1 },
+        { transform:'translate(-50%, -50%) scale(1)', opacity:1 }
+      ], { duration:320, easing:'cubic-bezier(.22,1,.36,1)' });
+    });
+  }
   updateNav();
-  animateDayStats();
   if(periodViews().length){ startPeriodTipsRotator(); attachPeriodWheel(); }
   scheduleLocalSave();
   syncBackSteps();
@@ -78,7 +114,23 @@ function labelControls(){
   });
 }
 
+let backgroundRenderFrame=null;
+function scheduleRender(){
+  if(backgroundRenderFrame!==null)return;
+  backgroundRenderFrame=requestAnimationFrame(()=>{backgroundRenderFrame=null;render()});
+}
+function loadingSkeleton(count=3){
+  return `<div class="loading-skeleton" role="status" aria-busy="true" aria-label="${escapeAttr(t('dashState_loading'))}">${Array.from({length:Math.min(count,5)},()=>'<span aria-hidden="true"></span>').join('')}</div>`;
+}
 function render(){
+  if(backgroundRenderFrame!==null){cancelAnimationFrame(backgroundRenderFrame);backgroundRenderFrame=null;}
+  const start=typeof performance!=='undefined'?performance.now():0;
+  const previous=typeof beginItemsRenderCache==='function'?beginItemsRenderCache():null;
+  try{return renderNow()}finally{if(typeof endItemsRenderCache==='function')endItemsRenderCache(previous);if(window.PerformanceDiagnostics)PerformanceDiagnostics.rendered(performance.now()-start)}
+}
+function renderNow(){
+  if(typeof AppAlarm!=='undefined')AppAlarm.syncOwner();
+  if(typeof MainDashboard!=='undefined') MainDashboard.ensureDefault();
   scheduleLocalSave(); // no-backend mode: keep this device's data (local-store.js)
   if(Cloud.onStateChanged) Cloud.onStateChanged(); // PHP backend: debounced account sync (api-php.js)
   applyLanguageDom();
@@ -109,11 +161,14 @@ function render(){
   const menuEnter = state.menuPanelOpen && state.menuSubView !== lastRenderedMenuSub ? `enter-${state.menuSubView}` : '';
   lastRenderedMenuSub = state.menuPanelOpen ? state.menuSubView : null;
   const menuChanged = setPageHtml('page-menu',
-    `<div class="menu-panel-content ${menuEnter}">${renderMenu()}</div>`);
+    `<div class="menu-panel-content ${menuEnter}">${pref('profileAsDesk')&&!state.menuPanelOpen?'':renderMenu()}</div>`);
   // Phone: Profile, Management and everything under them cover the whole
   // screen (back arrow or a sideways swipe closes them); only the Store
   // keeps the bottom bar visible below it.
+  document.getElementById('page-menu').classList.toggle('friends-overview', state.menuSubView === 'friends');
   document.getElementById('page-menu').classList.toggle('leave-bottom-bar', state.menuSubView === 'store');
+  document.getElementById('page-menu').classList.toggle('friend-thread-open', state.menuSubView === 'friend-thread');
+  document.getElementById('page-menu').classList.toggle('friend-add-open', state.menuSubView === 'friend-add');
   document.getElementById('page-calendar').classList.toggle('no-scroll', state.calMode === 'month');
   document.getElementById('device').classList.toggle('show-menu', state.menuPanelOpen);
   document.getElementById('device').classList.toggle('menu-maximized', state.menuMaximized);
@@ -148,11 +203,11 @@ function render(){
   scrollYearDropdownActive();
   if(homeChanged){
     attachDesktopPager();
-    attachSwipeToDelete(document.getElementById('page-home'));
+    attachSwipeToComplete(document.getElementById('page-home'));
     attachHomeHeaderSwipe();
     attachHomeCalDrag();
   }
-  if(calChanged) attachSwipeToDelete(document.getElementById('page-calendar'));
+  if(calChanged) attachSwipeToComplete(document.getElementById('page-calendar'));
   positionHomeCalGrid();
   /* Runs after positionHomeCalGrid() specifically because the
      back-to-today pill measures #home-cal-widget's own rendered
@@ -161,8 +216,7 @@ function render(){
      measuring any earlier caught the previous month's (stale) height
      whenever a month change also changed the row count. */
   updateNav();
-  if(homeChanged) animateDayStats();
-  if(menuChanged) wireMenuInteractivity();
+  if(menuChanged||homeChanged&&pref('profileAsDesk')) wireMenuInteractivity();
   /* #period-tips lives in the میزکار pane (renderDesktops), not
      behind any menu navigation — it exists whenever the pane itself
      does, regardless of which میزکار the pager is currently scrolled
@@ -173,11 +227,13 @@ function render(){
   } else {
     stopPeriodTipsRotator();
   }
+  if(typeof refreshOpenSearch === 'function') refreshOpenSearch();
   refreshGroupView(); // an open group page follows the changes (components/groups)
   syncBackSteps(); // Back closes what's open (js/core/back-nav.js)
   tourWatch(); // a part opened for the first time: its tutorial (tour.js)
   scheduleWidgetData(); // the Android app's home-screen widgets (js/core/android.js)
   labelControls();
+  applyPersonalization();
   onboardResume(); maybeOfferInstall(); // quick start after a form it opened; the install offer (js/core/onboarding.js)
   // What render() itself just changed matches pageHtml: not a reason to rebuild.
   if(pageObserver) pageObserver.takeRecords();

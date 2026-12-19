@@ -6,7 +6,7 @@ from apps.calendar_data.services import clear_cache
 
 
 class Command(BaseCommand):
-    help = "Import occasions (BaseMax dataset format) and official Hijri month starts. Safe to re-run."
+    help = "Import shipped annual occasion rules (including recurrence metadata) and official Hijri month starts. Safe to re-run."
 
     def add_arguments(self, parser):
         parser.add_argument("--occasions", default=str(OCCASIONS_FILE))

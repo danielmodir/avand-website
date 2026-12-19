@@ -1,0 +1,65 @@
+{
+  "verifiedAt": "2026-12-11T00:59:24.358Z",
+  "url": "https://danielmodir.github.io/avand-website/demo/?v=d611f1b",
+  "implementationCommit": "d611f1b642546913d2917910f38b60fbb762db84",
+  "workflow": "https://github.com/danielmodir/avand-website/actions/runs/48686062435",
+  "status": "passed",
+  "combinations": 8,
+  "errors": [],
+  "external": [],
+  "badResponses": [],
+  "modules": [
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/components/dashboard/dashboard.css?v=2026-12-10.7",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/profile-dashboard.js?v=2026-12-10.7",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/dashboard-adapters.js?v=2026-12-10.7",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/components/dashboard/dashboard.js?v=2026-12-10.7",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/dashboard-model.js?v=2026-12-10.7",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/components/dashboard/dashboard.css?v=2026-12-10.7",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/profile-dashboard.js?v=2026-12-10.7",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/dashboard-model.js?v=2026-12-10.7",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/js/core/dashboard-adapters.js?v=2026-12-10.7",
+      "status": 200
+    },
+    {
+      "url": "https://danielmodir.github.io/avand-website/demo/components/dashboard/dashboard.js?v=2026-12-10.7",
+      "status": 200
+    }
+  ],
+  "checks": [
+    "HTTP200",
+    "API disabled",
+    "noindex",
+    "workspace chooser",
+    "suggested onboarding",
+    "library11",
+    "add widget",
+    "save",
+    "reload persistence",
+    "360/1280 fa/en light/dark"
+  ]
+}

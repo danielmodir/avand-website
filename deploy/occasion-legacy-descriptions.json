@@ -1,0 +1,2320 @@
+{
+  "version": 1,
+  "entries": {
+    "جشن نوروز/جشن سال نو": {
+      "fa": "نوروز جشن آغاز سال نو و نو شدن طبیعت است. دیدوبازدید، سفره نوروزی و آرزوی نیک برای دیگران از آیین‌های شناخته‌شده آن هستند.",
+      "en": "Nowruz welcomes the new year and the renewal of nature. Family visits, festive tables and exchanging good wishes are among its traditions.",
+      "sources": [
+        {
+          "title": "Nawrouz, Novruz, Nowrouz, Nowrouz, Nawrouz, Nauryz, Nooruz, Nowruz ...",
+          "url": "https://ich.unesco.org/en/RL/nawrouz-novruz-nowrouz-nowrouz-nawrouz-nauryz-nooruz-nowruz-navruz-nevruz-nowruz-navruz-02097"
+        }
+      ]
+    },
+    "روز جهانی شادی": {
+      "fa": "این روز بر اهمیت شادی و بهزیستی در زندگی مردم تأکید دارد. سازمان ملل آن را فرصتی برای توجه به رفاه همگانی و توسعه فراگیر می‌داند.",
+      "en": "This day highlights happiness and well-being as shared human goals. It encourages development that improves people's lives and includes everyone.",
+      "sources": [
+        {
+          "title": "International Day of Happiness",
+          "url": "https://www.un.org/en/observances/happiness-day"
+        }
+      ]
+    },
+    "عیدنوروز": {
+      "fa": "تعطیلات نوروز فرصتی برای دیدار خانواده و دوستان و گرامی‌داشت آغاز بهار است. رسم‌های این جشن در مناطق مختلف با تنوع فرهنگی برگزار می‌شوند.",
+      "en": "The Nowruz holidays make room for visiting family and friends and welcoming spring. Communities celebrate with their own local traditions.",
+      "sources": [
+        {
+          "title": "Nawrouz, Novruz, Nowrouz, Nowrouz, Nawrouz, Nauryz, Nooruz, Nowruz ...",
+          "url": "https://ich.unesco.org/en/RL/nawrouz-novruz-nowrouz-nowrouz-nawrouz-nauryz-nooruz-nowruz-navruz-nevruz-nowruz-navruz-02097"
+        }
+      ]
+    },
+    "روز جهانی نوروز": {
+      "fa": "روز جهانی نوروز به میراث مشترک مردمانی می‌پردازد که آغاز بهار را جشن می‌گیرند. صلح، همبستگی و نوزایی از پیام‌های این مناسبت هستند.",
+      "en": "International Nowruz Day celebrates a shared cultural heritage of welcoming spring. Its themes include peace, solidarity and renewal.",
+      "sources": [
+        {
+          "title": "International Nowruz Day | United Nations",
+          "url": "https://www.un.org/en/observances/international-nowruz-day"
+        }
+      ]
+    },
+    "روز جهانی هواشناسی": {
+      "fa": "روز جهانی هواشناسی نقش خدمات هواشناسی و آب‌شناسی را در ایمنی و رفاه مردم یادآوری می‌کند. این مناسبت سالگرد اجرایی‌شدن پیمان تأسیس سازمان جهانی هواشناسی است.",
+      "en": "World Meteorological Day recognizes weather and water services in public safety and well-being. It marks the anniversary of the convention establishing the World Meteorological Organization taking effect.",
+      "sources": [
+        {
+          "title": "World Meteorological Organization — World Meteorological Day",
+          "url": "https://wmo.int/events-and-meetings/world-met-day"
+        }
+      ]
+    },
+    "زادروز اَشو زرتشت، اَبَراِنسان بزرگ تاریخ": {
+      "fa": "این مناسبت به زایش زرتشت در سنت زرتشتی اختصاص دارد. روایت‌های زندگی او بخشی از میراث دینی زرتشتیان‌اند و تاریخ دقیق تولدش قطعی نیست.",
+      "en": "This observance marks Zoroaster's birth in Zoroastrian tradition. Accounts of his life form part of that religious heritage; his exact historical birth date is uncertain.",
+      "sources": [
+        {
+          "title": "ZOROASTER vii. AS PERCEIVED BY LATER ZOROASTRIANS",
+          "url": "https://www.iranicaonline.org/articles/zoroaster-vi-as-perceived-by-later-zoroastrians/"
+        }
+      ]
+    },
+    "ولادت امام حسن مجتبی علیه السلام": {
+      "fa": "شیعیان در این روز زادروز امام حسن مجتبی، فرزند امام علی و حضرت فاطمه و دومین امام شیعه، را گرامی می‌دارند.",
+      "en": "Shi'a Muslims celebrate the birth of Hasan ibn Ali, the son of Ali and Fatimah and the second Shi'a imam.",
+      "sources": [
+        {
+          "title": "میلاد امام حسن (علیه‌السلام)",
+          "url": "https://fa.wikifeqh.ir/%D9%85%DB%8C%D9%84%D8%A7%D8%AF_%D8%A7%D9%85%D8%A7%D9%85_%D8%AD%D8%B3%D9%86"
+        }
+      ]
+    },
+    "روز جهانی تئاتر": {
+      "fa": "روز جهانی تئاتر به ارزش هنر نمایش و نقش آن در زندگی فرهنگی می‌پردازد. اجرای برنامه‌ها و انتشار پیام هنرمندان از راه‌های گرامی‌داشت آن است.",
+      "en": "World Theatre Day celebrates theatre's cultural value. Performances and messages from theatre practitioners help draw attention to the performing arts.",
+      "sources": [
+        {
+          "title": "World Theatre Day - International Theatre Institute ITI",
+          "url": "https://www.world-theatre-day.org/"
+        }
+      ]
+    },
+    "جشن آبانگاه": {
+      "fa": "آبانگاه نام جشنی در فروردین است که با آب و پاسداشت آن پیوند دارد. این نام را نباید با جشن آبانگان در ماه آبان یکی دانست.",
+      "en": "Abangah is a spring observance associated with water and respect for it. It is distinct from Abangan, the festival in the month of Aban.",
+      "sources": [
+        {
+          "title": "جشن آبانگاه",
+          "url": "https://www.beytoote.com/art/decorum/april2-jashnaban.html"
+        }
+      ]
+    },
+    "شب قدر": {
+      "fa": "شب قدر در باور اسلامی با نزول قرآن پیوند دارد و با دعا و شب‌زنده‌داری گرامی داشته می‌شود. در سنت‌های مختلف اسلامی، شب‌های متفاوتی از پایان رمضان برای آن در نظر گرفته می‌شود.",
+      "en": "Laylat al-Qadr is associated in Islam with the revelation of the Quran and is observed through prayer and night worship. Traditions differ over which of Ramadan's final nights it falls on.",
+      "sources": [
+        {
+          "title": "Laylat al-Qadr | Night of Power, Meaning, & Significance",
+          "url": "https://www.britannica.com/topic/Laylat-al-Qadr"
+        }
+      ]
+    },
+    "ضربت خوردن حضرت علی علیه السلام": {
+      "fa": "این یادبود به ضربت خوردن امام علی در مسجد کوفه اختصاص دارد. شیعیان آن را در کنار آیین‌های شب‌های قدر با سوگواری گرامی می‌دارند.",
+      "en": "This observance remembers the attack on Ali in the mosque of Kufa. Shi'a Muslims commemorate it with mourning during the nights of Ramadan.",
+      "sources": [
+        {
+          "title": "شب ضربت‌خوردن امام علی(ع) - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%B4%D8%A8_%D8%B6%D8%B1%D8%A8%D8%AA%E2%80%8C%D8%AE%D9%88%D8%B1%D8%AF%D9%86_%D8%A7%D9%85%D8%A7%D9%85_%D8%B9%D9%84%DB%8C(%D8%B9)"
+        }
+      ]
+    },
+    "روز جمهوری اسلامی": {
+      "fa": "روز جمهوری اسلامی یادآور همه‌پرسی تعیین نظام سیاسی ایران پس از انقلاب ۱۳۵۷ است. نتیجه این همه‌پرسی در فروردین سال بعد اعلام شد.",
+      "en": "Islamic Republic Day marks the referendum on Iran's political system after the 1979 revolution. Its result was announced in the following spring.",
+      "sources": [
+        {
+          "title": "علت نامگذاری روز ۱۲ فروردین به عنوان روز جمهوری اسلامی چیست؟",
+          "url": "https://www.yjc.ir/fa/news/8100206/%D8%B9%D9%84%D8%AA-%D9%86%D8%A7%D9%85%DA%AF%D8%B0%D8%A7%D8%B1%DB%8C-%D8%B1%D9%88%D8%B2-%DB%B1%DB%B2-%D9%81%D8%B1%D9%88%D8%B1%D8%AF%DB%8C%D9%86-%D8%A8%D9%87-%D8%B9%D9%86%D9%88%D8%A7%D9%86-%D8%B1%D9%88%D8%B2-%D8%AC%D9%85%D9%87%D9%88%D8%B1%DB%8C-%D8%A7%D8%B3%D9%84%D8%A7%D9%85%DB%8C-%DA%86%DB%8C%D8%B3%D8%AA"
+        }
+      ]
+    },
+    "جشن سیزده به در": {
+      "fa": "سیزده‌به‌در از آیین‌های پایان تعطیلات نوروز است و با گردش و دورهمی در فضای باز شناخته می‌شود. این روز در تقویم ایران روز طبیعت نیز نام دارد.",
+      "en": "Sizdah Bedar is a Nowruz tradition of gathering and spending time outdoors. It is also known as Nature Day in Iran.",
+      "sources": [
+        {
+          "title": "سیزده‌بدر - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B3%DB%8C%D8%B2%D8%AF%D9%87%E2%80%8C%D8%A8%D8%AF%D8%B1"
+        }
+      ]
+    },
+    "شهادت حضرت علی علیه السلام": {
+      "fa": "این روز یادبود شهادت امام علی، نخستین امام شیعه، پس از ضربت خوردن در کوفه است. مراسم سوگواری او در ماه رمضان برگزار می‌شود.",
+      "en": "This day commemorates the death of Ali, the first Shi'a imam, after the attack on him in Kufa. Mourning ceremonies take place during Ramadan.",
+      "sources": [
+        {
+          "title": "شهادت امام علی(ع) - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%B4%D9%87%D8%A7%D8%AF%D8%AA_%D8%A7%D9%85%D8%A7%D9%85_%D8%B9%D9%84%DB%8C(%D8%B9)"
+        }
+      ]
+    },
+    "سروش روز،جشن سروشگان": {
+      "fa": "سروشگان از جشن‌های ایرانی منسوب به سروش است. سروش در سنت زرتشتی با شنیدن و فرمان‌برداری از پیام نیک پیوند دارد.",
+      "en": "Soroushgan is an Iranian observance associated with Sraosha, or Soroush. In Zoroastrian tradition, Sraosha is linked with listening and obedience to the good message.",
+      "sources": [
+        {
+          "title": "۱۷ فروردین سروش روز،جشن سروشگان",
+          "url": "https://www.gharaaresabz.com/news/97"
+        }
+      ]
+    },
+    "روز جهانی بهداشت": {
+      "fa": "روز جهانی بهداشت توجه عمومی را به مسائل مهم سلامت جلب می‌کند. سازمان جهانی بهداشت هر سال موضوعی را برای گفت‌وگو و اقدام مشترک برجسته می‌کند.",
+      "en": "World Health Day draws attention to major health issues. The World Health Organization highlights a topic each year to encourage awareness and collective action.",
+      "sources": [
+        {
+          "title": "World Health Day",
+          "url": "https://www.who.int/campaigns/world-health-day"
+        }
+      ]
+    },
+    "فروردین روز،جشن فروردینگان": {
+      "fa": "فروردینگان جشنی زرتشتی برای یادکرد درگذشتگان است. خانواده‌ها با آیین‌های یادبود، پیوند خود را با رفتگان گرامی می‌دارند.",
+      "en": "Farvardinegan is a Zoroastrian festival remembering the departed. Families honor those who have died through commemorative rituals.",
+      "sources": [
+        {
+          "title": "جشن فروردینگان - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AC%D8%B4%D9%86_%D9%81%D8%B1%D9%88%D8%B1%D8%AF%DB%8C%D9%86%DA%AF%D8%A7%D9%86"
+        }
+      ]
+    },
+    "عید سعید فطر": {
+      "fa": "عید فطر پایان ماه روزه‌داری رمضان را نشان می‌دهد. نماز عید، کمک به نیازمندان و دیدار نزدیکان از آیین‌های آن هستند.",
+      "en": "Eid al-Fitr marks the end of Ramadan's fast. Celebrations include communal prayer, charitable giving and visiting relatives and friends.",
+      "sources": [
+        {
+          "title": "Eid al-Fitr | Definition, Meaning, Celebration, Timing, & Facts",
+          "url": "https://www.britannica.com/topic/Eid-al-Fitr"
+        }
+      ]
+    },
+    "تعطیل به مناسبت عید سعید فطر": {
+      "fa": "این تعطیلی ادامه گرامی‌داشت عید فطر و پایان ماه رمضان است. خانواده‌ها و جوامع مسلمان این ایام را با دیدار و آیین‌های عید می‌گذرانند.",
+      "en": "This holiday extends the celebration of Eid al-Fitr and the end of Ramadan. Families and communities gather for visits and festive traditions.",
+      "sources": [
+        {
+          "title": "Eid al-Fitr | Definition, Meaning, Celebration, Timing, & Facts",
+          "url": "https://www.britannica.com/topic/Eid-al-Fitr"
+        }
+      ]
+    },
+    "روز دندانپزشک": {
+      "fa": "روز دندان‌پزشک در ایران فرصتی برای قدردانی از دندان‌پزشکان است. این مناسبت توجه را به نقش سلامت دهان و دندان در زندگی مردم جلب می‌کند.",
+      "en": "Iran's Dentists' Day recognizes dental professionals. It draws attention to the role of oral health in everyday life.",
+      "sources": [
+        {
+          "title": "روز ملی دندان پزشک",
+          "url": "https://www.sid.ir/blog/post/71226/%D8%B1%D9%88%D8%B2-%D9%85%D9%84%DB%8C-%D8%AF%D9%86%D8%AF%D8%A7%D9%86-%D9%BE%D8%B2%D8%B4%DA%A9"
+        }
+      ]
+    },
+    "روز بزرگداشت عطار نیشابوری": {
+      "fa": "این روز به عطار نیشابوری، شاعر و عارف ایرانی، اختصاص دارد. «منطق‌الطیر» او با داستان سفر پرندگان از آثار شناخته‌شده ادبیات عرفانی فارسی است.",
+      "en": "This day honors Attar of Nishapur, the Persian poet and mystic. His Conference of the Birds uses a journey of birds to explore spiritual seeking.",
+      "sources": [
+        {
+          "title": "The Conference of the Birds | work by ʿAṭṭār",
+          "url": "https://www.britannica.com/topic/The-Conference-of-the-Birds"
+        }
+      ]
+    },
+    "روز ارتش جمهوری اسلامی ایران": {
+      "fa": "روز ارتش به گرامی‌داشت نیروهای ارتش جمهوری اسلامی ایران اختصاص دارد. نام‌گذاری آن به رویدادهای نخستین سال پس از انقلاب پیوند دارد.",
+      "en": "Army Day recognizes the Islamic Republic of Iran's armed forces. The observance dates to the first year after the revolution.",
+      "sources": [
+        {
+          "title": "روز ارتش جمهوري اسلامي ايران",
+          "url": "https://www.imna.ir/news/10801/%D8%B1%D9%88%D8%B2-%D8%A7%D8%B1%D8%AA%D8%B4-%D8%AC%D9%85%D9%87%D9%88%D8%B1%D9%8A-%D8%A7%D8%B3%D9%84%D8%A7%D9%85%D9%8A-%D8%A7%D9%8A%D8%B1%D8%A7%D9%86"
+        }
+      ]
+    },
+    "روز علوم آزمایشگاهی، زاد روز حکیم سید اسماعیل جرجانی": {
+      "fa": "این روز به علوم آزمایشگاهی و کارکنان این حوزه اختصاص دارد و با نام اسماعیل جرجانی، پزشک ایرانی، همراه است. خدمات آزمایشگاهی بخشی از فرایند تشخیص و مراقبت پزشکی هستند.",
+      "en": "This day recognizes laboratory sciences and their professionals, alongside the physician Ismail Jorjani. Laboratory services contribute to medical diagnosis and care.",
+      "sources": [
+        {
+          "title": "روز علوم آزمایشگاهی، زاد روز حکیم سید اسماعیل جرجانی - شبکه بهداشت و درمان خنداب",
+          "url": "https://arakmu.ac.ir/khondabdh/fa/calendar/10314/%D8%B1%D9%88%D8%B2-%D8%B9%D9%84%D9%88%D9%85-%D8%A2%D8%B2%D9%85%D8%A7%DB%8C%D8%B4%DA%AF%D8%A7%D9%87%DB%8C-%D8%B2%D8%A7%D8%AF-%D8%B1%D9%88%D8%B2-%D8%AD%DA%A9%DB%8C%D9%85-%D8%B3%DB%8C%D8%AF-%D8%A7%D8%B3%D9%85%D8%A7%D8%B9%DB%8C%D9%84-%D8%AC%D8%B1%D8%AC%D8%A7%D9%86%DB%8C"
+        }
+      ]
+    },
+    "روز بزرگداشت سعدی": {
+      "fa": "روز سعدی فرصتی برای بازخوانی آثار این شاعر و نویسنده شیرازی است. «گلستان» و «بوستان» او از آثار مهم ادب فارسی‌اند و به زندگی و رفتار انسان می‌پردازند.",
+      "en": "Saadi Day honors the poet and writer of Shiraz. His Golestan and Bustan are major works of Persian literature that reflect on human conduct and life.",
+      "sources": [
+        {
+          "title": "Saʿdī | Persian Poet & Sufi Master",
+          "url": "https://www.britannica.com/biography/Sadi"
+        }
+      ]
+    },
+    "جشن گیاه آوری؛ روز زمین": {
+      "fa": "این عنوان گیاه‌آوری و روز زمین را کنار هم قرار می‌دهد. پیام مشترک آن‌ها توجه به طبیعت و مسئولیت انسان در نگهداری از محیط زندگی است.",
+      "en": "This calendar label brings together a plant-related celebration and Earth Day. It invites attention to nature and our responsibility to care for the environment.",
+      "sources": [
+        {
+          "title": "International Mother Earth Day",
+          "url": "https://www.un.org/en/observances/earth-day"
+        }
+      ]
+    },
+    "روزبزرگداشت شیخ بهایی؛ روزملی کارآفرینی؛ روز معماری": {
+      "fa": "این مناسبت نام شیخ بهایی، دانشمند دوره صفوی، را با روز معماری همراه کرده است. بخش معماری آن فرصتی برای توجه به کیفیت فضاهای ساخته‌شده و میراث معماری است.",
+      "en": "This observance links the Safavid scholar Baha al-Din Amili with Architecture Day. It invites reflection on the built environment and architectural heritage.",
+      "sources": [
+        {
+          "title": "ʿĀMELĪ, BAHĀʾ-AL-DĪN",
+          "url": "https://www.iranicaonline.org/articles/%CA%BFameli-baha%CA%BE-al-din/"
+        }
+      ]
+    },
+    "روز جهانی طراحی و گرافیک": {
+      "fa": "روز جهانی طراحی به تأثیر طراحی در زندگی فردی و اجتماعی می‌پردازد. این مناسبت با سالروز تأسیس شورای بین‌المللی طراحی پیوند دارد.",
+      "en": "International Design Day considers how design affects individual and shared life. It commemorates the founding of the International Council of Design.",
+      "sources": [
+        {
+          "title": "International Design Day",
+          "url": "https://www.theicod.org/activities/international-design-day"
+        }
+      ]
+    },
+    "روز ملی روانشناس و مشاور": {
+      "fa": "روز روان‌شناس و مشاور در ایران فرصتی برای شناخت و قدردانی از فعالیت حرفه‌ای این حوزه‌هاست. این روز نقش خدمات روان‌شناسی و مشاوره را برجسته می‌کند.",
+      "en": "Iran's Psychologist and Counselor Day recognizes these professions. It highlights the role of psychological and counseling services in society.",
+      "sources": [
+        {
+          "title": "مراسم بزرگداشت روز روان‌شناس و مشاور در استان اصفهان",
+          "url": "https://pcoiran.ir/news/post/1131/"
+        }
+      ]
+    },
+    "جشن چهلم نوروز؛ روز ملی خلیج فارس": {
+      "fa": "روز ملی خلیج فارس به هویت تاریخی و فرهنگی این پهنه آبی می‌پردازد. نام‌گذاری آن با پایان حضور پرتغالی‌ها در هرمز پیوند دارد.",
+      "en": "National Persian Gulf Day recognizes the gulf's historical and cultural significance. Its date is associated with the end of Portuguese control of Hormuz.",
+      "sources": [
+        {
+          "title": "روز ملی خلیج فارس؛ یادگار تمدن ایرانی و محور معادلات امنیت و اقتصاد",
+          "url": "https://www.irna.ir/news/86139618/%D8%B1%D9%88%D8%B2-%D9%85%D9%84%DB%8C-%D8%AE%D9%84%DB%8C%D8%AC-%D9%81%D8%A7%D8%B1%D8%B3-%DB%8C%D8%A7%D8%AF%DA%AF%D8%A7%D8%B1-%D8%AA%D9%85%D8%AF%D9%86-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86%DB%8C-%D9%88-%D9%85%D8%AD%D9%88%D8%B1-%D9%85%D8%B9%D8%A7%D8%AF%D9%84%D8%A7%D8%AA-%D8%A7%D9%85%D9%86%DB%8C%D8%AA-%D9%88"
+        }
+      ]
+    },
+    "روز معلم": {
+      "fa": "روز معلم فرصتی برای سپاس از آموزگاران و توجه به جایگاه آموزش در جامعه است. در ایران، این روز پیشینه‌ای در رویدادهای تاریخ معاصر دارد.",
+      "en": "Teachers' Day is an occasion to appreciate educators and the place of education in society. Iran's observance has roots in events of its modern history.",
+      "sources": [
+        {
+          "title": "روز معلم - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D9%85%D8%B9%D9%84%D9%85"
+        }
+      ]
+    },
+    "روزجهانی  کارگر": {
+      "fa": "روز جهانی کارگر به نقش کارگران و مطالبه حقوق و شرایط مناسب کار می‌پردازد. پیشینه آن با جنبش‌های کارگری و خواست روز کاری کوتاه‌تر پیوند دارد.",
+      "en": "International Workers' Day recognizes workers and their rights. Its history is linked to labor movements and campaigns for shorter working hours.",
+      "sources": [
+        {
+          "title": "روز جهانی کارگر چگونه به وجود آمد؟",
+          "url": "https://www.entekhab.ir/fa/news/108904/%D8%B1%D9%88%D8%B2-%D8%AC%D9%87%D8%A7%D9%86%DB%8C-%DA%A9%D8%A7%D8%B1%DA%AF%D8%B1-%DA%86%DA%AF%D9%88%D9%86%D9%87-%D8%A8%D9%87-%D9%88%D8%AC%D9%88%D8%AF-%D8%A2%D9%85%D8%AF"
+        }
+      ]
+    },
+    "جشن میانه بهار/جشن بهاربد؛ روز شیراز": {
+      "fa": "روز شیراز به گرامی‌داشت میراث تاریخی و فرهنگی این شهر اختصاص دارد. باغ‌ها، بناهای تاریخی و جایگاه شیراز در شعر فارسی از زمینه‌های شناخت آن هستند.",
+      "en": "Shiraz Day celebrates the city's historical and cultural heritage. Its gardens, historic buildings and connections with Persian poetry are among its defining features.",
+      "sources": [
+        {
+          "title": "پانزده اردیبهشت روز شیراز",
+          "url": "https://photo.irna.ir/media/171113273"
+        }
+      ]
+    },
+    "شهادت امام جعفر صادق علیه السلام": {
+      "fa": "این روز یادبود امام جعفر صادق، ششمین امام شیعه، است. در سنت شیعی، آموزش‌ها و روایت‌های فراوانی به او منسوب‌اند.",
+      "en": "This day commemorates Ja'far al-Sadiq, the sixth Shi'a imam. Shi'a tradition attributes a substantial body of teaching and transmitted reports to him.",
+      "sources": [
+        {
+          "title": "سالروز شهادت حضرت امام جعفر صادق علیه السلام (148 ق)",
+          "url": "https://hawzah.net/fa/Magazine/View/3872/7993/104739/%D8%B3%D8%A7%D9%84%D8%B1%D9%88%D8%B2_%D8%B4%D9%87%D8%A7%D8%AF%D8%AA_%D8%AD%D8%B6%D8%B1%D8%AA_%D8%A7%D9%85%D8%A7%D9%85_%D8%AC%D8%B9%D9%81%D8%B1_%D8%B5%D8%A7%D8%AF%D9%82_%D8%B9%D9%84%DB%8C%D9%87_%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85__148_%D9%82"
+        }
+      ]
+    },
+    "روز جهانی ماما": {
+      "fa": "روز جهانی ماما به نقش ماماها در مراقبت از زنان، مادران و نوزادان می‌پردازد. این مناسبت فرصتی برای قدردانی از آنان و توجه به دسترسی به خدمات مامایی است.",
+      "en": "International Day of the Midwife recognizes midwives' care for women, mothers and newborns. It encourages appreciation of the profession and access to midwifery services.",
+      "sources": [
+        {
+          "title": "The Theme for International Day of the Midwife 2026: One Million More ...",
+          "url": "https://internationalmidwives.org/theme-idm-2026-one-million-more-midwives/"
+        }
+      ]
+    },
+    "روز جهانی صلیب سرخ و هلال احمر": {
+      "fa": "این روز تلاش کارکنان و داوطلبان صلیب سرخ و هلال احمر را گرامی می‌دارد. کمک انسانی به مردم در بحران‌ها محور این مناسبت است.",
+      "en": "This day honors Red Cross and Red Crescent staff and volunteers. Humanitarian assistance to people facing crises is central to the observance.",
+      "sources": [
+        {
+          "title": "World Red Cross and Red Crescent Day",
+          "url": "https://www.ifrc.org/world-red-cross-and-red-crescent-day"
+        }
+      ]
+    },
+    "ولادت حضرت معصومه سلام الله علیها و روز دختران": {
+      "fa": "این مناسبت در تقویم ایران زادروز حضرت معصومه و روز دختران است.",
+      "en": "In Iran’s calendar, this observance marks Fatimah al-Masumah’s birth and celebrates girls.",
+      "sources": [
+        {
+          "title": "ولادت با سعادت حضرت معصومه(س) و روز دختر گرامی باد - اتاق تعاون ایران",
+          "url": "https://iccnews.ir/%D9%88%D9%84%D8%A7%D8%AF%D8%AA-%D8%A8%D8%A7-%D8%B3%D8%B9%D8%A7%D8%AF%D8%AA-%D8%AD%D8%B6%D8%B1%D8%AA-%D9%85%D8%B9%D8%B5%D9%88%D9%85%D9%87%D8%B3-%D9%88-%D8%B1%D9%88%D8%B2-%D8%AF%D8%AE%D8%AA%D8%B1/"
+        }
+      ]
+    },
+    "زادروز مریم میرزاخانی ریاضیدان ایرانی، روز جهانی زن در ریاضیات": {
+      "fa": "این مناسبت با زادروز مریم میرزاخانی پیوند دارد و زنان در ریاضیات را گرامی می‌دارد. میرزاخانی ریاضی‌دان ایرانی و نخستین زن برنده مدال فیلدز بود.",
+      "en": "This observance honors women in mathematics on Maryam Mirzakhani's birthday. The Iranian mathematician was the first woman to receive the Fields Medal.",
+      "sources": [
+        {
+          "title": "May 12th, 1977, is the birthdate of Maryam Mirzakhani.",
+          "url": "https://may12.womeninmaths.org/why"
+        }
+      ]
+    },
+    "روز جهانی پرستار": {
+      "fa": "روز جهانی پرستار نقش پرستاران را در مراقبت و سلامت مردم گرامی می‌دارد. تاریخ آن با زادروز فلورانس نایتینگل پیوند دارد.",
+      "en": "International Nurses Day recognizes nurses' contribution to care and health. Its date marks Florence Nightingale's birthday.",
+      "sources": [
+        {
+          "title": "International Nurses Day | ICN",
+          "url": "https://www.icn.ch/how-we-do-it/campaigns/international-nurses-day"
+        }
+      ]
+    },
+    "روز بزرگداشت فردوسی": {
+      "fa": "این روز به فردوسی و جایگاه او در زبان و ادبیات فارسی اختصاص دارد. «شاهنامه» او روایت‌های اسطوره‌ای، پهلوانی و تاریخی ایران را در قالب شعر گرد آورده است.",
+      "en": "This day honors Ferdowsi and his place in Persian language and literature. His Shahnameh brings together Iran's mythical, heroic and historical narratives in verse.",
+      "sources": [
+        {
+          "title": "روز بزرگداشت حکیم ابوالقاسم فردوسی - سفارت جمهوری اسلامی ایران - بروکسل",
+          "url": "https://belgium.mfa.ir/portal/newsview/766473"
+        }
+      ]
+    },
+    "روز ارتباطات و روابط عمومی": {
+      "fa": "روز ارتباطات و روابط عمومی به نقش اطلاع‌رسانی و ارتباط میان سازمان‌ها و مردم می‌پردازد. این مناسبت فرصتی برای توجه به کیفیت گفت‌وگو و پاسخ‌گویی است.",
+      "en": "Communication and Public Relations Day recognizes communication between organizations and the public. It invites attention to effective dialogue and responsiveness.",
+      "sources": [
+        {
+          "title": "تاریخچه نام‌گذاری روز ملی ارتباطات و روابط‌ عمومی در ایران | از دفتر مطبوعات تا نهاد حرفه‌ای",
+          "url": "https://kpri.ir/%D8%B1%D9%88%D8%B2-%D9%85%D9%84%DB%8C-%D8%A7%D8%B1%D8%AA%D8%A8%D8%A7%D8%B7%D8%A7%D8%AA-%D9%88-%D8%B1%D9%88%D8%A7%D8%A8%D8%B7%D8%B9%D9%85%D9%88%D9%85%DB%8C-%D8%A7%D8%B2-%D8%A2%D8%BA%D8%A7/"
+        }
+      ]
+    },
+    "روز بزرگداشت حکیم عمر خیام": {
+      "fa": "این روز عمر خیام، اندیشمند نیشابوری، را گرامی می‌دارد. نام او با ریاضیات، ستاره‌شناسی و رباعیات فارسی پیوند خورده است.",
+      "en": "This day honors Omar Khayyam of Nishapur. His legacy spans mathematics, astronomy and Persian quatrains.",
+      "sources": [
+        {
+          "title": "روز بزرگداشت حکیم عمر خیام",
+          "url": "https://serbia.mfa.gov.ir/portal/GeneralCategoryServices/15151"
+        }
+      ]
+    },
+    "روز جهانی موزه و میراث فرهنگی": {
+      "fa": "روز جهانی موزه به نقش موزه‌ها در شناخت میراث و تبادل فرهنگی می‌پردازد. موزه‌ها می‌توانند زمینه گفت‌وگو و درک متقابل میان مردم را فراهم کنند.",
+      "en": "International Museum Day highlights museums as places of heritage and cultural exchange. It recognizes their contribution to dialogue and mutual understanding.",
+      "sources": [
+        {
+          "title": "International Museum Day",
+          "url": "https://icom.museum/en/international-museum-day-2/"
+        }
+      ]
+    },
+    "ولادت امام  رضا علیه السلام": {
+      "fa": "این مناسبت زادروز امام رضا را گرامی می‌دارد. بنا بر روایت مشهور، او در مدینه به دنیا آمد.",
+      "en": "This observance celebrates Imam Reza’s birth. According to the commonly reported tradition, he was born in Medina.",
+      "sources": [
+        {
+          "title": "ویژه نامه «ولادت امام رضا (ع)» - خیریه ...",
+          "url": "https://babalhavaej-charity.ir/%D9%88%DB%8C%DA%98%D9%87-%D9%86%D8%A7%D9%85%D9%87-%D9%88%D9%84%D8%A7%D8%AF%D8%AA-%D8%A7%D9%85%D8%A7%D9%85-%D8%B1%D8%B6%D8%A7-%D8%B9/"
+        }
+      ]
+    },
+    "روز بهره وری و بهینه سازی مصرف": {
+      "fa": "روز بهره‌وری و بهینه‌سازی مصرف به استفاده بهتر از زمان، امکانات و منابع می‌پردازد. هدف آن جلب توجه به کاهش اتلاف و بهبود نتیجه کار است.",
+      "en": "Productivity and Consumption Optimization Day encourages better use of time and resources. It draws attention to reducing waste and improving the results of work.",
+      "sources": [
+        {
+          "title": "1 خرداد ؛ روز بهره‌ وري و بهينه سازي مصرف",
+          "url": "https://www.beytoote.com/art/decorum/efficiency3-conservation.html"
+        }
+      ]
+    },
+    "روز بزرگداشت ملاصدرا": {
+      "fa": "این روز به ملاصدرا، فیلسوف ایرانی و از چهره‌های مهم فلسفه اسلامی، اختصاص دارد. «اسفار» از آثار اصلی اوست.",
+      "en": "This day honors Mulla Sadra, an Iranian philosopher and a major figure in Islamic philosophy. His Asfar is one of his principal works.",
+      "sources": [
+        {
+          "title": "Mullā Ṣadrā | Mysticism, Transcendent Theosophy ...",
+          "url": "https://www.britannica.com/biography/Mulla-Sadra"
+        }
+      ]
+    },
+    "فروریختن ساختمان متروپل در آبادان": {
+      "fa": "این یادبود به قربانیان فروریختن ساختمان متروپل در آبادان اختصاص دارد. حادثه در یک ساختمان تجاری رخ داد.",
+      "en": "This anniversary remembers the victims of the Metropol building collapse in Abadan. The disaster occurred at a commercial building.",
+      "sources": [
+        {
+          "title": "فروریختن ساختمان متروپل - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D9%81%D8%B1%D9%88%D8%B1%DB%8C%D8%AE%D8%AA%D9%86_%D8%B3%D8%A7%D8%AE%D8%AA%D9%85%D8%A7%D9%86_%D9%85%D8%AA%D8%B1%D9%88%D9%BE%D9%84"
+        }
+      ]
+    },
+    "فتح خرمشهر در عملیات بیت المقدس و روز مقاومت، ایثار و پیروزی": {
+      "fa": "این روز یادآور بازپس‌گیری خرمشهر در عملیات بیت‌المقدس طی جنگ ایران و عراق است. در تقویم ایران با عنوان مقاومت، ایثار و پیروزی گرامی داشته می‌شود.",
+      "en": "This day marks the recapture of Khorramshahr during Operation Beit ol-Moqaddas in the Iran–Iraq War. Iran observes it as a day of resistance, sacrifice and victory.",
+      "sources": [
+        {
+          "title": "۳ خردادفتح خرمشهر در عملیات بیت المقدس و روز مقاومت، ایثار و پیروزی - فراز انرژی",
+          "url": "https://farazeenergy.ir/33018/%DB%B3-%D8%AE%D8%B1%D8%AF%D8%A7%D8%AF%D9%81%D8%AA%D8%AD-%D8%AE%D8%B1%D9%85%D8%B4%D9%87%D8%B1-%D8%AF%D8%B1-%D8%B9%D9%85%D9%84%DB%8C%D8%A7%D8%AA-%D8%A8%DB%8C%D8%AA-%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%B3/"
+        }
+      ]
+    },
+    "روز دزفول، روز مقاومت و پایداری": {
+      "fa": "روز دزفول یادآور پایداری مردم این شهر در برابر حملات دوران جنگ ایران و عراق است. این مناسبت در تقویم با مقاومت و پایداری همراه شده است.",
+      "en": "Dezful Day commemorates the city's residents enduring attacks during the Iran–Iraq War. It is associated with resistance and resilience.",
+      "sources": [
+        {
+          "title": "چهارم خرداد ؛ « روز دزفول، روز ملی مقاومت و پایداری » - دانشگاه بوعلی سینا همدان",
+          "url": "https://www.basu.ac.ir/w/%DA%86%D9%87%D8%A7%D8%B1%D9%85-%D8%AE%D8%B1%D8%AF%D8%A7%D8%AF-%D8%9B-%C2%AB-%D8%B1%D9%88%D8%B2-%D8%AF%D8%B2%D9%81%D9%88%D9%84%D8%8C-%D8%B1%D9%88%D8%B2-%D9%85%D9%84%DB%8C-%D9%85%D9%82%D8%A7%D9%88%D9%85%D8%AA-%D9%88-%D9%BE%D8%A7%DB%8C%D8%AF%D8%A7%D8%B1"
+        }
+      ]
+    },
+    "خرداد روز،جشن خردادگان": {
+      "fa": "خردادگان جشنی از سنت زرتشتی است که با خرداد و پاسداشت آب پیوند دارد. آب و گیاه در این سنت جایگاهی ویژه دارند.",
+      "en": "Khordadgan is a Zoroastrian observance associated with Haurvatat and the care of water. Water and plants hold a special place in this tradition.",
+      "sources": [
+        {
+          "title": "HORDĀD - Encyclopaedia Iranica",
+          "url": "https://www.iranicaonline.org/articles/hordad/"
+        }
+      ]
+    },
+    "روز جهانی بدون دخانیات": {
+      "fa": "روز جهانی بدون دخانیات توجه را به آسیب‌های مصرف دخانیات جلب می‌کند. این مناسبت از آگاهی‌رسانی و اقدام برای کاهش مصرف و مواجهه با دود حمایت می‌کند.",
+      "en": "World No Tobacco Day draws attention to the harms of tobacco. It supports awareness and action to reduce tobacco use and exposure to smoke.",
+      "sources": [
+        {
+          "title": "World No Tobacco Day",
+          "url": "https://www.who.int/campaigns/world-no-tobacco-day"
+        }
+      ]
+    },
+    "رحلت حضرت امام خمینی": {
+      "fa": "این روز سالگرد درگذشت روح‌الله خمینی، رهبر انقلاب ۱۳۵۷ و نخستین رهبر جمهوری اسلامی ایران، است. در ایران با مراسم یادبود گرامی داشته می‌شود.",
+      "en": "This day marks the death of Ruhollah Khomeini, leader of the 1979 revolution and the Islamic Republic's first supreme leader. Commemorative ceremonies are held in Iran.",
+      "sources": [
+        {
+          "title": "مرگ و تشییع سید روح‌الله خمینی",
+          "url": "https://fa.wikipedia.org/wiki/%D9%85%D8%B1%DA%AF_%D9%88_%D8%AA%D8%B4%DB%8C%DB%8C%D8%B9_%D8%B3%DB%8C%D8%AF_%D8%B1%D9%88%D8%AD%E2%80%8C%D8%A7%D9%84%D9%84%D9%87_%D8%AE%D9%85%DB%8C%D9%86%DB%8C"
+        }
+      ]
+    },
+    "قیام 15 خرداد": {
+      "fa": "این مناسبت به اعتراضات خرداد ۱۳۴۲ پس از بازداشت روح‌الله خمینی اشاره دارد. این رویداد از نقاط مهم تاریخ مخالفت با حکومت پهلوی بود.",
+      "en": "This observance recalls the June 1963 protests following Ruhollah Khomeini's arrest. The events were significant in the history of opposition to the Pahlavi government.",
+      "sources": [
+        {
+          "title": "قیام ۱۵ خرداد - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D9%82%DB%8C%D8%A7%D9%85_%DB%B1%DB%B5_%D8%AE%D8%B1%D8%AF%D8%A7%D8%AF"
+        }
+      ]
+    },
+    "روز جهانی محیط زیست": {
+      "fa": "روز جهانی محیط زیست مردم و نهادها را به توجه و اقدام برای حفاظت از طبیعت دعوت می‌کند. موضوع‌های سالانه آن مسائل گوناگون محیط زیستی را برجسته می‌کنند.",
+      "en": "World Environment Day encourages people and institutions to protect the natural environment. Its annual themes highlight different environmental challenges.",
+      "sources": [
+        {
+          "title": "World Environment Day | United Nations",
+          "url": "https://www.un.org/en/observances/environment-day"
+        }
+      ]
+    },
+    "شهادت امام محمد تقی علیه السلام": {
+      "fa": "این روز یادبود امام محمد تقی، معروف به امام جواد و نهمین امام شیعه، است. آیین‌های سوگواری آن بخشی از تقویم مذهبی شیعیان‌اند.",
+      "en": "This day commemorates Muhammad al-Taqi, also known as Imam Jawad, the ninth Shi'a imam. It forms part of the Shi'a religious calendar of mourning.",
+      "sources": [
+        {
+          "title": "امام جواد علیه‌السلام - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%A7%D9%85%D8%A7%D9%85_%D8%AC%D9%88%D8%A7%D8%AF_%D8%B9%D9%84%DB%8C%D9%87%E2%80%8C%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85"
+        }
+      ]
+    },
+    "روز جهانی صنایع دستی": {
+      "fa": "روز صنایع دستی به هنرها و مهارت‌های استادکاران و میراث فرهنگی آن‌ها می‌پردازد. نمایشگاه‌ها و برنامه‌های قدردانی از هنرمندان از راه‌های گرامی‌داشت آن هستند.",
+      "en": "Crafts Day recognizes artisans’ skills and cultural heritage. Exhibitions and events honoring craftspeople are among the ways it is celebrated.",
+      "sources": [
+        {
+          "title": "World Crafts Council — Iran World Handicraft Week celebrations",
+          "url": "https://www.wccinternational.org/post/iran-world-handicraft-week-celebrations-june-9-10-2024"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با کار کودکان": {
+      "fa": "این روز به پایان دادن به کار کودک، به‌ویژه کارهای زیان‌آور، اختصاص دارد. دسترسی کودکان به آموزش و حمایت اجتماعی از موضوع‌های اصلی آن است.",
+      "en": "World Day Against Child Labour calls for an end to child labor, especially hazardous work. Education and social protection are central to its message.",
+      "sources": [
+        {
+          "title": "World Day Against Child Labour",
+          "url": "https://www.un.org/en/observances/world-day-against-child-labour"
+        }
+      ]
+    },
+    "روز ملی گل وگیاه": {
+      "fa": "روز ملی گل و گیاه در ایران به گرامی‌داشت گل‌ها، گیاهان و فعالیت پرورش‌دهندگان آن‌ها اختصاص دارد. این مناسبت فرصتی برای توجه بیشتر به فضای سبز است.",
+      "en": "Iran's National Flowers and Plants Day celebrates plants and the work of their growers. It encourages appreciation of greenery in everyday life.",
+      "sources": [
+        {
+          "title": "25 خرداد، روز ملی گل و گیاه | فرصتی برای آشتی‌کردن با گل‌ها",
+          "url": "https://www.golbazar.com/blog/25-khordad-roze-meli-gol-va-giah"
+        }
+      ]
+    },
+    "شهادت امام محمد باقر علیه السلام": {
+      "fa": "این روز یادبود امام محمد باقر، پنجمین امام شیعه، است. او در سنت شیعی به دانش و آموزش دینی شناخته می‌شود.",
+      "en": "This day commemorates Muhammad al-Baqir, the fifth Shi'a imam. Shi'a tradition remembers him for religious learning and teaching.",
+      "sources": [
+        {
+          "title": "امام محمد باقر علیه‌السلام - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%A7%D9%85%D8%A7%D9%85_%D9%85%D8%AD%D9%85%D8%AF_%D8%A8%D8%A7%D9%82%D8%B1_%D8%B9%D9%84%DB%8C%D9%87%E2%80%8C%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85"
+        }
+      ]
+    },
+    "روز جهانی اهدای خون": {
+      "fa": "روز جهانی اهدای خون از اهداکنندگان خون قدردانی می‌کند. این روز اهمیت دسترسی به خون ایمن و اهدای داوطلبانه را یادآوری می‌کند.",
+      "en": "World Blood Donor Day thanks blood donors. It highlights the importance of safe blood supplies and voluntary donation.",
+      "sources": [
+        {
+          "title": "World Blood Donor Day",
+          "url": "https://www.who.int/campaigns/world-blood-donor-day"
+        }
+      ]
+    },
+    "روز عرفه": {
+      "fa": "عرفه از روزهای مهم مناسک حج است که زائران در عرفات گرد می‌آیند. در میان دیگر مسلمانان نیز این روز با دعا و نیایش گرامی داشته می‌شود.",
+      "en": "The Day of Arafah is a major day of Hajj, when pilgrims gather at Arafat. Other Muslims also observe it through prayer and reflection.",
+      "sources": [
+        {
+          "title": "روز عرفه و دعا و نیایش به درگاه خداوند سبحان؛ اعمال وارده در این روز را بدانید",
+          "url": "https://watan24.com/%D8%B1%D9%88%D8%B2-%D8%B9%D8%B1%D9%81%D9%87-%D9%88-%D8%AF%D8%B9%D8%A7-%D9%88-%D9%86%DB%8C%D8%A7%DB%8C%D8%B4-%D8%A8%D9%87-%D8%AF%D8%B1%DA%AF%D8%A7%D9%87-%D8%AE%D8%AF%D8%A7%D9%88%D9%86%D8%AF-%D8%B3/"
+        }
+      ]
+    },
+    "روز جهانی پدر": {
+      "fa": "روز پدر به قدردانی از پدران و نقش آنان در خانواده اختصاص دارد. تاریخ برگزاری آن در کشورهای مختلف یکسان نیست.",
+      "en": "Father's Day expresses appreciation for fathers and their role in family life. Countries observe it on different dates.",
+      "sources": [
+        {
+          "title": "Father's Day | 2026, Definition, History, Traditions, Celebration, & Facts",
+          "url": "https://www.britannica.com/topic/Fathers-Day"
+        }
+      ]
+    },
+    "روز جهانی بیابان زدایی": {
+      "fa": "این روز به مقابله با تخریب زمین، بیابان‌زایی و خشکسالی می‌پردازد. حفاظت و احیای زمین و استفاده پایدار از منابع از پیام‌های آن هستند.",
+      "en": "This day draws attention to land degradation, desertification and drought. It promotes protecting and restoring land and using resources sustainably.",
+      "sources": [
+        {
+          "title": "World Day to Combat Desertification and Drought",
+          "url": "https://www.un.org/en/observances/desertification-day"
+        }
+      ]
+    },
+    "عید سعید قربان": {
+      "fa": "عید قربان از عیدهای مهم اسلامی است و با داستان ابراهیم و مناسک حج پیوند دارد. قربانی، بخشش و کمک به دیگران از آیین‌های آن هستند.",
+      "en": "Eid al-Adha is a major Islamic festival linked to Abraham's story and the Hajj. Sacrifice, generosity and sharing with others are among its traditions.",
+      "sources": [
+        {
+          "title": "عید قربان - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B9%DB%8C%D8%AF_%D9%82%D8%B1%D8%A8%D8%A7%D9%86"
+        }
+      ]
+    },
+    "سالروز زلزله رودبار و منجیل [1369خورشیدی]": {
+      "fa": "این سالگرد یاد قربانیان زمین‌لرزه رودبار و منجیل را زنده نگه می‌دارد. زلزله آسیب گسترده‌ای به شهرها و روستاهای شمال ایران وارد کرد.",
+      "en": "This anniversary remembers the victims of the Rudbar–Manjil earthquake. The disaster caused widespread damage in towns and villages in northern Iran.",
+      "sources": [
+        {
+          "title": "زمین‌لرزه ۱۳۶۹ رودبار و منجیل",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B2%D9%85%DB%8C%D9%86%E2%80%8C%D9%84%D8%B1%D8%B2%D9%87_%DB%B1%DB%B3%DB%B6%DB%B9_%D8%B1%D9%88%D8%AF%D8%A8%D8%A7%D8%B1_%D9%88_%D9%85%D9%86%D8%AC%DB%8C%D9%84"
+        }
+      ]
+    },
+    "جشن آب پاشونک، جشن آغاز تابستان": {
+      "fa": "آب‌پاشونک در عنوان این تقویم به جشن آغاز تابستان اشاره دارد. آب‌پاشی شادمانه از آیین‌های شناخته‌شده برخی جشن‌های ایرانی مرتبط با آب است.",
+      "en": "In this calendar, Ab Pashounak marks the beginning of summer. Joyful sprinkling of water is a feature of several Iranian water-related celebrations.",
+      "sources": [
+        {
+          "title": "ĀBRĪZAGĀN - Encyclopaedia Iranica",
+          "url": "https://www.iranicaonline.org/articles/abrizagan/"
+        }
+      ]
+    },
+    "ولادت امام علی النقی الهادی علیه السلام": {
+      "fa": "این روز زادروز امام علی‌النقی، مشهور به امام هادی و دهمین امام شیعه، را گرامی می‌دارد.",
+      "en": "This day celebrates the birth of Ali al-Naqi, known as Imam al-Hadi, the tenth Shi'a imam.",
+      "sources": [
+        {
+          "title": "علی النقی - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B9%D9%84%DB%8C_%D8%A7%D9%84%D9%86%D9%82%DB%8C"
+        }
+      ]
+    },
+    "عید سعید غدیر خم": {
+      "fa": "عید غدیر به رویداد غدیر خم و سخنان پیامبر درباره امام علی مربوط است. شیعیان آن را مناسبت اعلام جانشینی امام علی می‌دانند.",
+      "en": "Eid al-Ghadir recalls the event at Ghadir Khumm and Muhammad's words about Ali. Shi'a Muslims understand it as the declaration of Ali's succession.",
+      "sources": [
+        {
+          "title": "عید غدیر - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%B9%DB%8C%D8%AF_%D8%BA%D8%AF%DB%8C%D8%B1"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با مواد مخدر": {
+      "fa": "این روز آگاهی درباره آسیب‌های مصرف مواد و قاچاق آن‌ها را افزایش می‌دهد. پیشگیری، درمان و حمایت از افراد درگیر از محورهای این مناسبت هستند.",
+      "en": "This day raises awareness of drug use and illicit trafficking. Prevention, treatment and support for affected people are central themes.",
+      "sources": [
+        {
+          "title": "Resources - World Drug Day",
+          "url": "https://www.un.org/en/observances/end-drug-abuse-day/resources"
+        }
+      ]
+    },
+    "انفجار دفتر حزب جمهوری اسلامی و شهادت دکتر بهشتی و 72 نفر از اعضای حزب؛ روز قوه قضاییه": {
+      "fa": "این روز یادآور بمب‌گذاری در دفتر حزب جمهوری اسلامی و کشته‌شدن محمد بهشتی و همراهانش است. در ایران با روز قوه قضاییه نیز همراه شده است.",
+      "en": "This day recalls the bombing of the Islamic Republican Party headquarters and the deaths of Mohammad Beheshti and others. It is also associated with Judiciary Day in Iran.",
+      "sources": [
+        {
+          "title": "بمب‌گذاری در دفتر مرکزی حزب جمهوری اسلامی",
+          "url": "https://fa.wikipedia.org/wiki/%D8%A8%D9%85%D8%A8%E2%80%8C%DA%AF%D8%B0%D8%A7%D8%B1%DB%8C_%D8%AF%D8%B1_%D8%AF%D9%81%D8%AA%D8%B1_%D9%85%D8%B1%DA%A9%D8%B2%DB%8C_%D8%AD%D8%B2%D8%A8_%D8%AC%D9%85%D9%87%D9%88%D8%B1%DB%8C_%D8%A7%D8%B3%D9%84%D8%A7%D9%85%DB%8C"
+        }
+      ]
+    },
+    "ولادت امام موسی کاظم علیه السلام": {
+      "fa": "این روز زادروز امام موسی کاظم، فرزند امام جعفر صادق و هفتمین امام شیعه، را گرامی می‌دارد.",
+      "en": "This day celebrates the birth of Musa al-Kazim, the son of Ja'far al-Sadiq and the seventh Shi'a imam.",
+      "sources": [
+        {
+          "title": "امام موسی کاظم علیه‌السلام - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%A7%D9%85%D8%A7%D9%85_%D9%85%D9%88%D8%B3%DB%8C_%DA%A9%D8%A7%D8%B8%D9%85_%D8%B9%D9%84%DB%8C%D9%87%E2%80%8C%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85"
+        }
+      ]
+    },
+    "روز مبارزه با سلاح های شیمیایی و میکروبی": {
+      "fa": "این مناسبت با یاد قربانیان حمله شیمیایی به سردشت پیوند دارد. پیام آن مخالفت با کاربرد سلاح‌های شیمیایی و میکروبی و توجه به آسیب‌دیدگان است.",
+      "en": "This observance remembers the victims of the chemical attack on Sardasht. It opposes chemical and biological weapons and draws attention to survivors.",
+      "sources": [
+        {
+          "title": "چند نکته درباره «روز مبارزه با سلاح‌های شیمیایی و میکروبی»",
+          "url": "https://www.isna.ir/news/1404040804615/%DA%86%D9%86%D8%AF-%D9%86%DA%A9%D8%AA%D9%87-%D8%AF%D8%B1%D8%A8%D8%A7%D8%B1%D9%87-%D8%B1%D9%88%D8%B2-%D9%85%D8%A8%D8%A7%D8%B1%D8%B2%D9%87-%D8%A8%D8%A7-%D8%B3%D9%84%D8%A7%D8%AD-%D9%87%D8%A7%DB%8C-%D8%B4%DB%8C%D9%85%DB%8C%D8%A7%DB%8C%DB%8C-%D9%88-%D9%85%DB%8C%DA%A9%D8%B1%D9%88%D8%A8%DB%8C"
+        }
+      ]
+    },
+    "روز صنعت و معدن": {
+      "fa": "روز صنعت و معدن به نقش تولید صنعتی و فعالیت‌های معدنی در اقتصاد ایران می‌پردازد. فرصتی برای قدردانی از فعالان این بخش‌ها و بررسی مسائل آن‌هاست.",
+      "en": "Industry and Mining Day recognizes these sectors' roles in Iran's economy. It is an occasion to acknowledge their workers and discuss their challenges.",
+      "sources": [
+        {
+          "title": "روز صنعت و معدن در تقویم سال ۱۴۰۵ چه روزی است؟",
+          "url": "https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10/1805820-%D8%B1%D9%88%D8%B2-%D8%B5%D9%86%D8%B9%D8%AA-%D9%85%D8%B9%D8%AF%D9%86-%D8%AF%D8%B1-%D8%AA%D9%82%D9%88%DB%8C%D9%85-%D8%B3%D8%A7%D9%84-%DA%86%D9%87-%D8%B1%D9%88%D8%B2%DB%8C-%D8%A7%D8%B3%D8%AA"
+        }
+      ]
+    },
+    "زادروز بابک خرمدین، سپه‌سالار دلاور ایران": {
+      "fa": "این مناسبت به یاد بابک خرمدین، رهبر خرمدینان در مبارزه با خلافت عباسی، است.",
+      "en": "This observance remembers Babak Khorramdin, leader of the Khorramites against Abbasid rule.",
+      "sources": [
+        {
+          "title": "Bābak | Persian Revolution, Khorramdin, Zoroastrianism",
+          "url": "https://www.britannica.com/biography/Babak-Iranian-religious-leader"
+        }
+      ]
+    },
+    "روز بزرگداشت صائب تبریزی": {
+      "fa": "این روز صائب تبریزی، شاعر فارسی‌گوی دوره صفوی، را گرامی می‌دارد. او به غزل‌سرایی و مضمون‌پردازی در شعر شناخته می‌شود.",
+      "en": "This day honors Saeb Tabrizi, a Persian-language poet of the Safavid period. He is known for his ghazals and inventive poetic imagery.",
+      "sources": [
+        {
+          "title": "ṢĀʾEB TABRIZI",
+          "url": "https://www.iranicaonline.org/articles/saeb-tabrizi/"
+        }
+      ]
+    },
+    "شلیک به پرواز 655 ایران ایر توسط ناو وینسنس [ 1367 خورشیدی ]": {
+      "fa": "این یادبود به سرنشینان پرواز ۶۵۵ ایران‌ایر اختصاص دارد که با شلیک موشک ناو آمریکایی وینسنس بر فراز خلیج فارس جان باختند.",
+      "en": "This anniversary remembers the people aboard Iran Air Flight 655, who died when the aircraft was shot down over the Persian Gulf by the USS Vincennes.",
+      "sources": [
+        {
+          "title": "پرواز شماره ۶۵۵ ایران ایر - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D9%BE%D8%B1%D9%88%D8%A7%D8%B2_%D8%B4%D9%85%D8%A7%D8%B1%D9%87_%DB%B6%DB%B5%DB%B5_%D8%A7%DB%8C%D8%B1%D8%A7%D9%86_%D8%A7%DB%8C%D8%B1"
+        }
+      ]
+    },
+    "جشن تیرگان، بزرگداشت کمان کشیدن جان‌فدای ایران، آرش کمانگیر بر فراز البرز": {
+      "fa": "تیرگان از جشن‌های ایرانی است که با آب پیوند دارد. روایت آرش کمانگیر نیز در سنت‌های فرهنگی به این جشن مربوط شده است.",
+      "en": "Tirgan is an Iranian festival associated with water. Cultural traditions also connect it with the legend of Arash the Archer.",
+      "sources": [
+        {
+          "title": "Visit Iran — Tiregan",
+          "url": "https://visitiran.ir/en/festivals-ceremonies/tiregan"
+        }
+      ]
+    },
+    "روز قلم": {
+      "fa": "روز قلم به گرامی‌داشت نویسندگان و ارزش نوشتن اختصاص دارد. این مناسبت فرصتی برای توجه به نقش آثار مکتوب در نگهداری و انتقال اندیشه است.",
+      "en": "Pen Day honors writers and the value of writing. It recognizes written works as a way to preserve and share ideas.",
+      "sources": [
+        {
+          "title": "روز قلم - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D9%82%D9%84%D9%85"
+        }
+      ]
+    },
+    "جشن خام خواری": {
+      "fa": "این عنوان به سبک خام‌خواری اشاره دارد که خوراک‌های خام، از جمله میوه، سبزی و مغزها، در آن جای دارند.",
+      "en": "This label refers to the raw-food lifestyle, which includes uncooked foods such as fruit, vegetables and nuts.",
+      "sources": [
+        {
+          "title": "روز جهانی جشن خام خوار چه روزی است ؟ | معرفی رژیم غذایی",
+          "url": "https://lahzeakhar.com/event-full-Information/10-%D8%AC%D8%B4%D9%86-%D8%AE%D8%A7%D9%85-%D8%AE%D9%88%D8%A7%D8%B1"
+        }
+      ]
+    },
+    "زادروز محمد خوارزمی، ریاضیدان و فیلسوف ایرانی و روز ملی فناوری اطلاعات": {
+      "fa": "روز ملی فناوری اطلاعات با نام محمد بن موسی خوارزمی همراه است. این مناسبت به نقش دانش ریاضی و فناوری اطلاعات در زندگی امروز توجه می‌دهد.",
+      "en": "Iran's National Information Technology Day is associated with al-Khwarizmi. It recognizes the place of mathematics and information technology in contemporary life.",
+      "sources": [
+        {
+          "title": "از خوارزمی تا هوش مصنوعی؛ روز ملی فناوری اطلاعات یادآور میراث دانش ایرانی",
+          "url": "https://www.yjc.ir/fa/news/9107485/%D8%A7%D8%B2-%D8%AE%D9%88%D8%A7%D8%B1%D8%B2%D9%85%DB%8C-%D8%AA%D8%A7-%D9%87%D9%88%D8%B4-%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C-%D8%B1%D9%88%D8%B2-%D9%85%D9%84%DB%8C-%D9%81%D9%86%D8%A7%D9%88%D8%B1%DB%8C-%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%D8%A7%D8%AA-%DB%8C%D8%A7%D8%AF%D8%A2%D9%88%D8%B1-%D9%85%DB%8C%D8%B1%D8%A7%D8%AB-%D8%AF%D8%A7%D9%86%D8%B4-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86%DB%8C"
+        }
+      ]
+    },
+    "روز بهزیستی و تامین اجتماعی": {
+      "fa": "این روز به خدمات بهزیستی و تأمین اجتماعی اختصاص دارد. حمایت از افراد نیازمند خدمات اجتماعی و کمک به امنیت زندگی از زمینه‌های آن است.",
+      "en": "This day recognizes welfare and social security services. Its themes include social support and greater security in people's lives.",
+      "sources": [
+        {
+          "title": "25 تیر ماه روز بهزیستی و تامین اجتماعی",
+          "url": "https://www.beytoote.com/art/decorum/persian3-date2-welfare.html"
+        }
+      ]
+    },
+    "تاسوعای حسینی": {
+      "fa": "تاسوعا روز پیش از عاشوراست و در آیین‌های شیعی با یاد حضرت عباس پیوند دارد. مراسم سوگواری آن بخشی از یادبود واقعه کربلاست.",
+      "en": "Tasu'a is the day before Ashura and is associated in Shi'a observance with Abbas ibn Ali. Its mourning ceremonies form part of the remembrance of Karbala.",
+      "sources": [
+        {
+          "title": "تاسوعا - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AA%D8%A7%D8%B3%D9%88%D8%B9%D8%A7"
+        }
+      ]
+    },
+    "عاشورای حسینی": {
+      "fa": "عاشورا در سنت شیعی روز سوگواری برای امام حسین و همراهان او در کربلاست. این مناسبت در دهم ماه محرم برگزار می‌شود.",
+      "en": "For Shi'a Muslims, Ashura is a day of mourning for Husayn ibn Ali and his companions at Karbala. It falls on the tenth day of Muharram.",
+      "sources": [
+        {
+          "title": "Ashura | Islam, Muharram, Shi'i and Sunni, Martyrdom of Husayn ...",
+          "url": "https://www.britannica.com/topic/Ashura-Islamic-holy-day"
+        }
+      ]
+    },
+    "اعلام پذیرش قطعنامه 598 شورای امنیت از سوی ایران [ 1367 خورشیدی ]": {
+      "fa": "این سالگرد به پذیرش قطعنامه ۵۹۸ شورای امنیت از سوی ایران اشاره دارد. قطعنامه خواستار آتش‌بس و پایان جنگ ایران و عراق بود.",
+      "en": "This anniversary marks Iran's acceptance of UN Security Council Resolution 598. The resolution called for a ceasefire and an end to the Iran–Iraq War.",
+      "sources": [
+        {
+          "title": "قطعنامه ۵۹۸ شورای امنیت - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D9%82%D8%B7%D8%B9%D9%86%D8%A7%D9%85%D9%87_%DB%B5%DB%B9%DB%B8_%D8%B4%D9%88%D8%B1%D8%A7%DB%8C_%D8%A7%D9%85%D9%86%DB%8C%D8%AA"
+        }
+      ]
+    },
+    "شهادت  امام زین العابدین علیه السلام": {
+      "fa": "این روز یادبود امام سجاد، مشهور به زین‌العابدین و چهارمین امام شیعه، است. منابع تاریخی درباره زمان دقیق درگذشت او اختلاف دارند.",
+      "en": "This day commemorates Ali ibn Husayn, known as Zayn al-Abidin, the fourth Shi'a imam. Historical sources differ on the exact date of his death.",
+      "sources": [
+        {
+          "title": "شهادت امام سجاد",
+          "url": "https://fa.wikifeqh.ir/%D8%B4%D9%87%D8%A7%D8%AF%D8%AA_%D8%A7%D9%85%D8%A7%D9%85_%D8%B3%D8%AC%D8%A7%D8%AF"
+        }
+      ]
+    },
+    "اَمرداد روز،جشن  اَمردادگان": {
+      "fa": "امردادگان جشنی زرتشتی مرتبط با امرداد، نماد بی‌مرگی و نگهبانی گیاهان، است. این مناسبت با پاسداشت زندگی و جهان گیاهی پیوند دارد.",
+      "en": "Amordadgan is a Zoroastrian observance associated with immortality and the protection of plants. It celebrates life and the plant world.",
+      "sources": [
+        {
+          "title": "AMURDĀD - Encyclopaedia Iranica",
+          "url": "https://www.iranicaonline.org/articles/amurdad-pahl/"
+        }
+      ]
+    },
+    "روز بزرگداشت شیخ شهاب الدین سهروردی": {
+      "fa": "این روز شهاب‌الدین سهروردی، فیلسوف ایرانی، را گرامی می‌دارد. نام او با مکتب اشراق و کاربرد مفهوم نور در اندیشه فلسفی پیوند دارد.",
+      "en": "This day honors Shihab al-Din Suhrawardi, an Iranian philosopher. He is associated with illuminationist philosophy and the use of light as a philosophical concept.",
+      "sources": [
+        {
+          "title": "As-Suhrawardī | Islamic philosopher, Sufi master, poet",
+          "url": "https://www.britannica.com/biography/as-Suhrawardi"
+        }
+      ]
+    },
+    "جشن چله تابستان": {
+      "fa": "چله تابستان یا چله تموز به دوره گرمای تابستان در فرهنگ عامه اشاره دارد. آیین‌های مربوط به آن با فصل، کشاورزی و زندگی محلی پیوند دارند.",
+      "en": "Chelleh-ye Tabestan, or Chelleh-ye Tamuz, refers to summer's hot period in folk culture. Related customs reflect the season, farming and local life.",
+      "sources": [
+        {
+          "title": "چله تموز - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%DA%86%D9%84%D9%87_%D8%AA%D9%85%D9%88%D8%B2"
+        }
+      ]
+    },
+    "آغاز هفته جهانی شیردهی": {
+      "fa": "هفته جهانی شیردهی بر حمایت از مادران و خانواده‌ها برای تغذیه شیرخوار تأکید دارد. آگاهی‌رسانی و فراهم‌کردن محیط‌های حامی از محورهای آن هستند.",
+      "en": "World Breastfeeding Week emphasizes support for mothers and families in feeding infants. Awareness and supportive environments are central to the campaign.",
+      "sources": [
+        {
+          "title": "World Breastfeeding Week",
+          "url": "https://www.who.int/campaigns/world-breastfeeding-week"
+        }
+      ]
+    },
+    "سالروز صدور فرمان مشروطیت": {
+      "fa": "این روز یادآور صدور فرمان تشکیل مجلس شورای ملی در جنبش مشروطه است. فرمان مشروطیت از رویدادهای اصلی گذار ایران به حکومت قانون به‌شمار می‌رود.",
+      "en": "This day marks the decree establishing a national assembly during Iran's Constitutional Revolution. The decree was a landmark in the movement toward constitutional government.",
+      "sources": [
+        {
+          "title": "فرمان مشروطیت - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D9%81%D8%B1%D9%85%D8%A7%D9%86_%D9%85%D8%B4%D8%B1%D9%88%D8%B7%DB%8C%D8%AA"
+        }
+      ]
+    },
+    "روز خبرنگار": {
+      "fa": "روز خبرنگار در ایران به قدردانی از خبرنگاران و نقش آنان در اطلاع‌رسانی اختصاص دارد. این مناسبت با یاد محمود صارمی همراه است.",
+      "en": "Iran's Journalists' Day recognizes reporters and their work in informing the public. It is associated with the memory of journalist Mahmoud Saremi.",
+      "sources": [
+        {
+          "title": "روز خبرنگار - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D8%AE%D8%A8%D8%B1%D9%86%DA%AF%D8%A7%D8%B1"
+        }
+      ]
+    },
+    "روز جهانی چپ دست ها": {
+      "fa": "روز چپ‌دست‌ها به تجربه‌ها و نیازهای افراد چپ‌دست توجه می‌دهد. طراحی ابزار و محیط‌های قابل‌استفاده برای آنان از موضوع‌های این مناسبت است.",
+      "en": "Left-Handers Day draws attention to left-handed people's experiences and needs. It encourages consideration of tools and environments that work for them.",
+      "sources": [
+        {
+          "title": "About - Left Handers Day",
+          "url": "https://lefthandersday.com/about"
+        }
+      ]
+    },
+    "سالروز وقایع 28 مرداد پس از برکناری محمد مصدق‌السلطنه": {
+      "fa": "این سالگرد به سرنگونی دولت محمد مصدق در رویدادهای مرداد ۱۳۳۲ اشاره دارد. این رخداد از نقاط تعیین‌کننده تاریخ سیاسی معاصر ایران است.",
+      "en": "This anniversary recalls the overthrow of Mohammad Mosaddegh's government in August 1953. It was a defining event in modern Iranian political history.",
+      "sources": [
+        {
+          "title": "کودتای ۲۸ مرداد - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%DA%A9%D9%88%D8%AF%D8%AA%D8%A7%DB%8C_%DB%B2%DB%B8_%D9%85%D8%B1%D8%AF%D8%A7%D8%AF"
+        }
+      ]
+    },
+    "سالروز فاجعه آتش زدن سینما رکس آبادان": {
+      "fa": "این روز یاد قربانیان آتش‌سوزی سینما رکس آبادان را گرامی می‌دارد. این فاجعه از رویدادهای تلخ و اثرگذار در آستانه انقلاب ۱۳۵۷ بود.",
+      "en": "This day remembers the victims of the Cinema Rex fire in Abadan. The disaster was a traumatic and consequential event before Iran's 1979 revolution.",
+      "sources": [
+        {
+          "title": "آتش‌سوزی سینما رکس آبادان - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%A2%D8%AA%D8%B4%E2%80%8C%D8%B3%D9%88%D8%B2%DB%8C_%D8%B3%DB%8C%D9%86%D9%85%D8%A7_%D8%B1%DA%A9%D8%B3_%D8%A2%D8%A8%D8%A7%D8%AF%D8%A7%D9%86"
+        }
+      ]
+    },
+    "روز جهانی عکاسی": {
+      "fa": "روز جهانی عکاسی هنر و مهارت ثبت تصویر را گرامی می‌دارد. نمایش عکس، برنامه‌های آموزشی و گردهمایی عکاسان از شیوه‌های برگزاری آن هستند.",
+      "en": "World Photography Day celebrates the art and practice of photography. Exhibitions, workshops and gatherings of photographers are among its activities.",
+      "sources": [
+        {
+          "title": "About World Photography Day",
+          "url": "https://www.worldphotographyday.com/about.html"
+        }
+      ]
+    },
+    "روز بزرگداشت ابوعلی سینا و روز پزشک": {
+      "fa": "این روز به ابن‌سینا، پزشک و فیلسوف ایرانی، و قدردانی از پزشکان اختصاص دارد. نام ابن‌سینا با آثار مهمی در پزشکی و فلسفه پیوند دارد.",
+      "en": "This day honors Avicenna, the physician and philosopher, alongside Iran's medical profession. His legacy includes influential works in medicine and philosophy.",
+      "sources": [
+        {
+          "title": "اول شهریور ماه، بزرگداشت ابوعلی سینا و روز پزشک مبارک",
+          "url": "https://basu.ac.ir/en/w/%D8%A7%D9%88%D9%84-%D8%B4%D9%87%D8%B1%DB%8C%D9%88%D8%B1-%D9%85%D8%A7%D9%87%D8%8C-%D8%A8%D8%B2%D8%B1%DA%AF%D8%AF%D8%A7%D8%B4%D8%AA-%D8%A7%D8%A8%D9%88%D8%B9%D9%84%DB%8C-%D8%B3%DB%8C%D9%86%D8%A7-%D9%88-%D8%B1%D9%88%D8%B2-%D9%BE%D8%B2%D8%B4%DA%A9-%D9%85%D8%A8"
+        }
+      ]
+    },
+    "آغاز هفته دولت": {
+      "fa": "هفته دولت در ایران با یاد محمدعلی رجایی و محمدجواد باهنر همراه است. در این هفته برنامه‌هایی برای معرفی و بررسی فعالیت‌های دستگاه‌های دولتی برگزار می‌شود.",
+      "en": "Government Week in Iran remembers Mohammad Ali Rajai and Mohammad Javad Bahonar. Public institutions use the week to present and review their work.",
+      "sources": [
+        {
+          "title": "2 شهریور؛ آغاز هفته دولت",
+          "url": "https://www.beytoote.com/art/decorum/september3-beginning2-week.html"
+        }
+      ]
+    },
+    "زادروز کوروش بزرگ": {
+      "fa": "این عنوان به گرامی‌داشت کوروش، بنیان‌گذار شاهنشاهی هخامنشی، اشاره دارد. تاریخ دقیق زادروز او در منابع تاریخی قطعی نیست.",
+      "en": "This label honors Cyrus the Great, founder of the Achaemenid Empire. His exact birthday is not established by historical evidence.",
+      "sources": [
+        {
+          "title": "Cyrus the Great | Bible, Alexander the Great, Empire, Death, Biography, & ...",
+          "url": "https://www.britannica.com/biography/Cyrus-the-Great"
+        }
+      ]
+    },
+    "شهریور روز،جشن شهریورگان": {
+      "fa": "شهریورگان از جشن‌های ماهانه در سنت زرتشتی است. این جشن در منابع فرهنگی با شهریور و آیین‌های مربوط به آتش پیوند دارد.",
+      "en": "Shahrivargan is a monthly observance in Zoroastrian tradition. Cultural accounts associate it with Shahrivar and fire-related rituals.",
+      "sources": [
+        {
+          "title": "شهریورگان - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B4%D9%87%D8%B1%DB%8C%D9%88%D8%B1%DA%AF%D8%A7%D9%86"
+        }
+      ]
+    },
+    "اربعین حسینی": {
+      "fa": "اربعین چهلمین روز پس از عاشوراست و به یاد امام حسین گرامی داشته می‌شود. زیارت و پیاده‌روی به سوی کربلا از آیین‌های شناخته‌شده آن هستند.",
+      "en": "Arbaeen marks the fortieth day after Ashura in remembrance of Husayn ibn Ali. Pilgrimage and walking to Karbala are prominent practices.",
+      "sources": [
+        {
+          "title": "اربعین حسینی - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%A7%D8%B1%D8%A8%D8%B9%DB%8C%D9%86_%D8%AD%D8%B3%DB%8C%D9%86%DB%8C"
+        }
+      ]
+    },
+    "روز بزرگداشت محمدبن زکریای رازی و روز داروساز": {
+      "fa": "این روز محمد بن زکریای رازی و حرفه داروسازی را گرامی می‌دارد. رازی از چهره‌های شناخته‌شده تاریخ پزشکی و دانش شیمی است.",
+      "en": "This day honors Muhammad ibn Zakariya al-Razi and the pharmacy profession. Al-Razi is a prominent figure in the history of medicine and chemistry.",
+      "sources": [
+        {
+          "title": "روز داروساز گرامی باد - دانشکده داروسازی و علوم دارویی",
+          "url": "https://pharm.mui.ac.ir/fa/%D8%B1%D9%88%D8%B2-%D8%AF%D8%A7%D8%B1%D9%88%D8%B3%D8%A7%D8%B2-%DA%AF%D8%B1%D8%A7%D9%85%DB%8C-%D8%A8%D8%A7%D8%AF"
+        }
+      ]
+    },
+    "انفجار در دفتر نخست‌وزیری جمهوری اسلامی ایران، روز مبارزه با تروریسم": {
+      "fa": "این روز یادآور انفجار دفتر نخست‌وزیری و کشته‌شدن محمدعلی رجایی و محمدجواد باهنر است. در ایران با عنوان مبارزه با تروریسم نیز گرامی داشته می‌شود.",
+      "en": "This day recalls the prime minister's office bombing and the deaths of Mohammad Ali Rajai and Mohammad Javad Bahonar. It is also observed as a day against terrorism in Iran.",
+      "sources": [
+        {
+          "title": "انفجار در ساختمان نخست‌وزیری جمهوری اسلامی ایران",
+          "url": "https://fa.wikipedia.org/wiki/%D8%A7%D9%86%D9%81%D8%AC%D8%A7%D8%B1_%D8%AF%D8%B1_%D8%AF%D9%81%D8%AA%D8%B1_%D9%86%D8%AE%D8%B3%D8%AA%E2%80%8C%D9%88%D8%B2%DB%8C%D8%B1%DB%8C_%D8%AC%D9%85%D9%87%D9%88%D8%B1%DB%8C_%D8%A7%D8%B3%D9%84%D8%A7%D9%85%DB%8C_%D8%A7%DB%8C%D8%B1%D8%A7%D9%86"
+        }
+      ]
+    },
+    "روزصنعت چاپ": {
+      "fa": "روز صنعت چاپ به فعالان چاپ و نقش این صنعت در انتشار کتاب و دیگر آثار مکتوب اختصاص دارد. چاپ در انتقال دانش و فرهنگ جایگاه مهمی دارد.",
+      "en": "Printing Industry Day recognizes printing professionals and their role in publishing books and other materials. Printing helps circulate knowledge and culture.",
+      "sources": [
+        {
+          "title": "11 شهریور؛ روز ملی صنعت چاپ",
+          "url": "https://www.beytoote.com/art/decorum/persian3-date2-printing.html"
+        }
+      ]
+    },
+    "رحلت  رسول اکرم؛شهادت امام حسن مجتبی علیه السلام": {
+      "fa": "این روز در تقویم شیعی یادبود درگذشت پیامبر اسلام و امام حسن مجتبی است. مراسم سوگواری آن در پایان ماه صفر برگزار می‌شود.",
+      "en": "In the Shi'a calendar, this day commemorates the deaths of Muhammad and Hasan ibn Ali. Mourning ceremonies take place near the end of Safar.",
+      "sources": [
+        {
+          "title": "رحلت پیامبر(ص) - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%B1%D8%AD%D9%84%D8%AA_%D9%BE%DB%8C%D8%A7%D9%85%D8%A8%D8%B1(%D8%B5)"
+        }
+      ]
+    },
+    "سالروز شهادت رئیسعلی دلواری، سردار بزرگ میهن و فرمانده قیام جنوب علیه اشغالگران انگلیسی": {
+      "fa": "این روز رئیسعلی دلواری را گرامی می‌دارد؛ از رهبران مقاومت در جنوب ایران در برابر نیروهای بریتانیا در جنگ جهانی اول.",
+      "en": "This day honors Rais Ali Delvari, a leader of resistance to British forces in southern Iran during the First World War.",
+      "sources": [
+        {
+          "title": "رئیسعلی دلواری - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D8%A6%DB%8C%D8%B3%D8%B9%D9%84%DB%8C_%D8%AF%D9%84%D9%88%D8%A7%D8%B1%DB%8C"
+        }
+      ]
+    },
+    "روز بزرگداشت ابوریحان بیرونی": {
+      "fa": "روز ابوریحان بیرونی به دانشمندی با آثاری در ستاره‌شناسی، ریاضیات، جغرافیا و شناخت فرهنگ‌ها اختصاص دارد. گستردگی پژوهش‌های او بخش مهمی از میراث علمی اوست.",
+      "en": "This day honors al-Biruni, whose work spanned astronomy, mathematics, geography and the study of cultures. The breadth of his research is central to his scientific legacy.",
+      "sources": [
+        {
+          "title": "Al-Bīrūnī | Persian Scholar, Astronomer, Mathematician & ...",
+          "url": "https://www.britannica.com/biography/al-Biruni"
+        }
+      ]
+    },
+    "شهادت امام رضا علیه السلام": {
+      "fa": "این روز یادبود امام رضا، هشتمین امام شیعه، است. شیعیان با سوگواری و زیارت، یاد او را گرامی می‌دارند.",
+      "en": "This day commemorates Ali al-Rida, the eighth Shi'a imam. Shi'a Muslims remember him through mourning and pilgrimage.",
+      "sources": [
+        {
+          "title": "شهادت امام رضا علیه السلام - دانشنامه اسلامی",
+          "url": "https://wiki.ahlolbait.com/%D8%B4%D9%87%D8%A7%D8%AF%D8%AA_%D8%A7%D9%85%D8%A7%D9%85_%D8%B1%D8%B6%D8%A7_%D8%B9%D9%84%DB%8C%D9%87_%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85"
+        }
+      ]
+    },
+    "هجرت پیامبر اکرم از مکه به مدینه": {
+      "fa": "هجرت به مدینه به مهاجرت پیامبر اسلام و پیروانش از مکه به یثرب اشاره دارد. این رویداد در شکل‌گیری جامعه نخستین مسلمانان جایگاهی اساسی دارد.",
+      "en": "The Hijra refers to Muhammad and his followers migrating from Mecca to Yathrib, later called Medina. It was central to the formation of the early Muslim community.",
+      "sources": [
+        {
+          "title": "هجرت به مدینه - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D9%87%D8%AC%D8%B1%D8%AA_%D8%A8%D9%87_%D9%85%D8%AF%DB%8C%D9%86%D9%87"
+        }
+      ]
+    },
+    "روز جهانی پیشگیری از خودکشی": {
+      "fa": "این روز به افزایش آگاهی درباره پیشگیری از خودکشی اختصاص دارد. گفت‌وگوی مسئولانه، کاهش انگ و دسترسی به حمایت از پیام‌های اصلی آن هستند.",
+      "en": "World Suicide Prevention Day promotes awareness of suicide prevention. Responsible conversation, reducing stigma and access to support are central messages.",
+      "sources": [
+        {
+          "title": "World Suicide Prevention Day",
+          "url": "https://www.who.int/campaigns/world-suicide-prevention-day"
+        }
+      ]
+    },
+    "روز سینما": {
+      "fa": "روز سینما در ایران به گرامی‌داشت هنر فیلم و دست‌اندرکاران آن اختصاص دارد. برنامه‌ها و رویدادهای سینمایی از شیوه‌های برگزاری این مناسبت هستند.",
+      "en": "Iran's Cinema Day recognizes filmmaking and the people behind it. Screenings and film-related events are among its activities.",
+      "sources": [
+        {
+          "title": "جشن سینمای ایران - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AC%D8%B4%D9%86_%D8%B3%DB%8C%D9%86%D9%85%D8%A7%DB%8C_%D8%A7%DB%8C%D8%B1%D8%A7%D9%86"
+        }
+      ]
+    },
+    "حمله به برج‌های دوقلوی مرکز تجارت جهانی": {
+      "fa": "این سالگرد به یاد قربانیان حملات ۱۱ سپتامبر در آمریکا اختصاص دارد. دو هواپیمای ربوده‌شده به برج‌های مرکز تجارت جهانی در نیویورک برخورد کردند.",
+      "en": "This anniversary remembers the victims of the September 11 attacks in the United States. Two hijacked aircraft struck the World Trade Center towers in New York.",
+      "sources": [
+        {
+          "title": "حملات ۱۱ سپتامبر - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AD%D9%85%D9%84%D8%A7%D8%AA_%DB%B1%DB%B1_%D8%B3%D9%BE%D8%AA%D8%A7%D9%85%D8%A8%D8%B1"
+        }
+      ]
+    },
+    "شهادت امام حسن عسکری علیه السلام": {
+      "fa": "این روز یادبود امام حسن عسکری، یازدهمین امام شیعه، است. آرامگاه او در سامرا و در کنار پدرش امام هادی قرار دارد.",
+      "en": "This day commemorates Hasan al-Askari, the eleventh Shi'a imam. His tomb is in Samarra beside that of his father, Ali al-Hadi.",
+      "sources": [
+        {
+          "title": "امام حسن عسکری علیه‌السلام - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%A7%D9%85%D8%A7%D9%85_%D8%AD%D8%B3%D9%86_%D8%B9%D8%B3%DA%A9%D8%B1%DB%8C_%D8%B9%D9%84%DB%8C%D9%87%E2%80%8C%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85"
+        }
+      ]
+    },
+    "روز گرامیداشت برنامه نویسان": {
+      "fa": "روز برنامه‌نویس به قدردانی از سازندگان نرم‌افزار اختصاص دارد. این مناسبت با روز ۲۵۶ام سال میلادی و نقش عددهای دودویی در رایانش پیوند دارد.",
+      "en": "Programmer's Day recognizes software creators. It is associated with the 256th day of the Gregorian year and the role of binary numbers in computing.",
+      "sources": [
+        {
+          "title": "Programmer's Day",
+          "url": "https://en.wikipedia.org/wiki/Programmer%27s_Day"
+        }
+      ]
+    },
+    "میلاد رسول اکرم به روایت اهل سنت": {
+      "fa": "این روز زادروز پیامبر اسلام را بر پایه روایت رایج میان اهل سنت گرامی می‌دارد. آیین‌های میلاد در جوامع مسلمان شکل‌های گوناگونی دارند.",
+      "en": "This day marks Muhammad's birth according to a widely observed Sunni tradition. Muslim communities celebrate the Mawlid in different ways.",
+      "sources": [
+        {
+          "title": "Mawlid | Meaning, Importance, Celebration, & Facts",
+          "url": "https://www.britannica.com/topic/mawlid"
+        }
+      ]
+    },
+    "روز شعر و ادب پارسی و  روز بزرگداشت استاد شهریار": {
+      "fa": "این روز با یاد شهریار، شاعر فارسی‌گو و ترکی‌گوی ایرانی، به شعر و ادب فارسی اختصاص دارد. سالروز درگذشت او مبنای این نام‌گذاری است.",
+      "en": "This day honors Persian poetry and literature in memory of Shahriar, who wrote in Persian and Azerbaijani. It marks the anniversary of his death.",
+      "sources": [
+        {
+          "title": "27 شهریور؛ روز شعر و ادب پارسی و روز بزرگداشت استاد شهریار",
+          "url": "https://www.beytoote.com/art/decorum/persian3-literature2-master.html"
+        }
+      ]
+    },
+    "آغاز هفته دفاع مقدس": {
+      "fa": "هفته دفاع مقدس یادآور آغاز جنگ ایران و عراق است. در ایران این هفته با برنامه‌های یادبود جنگ و گرامی‌داشت قربانیان و رزمندگان همراه می‌شود.",
+      "en": "Sacred Defense Week marks the beginning of the Iran–Iraq War. In Iran it includes remembrance of the war, its victims and those who served.",
+      "sources": [
+        {
+          "title": "هفته دفاع مقدس - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D9%87%D9%81%D8%AA%D9%87_%D8%AF%D9%81%D8%A7%D8%B9_%D9%85%D9%82%D8%AF%D8%B3"
+        }
+      ]
+    },
+    "میلاد رسول اکرم و امام جعفر صادق علیه السلام": {
+      "fa": "این روز در سنت شیعی زادروز پیامبر اسلام و امام جعفر صادق را گرامی می‌دارد. جشن‌های مذهبی و برنامه‌های فرهنگی از آیین‌های آن هستند.",
+      "en": "In Shi'a tradition, this day celebrates the births of Muhammad and Ja'far al-Sadiq. Religious celebrations and cultural programs mark the occasion.",
+      "sources": [
+        {
+          "title": "۱۷ ربیع‌الاول - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%DB%B1%DB%B7_%D8%B1%D8%A8%DB%8C%D8%B9%E2%80%8C%D8%A7%D9%84%D8%A7%D9%88%D9%84"
+        }
+      ]
+    },
+    "روز جهانی صلح": {
+      "fa": "روز جهانی صلح بر پرهیز از خشونت و آتش‌بس تأکید دارد. این مناسبت فرصتی برای تقویت گفت‌وگو، همزیستی و تلاش برای حل مسالمت‌آمیز اختلاف‌هاست.",
+      "en": "The International Day of Peace calls for nonviolence and ceasefires. It encourages dialogue, coexistence and peaceful ways of resolving conflict.",
+      "sources": [
+        {
+          "title": "International Day of Peace | United Nations",
+          "url": "https://www.un.org/en/observances/international-day-peace"
+        }
+      ]
+    },
+    "آغاز حمله مغول به ایران در پاییز 598 خورشیدی": {
+      "fa": "این سالگرد به آغاز لشکرکشی مغولان به قلمرو خوارزمشاهیان اشاره دارد. حمله مغول دگرگونی‌ها و ویرانی‌های گسترده‌ای در بخش‌هایی از ایران به‌جا گذاشت.",
+      "en": "This anniversary recalls the Mongol invasion of the Khwarazmian realm. The invasion brought widespread destruction and major changes to parts of Iran.",
+      "sources": [
+        {
+          "title": "حمله مغول به ایران",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AD%D9%85%D9%84%D9%87_%D9%85%D8%BA%D9%88%D9%84_%D8%A8%D9%87_%D8%A7%DB%8C%D8%B1%D8%A7%D9%86"
+        }
+      ]
+    },
+    "روز گرامیداشت سربازان وطن": {
+      "fa": "روز سرباز به قدردانی از سربازان و نقش آنان در خدمت و دفاع از کشور اختصاص دارد. در این مناسبت از زحمات سربازان یاد می‌شود.",
+      "en": "Soldiers' Day recognizes soldiers and their service in the country's defense. It is an occasion to acknowledge their work.",
+      "sources": [
+        {
+          "title": "گرامیداشت روز سرباز 1405 و تجلیل از زحمات سربازان وطن",
+          "url": "https://www.ghatreh.com/news/nn14050756537292726272/%DA%AF%D8%B1%D8%A7%D9%85%DB%8C%D8%AF%D8%A7%D8%B4%D8%AA-%D8%B1%D9%88%D8%B2-%D8%B3%D8%B1%D8%A8%D8%A7%D8%B2-%D8%AA%D8%AC%D9%84%DB%8C%D9%84-%D8%B2%D8%AD%D9%85%D8%A7%D8%AA-%D8%B3%D8%B1%D8%A8%D8%A7%D8%B2%D8%A7%D9%86-%D9%88%D8%B7%D9%86"
+        }
+      ]
+    },
+    "روز جهانی جهانگردی": {
+      "fa": "روز جهانی گردشگری به نقش سفر در ارتباط فرهنگ‌ها و زندگی مردم می‌پردازد. توسعه گردشگری فراگیر و پایدار از موضوع‌های آن است.",
+      "en": "World Tourism Day recognizes travel's role in connecting cultures and enriching lives. Inclusive and sustainable tourism is among its concerns.",
+      "sources": [
+        {
+          "title": "World Tourism Day 2026",
+          "url": "https://www.untourism.int/world-tourism-day-2026"
+        }
+      ]
+    },
+    "روز آتش نشانی و ایمنی": {
+      "fa": "روز آتش‌نشانی و ایمنی به قدردانی از آتش‌نشانان و توجه به پیشگیری از حادثه اختصاص دارد. امداد و حفاظت از جان مردم محور این مناسبت است.",
+      "en": "Firefighting and Safety Day honors firefighters and draws attention to preventing accidents. Rescue and protecting lives are central to the observance.",
+      "sources": [
+        {
+          "title": "تاریخ دقیق روز آتش نشانی و ایمنی در تقویم سال ۱۴۰۵ چه روزی است؟",
+          "url": "https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10/1845523-%D8%AA%D8%A7%D8%B1%DB%8C%D8%AE-%D8%AF%D9%82%DB%8C%D9%82-%D8%B1%D9%88%D8%B2-%D8%A2%D8%AA%D8%B4-%D9%86%D8%B4%D8%A7%D9%86%DB%8C-%D8%A7%DB%8C%D9%85%D9%86%DB%8C-%D8%AF%D8%B1-%D8%AA%D9%82%D9%88%DB%8C%D9%85-%D8%B3%D8%A7%D9%84-%DA%86%D9%87-%D8%B1%D9%88%D8%B2%DB%8C-%D8%A7%D8%B3%D8%AA"
+        }
+      ]
+    },
+    "سقوط هواپیمای حامل جمعی از فرماندهان جنگ (کلاهدوز، نامجو، فلاحی، فکوری، جهان آرا) در سال 1360": {
+      "fa": "این یادبود به جان‌باختگان سقوط هواپیمای نظامی سی‌۱۳۰ در نزدیکی تهران اختصاص دارد. شماری از فرماندهان جنگ ایران و عراق در این پرواز بودند.",
+      "en": "This anniversary remembers those killed in a military C-130 crash near Tehran. Several commanders from the Iran–Iraq War were aboard.",
+      "sources": [
+        {
+          "title": "سقوط هواپیمای سی-۱۳۰ (۱۳۶۰)",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B3%D9%82%D9%88%D8%B7_%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7%DB%8C_%D8%B3%DB%8C-%DB%B1%DB%B3%DB%B0_(%DB%B1%DB%B3%DB%B6%DB%B0)"
+        }
+      ]
+    },
+    "روز بزرگداشت شمس تبریزی": {
+      "fa": "این روز شمس تبریزی، دوست و چهره اثرگذار در زندگی مولوی، را گرامی می‌دارد. مجموعه‌ای از غزل‌های مولوی به افتخار او «دیوان شمس تبریزی» نام گرفته است.",
+      "en": "This day honors Shams of Tabriz, Rumi’s friend and an influential figure in his life. A collection of Rumi’s lyric poems is named the Divan of Shams of Tabriz in his honor.",
+      "sources": [
+        {
+          "title": "University of Manchester — Divan-i Shams-i Tabrizi",
+          "url": "https://www.digitalcollections.manchester.ac.uk/view/MS-PERSIAN-00539/6"
+        }
+      ]
+    },
+    "روزبزرگداشت مولوی": {
+      "fa": "روز مولوی به جلال‌الدین محمد بلخی، شاعر و عارف فارسی‌گو، اختصاص دارد. «مثنوی معنوی» و غزل‌های او از آثار مهم ادبیات عرفانی‌اند.",
+      "en": "Rumi Day honors Jalal al-Din Muhammad, the Persian-language poet and mystic. His Masnavi and lyric poetry are major works of mystical literature.",
+      "sources": [
+        {
+          "title": "Rumi | Biography, Poems, & Facts",
+          "url": "https://www.britannica.com/biography/Rumi"
+        }
+      ]
+    },
+    "روز جهانی ناشنوایان": {
+      "fa": "این مناسبت به حقوق، فرهنگ و هویت افراد ناشنوا توجه می‌دهد. دسترسی به زبان اشاره و مشارکت برابر در جامعه از پیام‌های آن است.",
+      "en": "This observance recognizes Deaf people's rights, culture and identity. Access to sign languages and equal participation in society are central themes.",
+      "sources": [
+        {
+          "title": "International Week of Deaf People 2026",
+          "url": "https://wfdeaf.org/international-week-of-deaf-people-2026/"
+        }
+      ]
+    },
+    "روز جهانی ترجمه و مترجم": {
+      "fa": "روز جهانی ترجمه نقش مترجمان و دیگر متخصصان زبان را گرامی می‌دارد. کار آن‌ها به تبادل دانش، گفت‌وگو و ارتباط میان فرهنگ‌ها کمک می‌کند.",
+      "en": "International Translation Day recognizes translators and other language professionals. Their work supports knowledge exchange, dialogue and communication across cultures.",
+      "sources": [
+        {
+          "title": "International Translation Day | United Nations",
+          "url": "https://www.un.org/en/observances/international-translation-day"
+        }
+      ]
+    },
+    "مهر روز،جشن مهرگان": {
+      "fa": "مهرگان از جشن‌های کهن ایرانی و مرتبط با مهر است. این جشن در تاریخ فرهنگی ایران با آیین‌های شادمانی و سنت‌های پاییزی پیوند دارد.",
+      "en": "Mehregan is an ancient Iranian festival associated with Mehr, or Mithra. Its cultural history includes festive gatherings and autumn traditions.",
+      "sources": [
+        {
+          "title": "Encyclopaedia Iranica — Mehragan",
+          "url": "https://www.iranicaonline.org/articles/mehragan/"
+        }
+      ]
+    },
+    "روز جهانی سالمندان": {
+      "fa": "روز جهانی سالمندان به کرامت، حقوق و مشارکت افراد سالمند می‌پردازد. فراهم‌کردن شرایط زندگی سالم و برابر در دوران سالمندی از موضوع‌های آن است.",
+      "en": "The International Day of Older Persons recognizes older people's dignity, rights and participation. It calls attention to healthy and equitable lives in later years.",
+      "sources": [
+        {
+          "title": "International Day of Older Persons",
+          "url": "https://www.un.org/en/observances/older-persons-day"
+        }
+      ]
+    },
+    "آغاز هفته جهانی فضا": {
+      "fa": "هفته جهانی فضا سهم علوم و فناوری فضایی را در بهبود زندگی انسان گرامی می‌دارد. برنامه‌های آموزشی و آشنایی عمومی با فضا از فعالیت‌های آن هستند.",
+      "en": "World Space Week celebrates the contribution of space science and technology to human well-being. Educational activities help people learn about space.",
+      "sources": [
+        {
+          "title": "World Space Week | United Nations",
+          "url": "https://www.un.org/en/observances/world-space-week"
+        }
+      ]
+    },
+    "روز دامپزشکی": {
+      "fa": "روز دامپزشکی به قدردانی از متخصصان سلامت حیوانات اختصاص دارد. فعالیت آن‌ها با سلامت دام، ایمنی مواد غذایی و سلامت عمومی پیوند دارد.",
+      "en": "Veterinary Day recognizes animal-health professionals. Their work connects animal health with food safety and public health.",
+      "sources": [
+        {
+          "title": "روز دامپزشکی",
+          "url": "https://www.irna.ir/tag/%D8%B1%D9%88%D8%B2+%D8%AF%D8%A7%D9%85%D9%BE%D8%B2%D8%B4%DA%A9%DB%8C"
+        }
+      ]
+    },
+    "روز جهانی معلم": {
+      "fa": "روز جهانی معلم به جایگاه آموزگاران در یادگیری و آینده جامعه می‌پردازد. این مناسبت توجه را به حمایت از معلمان و شرایط حرفه‌ای آن‌ها جلب می‌کند.",
+      "en": "World Teachers' Day recognizes educators' role in learning and society's future. It draws attention to supporting teachers and their professional conditions.",
+      "sources": [
+        {
+          "title": "World Teachers' Day",
+          "url": "https://www.unesco.org/en/days/teachers"
+        }
+      ]
+    },
+    "روز ملی کودک": {
+      "fa": "روز ملی کودک در ایران فرصتی برای توجه به نیازها و حقوق کودکان است. بازی، آموزش و رشد در محیط امن از موضوع‌های مربوط به این روز هستند.",
+      "en": "Iran's National Children's Day draws attention to children's needs and rights. Play, education and growing up in a safe environment are among its themes.",
+      "sources": [
+        {
+          "title": "روز کودک - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%DA%A9%D9%88%D8%AF%DA%A9"
+        }
+      ]
+    },
+    "روز جهانی پست": {
+      "fa": "روز جهانی پست به نقش خدمات پستی در ارتباط مردم و جابه‌جایی مرسولات می‌پردازد. تاریخ آن با تأسیس اتحادیه جهانی پست پیوند دارد.",
+      "en": "World Post Day recognizes postal services in connecting people and delivering mail and parcels. Its date marks the establishment of the Universal Postal Union.",
+      "sources": [
+        {
+          "title": "World Post Day",
+          "url": "https://www.upu.int/en/universal-postal-union/outreach-campaigns/world-post-day"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با حکم اعدام": {
+      "fa": "روز جهانی مبارزه با مجازات اعدام به جنبش لغو این مجازات اختصاص دارد. گروه‌های برگزارکننده درباره حقوق بشر و پیامدهای اجرای حکم اعدام آگاهی‌رسانی می‌کنند.",
+      "en": "World Day Against the Death Penalty supports the movement to abolish capital punishment. Organizers raise awareness of human rights and the consequences of executions.",
+      "sources": [
+        {
+          "title": "بیستمین سالگرد روز جهانی مبارزه با مجازات اعدام مجازات اعدام: جاده ای سنگ فرش شده با شکنجه",
+          "url": "https://worldcoalition.org/fa/campagne/%D8%A8%DB%8C%D8%B3%D8%AA%D9%85%DB%8C%D9%86-%D8%B3%D8%A7%D9%84%DA%AF%D8%B1%D8%AF-%D8%B1%D9%88%D8%B2-%D8%AC%D9%87%D8%A7%D9%86%DB%8C-%D9%85%D8%A8%D8%A7%D8%B1%D8%B2%D9%87-%D8%A8%D8%A7-%D9%85%D8%AC%D8%A7/"
+        }
+      ]
+    },
+    "روز بزرگداشت حافظ": {
+      "fa": "روز حافظ به گرامی‌داشت شاعر شیرازی و جایگاه غزل‌های او در فرهنگ فارسی اختصاص دارد. شعر حافظ در زندگی ادبی و آیین‌های بسیاری از خانواده‌ها حضور دارد.",
+      "en": "Hafez Day honors the poet of Shiraz and his ghazals' place in Persian culture. His poetry remains part of literary life and many family traditions.",
+      "sources": [
+        {
+          "title": "Hafez | Biography, History, Books, & Poems",
+          "url": "https://www.britannica.com/biography/Hafez"
+        }
+      ]
+    },
+    "روز جهانی دختر": {
+      "fa": "روز جهانی دختر به حقوق دختران و موانعی که در زندگی با آن روبه‌رو هستند می‌پردازد. فرصت برابر برای آموزش، امنیت و مشارکت از محورهای آن است.",
+      "en": "International Day of the Girl focuses on girls' rights and the barriers they face. Equal opportunities for education, safety and participation are central concerns.",
+      "sources": [
+        {
+          "title": "International Day of the Girl Child",
+          "url": "https://www.un.org/en/observances/girl-child-day"
+        }
+      ]
+    },
+    "روز پیروزی کاوه و فریدون بر ضحاک": {
+      "fa": "این مناسبت به روایت اسطوره‌ای کاوه، فریدون و پایان فرمانروایی ضحاک اشاره دارد. داستان در سنت حماسی ایران نمادی از ایستادگی در برابر بیداد است.",
+      "en": "This observance recalls the myth of Kaveh, Fereydun and the fall of Zahhak. In Iranian epic tradition, the story symbolizes resistance to tyranny.",
+      "sources": [
+        {
+          "title": "21 مهرماه؛ جشن پیروزی کاوه و فریدون",
+          "url": "https://www.beytoote.com/art/decorum/october3-celebrates2-kaveh.html"
+        }
+      ]
+    },
+    "ولادت امام حسن عسکری علیه السلام": {
+      "fa": "این روز زادروز امام حسن عسکری، فرزند امام هادی و یازدهمین امام شیعه، را گرامی می‌دارد.",
+      "en": "This day celebrates the birth of Hasan al-Askari, the son of Ali al-Hadi and the eleventh Shi'a imam.",
+      "sources": [
+        {
+          "title": "امام حسن عسکری علیه‌السلام - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%A7%D9%85%D8%A7%D9%85_%D8%AD%D8%B3%D9%86_%D8%B9%D8%B3%DA%A9%D8%B1%DB%8C_%D8%B9%D9%84%DB%8C%D9%87%E2%80%8C%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85"
+        }
+      ]
+    },
+    "روز جهانی استاندارد": {
+      "fa": "روز جهانی استاندارد از همکاری متخصصانی قدردانی می‌کند که استانداردهای فنی را تدوین می‌کنند. این توافق‌ها به هماهنگی، کیفیت و اعتماد در کالاها و خدمات کمک می‌کنند.",
+      "en": "World Standards Day honors experts who develop technical standards. These shared agreements support compatibility, quality and trust in products and services.",
+      "sources": [
+        {
+          "title": "World Standards Day",
+          "url": "https://www.iso.org/world-standards-day.html"
+        }
+      ]
+    },
+    "وفات حضرت معصومه سلام الله علیها": {
+      "fa": "این روز یادبود حضرت معصومه، خواهر امام رضا، است. آرامگاه او در قم از زیارتگاه‌های شیعیان به‌شمار می‌رود.",
+      "en": "This day commemorates Fatimah al-Masumah, the sister of Imam Reza. Her shrine in Qom is a Shi'a pilgrimage site.",
+      "sources": [
+        {
+          "title": "وفات حضرت معصومه",
+          "url": "https://fa.wikifeqh.ir/%D9%88%D9%81%D8%A7%D8%AA_%D8%AD%D8%B6%D8%B1%D8%AA_%D9%85%D8%B9%D8%B5%D9%88%D9%85%D9%87"
+        }
+      ]
+    },
+    "روز جهانی عصای سفید": {
+      "fa": "روز عصای سفید به استقلال و حقوق افراد نابینا توجه می‌دهد. عصای سفید ابزاری برای رفت‌وآمد و نشانه‌ای برای آگاهی دیگران از حضور فرد نابیناست.",
+      "en": "White Cane Day recognizes blind people's independence and rights. The white cane is a mobility tool and a sign that helps others recognize a blind traveler.",
+      "sources": [
+        {
+          "title": "White Cane Awareness Day",
+          "url": "https://nfb.org/programs-services/blind-equality-achievement-month/white-cane-awareness-day"
+        }
+      ]
+    },
+    "روز جهانی غذا": {
+      "fa": "روز جهانی غذا توجه را به گرسنگی، دسترسی به غذا و نظام‌های غذایی جلب می‌کند. این مناسبت با فعالیت سازمان خواربار و کشاورزی ملل متحد پیوند دارد.",
+      "en": "World Food Day draws attention to hunger, food access and food systems. It is associated with the work of the UN Food and Agriculture Organization.",
+      "sources": [
+        {
+          "title": "Home | World Food Day",
+          "url": "https://www.fao.org/world-food-day/en"
+        }
+      ]
+    },
+    "روز تربیت بدنی و ورزش": {
+      "fa": "روز تربیت بدنی و ورزش به اهمیت فعالیت بدنی در زندگی فردی و اجتماعی می‌پردازد. ترویج ورزش و مشارکت عمومی از هدف‌های برنامه‌های این روز است.",
+      "en": "Physical Education and Sports Day highlights physical activity in individual and community life. Its activities encourage sport and wider participation.",
+      "sources": [
+        {
+          "title": "26 مهرماه؛ روز تربیت بدنی و ورزش",
+          "url": "https://www.beytoote.com/art/decorum/october3-day2-sport.html"
+        }
+      ]
+    },
+    "روز جهانی ریشه کنی فقر": {
+      "fa": "روز جهانی ریشه‌کنی فقر به رابطه فقر با حقوق و کرامت انسان می‌پردازد. این مناسبت خواستار اقدام مشترک و شنیدن تجربه افرادی است که با فقر زندگی می‌کنند.",
+      "en": "The International Day for the Eradication of Poverty connects poverty with human rights and dignity. It calls for shared action and attention to people experiencing poverty.",
+      "sources": [
+        {
+          "title": "International Day for the Eradication of Poverty",
+          "url": "https://www.un.org/en/observances/day-for-eradicating-poverty"
+        }
+      ]
+    },
+    "زادروز ستارخان ملقب به سردار ملی و از سرداران جنبش مشروطه ایران": {
+      "fa": "این روز ستارخان، از رهبران مقاومت مشروطه‌خواهان در تبریز، را گرامی می‌دارد. نام او با دفاع از جنبش مشروطه در تاریخ معاصر ایران پیوند دارد.",
+      "en": "This day honors Sattar Khan, a leader of constitutionalist resistance in Tabriz. He is remembered for defending Iran's Constitutional Revolution.",
+      "sources": [
+        {
+          "title": "SATTĀR KHAN - Encyclopaedia Iranica",
+          "url": "https://www.iranicaonline.org/articles/sattar-khan-one-of-the-most-popular-heroes-from-tabriz-who-defended-the-town-during-the-lesser-autocracy-in-1908-09/"
+        }
+      ]
+    },
+    "روز ملی کوهنورد": {
+      "fa": "روز کوهنورد در میان علاقه‌مندان کوهستان فرصتی برای گرامی‌داشت این فعالیت است. این نام‌گذاری با گردهمایی‌ها و برنامه‌های جامعه کوهنوردی همراه است.",
+      "en": "Mountaineers' Day is an occasion for mountain enthusiasts to recognize their activity. The observance includes gatherings and programs within the climbing community.",
+      "sources": [
+        {
+          "title": "روز ملی کوهنورد ۱۴۰۴ چه روزی است؟ چند شنبه و چندمه؟",
+          "url": "https://www.alamto.com/calendar/national-mountaineer-day"
+        }
+      ]
+    },
+    "روز آمار و برنامه ریزی": {
+      "fa": "روز آمار و برنامه‌ریزی به نقش داده و شناخت دقیق شرایط در تصمیم‌گیری می‌پردازد. آمار می‌تواند پایه‌ای برای برنامه‌ریزی و ارزیابی نتیجه کارها باشد.",
+      "en": "Statistics and Planning Day recognizes the role of data in decision-making. Statistics can support planning and evaluating the results of actions.",
+      "sources": [
+        {
+          "title": "اول آبان ماه روز آمار و برنامه ریزی گرامی باد",
+          "url": "https://favanaco.com/%D8%A7%D9%88%D9%84-%D8%A2%D8%A8%D8%A7%D9%86-%D9%85%D8%A7%D9%87-%D8%B1%D9%88%D8%B2-%D8%A2%D9%85%D8%A7%D8%B1-%D9%88-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%B1%DB%8C%D8%B2%DB%8C-%DA%AF%D8%B1%D8%A7%D9%85/"
+        }
+      ]
+    },
+    "روز بزرگداشت ابوالفضل بیهقی، تاریخ‌نگار و نویسنده ایرانی": {
+      "fa": "این روز ابوالفضل بیهقی، نویسنده و تاریخ‌نگار دربار غزنوی، را گرامی می‌دارد. اثر تاریخی او از نمونه‌های مهم نثر فارسی و تاریخ‌نگاری است.",
+      "en": "This day honors Abu'l-Fazl Bayhaqi, the Ghaznavid court secretary and historian. His historical writing is a major work of Persian prose and historiography.",
+      "sources": [
+        {
+          "title": "BAYHAQĪ, ABU'L-FAŻL",
+          "url": "https://www.iranicaonline.org/articles/bayhaqi-abul-fazl-mohammad-b/"
+        }
+      ]
+    },
+    "سالروز ورود کوروش بزرگ به بابل در سال 539 پیش از میلاد": {
+      "fa": "این یادبود با ورود کوروش به بابل و گسترش شاهنشاهی هخامنشی پیوند دارد. رویداد بابل بخشی مهم از تاریخ فرمانروایی اوست.",
+      "en": "This observance is associated with Cyrus's entry into Babylon and the expansion of the Achaemenid Empire. Babylon was an important episode in his reign.",
+      "sources": [
+        {
+          "title": "روز کوروش بزرگ - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%DA%A9%D9%88%D8%B1%D9%88%D8%B4_%D8%A8%D8%B2%D8%B1%DA%AF"
+        }
+      ]
+    },
+    "آبان روز، جشن آبانگان": {
+      "fa": "آبانگان از جشن‌های ایرانی در پاسداشت آب است. در سنت زرتشتی، پاک نگه‌داشتن آب و احترام به آن جایگاه ویژه‌ای دارد.",
+      "en": "Abangan is an Iranian festival honoring water. Keeping water clean and treating it with respect have a special place in Zoroastrian tradition.",
+      "sources": [
+        {
+          "title": "آب را چون نیاکانمان پاس بداریم",
+          "url": "https://www.cgie.org.ir/popup/fa/system/contentprint/217132"
+        }
+      ]
+    },
+    "روز دانش آموز": {
+      "fa": "روز دانش‌آموز در ایران با یاد دانش‌آموزان جان‌باخته در اعتراضات پیش از انقلاب پیوند دارد. این مناسبت به جایگاه دانش‌آموزان در جامعه نیز توجه می‌دهد.",
+      "en": "Iran's School Students' Day remembers students killed during protests before the revolution. It also recognizes school students' place in society.",
+      "sources": [
+        {
+          "title": "روز دانش‌آموز - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D8%AF%D8%A7%D9%86%D8%B4%E2%80%8C%D8%A2%D9%85%D9%88%D8%B2"
+        }
+      ]
+    },
+    "روز ملّی مازندران": {
+      "fa": "روز مازندران به تاریخ و فرهنگ این استان اختصاص دارد. نام‌گذاری آن با شکل‌گیری حکومت علویان در منطقه پیوند دارد.",
+      "en": "Mazandaran Day celebrates the province's history and culture. The chosen date is associated with the establishment of Alid rule in the region.",
+      "sources": [
+        {
+          "title": "چرا 14 آبان روز ملّی مازندران شد؟",
+          "url": "https://www.isna.ir/news/95081309193/%DA%86%D8%B1%D8%A7-14-%D8%A2%D8%A8%D8%A7%D9%86-%D8%B1%D9%88%D8%B2-%D9%85%D9%84%DB%8C-%D9%85%D8%A7%D8%B2%D9%86%D8%AF%D8%B1%D8%A7%D9%86-%D8%B4%D8%AF"
+        }
+      ]
+    },
+    "جشن میانه پاییز": {
+      "fa": "جشن میانه پاییز به گذر فصل و دگرگونی طبیعت در سنت‌های ایرانی اشاره دارد. این مناسبت در روایت‌های فرهنگی با چرخه گیاه و زندگی فصلی پیوند دارد.",
+      "en": "The mid-autumn celebration marks seasonal change in Iranian traditions. Cultural accounts link it with plant life and the changing natural year.",
+      "sources": [
+        {
+          "title": "جشن میانه پاییز و پیشینه آن در ایران باستان",
+          "url": "https://www.kojaro.com/history-art-culture/196846-mid-autumn-festival/"
+        }
+      ]
+    },
+    "ولادت حضرت زینب سلام الله علیها و روز پرستار و بهورز": {
+      "fa": "این روز زادروز حضرت زینب را گرامی می‌دارد و در ایران با روز پرستار همراه است. در آیین‌های شیعی، یاد او با واقعه کربلا و مراقبت از بازماندگان پیوند دارد.",
+      "en": "This day celebrates Zaynab's birth and is observed as Nurses' Day in Iran. Shi'a remembrance connects her with Karbala and caring for its survivors.",
+      "sources": [
+        {
+          "title": "ولادت حضرت زینب (س) و روز پرستار گرامی باد",
+          "url": "https://elernpars.org/article/happy-the-birth-of-zainab-peace-be-upon-her-and-the-nurse-day"
+        }
+      ]
+    },
+    "روز ملی کیفیت": {
+      "fa": "روز ملی کیفیت به اهمیت کیفیت در کالا، خدمات و فرایندهای کاری می‌پردازد. این مناسبت فرصتی برای توجه به بهبود مستمر و پاسخ‌گویی به نیاز مصرف‌کننده است.",
+      "en": "National Quality Day recognizes quality in products, services and working processes. It encourages continuous improvement and attention to users' needs.",
+      "sources": [
+        {
+          "title": "18 آبان روز ملی کیفیت + جایزه ملی کیفیت ایران",
+          "url": "https://www.ski.ir/blog/%D8%A7%D8%B9%D9%84%D8%A7%D9%86%D8%A7%D8%AA/85-18-%D8%A2%D8%A8%D8%A7%D9%86-%D8%B1%D9%88%D8%B2-%D9%85%D9%84%DB%8C-%DA%A9%DB%8C%D9%81%DB%8C%D8%AA-+-%D8%AC%D8%A7%DB%8C%D8%B2%D9%87-%D9%85%D9%84%DB%8C-%DA%A9%DB%8C%D9%81%DB%8C%D8%AA-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86.html"
+        }
+      ]
+    },
+    "روز کتاب و کتابخوانی": {
+      "fa": "روز کتاب و کتاب‌خوانی به ارزش مطالعه و دسترسی به کتاب توجه می‌دهد. معرفی کتاب و برنامه‌های ترویج خواندن از فعالیت‌های این مناسبت هستند.",
+      "en": "Book and Reading Day recognizes reading and access to books. Book introductions and activities encouraging reading mark the occasion.",
+      "sources": [
+        {
+          "title": "روز کتاب و کتاب‌خوانی؛ اهمیت، فواید و راه‌های ترویج مطالعه",
+          "url": "https://jangal.com/blog/travel-to-the-world-of-books/"
+        }
+      ]
+    },
+    "روز جهانی دیابت": {
+      "fa": "روز جهانی دیابت آگاهی درباره این بیماری و زندگی افراد مبتلا را افزایش می‌دهد. دسترسی به مراقبت و آموزش از موضوع‌های مهم این مناسبت است.",
+      "en": "World Diabetes Day raises awareness of diabetes and the lives of people affected by it. Access to care and education are important themes.",
+      "sources": [
+        {
+          "title": "World Diabetes Day",
+          "url": "https://www.who.int/campaigns/world-diabetes-day"
+        }
+      ]
+    },
+    "روز جهانی آقایان": {
+      "fa": "روز جهانی مرد به موضوع‌های مربوط به زندگی مردان و پسران می‌پردازد. سلامت، روابط و نقش‌های مثبت آنان در خانواده و جامعه از محورهای آن است.",
+      "en": "International Men's Day addresses the lives of men and boys. Its themes include health, relationships and positive contributions to families and communities.",
+      "sources": [
+        {
+          "title": "روز جهانی مرد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D8%AC%D9%87%D8%A7%D9%86%DB%8C_%D9%85%D8%B1%D8%AF"
+        }
+      ]
+    },
+    "روز جهانی کودک": {
+      "fa": "روز جهانی کودک با تصویب پیمان‌نامه حقوق کودک پیوند دارد. این روز بر حق کودکان برای امنیت، یادگیری و شنیده‌شدن صدایشان تأکید می‌کند.",
+      "en": "World Children's Day marks the adoption of the Convention on the Rights of the Child. It emphasizes children's rights to safety, learning and having their voices heard.",
+      "sources": [
+        {
+          "title": "World Children's Day | United Nations",
+          "url": "https://www.un.org/en/observances/world-childrens-day"
+        }
+      ]
+    },
+    "آذر جشن": {
+      "fa": "این نام در برخی تقویم‌های فرهنگی برای آغاز آذر دیده می‌شود. مستندات تاریخی کافی درباره خاستگاه و آیین‌های مشخص آن در منابع بررسی‌شده به دست نیامد.",
+      "en": "Some cultural calendars use this name for the beginning of Azar. The sources reviewed do not establish its historical origin or specific rituals.",
+      "sources": [
+        {
+          "title": "روز آذر جشن",
+          "url": "https://www.fardayetaze.ir/calendar/persian-calender/%D8%A2%D8%B0%D8%B1-%D8%AC%D8%B4%D9%86"
+        }
+      ]
+    },
+    "روز جهانی فلسفه": {
+      "fa": "روز جهانی فلسفه ارزش پرسشگری و اندیشیدن درباره زندگی و جامعه را گرامی می‌دارد. گفت‌وگوی فلسفی و آشنایی عمومی با فلسفه از موضوع‌های آن است.",
+      "en": "World Philosophy Day celebrates questioning and reflection on life and society. It encourages philosophical dialogue and broader engagement with philosophy.",
+      "sources": [
+        {
+          "title": "World Philosophy Day",
+          "url": "https://www.unesco.org/en/days/philosophy"
+        }
+      ]
+    },
+    "روز بسیج مستضعفان": {
+      "fa": "این روز سالگرد تشکیل بسیج مستضعفین به فرمان روح‌الله خمینی است. در تقویم رسمی ایران با عنوان روز بسیج گرامی داشته می‌شود.",
+      "en": "This day marks the establishment of the Basij following Ruhollah Khomeini's directive. Iran's official calendar observes it as Basij Day.",
+      "sources": [
+        {
+          "title": "5 آذر سالروز تشکیل بسیج مستضعفین به فرمان امام خمینی (ره) و روز بسیج",
+          "url": "https://www.ilam.ac.ir/news/show/?ihwfszshy-5-%D8%A2%D8%B0%D8%B1-%D8%B3%D8%A7%D9%84%D8%B1%D9%88%D8%B2-%D8%AA%D8%B4%DA%A9%D9%8A%D9%84-%D8%A8%D8%B3%D9%8A%D8%AC-%D9%85%D8%B3%D8%AA%D8%B6%D8%B9%D9%81%D9%8A%D9%86-%D8%A8%D9%87-%D9%81%D8%B1%D9%85%D8%A7%D9%86-%D8%A7%D9%85%D8%A7%D9%85-%D8%AE%D9%85%D9%8A%D9%86%D9%8A-%D8%B1%D9%87-%D9%88-%D8%B1%D9%88%D8%B2-%D8%A8%D8%B3%D9%8A%D8%AC"
+        }
+      ]
+    },
+    "روز جهانی مبارزه با خشونت علیه زنان": {
+      "fa": "این روز خواستار پایان خشونت علیه زنان و دختران است. حمایت از آسیب‌دیدگان، دسترسی به عدالت و پیشگیری از خشونت از محورهای آن هستند.",
+      "en": "This day calls for an end to violence against women and girls. Supporting survivors, access to justice and prevention are central concerns.",
+      "sources": [
+        {
+          "title": "International Day for the Elimination of Violence against Women",
+          "url": "https://www.un.org/en/observances/ending-violence-against-women-day"
+        }
+      ]
+    },
+    "سالروز عملیات مروارید و روز نیروی دریایی": {
+      "fa": "روز نیروی دریایی در ایران با سالگرد عملیات مروارید در جنگ ایران و عراق پیوند دارد. این عملیات در آب‌های خلیج فارس انجام شد.",
+      "en": "Iran's Navy Day is associated with Operation Morvarid during the Iran–Iraq War. The operation took place in the Persian Gulf.",
+      "sources": [
+        {
+          "title": "عملیات مروارید - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B9%D9%85%D9%84%DB%8C%D8%A7%D8%AA_%D9%85%D8%B1%D9%88%D8%A7%D8%B1%DB%8C%D8%AF"
+        }
+      ]
+    },
+    "جشن آذرگان ،آذر روز": {
+      "fa": "آذرگان از جشن‌های زرتشتی در گرامی‌داشت آتش است. آتش در این سنت با روشنایی و پاکی پیوند دارد.",
+      "en": "Azargan is a Zoroastrian festival honoring fire. In this tradition, fire is associated with light and purity.",
+      "sources": [
+        {
+          "title": "جشن آذرگان؛ جشن آتش، روشنایی و پاکی در فرهنگ ایران باستان",
+          "url": "https://www.cgie.org.ir/fa/news/287402/%D8%AC%D8%B4%D9%86-%D8%A2%D8%B0%D8%B1%DA%AF%D8%A7%D9%86%D8%9B-%D8%AC%D8%B4%D9%86-%D8%A2%D8%AA%D8%B4%D8%8C-%D8%B1%D9%88%D8%B4%D9%86%D8%A7%DB%8C%DB%8C-%D9%88-%D9%BE%D8%A7%DA%A9%DB%8C-%D8%AF%D8%B1-%D9%81%D8%B1%D9%87%D9%86%DA%AF-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86-%D8%A8%D8%A7%D8%B3%D8%AA%D8%A7%D9%86"
+        }
+      ]
+    },
+    "روز جهانی ایدز": {
+      "fa": "روز جهانی ایدز به آگاهی درباره اچ‌آی‌وی و حمایت از افراد درگیر اختصاص دارد. دسترسی به خدمات و مقابله با تبعیض از پیام‌های مهم آن است.",
+      "en": "World AIDS Day raises awareness of HIV and supports affected people. Access to services and opposing discrimination are key messages.",
+      "sources": [
+        {
+          "title": "World AIDS Day 2026",
+          "url": "https://www.who.int/campaigns/world-aids-day/2026"
+        }
+      ]
+    },
+    "روز بیمه": {
+      "fa": "روز بیمه در ایران فرصتی برای شناخت نقش بیمه در تقسیم ریسک و جبران خسارت است. صنعت بیمه در این مناسبت درباره خدمات، تجربه‌ها و راه‌های توسعه این حوزه گفت‌وگو می‌کند.",
+      "en": "Iran's Insurance Day highlights insurance's role in sharing risk and covering losses. The industry uses the occasion to discuss services, experience and ways to improve insurance.",
+      "sources": [
+        {
+          "title": "درباره پژوهشکده بیمه",
+          "url": "https://www.irc.ac.ir/fa-IR/Irc/6293/page/%D8%AF%D8%B1%D8%A8%D8%A7%D8%B1%D9%87-%D9%BE%DA%98%D9%88%D9%87%D8%B4%DA%A9%D8%AF%D9%87-%D8%A8%DB%8C%D9%85%D9%87"
+        },
+        {
+          "title": "بیمه‌دات‌کام — روز بیمه و نقش آن",
+          "url": "https://bimeh.com/mag/%D8%B1%D9%88%D8%B2-%D8%A8%DB%8C%D9%85%D9%87-%DA%86%D9%87-%D8%B1%D9%88%D8%B2%DB%8C-%D8%A7%D8%B3%D8%AA/"
+        }
+      ]
+    },
+    "روز جهانی معلولان": {
+      "fa": "این روز بر حقوق و مشارکت برابر افراد دارای معلولیت تأکید دارد. دسترس‌پذیری و حضور آنان در تصمیم‌گیری‌ها از موضوع‌های اصلی این مناسبت است.",
+      "en": "This day emphasizes the rights and equal participation of persons with disabilities. Accessibility and inclusion in decision-making are central concerns.",
+      "sources": [
+        {
+          "title": "International Day of Persons with Disabilities",
+          "url": "https://www.un.org/en/observances/day-of-persons-with-disabilities"
+        }
+      ]
+    },
+    "شهادت حضرت فاطمه زهرا سلام الله علیها": {
+      "fa": "این روز در سنت شیعی یادبود شهادت حضرت فاطمه، دختر پیامبر اسلام، است. مراسم سوگواری آن بخشی از ایام فاطمیه به‌شمار می‌رود.",
+      "en": "In Shi'a tradition, this day commemorates the martyrdom of Fatimah, Muhammad's daughter. Its mourning ceremonies form part of the Fatimiyyah observances.",
+      "sources": [
+        {
+          "title": "شهادت حضرت فاطمه(س) - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%B4%D9%87%D8%A7%D8%AF%D8%AA_%D8%AD%D8%B6%D8%B1%D8%AA_%D9%81%D8%A7%D8%B7%D9%85%D9%87(%D8%B3)"
+        }
+      ]
+    },
+    "روز حسابدار": {
+      "fa": "روز حسابدار در ایران به قدردانی از حرفه حسابداری اختصاص دارد. این مناسبت با همکاری نهادهای حرفه‌ای حسابداری برای گرامی‌داشت اعضای این حوزه شکل گرفته است.",
+      "en": "Iran's Accountants' Day recognizes the accounting profession. Professional accounting bodies helped establish the observance.",
+      "sources": [
+        {
+          "title": "روز حسابدار - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D8%AD%D8%B3%D8%A7%D8%A8%D8%AF%D8%A7%D8%B1"
+        }
+      ]
+    },
+    "روز دانشجو": {
+      "fa": "روز دانشجو یادبود سه دانشجوی کشته‌شده در دانشگاه تهران در آذر ۱۳۳۲ است. این روز در ایران با برنامه‌ها و گفت‌وگوهای دانشجویی گرامی داشته می‌شود.",
+      "en": "Iran's University Students' Day remembers three students killed at the University of Tehran in December 1953. Student events and discussions mark the occasion.",
+      "sources": [
+        {
+          "title": "روز دانشجو - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D8%AF%D8%A7%D9%86%D8%B4%D8%AC%D9%88"
+        }
+      ]
+    },
+    "روز جهانی حقوق بشر": {
+      "fa": "روز حقوق بشر سالروز تصویب اعلامیه جهانی حقوق بشر است. این اعلامیه بر حقوق بنیادین و کرامت برابر همه انسان‌ها تأکید دارد.",
+      "en": "Human Rights Day marks the adoption of the Universal Declaration of Human Rights. The declaration affirms fundamental rights and equal human dignity.",
+      "sources": [
+        {
+          "title": "Human Rights Day",
+          "url": "https://www.un.org/en/observances/human-rights-day"
+        }
+      ]
+    },
+    "روز جهانی کوهستان": {
+      "fa": "روز جهانی کوهستان به اهمیت کوه‌ها برای طبیعت و زندگی جوامع می‌پردازد. حفاظت از منابع کوهستانی و توجه به ساکنان این مناطق از موضوع‌های آن است.",
+      "en": "International Mountain Day recognizes mountains' importance for nature and communities. Protecting mountain resources and supporting their inhabitants are key themes.",
+      "sources": [
+        {
+          "title": "International Mountain Day l 11 December",
+          "url": "https://www.un.org/en/observances/mountain-day"
+        }
+      ]
+    },
+    "سالروز نجات آذربایجان": {
+      "fa": "این سالگرد به بازگشت کنترل دولت مرکزی بر آذربایجان در سال ۱۳۲۵ اشاره دارد. این رویداد به پایان حکومت خودمختار فرقه دموکرات در منطقه انجامید.",
+      "en": "This anniversary recalls the central government's return to control in Azerbaijan in 1946. It brought the region's autonomous Democratic Party government to an end.",
+      "sources": [
+        {
+          "title": "غائله آذربایجان - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%BA%D8%A7%D8%A6%D9%84%D9%87_%D8%A2%D8%B0%D8%B1%D8%A8%D8%A7%DB%8C%D8%AC%D8%A7%D9%86"
+        }
+      ]
+    },
+    "روز پژوهش و فنآوری": {
+      "fa": "روز پژوهش و فناوری به نقش تحقیق و تولید دانش در پیشرفت جامعه می‌پردازد. معرفی دستاوردها و ارتباط میان دانشگاه و بخش‌های اجرایی از فعالیت‌های آن است.",
+      "en": "Research and Technology Day recognizes investigation and knowledge creation. Activities include presenting research and connecting universities with other sectors.",
+      "sources": [
+        {
+          "title": "عناوین روزهای هفته پژوهش - دانشگاه علم و صنعت ایران - معاونت پژوهش و فناوری",
+          "url": "https://cmi.iust.ac.ir/content/22664/"
+        }
+      ]
+    },
+    "جشن شب یلدا، شب چلّه": {
+      "fa": "یلدا یا شب چله از جشن‌های ایرانی آغاز زمستان است. گردهمایی خانواده، خوردنی‌های نمادین، قصه و شعرخوانی از آیین‌های آن هستند.",
+      "en": "Yalda, or Chelleh Night, is an Iranian celebration at the beginning of winter. Family gatherings, symbolic foods, storytelling and poetry are among its traditions.",
+      "sources": [
+        {
+          "title": "Yaldā/Chella",
+          "url": "https://ich.unesco.org/en/RL/yald-chella-01877"
+        }
+      ]
+    },
+    "روز میلاد خورشید؛ جشن خرم روز، نخستین جشن دیگان": {
+      "fa": "خرم‌روز نخستین روز ماه دی و از جشن‌های دیگان است. این عنوان در روایت‌های فرهنگی با آغاز زمستان و بازگشت تدریجی روشنایی پیوند دارد.",
+      "en": "Khorram Rooz is the first day of Dey and one of the Deygan observances. Cultural accounts link it with winter's beginning and the gradual return of daylight.",
+      "sources": [
+        {
+          "title": "خرم‌روز - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AE%D8%B1%D9%85%E2%80%8C%D8%B1%D9%88%D8%B2"
+        }
+      ]
+    },
+    "ولادت حضرت فاطمه زهرا سلام الله علیها و روز مادر": {
+      "fa": "این روز زادروز حضرت فاطمه را در سنت شیعی گرامی می‌دارد. در ایران، روز مادر و قدردانی از مادران نیز با این مناسبت همراه است.",
+      "en": "This day celebrates Fatimah's birth in Shi'a tradition. In Iran it is also Mother's Day, an occasion to appreciate mothers.",
+      "sources": [
+        {
+          "title": "چرا تولد حضرت زهرا(س) را روز مادر و زن اعلام کردند؟ - نمناک",
+          "url": "https://namnak.com/mothers-day-in-iran.p80064"
+        }
+      ]
+    },
+    "زمین لرزه ی بم [1382 خورشیدی]": {
+      "fa": "این سالگرد یاد قربانیان زمین‌لرزه بم را گرامی می‌دارد. زلزله به شهر و بناهای تاریخی آن آسیب گسترده‌ای وارد کرد.",
+      "en": "This anniversary remembers the victims of the Bam earthquake. The disaster caused extensive damage to the city and its historic buildings.",
+      "sources": [
+        {
+          "title": "M 6.6 - 13 km SSW of Bam, Iran - Earthquake Hazards Program",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/usp000cg2d/executive"
+        }
+      ]
+    },
+    "جشن کریسمس": {
+      "fa": "کریسمس در سنت مسیحی جشن زادروز عیسی است. گردهمایی خانواده، آیین‌های کلیسایی و هدیه‌دادن از رسم‌های رایج آن در بسیاری از جوامع‌اند.",
+      "en": "Christmas is the Christian celebration of Jesus's birth. Family gatherings, church services and gift-giving are common traditions in many communities.",
+      "sources": [
+        {
+          "title": "کریسمس - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%DA%A9%D8%B1%DB%8C%D8%B3%D9%85%D8%B3"
+        }
+      ]
+    },
+    "سالروز شهادت اَشو زرتشت، اَبَراِنسان بزرگ تاریخ": {
+      "fa": "این مناسبت در سنت زرتشتی به یاد درگذشت زرتشت برگزار می‌شود. گزارش‌های مربوط به پایان زندگی او بخشی از روایت‌های دینی و تاریخی‌اند.",
+      "en": "This observance remembers Zoroaster's death in Zoroastrian tradition. Accounts of the end of his life form part of religious and historical narratives.",
+      "sources": [
+        {
+          "title": "مرگ زرتشت - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D9%85%D8%B1%DA%AF_%D8%B2%D8%B1%D8%AA%D8%B4%D8%AA"
+        }
+      ]
+    },
+    "سالروز عملیات کربلای 4 [1365 خورشیدی]": {
+      "fa": "این سالگرد به عملیات کربلای ۴ در جنگ ایران و عراق اشاره دارد. یاد رزمندگان و جان‌باختگان این عملیات در برنامه‌های یادبود گرامی داشته می‌شود.",
+      "en": "This anniversary recalls Operation Karbala-4 during the Iran–Iraq War. Commemorations remember those who took part and those who died.",
+      "sources": [
+        {
+          "title": "عملیات کربلای ۴ - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B9%D9%85%D9%84%DB%8C%D8%A7%D8%AA_%DA%A9%D8%B1%D8%A8%D9%84%D8%A7%DB%8C_%DB%B4"
+        }
+      ]
+    },
+    "دی به آذر روز، دومین جشن دیگان": {
+      "fa": "دی به آذر یکی از چهار جشن دیگان است. این جشن‌ها به نام‌گذاری روزها و ماه دی در تقویم سنتی ایرانی مربوط‌اند.",
+      "en": "Dey be Azar is one of four Deygan observances. They are linked to day names and the month of Dey in the traditional Iranian calendar.",
+      "sources": [
+        {
+          "title": "روزشمار: ۲۳ دی؛ دی به دین روز، چهارمین جشن دیگان",
+          "url": "https://www.kojaro.com/var/124387-calendar-dey-23-dey-day-religion-fourth-deygan-celebration/"
+        }
+      ]
+    },
+    "روز بزرگداشت یعقوب لیث صفاری (رادمان پورماهک) نخستین پادشاه ایرانی پس از اسلام": {
+      "fa": "این روز یعقوب لیث، بنیان‌گذار دودمان صفاریان در سیستان، را گرامی می‌دارد. او از چهره‌های مهم شکل‌گیری حکومت‌های ایرانی پس از اسلام بود.",
+      "en": "This day honors Ya'qub ibn al-Layth, founder of the Saffarid dynasty in Sistan. He was a significant figure in the rise of Iranian dynasties after Islam.",
+      "sources": [
+        {
+          "title": "یعقوب لیث - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%DB%8C%D8%B9%D9%82%D9%88%D8%A8_%D9%84%DB%8C%D8%AB"
+        }
+      ]
+    },
+    "اعدام میهن‌پرستان آذری در تبریز توسط قوای اشغالگر روس [1290 خورشیدی]": {
+      "fa": "این یادبود به اعدام مشروطه‌خواهان و دیگر قربانیان اشغال تبریز به دست نیروهای روس اختصاص دارد. این رویداد بخشی از تاریخ پرتنش دوران مشروطه است.",
+      "en": "This observance remembers constitutionalists executed and others killed during the Russian occupation of Tabriz. It belongs to the turbulent history of Iran's constitutional era.",
+      "sources": [
+        {
+          "title": "اشغال تبریز توسط روس‌ها (۱۹۱۱)",
+          "url": "https://fa.wikipedia.org/wiki/%D8%A7%D8%B4%D8%BA%D8%A7%D9%84_%D8%AA%D8%A8%D8%B1%DB%8C%D8%B2_%D8%AA%D9%88%D8%B3%D8%B7_%D8%B1%D9%88%D8%B3%E2%80%8C%D9%87%D8%A7_(%DB%B1%DB%B9%DB%B1%DB%B1)"
+        }
+      ]
+    },
+    "جشن آغاز سال نو میلادی": {
+      "fa": "این جشن آغاز سال در تقویم میلادی را گرامی می‌دارد. در بسیاری از کشورها با دورهمی، آرزوهای سال نو و برنامه‌های عمومی همراه است.",
+      "en": "This celebration marks the beginning of the Gregorian year. Gatherings, good wishes and public festivities take place in many countries.",
+      "sources": [
+        {
+          "title": "New Year festival | Definition, History, Traditions, & Facts",
+          "url": "https://www.britannica.com/topic/New-Year-festival"
+        }
+      ]
+    },
+    "ولادت  امام محمد باقر علیه السلام": {
+      "fa": "این روز زادروز امام محمد باقر، فرزند امام سجاد و پنجمین امام شیعه، را گرامی می‌دارد.",
+      "en": "This day celebrates the birth of Muhammad al-Baqir, the son of Ali ibn Husayn and the fifth Shi'a imam.",
+      "sources": [
+        {
+          "title": "ولادت امام محمدباقر",
+          "url": "https://fa.wikifeqh.ir/%D9%85%DB%8C%D9%84%D8%A7%D8%AF_%D8%A7%D9%85%D8%A7%D9%85_%D9%85%D8%AD%D9%85%D8%AF%D8%A8%D8%A7%D9%82%D8%B1"
+        }
+      ]
+    },
+    "شهادت سردار حاج قاسم سلیمانی [1398 خورشیدی]": {
+      "fa": "این سالگرد به یاد قاسم سلیمانی اختصاص دارد. در تقویم ایران مراسم یادبود او با این مناسبت همراه است.",
+      "en": "This anniversary remembers Qasem Soleimani. Commemorative ceremonies in Iran mark the occasion.",
+      "sources": [
+        {
+          "title": "شهادت سردار حاج قاسم سلیمانی [۱۳۹۸ خورشیدی]",
+          "url": "https://shmu.ac.ir/fa/calendar/1320/%D8%B4%D9%87%D8%A7%D8%AF%D8%AA-%D8%B3%D8%B1%D8%AF%D8%A7%D8%B1-%D8%AD%D8%A7%D8%AC-%D9%82%D8%A7%D8%B3%D9%85-%D8%B3%D9%84%DB%8C%D9%85%D8%A7%D9%86%DB%8C-%DB%B1%DB%B3%DB%B9%DB%B8-%D8%AE%D9%88%D8%B1%D8%B4%DB%8C%D8%AF%DB%8C-"
+        }
+      ]
+    },
+    "دی به مهر روز، سومین جشن دیگان": {
+      "fa": "دی به مهر سومین جشن از مجموعه دیگان است. این مناسبت با نام روز و ماه در تقویم سنتی ایرانی پیوند دارد.",
+      "en": "Dey be Mehr is the third of the Deygan observances. It is connected with day and month names in the traditional Iranian calendar.",
+      "sources": [
+        {
+          "title": "روزشمار: ۱۵ دی؛ دی به مهر روز، سومین جشن دیگان",
+          "url": "https://www.kojaro.com/var/124242-calendar-dey-15-dey-mehr-dey-third-deygan-celebration/"
+        }
+      ]
+    },
+    "شهادت امام علی النقی الهادی علیه السلام": {
+      "fa": "این روز یادبود امام هادی، مشهور به علی‌النقی و دهمین امام شیعه، است. آرامگاه او در سامرا قرار دارد.",
+      "en": "This day commemorates Ali al-Hadi, also known as Ali al-Naqi, the tenth Shi'a imam. His tomb is in Samarra.",
+      "sources": [
+        {
+          "title": "امام هادی علیه‌السلام - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%A7%D9%85%D8%A7%D9%85_%D9%87%D8%A7%D8%AF%DB%8C_%D8%B9%D9%84%DB%8C%D9%87%E2%80%8C%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85"
+        }
+      ]
+    },
+    "غرق شدن کشتی سانچی [1396 خورشیدی]": {
+      "fa": "این سالگرد یاد خدمه نفت‌کش سانچی را زنده نگه می‌دارد. کشتی پس از برخورد دریایی و آتش‌سوزی در آب‌های شرق آسیا غرق شد.",
+      "en": "This anniversary remembers the crew of the tanker Sanchi. The ship sank after a collision and fire in East Asian waters.",
+      "sources": [
+        {
+          "title": "حادثه نفت‌کش سانچی - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AD%D8%A7%D8%AF%D8%AB%D9%87_%D9%86%D9%81%D8%AA%E2%80%8C%DA%A9%D8%B4_%D8%B3%D8%A7%D9%86%DA%86%DB%8C"
+        }
+      ]
+    },
+    "شلیک به پرواز 752 هواپیمایی اوکراین [1398 خورشیدی]": {
+      "fa": "این روز یاد قربانیان پرواز ۷۵۲ هواپیمایی اوکراین را گرامی می‌دارد. هواپیما اندکی پس از برخاستن از تهران با شلیک موشک‌های پدافند سپاه سرنگون شد.",
+      "en": "This day remembers the victims of Ukraine International Airlines Flight 752. The aircraft was shot down by IRGC air-defense missiles shortly after taking off from Tehran.",
+      "sources": [
+        {
+          "title": "پرواز ۷۵۲ هواپیمایی بین‌المللی اوکراین",
+          "url": "https://fa.wikipedia.org/wiki/%D9%BE%D8%B1%D9%88%D8%A7%D8%B2_%DB%B7%DB%B5%DB%B2_%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7%DB%8C%DB%8C_%D8%A8%DB%8C%D9%86%E2%80%8C%D8%A7%D9%84%D9%85%D9%84%D9%84%DB%8C_%D8%A7%D9%88%DA%A9%D8%B1%D8%A7%DB%8C%D9%86"
+        }
+      ]
+    },
+    "درگذشت اکبر هاشمی رفسنجانی [1395 خورشیدی]": {
+      "fa": "این سالگرد به درگذشت اکبر هاشمی رفسنجانی، رئیس‌جمهور پیشین ایران و از چهره‌های سیاسی جمهوری اسلامی، اختصاص دارد.",
+      "en": "This anniversary marks the death of Akbar Hashemi Rafsanjani, a former president of Iran and a major political figure in the Islamic Republic.",
+      "sources": [
+        {
+          "title": "مرگ و تشییع اکبر هاشمی رفسنجانی",
+          "url": "https://fa.wikipedia.org/wiki/%D9%85%D8%B1%DA%AF_%D9%88_%D8%AA%D8%B4%DB%8C%DB%8C%D8%B9_%D8%A7%DA%A9%D8%A8%D8%B1_%D9%87%D8%A7%D8%B4%D9%85%DB%8C_%D8%B1%D9%81%D8%B3%D9%86%D8%AC%D8%A7%D9%86%DB%8C"
+        }
+      ]
+    },
+    "قتل امیرکبیر به دستور ناصرالدین شاه قاجار [1230 خورشیدی]": {
+      "fa": "این روز یادبود قتل امیرکبیر به فرمان ناصرالدین‌شاه قاجار است.",
+      "en": "This day remembers the killing of Amir Kabir on the orders of the Qajar ruler Naser al-Din Shah.",
+      "sources": [
+        {
+          "title": "سالروز قتل امیرکبیر به دستور ناصرالدین شاه قاجار - مدیریت امور آموزشی و تحصیلات تکمیلی",
+          "url": "https://education.velayat.ac.ir/fa/calendar/2930/%D8%B3%D8%A7%D9%84%D8%B1%D9%88%D8%B2-%D9%82%D8%AA%D9%84-%D8%A7%D9%85%DB%8C%D8%B1%DA%A9%D8%A8%DB%8C%D8%B1-%D8%A8%D9%87-%D8%AF%D8%B3%D8%AA%D9%88%D8%B1-%D9%86%D8%A7%D8%B5%D8%B1%D8%A7%D9%84%D8%AF%DB%8C%D9%86-%D8%B4%D8%A7%D9%87-%D9%82%D8%A7%D8%AC%D8%A7%D8%B1"
+        }
+      ]
+    },
+    "ولادت امام محمد تقی علیه السلام": {
+      "fa": "این روز زادروز امام محمد تقی، معروف به امام جواد و نهمین امام شیعه، را گرامی می‌دارد.",
+      "en": "This day celebrates the birth of Muhammad al-Taqi, known as Imam Jawad, the ninth Shi'a imam.",
+      "sources": [
+        {
+          "title": "امام جواد علیه‌السلام - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%A7%D9%85%D8%A7%D9%85_%D8%AC%D9%88%D8%A7%D8%AF_%D8%B9%D9%84%DB%8C%D9%87%E2%80%8C%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85"
+        }
+      ]
+    },
+    "دی به دین روز، چهارمین جشن دیگان": {
+      "fa": "دی به دین چهارمین و آخرین جشن دیگان است. این مجموعه از جشن‌ها با همنامی روز و ماه در سنت تقویمی ایرانی ارتباط دارد.",
+      "en": "Dey be Din is the fourth and final Deygan observance. The celebrations are connected with matching day and month names in the traditional Iranian calendar.",
+      "sources": [
+        {
+          "title": "روزشمار: ۲۳ دی؛ دی به دین روز، چهارمین جشن دیگان",
+          "url": "https://www.kojaro.com/var/124387-calendar-dey-23-dey-day-religion-fourth-deygan-celebration/"
+        }
+      ]
+    },
+    "ولادت امام علی علیه السلام و روز پدر": {
+      "fa": "این روز زادروز امام علی را در سنت شیعی گرامی می‌دارد. در ایران با روز پدر و قدردانی از پدران نیز همراه است.",
+      "en": "This day celebrates Ali's birth in Shi'a tradition. In Iran it is also Father's Day, an occasion to appreciate fathers.",
+      "sources": [
+        {
+          "title": "میلاد حضرت علی (ع) و روز پدر مبارک - دانشکده پزشکی",
+          "url": "https://fmd.iums.ac.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D9%85%D8%B9%D8%A7%D9%88%D9%86%D8%AA-%D8%AF%D8%A7%D9%86%D8%B4%D8%AC%D9%88%DB%8C%DB%8C-%D9%88-%D9%81%D8%B1%D9%87%D9%86%DA%AF%DB%8C/%D9%85%DB%8C%D9%84%D8%A7%D8%AF-%D8%AD%D8%B6%D8%B1%D8%AA-%D8%B9%D9%84%DB%8C-(%D8%B9)-%D9%88-%D8%B1%D9%88%D8%B2-%D9%BE%D8%AF%D8%B1-%D9%85%D8%A8%D8%A7%D8%B1%DA%A9"
+        }
+      ]
+    },
+    "وفات حضرت زینب سلام الله علیها": {
+      "fa": "این روز یادبود حضرت زینب، دختر امام علی و حضرت فاطمه، است. نام او در سنت شیعی با واقعه کربلا و روایت آن پیوند دارد.",
+      "en": "This day commemorates Zaynab, daughter of Ali and Fatimah. Shi'a tradition connects her with Karbala and the transmission of its story.",
+      "sources": [
+        {
+          "title": "وفات حضرت زینب(سلام الله علیها)",
+          "url": "https://hawzah.net/fa/Magazine/View/3282/7792/99112/%D9%88%D9%81%D8%A7%D8%AA_%D8%AD%D8%B6%D8%B1%D8%AA_%D8%B2%DB%8C%D9%86%D8%A8_%D8%B3%D9%84%D8%A7%D9%85_%D8%A7%D9%84%D9%84%D9%87_%D8%B9%D9%84%DB%8C%D9%87%D8%A7"
+        }
+      ]
+    },
+    "آتش‌سوزی و فروریختن ساختمان پلاسکو [1395 خورشیدی]": {
+      "fa": "این سالگرد یاد قربانیان آتش‌سوزی و فروریختن ساختمان پلاسکو در تهران را گرامی می‌دارد. آتش‌نشانان نیز در جریان عملیات امداد جان باختند.",
+      "en": "This anniversary remembers the victims of the Plasco building fire and collapse in Tehran. Firefighters also died during the rescue operation.",
+      "sources": [
+        {
+          "title": "آتش‌سوزی و ریزش ساختمان پلاسکو - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%A2%D8%AA%D8%B4%E2%80%8C%D8%B3%D9%88%D8%B2%DB%8C_%D9%88_%D8%B1%DB%8C%D8%B2%D8%B4_%D8%B3%D8%A7%D8%AE%D8%AA%D9%85%D8%A7%D9%86_%D9%BE%D9%84%D8%A7%D8%B3%DA%A9%D9%88"
+        }
+      ]
+    },
+    "زادروز فردوسی": {
+      "fa": "این عنوان به زادروز فردوسی، سراینده شاهنامه، اشاره دارد. شاهنامه از آثار اصلی حماسه فارسی و از میراث‌های مهم زبان فارسی است.",
+      "en": "This label marks Ferdowsi's birth. His Shahnameh is a major work of Persian epic and an important part of the Persian language's heritage.",
+      "sources": [
+        {
+          "title": "روز بزرگداشت حکیم ابوالقاسم فردوسی و پاسداشت زبان فارسی گرامی باد",
+          "url": "https://qeshmcity.ir/%D8%B1%D9%88%D8%B2-%D8%A8%D8%B2%D8%B1%DA%AF%D8%AF%D8%A7%D8%B4%D8%AA-%D8%AD%DA%A9%DB%8C%D9%85-%D8%A7%D8%A8%D9%88%D8%A7%D9%84%D9%82%D8%A7%D8%B3%D9%85-%D9%81%D8%B1%D8%AF%D9%88%D8%B3%DB%8C-%D9%88-%D9%BE/"
+        }
+      ]
+    },
+    "بهمن روز، جشن بهمنگان": {
+      "fa": "بهمنگان از جشن‌های ماهانه در سنت زرتشتی است. این جشن به بهمن، یا اندیشه نیک، مربوط می‌شود.",
+      "en": "Bahmangan is a monthly observance in Zoroastrian tradition. It is associated with Vohu Manah, or good thought.",
+      "sources": [
+        {
+          "title": "بهمنگان - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%A8%D9%87%D9%85%D9%86%DA%AF%D8%A7%D9%86"
+        }
+      ]
+    },
+    "جشن نوسره": {
+      "fa": "نوسره در روایت‌های جشن‌های ایرانی به‌عنوان پیش‌درآمد سده شناخته می‌شود. این مناسبت در روزهای پیش از جشن سده قرار دارد.",
+      "en": "Nosareh is described in accounts of Iranian festivals as a prelude to Sadeh. It takes place in the days leading up to that celebration.",
+      "sources": [
+        {
+          "title": "جشن نوسره - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AC%D8%B4%D9%86_%D9%86%D9%88%D8%B3%D8%B1%D9%87"
+        }
+      ]
+    },
+    "شهادت امام موسی کاظم علیه السلام": {
+      "fa": "این روز یادبود امام موسی کاظم، هفتمین امام شیعه، است. در تقویم مذهبی شیعیان با آیین‌های سوگواری همراه می‌شود.",
+      "en": "This day commemorates Musa al-Kazim, the seventh Shi'a imam. It is marked with mourning in the Shi'a religious calendar.",
+      "sources": [
+        {
+          "title": "امام موسی کاظم علیه‌السلام - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%A7%D9%85%D8%A7%D9%85_%D9%85%D9%88%D8%B3%DB%8C_%DA%A9%D8%A7%D8%B8%D9%85_%D8%B9%D9%84%DB%8C%D9%87%E2%80%8C%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85"
+        }
+      ]
+    },
+    "مبعث رسول اکرم (ص)": {
+      "fa": "مبعث در باور اسلامی آغاز پیامبری حضرت محمد است. مسلمانان این مناسبت را با یاد نخستین وحی و رسالت او گرامی می‌دارند.",
+      "en": "Mab'ath marks the beginning of Muhammad's prophethood in Islamic belief. It recalls his first revelation and religious mission.",
+      "sources": [
+        {
+          "title": "مبعث - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D9%85%D8%A8%D8%B9%D8%AB"
+        }
+      ]
+    },
+    "جشن سده، گرامیداشتِ کشف آتش به دستِ هوشنگ شاه": {
+      "fa": "سده جشنی ایرانی با آیین برافروختن آتش است. گردهمایی و پاسداشت این سنت بخشی از جشن سده به‌شمار می‌روند.",
+      "en": "Sadeh is an Iranian celebration featuring the lighting of fire. Gatherings and the preservation of this tradition form part of the celebration.",
+      "sources": [
+        {
+          "title": "Sadeh/Sada celebration",
+          "url": "https://ich.unesco.org/en/RL/sadeh-sada-celebration-01713"
+        }
+      ]
+    },
+    "بازگشت امام خمینی (ره) به ایران": {
+      "fa": "این سالگرد یادآور بازگشت روح‌الله خمینی از تبعید به ایران است. بازگشت او از رویدادهای اصلی روزهای پایانی حکومت پهلوی بود.",
+      "en": "This anniversary recalls Ruhollah Khomeini's return to Iran from exile. It was a major event in the final days of Pahlavi rule.",
+      "sources": [
+        {
+          "title": "روایت آیت الله از روز بازگشت امام به کشور/ماجرای گم شدن امام در روز ورودشان چه بود؟",
+          "url": "https://www.jamaran.news/%D8%A8%D8%AE%D8%B4-%D8%AC%DB%8C-%D9%BE%D9%84%D8%A7%D8%B3-70/1095574-%D8%B1%D9%88%D8%A7%DB%8C%D8%AA-%D8%A2%DB%8C%D8%AA-%D8%A7%D9%84%D9%84%D9%87-%D8%A7%D8%B2-%D8%B1%D9%88%D8%B2-%D8%A8%D8%A7%D8%B2%DA%AF%D8%B4%D8%AA-%D8%A7%D9%85%D8%A7%D9%85-%D8%A8%D9%87-%DA%A9%D8%B4%D9%88%D8%B1-%D9%85%D8%A7%D8%AC%D8%B1%D8%A7%DB%8C-%DA%AF%D9%85-%D8%B4%D8%AF%D9%86-%D8%A7%D9%85%D8%A7%D9%85-%D8%AF%D8%B1-%D8%B1%D9%88%D8%B2-%D9%88%D8%B1%D9%88%D8%AF%D8%B4%D8%A7%D9%86-%DA%86%D9%87-%D8%A8%D9%88%D8%AF"
+        }
+      ]
+    },
+    "ولادت سالار شهیدان، امام حسین علیه السلام و روز پاسدار": {
+      "fa": "این روز زادروز امام حسین، سومین امام شیعه، را گرامی می‌دارد. در تقویم ایران با عنوان روز پاسدار نیز همراه است.",
+      "en": "This day celebrates the birth of Husayn ibn Ali, the third Shi'a imam. Iran's calendar also observes it as Revolutionary Guards' Day.",
+      "sources": [
+        {
+          "title": "سوم شعبان، میلاد با سعادت سرور و سالار شهیدان حضرت ابا عبدالله الحسین (ع) اسن که به نام",
+          "url": "https://schealth.sums.ac.ir/%D8%A2%D8%B1%D8%B4%DB%8C%D9%88-%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%DB%8C%D9%87-%D9%87%D8%A7/%D8%B3%D9%88%D9%85-%D8%B4%D8%B9%D8%A8%D8%A7%D9%86%D8%8C-%D9%85%DB%8C%D9%84%D8%A7%D8%AF-%D8%A8%D8%A7-%D8%B3%D8%B9%D8%A7%D8%AF%D8%AA-%D8%B3%D8%B1%D9%88%D8%B1-%D9%88-%D8%B3%D8%A7%D9%84%D8%A7%D8%B1-%D8%B4%D9%87%DB%8C%D8%AF%D8%A7%D9%86-%D8%AD%D8%B6%D8%B1%D8%AA-%D8%A7%D8%A8%D8%A7-%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87-%D8%A7%D9%84%D8%AD%D8%B3%DB%8C%D9%86-(%D8%B9)-%D8%A7%D8%B3%D9%86-%DA%A9%D9%87-%D8%A8%D9%87-%D9%86%D8%A7%D9%85-%C2%AB%D8%B1%D9%88%D8%B2-%D9%BE%D8%A7%D8%B3%D8%AF%D8%A7%D8%B1%C2%BB-%DA%AF%D8%B1%D8%A7%D9%85%DB%8C-%D8%A8%D8%A7%D8%AF"
+        }
+      ]
+    },
+    "جشن میانه زمستان": {
+      "fa": "جشن میانه زمستان در روایت‌های فرهنگی به گذر از نیمه این فصل اشاره دارد. نزدیک‌شدن به بهار و دگرگونی طبیعت از زمینه‌های این جشن است.",
+      "en": "The midwinter celebration marks the passing of the season's midpoint in cultural accounts. The approach of spring and changes in nature are associated themes.",
+      "sources": [
+        {
+          "title": "جشن میانه ی زمستان، جشنی فراموش شده از ایران باستان!",
+          "url": "https://www.eligasht.com/Blog/travelguide/%D8%AC%D8%B4%D9%86-%D9%85%DB%8C%D8%A7%D9%86%D9%87-%DB%8C-%D8%B2%D9%85%D8%B3%D8%AA%D8%A7%D9%86/"
+        }
+      ]
+    },
+    "ولادت ابوالفضل العباس علیه السلام و روز جانباز": {
+      "fa": "این روز زادروز حضرت عباس، برادر امام حسین، را گرامی می‌دارد. در ایران، روز جانباز و قدردانی از جانبازان نیز با آن همراه است.",
+      "en": "This day celebrates Abbas ibn Ali's birth. In Iran it is also Veterans' Day, recognizing people injured in war and service.",
+      "sources": [
+        {
+          "title": "ولادت حضرت ابوالفضل(ع) و روز جانباز مبارک",
+          "url": "https://sistanbaloochestan.isaar.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D8%B3%DB%8C%D8%B3%D8%AA%D8%A7%D9%86-%D9%88-%D8%A8%D9%84%D9%88%DA%86%D8%B3%D8%AA%D8%A7%D9%86/%D9%88%D9%84%D8%A7%D8%AF%D8%AA-%D8%AD%D8%B6%D8%B1%D8%AA-%D8%A7%D8%A8%D9%88%D8%A7%D9%84%D9%81%D8%B6%D9%84(%D8%B9)-%D9%88%C2%A0%D8%B1%D9%88%D8%B2-%D8%AC%D8%A7%D9%86%D8%A8%D8%A7%D8%B2-%D9%85%D8%A8%D8%A7%D8%B1%DA%A9"
+        }
+      ]
+    },
+    "ولادت امام زین العابدین علیه السلام": {
+      "fa": "این روز زادروز امام سجاد، مشهور به زین‌العابدین و چهارمین امام شیعه، را گرامی می‌دارد.",
+      "en": "This day celebrates the birth of Ali ibn Husayn, known as Zayn al-Abidin, the fourth Shi'a imam.",
+      "sources": [
+        {
+          "title": "امام سجاد علیه‌السلام - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D8%A7%D9%85%D8%A7%D9%85_%D8%B3%D8%AC%D8%A7%D8%AF_%D8%B9%D9%84%DB%8C%D9%87%E2%80%8C%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85"
+        }
+      ]
+    },
+    "روز نیروی هوایی": {
+      "fa": "روز نیروی هوایی در ایران با یاد اعلام حمایت گروهی از کارکنان این نیرو از روح‌الله خمینی در روزهای انقلاب پیوند دارد.",
+      "en": "Iran's Air Force Day recalls a group of air force personnel declaring support for Ruhollah Khomeini during the revolution.",
+      "sources": [
+        {
+          "title": "بیعت نیروی هوایی با امام (ره) آخرین میخ بر تابوت رژیم پهلوی بود",
+          "url": "https://www.irna.ir/amp/84221202/"
+        }
+      ]
+    },
+    "پیروزی انقلاب اسلامی": {
+      "fa": "این روز سالگرد پیروزی انقلاب ۱۳۵۷ و پایان حکومت پهلوی است. در ایران با برنامه‌ها و مراسم سالگرد انقلاب گرامی داشته می‌شود.",
+      "en": "This day marks the victory of the 1979 revolution and the end of Pahlavi rule. Anniversary programs and ceremonies take place in Iran.",
+      "sources": [
+        {
+          "title": "انقلاب ۱۳۵۷ - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%A7%D9%86%D9%82%D9%84%D8%A7%D8%A8_%DB%B1%DB%B3%DB%B5%DB%B7"
+        }
+      ]
+    },
+    "ولادت علی اکبر علیه السلام و روز جوان": {
+      "fa": "این روز زادروز علی‌اکبر، فرزند امام حسین، را گرامی می‌دارد. در ایران با عنوان روز جوان نیز همراه است.",
+      "en": "This day celebrates Ali al-Akbar's birth. He was a son of Husayn ibn Ali; Iran's calendar also observes it as Youth Day.",
+      "sources": [
+        {
+          "title": "ولادت علی اکبر (ع) درخشش نور دیگر در شعبان",
+          "url": "https://www.irna.ir/news/7231897/%D9%88%D9%84%D8%A7%D8%AF%D8%AA-%D8%B9%D9%84%DB%8C-%D8%A7%DA%A9%D8%A8%D8%B1-%D8%B9-%D8%AF%D8%B1%D8%AE%D8%B4%D8%B4-%D9%86%D9%88%D8%B1-%D8%AF%DB%8C%DA%AF%D8%B1-%D8%AF%D8%B1-%D8%B4%D8%B9%D8%A8%D8%A7%D9%86"
+        }
+      ]
+    },
+    "حمله به سفارت روسیه و قتل گریبایدوف سفیر روسیه تزاری در ایران": {
+      "fa": "این یادبود به حمله به سفارت روسیه در تهران در دوره قاجار اشاره دارد. الکساندر گریبایدوف و شماری از کارکنان و پناه‌گرفتگان سفارت در آن کشته شدند.",
+      "en": "This anniversary recalls the attack on Russia's embassy in Tehran during the Qajar era. Alexander Griboyedov, embassy staff and people sheltering there were killed.",
+      "sources": [
+        {
+          "title": "حمله به سفارت روسیه در تهران",
+          "url": "https://fa.wikipedia.org/wiki/%D8%AD%D9%85%D9%84%D9%87_%D8%A8%D9%87_%D8%B3%D9%81%D8%A7%D8%B1%D8%AA_%D8%B1%D9%88%D8%B3%DB%8C%D9%87_%D8%AF%D8%B1_%D8%AA%D9%87%D8%B1%D8%A7%D9%86"
+        }
+      ]
+    },
+    "ولادت حضرت قائم عجل الله تعالی فرجه و جشن نیمه شعبان": {
+      "fa": "نیمه شعبان در باور شیعیان دوازده‌امامی زادروز امام مهدی است. جشن‌ها و آیین‌های مذهبی این مناسبت با انتظار ظهور او پیوند دارند.",
+      "en": "In Twelver Shi'a belief, mid-Sha'ban marks the birth of Imam Mahdi. Its celebrations are associated with anticipation of his return.",
+      "sources": [
+        {
+          "title": "ولادت امام مهدی(عج) - ویکی شیعه",
+          "url": "https://fa.wikishia.net/view/%D9%88%D9%84%D8%A7%D8%AF%D8%AA_%D8%A7%D9%85%D8%A7%D9%85_%D9%85%D9%87%D8%AF%DB%8C(%D8%B9%D8%AC)"
+        }
+      ]
+    },
+    "جشن ولنتاین": {
+      "fa": "ولنتاین در بسیاری از کشورها مناسبتی برای ابراز محبت است. هدیه‌دادن، فرستادن کارت و پیام‌های دوستانه یا عاشقانه از رسم‌های آن هستند.",
+      "en": "Valentine's Day is an occasion to express affection in many countries. Gifts, cards and messages of friendship or romantic love are common traditions.",
+      "sources": [
+        {
+          "title": "روز ولنتاین - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D9%88%D9%84%D9%86%D8%AA%D8%A7%DB%8C%D9%86"
+        }
+      ]
+    },
+    "جشن سپندارمذگان و روز عشق": {
+      "fa": "سپندارمذگان از جشن‌های ایرانی مرتبط با سپندارمذ و زمین است. در سنت‌های فرهنگی امروز با گرامی‌داشت عشق و زنان نیز پیوند دارد.",
+      "en": "Sepandarmazgan is an Iranian celebration associated with Spenta Armaiti and the earth. Contemporary cultural traditions also connect it with love and honoring women.",
+      "sources": [
+        {
+          "title": "سپندارمذگان - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B3%D9%BE%D9%86%D8%AF%D8%A7%D8%B1%D9%85%D8%B0%DA%AF%D8%A7%D9%86"
+        }
+      ]
+    },
+    "فاجعه انفجار قطار نیشابور [1382 خورشیدی]": {
+      "fa": "این روز یاد قربانیان انفجار قطار باری در نزدیکی نیشابور را گرامی می‌دارد. این حادثه به امدادگران و ساکنان منطقه آسیب سنگینی وارد کرد.",
+      "en": "This day remembers the victims of the freight train explosion near Neyshabur. The disaster caused severe losses among rescuers and local residents.",
+      "sources": [
+        {
+          "title": "انفجار قطار نیشابور - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%A7%D9%86%D9%81%D8%AC%D8%A7%D8%B1_%D9%82%D8%B7%D8%A7%D8%B1_%D9%86%DB%8C%D8%B4%D8%A7%D8%A8%D9%88%D8%B1"
+        }
+      ]
+    },
+    "روز بزرگداشت زن و زمین": {
+      "fa": "این عنوان با سنت سپندارمذگان و پیوند نمادین آن با زن و زمین مرتبط است. پاسداشت باروری و زندگی از مضمون‌های این مناسبت‌اند.",
+      "en": "This label relates to Sepandarmazgan and its symbolic connection with women and the earth. Fertility and life are among its themes.",
+      "sources": [
+        {
+          "title": "سپندارمذگان - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B3%D9%BE%D9%86%D8%AF%D8%A7%D8%B1%D9%85%D8%B0%DA%AF%D8%A7%D9%86"
+        }
+      ]
+    },
+    "روز بزرگداشت خواجه نصیر الدین طوسی و روز مهندس": {
+      "fa": "روز مهندس در ایران با یاد خواجه نصیرالدین طوسی، دانشمند ایرانی، همراه است. این مناسبت از نقش مهندسان و دانش فنی در جامعه قدردانی می‌کند.",
+      "en": "Iran's Engineers' Day is associated with Nasir al-Din al-Tusi. It recognizes engineers and the contribution of technical knowledge to society.",
+      "sources": [
+        {
+          "title": "5 اسفند، روز بزرگداشت خواجه نصیر الدین طوسی و روز مهندس",
+          "url": "https://tuyserkan.basu.ac.ir/en/w/5-%D8%A7%D8%B3%D9%81%D9%86%D8%AF%D8%8C-%D8%B1%D9%88%D8%B2-%D8%A8%D8%B2%D8%B1%DA%AF%D8%AF%D8%A7%D8%B4%D8%AA-%D8%AE%D9%88%D8%A7%D8%AC%D9%87-%D9%86%D8%B5%DB%8C%D8%B1-%D8%A7%D9%84%D8%AF%DB%8C%D9%86-%D8%B7%D9%88%D8%B3%DB%8C-%D9%88-%D8%B1%D9%88%D8%B2-%D9%85"
+        }
+      ]
+    },
+    "سالروز استقلال کانون وکلای دادگستری و روز وکیل مدافع": {
+      "fa": "روز وکیل مدافع با سالگرد استقلال کانون وکلای دادگستری پیوند دارد. این مناسبت به استقلال حرفه وکالت و حق دفاع توجه می‌دهد.",
+      "en": "Lawyers' Day is associated with the anniversary of the bar association's independence. It recognizes the legal profession's independence and the right to a defense.",
+      "sources": [
+        {
+          "title": "اخبار کانون وکلا : گزارش سخنرانی دکتر حبیب زاده مؤمن در مراسم ...",
+          "url": "https://icbar.org/News/7993"
+        }
+      ]
+    },
+    "روز درختکاری": {
+      "fa": "روز درختکاری مردم را به کاشت و نگهداری درختان دعوت می‌کند. در ایران این مناسبت در پایان زمستان و نزدیک به آغاز بهار برگزار می‌شود.",
+      "en": "Arbor Day encourages planting and caring for trees. Iran observes it toward the end of winter, close to the beginning of spring.",
+      "sources": [
+        {
+          "title": "روز درخت‌کاری - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D8%AF%D8%B1%D8%AE%D8%AA%E2%80%8C%DA%A9%D8%A7%D8%B1%DB%8C"
+        }
+      ]
+    },
+    "روزجهانی زنان": {
+      "fa": "روز جهانی زنان دستاوردهای زنان را گرامی می‌دارد و بر برابری حقوق و فرصت‌ها تأکید دارد. این مناسبت به موانع مشارکت برابر زنان در جامعه می‌پردازد.",
+      "en": "International Women's Day celebrates women's achievements and calls for equal rights and opportunities. It draws attention to barriers to equal participation.",
+      "sources": [
+        {
+          "title": "روز جهانی زنان - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%D8%B1%D9%88%D8%B2_%D8%AC%D9%87%D8%A7%D9%86%DB%8C_%D8%B2%D9%86%D8%A7%D9%86"
+        }
+      ]
+    },
+    "روز جهانی عدد پی  π": {
+      "fa": "روز پی به عدد π، نسبت محیط دایره به قطر آن، اختصاص دارد. تاریخ ۱۴ مارس با رقم‌های آغازین این عدد، ۳٫۱۴، پیوند دارد.",
+      "en": "Pi Day celebrates π, the ratio of a circle's circumference to its diameter. March 14 corresponds to its opening digits, 3.14.",
+      "sources": [
+        {
+          "title": "Mathematics for a Better World, UNESCO marks International Day of",
+          "url": "https://www.unesco.org/en/articles/mathematics-better-world-unesco-marks-international-day-mathematics-14-march"
+        }
+      ]
+    },
+    "پایان سرایش شاهنامه": {
+      "fa": "این مناسبت به پایان نظم شاهنامه فردوسی اشاره دارد. تاریخ پایان سرایش بر پایه بیت‌های پایانی اثر و بررسی نسخه‌های آن مطالعه می‌شود.",
+      "en": "This observance marks the completion of Ferdowsi's Shahnameh. Scholars study its closing verses and manuscripts to establish the date of completion.",
+      "sources": [
+        {
+          "title": "تاریخ روز پایان نظم شاهنامه / جلال خالقی مطلق",
+          "url": "https://www.cgie.org.ir/fa/news/263647/%D8%AA%D8%A7%D8%B1%DB%8C%D8%AE-%D8%B1%D9%88%D8%B2-%D9%BE%D8%A7%DB%8C%D8%A7%D9%86-%D9%86%D8%B8%D9%85-%D8%B4%D8%A7%D9%87%D9%86%D8%A7%D9%85%D9%87-%D8%AC%D9%84%D8%A7%D9%84-%D8%AE%D8%A7%D9%84%D9%82%DB%8C-%D9%85%D8%B7%D9%84%D9%82"
+        }
+      ]
+    },
+    "روز بزرگداشت اختر چرخ ادب، پروین اعتصامی": {
+      "fa": "این روز پروین اعتصامی، شاعر ایرانی زاده تبریز، را گرامی می‌دارد.",
+      "en": "This day honors Parvin E’tesami, the Iranian poet born in Tabriz.",
+      "sources": [
+        {
+          "title": "25 اسفند روز بزرگداشت پروین اعتصامی",
+          "url": "https://www.beytoote.com/art/decorum/parvin3-day2-etessami.html"
+        }
+      ]
+    },
+    "جشن چهارشنبه سوری": {
+      "fa": "چهارشنبه‌سوری از آیین‌های پیشواز نوروز است و در آستانه آخرین چهارشنبه سال برگزار می‌شود. برافروختن آتش از رسم‌های شناخته‌شده آن است.",
+      "en": "Chaharshanbe Suri is a tradition welcoming Nowruz on the eve of the year's last Wednesday. Lighting fires is one of its best-known customs.",
+      "sources": [
+        {
+          "title": "چهارشنبه‌سوری - ویکی‌پدیا، دانشنامهٔ آزاد",
+          "url": "https://fa.wikipedia.org/wiki/%DA%86%D9%87%D8%A7%D8%B1%D8%B4%D9%86%D8%A8%D9%87%E2%80%8C%D8%B3%D9%88%D8%B1%DB%8C"
+        }
+      ]
+    },
+    "روز ملی شدن صنعت نفت ایران": {
+      "fa": "این روز یادآور تصویب ملی‌شدن صنعت نفت ایران است. جنبش ملی‌شدن نفت از رویدادهای اصلی تاریخ سیاسی و اقتصادی معاصر ایران بود.",
+      "en": "This day marks the nationalization of Iran's oil industry. The oil nationalization movement was a major episode in modern Iranian political and economic history.",
+      "sources": [
+        {
+          "title": "نهضت ملی‌شدن صنعت نفت ایران",
+          "url": "https://fa.wikipedia.org/wiki/%D9%86%D9%87%D8%B6%D8%AA_%D9%85%D9%84%DB%8C%E2%80%8C%D8%B4%D8%AF%D9%86_%D8%B5%D9%86%D8%B9%D8%AA_%D9%86%D9%81%D8%AA_%D8%A7%DB%8C%D8%B1%D8%A7%D9%86"
+        }
+      ]
+    },
+    "آخرین روز سال": {
+      "fa": "این عنوان پایان سال خورشیدی و نزدیک‌شدن به نوروز را نشان می‌دهد. نوروز جشن آغاز سال تازه و نو شدن طبیعت است.",
+      "en": "This label marks the end of the Solar Hijri year and the approach of Nowruz. Nowruz celebrates a new year and the renewal of nature.",
+      "sources": [
+        {
+          "title": "UNESCO — Nowruz",
+          "url": "https://ich.unesco.org/en/RL/nawrouz-novruz-nowrouz-nowrouz-nawrouz-nauryz-nooruz-nowruz-navruz-nevruz-nowruz-navruz-02097"
+        }
+      ]
+    },
+    "روز امید، روز شادباش نویسی": {
+      "fa": "این عنوان در برخی تقویم‌های فرهنگی برای امید و نوشتن شادباش آمده است. خاستگاه تاریخی این نام‌گذاری در منابع بررسی‌شده روشن نیست.",
+      "en": "Some cultural calendars use this label for hope and writing good wishes. Its historical origin is not established by the sources reviewed.",
+      "sources": [
+        {
+          "title": "روز امید، روز شادباش نویسی در تقویم 1406",
+          "url": "https://digipostal.ir/calendar/1406/hope-and-greetings-day"
+        }
+      ]
+    },
+    "روز بزرگداشت دوستی": {
+      "fa": "این عنوان در برخی تقویم‌های فرهنگی برای گرامی‌داشت دوستی آمده است. خاستگاه تاریخی این نام‌گذاری در منابع بررسی‌شده روشن نیست.",
+      "en": "Some cultural calendars include this label to celebrate friendship. Its historical origin is not established by the sources reviewed.",
+      "sources": [
+        {
+          "title": "Tabdil — calendar label for friendship remembrance",
+          "url": "https://tabdil.app/time/calendar/dey/4-%D8%AF%DB%8C/"
+        }
+      ]
+    }
+  }
+}
+

@@ -19,6 +19,7 @@ backend/
     period/                encrypted (envelope encryption, crypto-shredding)
     social/                connections, invites, abuse reports
     notifications/         push devices, quiet hours (inactive until the app exists)
+    finance/               owner-scoped accounts, cards and atomic toman ledger (foundation only)
 ```
 
 ## Run locally
@@ -69,7 +70,9 @@ python manage.py test apps --settings=config.settings.test
 - **Period data:** AES-256-GCM per-user data key wrapped by a master key
   kept outside MySQL; values bound to table/row/user.
 - **Least-privilege database users**, one per module database.
-- **Account deletion:** 30-day grace, then a purge across every database.
+- **Account deletion:** no grace period. Access is closed first and each module
+  is purged immediately. Partial failures remain blocked and are retried by
+  `purge_accounts`; signing in cannot cancel a deletion.
 
 ## API (prefix `/api/v1`)
 
@@ -82,6 +85,7 @@ Errors: `{"error": "<stable_code>", "detail": …}`. Auth: `Authorization: Beare
 | Files | `POST files` (multipart) · `GET/DELETE files/<id>` |
 | Public | `GET content/<key>` · `legal/<privacy\|terms>` · `releases/android/latest` · `calendar/occasions?year=1405` · `calendar/hijri-months?from&to` · `calendar/day?date` |
 | Planning | `GET planning/sync[?since]` · `PUT/DELETE planning/<categories\|tasks\|habits\|events>/<id>` · `PUT planning/tasks/<id>/occurrences/<date>` · `PUT planning/habits/<id>/logs/<date>` · `PUT/DELETE planning/<tasks\|events>/<id>/exceptions/<date>` · `PUT/DELETE planning/tasks/<id>/attachments/<file_id>` |
+| Finance | `GET finance/state` · `POST finance/accounts` · `POST finance/transactions` (owner-scoped manual ledger; integer toman) |
 | Period | `GET/PUT period/profile` · `GET period/cycles` · `PUT/DELETE period/cycles/<id>` · `GET period/predictions` |
 | Social | `GET social/connections` · `POST …/<user>/request` · `…/<user>/respond` · `DELETE …/<user>` · `PUT/DELETE social/blocks/<user>` · `GET social/search?q` · `GET/POST social/invites` · `DELETE social/invites/<id>` · `POST social/invites/<code>/redeem` · `POST social/reports` |
 | Groups | `GET/POST groups` · `POST groups/join` · `PATCH/DELETE groups/<id>` · `POST groups/<id>/leave` · `POST groups/<id>/invite/reset` · `PUT/DELETE groups/<id>/items/<item>` · `PUT groups/<id>/items/<item>/marks` (apps/social/groups.py; the PHP API has the same) |
@@ -102,7 +106,7 @@ Every admin change is recorded by Django's admin log.
 | Command | When |
 |---|---|
 | `send_emails` | every minute |
-| `purge_accounts` | daily |
+| `purge_accounts` | every five minutes (retry incomplete purges) |
 | `cleanup_expired` | daily |
 | `check_orphans` | weekly (report only; `--delete` to clean) |
 | `load_calendar_data` | when a new year's data file is added |
@@ -112,3 +116,12 @@ Every admin change is recorded by Django's admin log.
 Gunicorn (`config.wsgi`, `DJANGO_SETTINGS_MODULE=config.settings.prod`)
 behind Nginx with HTTPS, Redis for the shared rate-limit cache, the jobs
 above in cron or systemd timers, `UPLOAD_DIR` on persistent storage.
+
+## Google Calendar (2026-12-15)
+
+`apps/core/google_calendar.py` mirrors the PHP read-only primary-calendar API;
+core0013 stores encrypted owner-bound refresh credentials/snapshots separately
+from planning data. Configure `GOOGLE_CALENDAR_REDIRECT_URI` in addition to the
+existing Google web client settings. Schedule `manage.py sync_google_calendars`
+every 15 minutes using the production settings. See `docs/GOOGLE-INTEGRATION.md`
+for setup, boundaries and verification status.

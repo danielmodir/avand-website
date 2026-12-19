@@ -36,14 +36,22 @@ function tjPlaceMenu(){
   if(!m || !anchor) return;
   const dev = document.getElementById('device').getBoundingClientRect();
   const r = anchor.getBoundingClientRect();
+  const sticker = m.classList.contains('sticker-popover');
   m.style.minWidth = Math.max(r.width, 150) + 'px';
   const h = m.offsetHeight, w = m.offsetWidth;
   const below = r.bottom + 6;
-  const top = below + h <= window.innerHeight - 8 ? below : Math.max(8, r.top - 6 - h);
-  let left = lang() === 'fa' ? r.right - w : r.left;
-  left = Math.min(Math.max(8, left), window.innerWidth - w - 8);
+  const bottomEdge = sticker ? Math.min(dev.bottom, window.innerHeight) : window.innerHeight;
+  const top = below + h <= bottomEdge - 8 ? below : Math.max(sticker ? dev.top + 8 : 8, r.top - 6 - h);
+  const leftEdge = sticker ? Math.max(dev.left, 0) : 0;
+  const rightEdge = sticker ? Math.min(dev.right, window.innerWidth) : window.innerWidth;
+  let left = sticker || lang() === 'fa' ? r.right - w : r.left;
+  left = Math.min(Math.max(leftEdge + 8, left), rightEdge - w - 8);
   m.style.top = (top - dev.top) + 'px';
   m.style.left = (left - dev.left) + 'px';
+  if(sticker){
+    m.classList.toggle('above-anchor', top < r.top);
+    m.style.setProperty('--sticker-tip-x', Math.min(w - 12, Math.max(12, r.left + r.width / 2 - left)) + 'px');
+  }
 }
 
 // Closes on a press outside, Esc, resize, or scrolling the page under it.
@@ -51,9 +59,22 @@ document.addEventListener('pointerdown', e => {
   if(tjMenuEl && !tjMenuEl.contains(e.target) && !(tjMenuOwner && tjMenuOwner.contains(e.target))) closeTjMenu();
 }, true);
 document.addEventListener('keydown', e => {
-  if(tjMenuEl && e.key === 'Escape'){ e.stopImmediatePropagation(); closeTjMenu(); }
+  if(tjMenuEl && e.key === 'Escape'){
+    e.stopImmediatePropagation();
+    const anchor = tjMenuEl.classList.contains('sticker-popover') ? tjMenuOwner : null;
+    closeTjMenu();
+    anchor?.focus({preventScroll:true});
+  }
 }, true);
-document.addEventListener('scroll', e => { if(tjMenuEl && !tjMenuEl.contains(e.target)) closeTjMenu(); }, true);
+document.addEventListener('scroll', e => {
+  if(!tjMenuEl || tjMenuEl.contains(e.target)) return;
+  if(tjMenuEl.classList.contains('sticker-popover') && tjMenuOwner?.isConnected){
+    const anchor = tjMenuOwner.getBoundingClientRect();
+    const body = tjMenuOwner.closest('.popup-body')?.getBoundingClientRect();
+    if(body && anchor.bottom > body.top && anchor.top < body.bottom){ tjPlaceMenu(); return; }
+  }
+  closeTjMenu();
+}, true);
 window.addEventListener('resize', closeTjMenu);
 
 const TJ_CHEVRON = '<svg class="tj-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';

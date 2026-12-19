@@ -14,6 +14,7 @@
  *   PUT  /admin/calendar/hijri-months    replace the whole list
  */
 declare(strict_types=1);
+require_once __DIR__ . '/calendar-recurrence.php';
 
 function tj_hijri_seed(PDO $db): void {
     if ((int)$db->query('SELECT COUNT(*) FROM tj_hijri_months')->fetchColumn() > 0) return;

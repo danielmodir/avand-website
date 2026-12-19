@@ -1,7 +1,7 @@
 """Permanent account deletion across every module database.
 
 Databases are separate, so nothing cascades from core into planning,
-period, … . For each account whose 30-day grace period is over, one
+period, … . For each account requesting immediate deletion, one
 UserPurgeTask row per module is created and that module's
 purge_user(user_id) runs; the user row (and with it everything in core)
 goes last, after every module reported done. Re-running is safe.

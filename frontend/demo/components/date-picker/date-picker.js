@@ -56,6 +56,7 @@ function dpFinish(){
   let picked = null;
   if(time){
     picked = { start: time.start || '', end: time.hasEnd ? (time.end || '') : '' };
+    if(time.hasEnd && !picked.start){ showToast(t('startTimeRequired')); return; }
     if(time.hasEnd && !picked.end){ showToast(t('endTimeRequired')); return; }
     // Same day: the end can't come before the start.
     if(picked.start && picked.end && (!range || (end || value) === value) && picked.end <= picked.start){ showToast(t('endBeforeStart')); return; }
@@ -90,8 +91,8 @@ function dpCellHtml(d){
   const isEdge = key === lo || key === hi;
   const between = dp.range && lo && hi && key > lo && key < hi;
   const cls = ['day-cell', inMonth ? '' : 'other-month', sameDay(d, today) ? 'today' : '', isEdge ? 'selected' : '',
-    between ? 'dp-between' : '', off ? 'dp-off' : ''].join(' ');
-  return `<button type="button" class="${cls}" data-dp-date="${key}" ${off ? 'disabled' : ''} aria-label="${dayLabel(d)}" aria-pressed="${isEdge}">
+    between ? 'dp-between' : '', off ? 'dp-off' : '', isWeekendOn(d) ? 'weekend' : ''].join(' ');
+  return `<button type="button" class="${cls}" data-dp-date="${key}" ${off ? 'disabled' : ''} aria-label="${calendarDayAriaLabel(d)}" aria-pressed="${isEdge}">
     <span class="day-cell-bg" aria-hidden="true"></span>${dayCellDateHtml(d)}</button>`;
 }
 
@@ -112,7 +113,7 @@ function renderDatePicker(){
     body = `<div class="dp-pick-grid dp-years">${dpYears().map(y => `<button type="button" class="${y === cur ? 'active' : ''}" data-dp-year="${y}">${toSysDigits(y, primarySystem())}</button>`).join('')}</div>`;
   } else {
     body = `
-      <div class="weekday-header">${weekdayOrder().map(i => `<span>${weekdayShort(i)}</span>`).join('')}</div>
+      <div class="weekday-header">${weekdayOrder().map(calendarWeekdayHeader).join('')}</div>
       <div class="month-grid dp-grid" id="dp-grid">${monthMatrix(dp.cursor).map(dpCellHtml).join('')}</div>
       ${dp.range ? `<div class="dp-hint">${t('tapOrDrag')}</div>` : ''}
       ${dp.time ? dpTimeHtml() : ''}`;
@@ -136,8 +137,10 @@ function renderDatePicker(){
 }
 
 function wireDatePicker(el){
+  let gesture = null, suppressClick = false;
   el.addEventListener('click', e => {
     if(!dp) return;
+    if(suppressClick && e.detail){ suppressClick = false; e.preventDefault(); return; }
     if(e.target === el){ closeDatePicker(); return; } // the dimmed backdrop
     const b = e.target.closest('[data-dp], [data-dp-month], [data-dp-year], [data-dp-date]');
     if(!b || b.disabled) return;
@@ -160,7 +163,13 @@ function wireDatePicker(el){
     return cell && !cell.disabled ? cell.dataset.dpDate : null;
   };
   el.addEventListener('pointerdown', e => {
-    if(!dp || !dp.range) return;
+    if(!dp || e.button !== 0 || !e.isPrimary) return;
+    suppressClick = false;
+    if(!dp.range && dp.view === 'days' && e.target.closest('.dp-grid, .dp-topbar')){
+      gesture = {pointer:e.pointerId,x:e.clientX,y:e.clientY};
+      return;
+    }
+    if(!dp.range) return;
     const key = e.target.closest('[data-dp-date]:not([disabled])')?.dataset.dpDate;
     if(!key) return;
     anchor = key; dp.value = key; dp.end = key;
@@ -190,7 +199,23 @@ function wireDatePicker(el){
     if(dp.time.hasEnd) document.getElementById('dp-end')?.focus();
   });
 
-  const end = () => { anchor = null; };
+  const end = e => {
+    anchor = null;
+    const start = gesture;
+    gesture = null;
+    if(!dp || !start || start.pointer !== e.pointerId || e.type !== 'pointerup') return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if(Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy)*1.3) return;
+    suppressClick = true;
+    const dir = calDragDir(dx);
+    const arrow = el.querySelector(`[data-dp="${dir > 0 ? 'next' : 'prev'}"]`);
+    if(!arrow || arrow.disabled) return;
+    dp.cursor = stepMonth(dp.cursor, dir);
+    renderDatePicker();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      el.querySelector('.dp-grid')?.animate([{opacity:0.35,transform:`translateX(${dx > 0 ? -16 : 16}px)`},{opacity:1,transform:'none'}],{duration:190,easing:'ease-out'});
+    }
+  };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
 

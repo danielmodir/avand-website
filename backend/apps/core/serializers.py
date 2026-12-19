@@ -5,6 +5,7 @@ from datetime import date
 from rest_framework import serializers
 
 from .models import AppRelease, AuthSession, LegalDocument, Profile, UserModule, UserSettings
+from .dashboard_preferences import validate_main_dashboard, validate_occasion_stars
 
 CALENDARS = {"jalali", "gregorian", "hijri"}
 
@@ -112,8 +113,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     def validate_username(self, value):
         return value.lower() if value else None
 
-    # Gender and birth date come from sign-up and are fixed: they can only
-    # be filled in when still empty (accounts made before sign-up asked).
+    # Gender can only be filled in when still empty (older accounts).
     def _set_once(self, field, value):
         current = getattr(self.instance, field, None) if self.instance else None
         if current not in (None, "") and value != current:
@@ -124,7 +124,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         return self._set_once("gender", value)
 
     def validate_birth_date(self, value):
-        return self._set_once("birth_date", value)
+        return RegisterSerializer.validate_birth_date(self, value) if value is not None else None
 
     def validate_phone(self, value):
         return value or None
@@ -155,6 +155,52 @@ class SettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"Unknown keys: {', '.join(unknown)}.")
         defaults = UserSettings.PREFERENCE_DEFAULTS
         for k, v in value.items():
+            if k == "period_calendar_mode":
+                if v not in ("off", "desk", "always"):
+                    raise serializers.ValidationError("Invalid calendar mode.")
+                continue
+            if k == "main_dashboard":
+                validate_main_dashboard(v)
+                continue
+            if k == "occasion_stars":
+                validate_occasion_stars(v)
+                continue
+            if k == "occasion_countdown_limit":
+                if type(v) is not int or not 1 <= v <= 7:
+                    raise serializers.ValidationError("occasion_countdown_limit: an integer from 1 to 7.")
+                continue
+            if k == "occasion_countdowns":
+                if not isinstance(v, dict) or len(v) > 1000:
+                    raise serializers.ValidationError("occasion_countdowns: at most 1000 countdowns.")
+                for rule, title in v.items():
+                    if not isinstance(rule, str) or len(rule) > 1200 or not re.fullmatch(r"(?:jalali|gregorian|hijri):(?:[1-9]|1[0-2]):(?:[1-9]|[12][0-9]|3[01]):[^\s|]{1,1100}", rule):
+                        raise serializers.ValidationError("occasion_countdowns: invalid occasion key.")
+                    if not isinstance(title, str) or not title.strip() or len(title) > 300:
+                        raise serializers.ValidationError("occasion_countdowns: invalid title.")
+                continue
+            if k == "occasion_reminders":
+                if not isinstance(v, dict) or len(v) > 1000:
+                    raise serializers.ValidationError("occasion_reminders: at most 1000 occasion plans.")
+                for rule, reminders in v.items():
+                    if not isinstance(rule, str) or len(rule) > 1200 or not re.fullmatch(r"(?:jalali|gregorian|hijri):(?:[1-9]|1[0-2]):(?:[1-9]|[12][0-9]|3[01]):[^\s|]{1,1100}", rule):
+                        raise serializers.ValidationError("occasion_reminders: invalid occasion key.")
+                    if not isinstance(reminders, list) or len(reminders) > 10:
+                        raise serializers.ValidationError("occasion_reminders: at most 10 reminders per occasion.")
+                    ids = set()
+                    for reminder in reminders:
+                        required = {"id", "days_before", "time", "enabled"}
+                        if not isinstance(reminder, dict) or not required <= reminder.keys() or reminder.keys() - (required | {"delivery"}):
+                            raise serializers.ValidationError("occasion_reminders: invalid reminder.")
+                        if "delivery" in reminder and reminder["delivery"] not in ("notification", "alarm"):
+                            raise serializers.ValidationError("occasion_reminders: invalid delivery.")
+                        rid = reminder["id"]
+                        if not isinstance(rid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", rid) or rid in ids:
+                            raise serializers.ValidationError("occasion_reminders: invalid or repeated reminder id.")
+                        ids.add(rid)
+                        lead, clock, enabled = reminder["days_before"], reminder["time"], reminder["enabled"]
+                        if type(lead) is not int or not 0 <= lead <= 56 or not isinstance(clock, str) or not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", clock) or type(enabled) is not bool:
+                            raise serializers.ValidationError("occasion_reminders: invalid lead, time or enabled flag.")
+                continue
             if isinstance(defaults[k], str):
                 if not isinstance(v, str) or not re.fullmatch(r"[a-z]{1,40}", v):
                     raise serializers.ValidationError(f"{k}: a short lowercase id.")

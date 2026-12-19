@@ -92,18 +92,11 @@ a { color: inherit; }
 
 .brand { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; }
 .brand-mark {
-  /* Single source for the placeholder brand mark: assets/icons/logo.svg?v=tj5.
-     Swap that one file to rebrand every page at once (per CLAUDE.md).
-     42px = the shared logo.svg's old 38px circle, 10% bigger. */
-  width: 42px; height: 42px; border-radius: var(--radius-md); flex: 0 0 auto; display: block;
-  box-shadow: var(--shadow-soft-sm);
+  width: 42px; height: 42px; flex: 0 0 auto; display: block;
   transition: transform var(--duration-normal) var(--ease-spring);
 }
 .brand:hover .brand-mark { transform: rotate(-8deg) scale(1.05); }
-/* fa/en index.html's header only: logo-header(-dark).svg, a 40%-bigger
-   mark inside the same-size circle (see that file's own comment), swapped
-   light/dark via [data-theme] instead of the shared logo.svg everywhere
-   else staying a single static file. */
+/* The transparent mark switches color with the marketing light/dark mode. */
 .brand-mark-dark { display: none; }
 [data-theme="dark"] .brand-mark-light { display: none; }
 [data-theme="dark"] .brand-mark-dark { display: block; }
@@ -504,6 +497,11 @@ html.reveal-armed [data-reveal].is-visible { opacity: 1; transform: none; }
   min-height: 100vh; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: var(--space-6); text-align: center;
 }
+.chooser { min-height:100svh; }
+/* Checksums must wrap on phones; ordinary copy keeps the brand font. */
+code,pre{font-family:var(--font-code);font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero" 1;overflow-wrap:anywhere;}
+pre{white-space:pre-wrap;max-width:100%;}
+blockquote{hanging-punctuation:first last;}
 .chooser { gap: var(--space-4); padding: 0 var(--space-4); }
 .chooser h1 { margin: 0; font-size: var(--font-size-xl); }
 .chooser p { margin: 0; max-width: 46ch; color: var(--color-text-muted); }
@@ -566,6 +564,9 @@ html.reveal-armed [data-reveal].is-visible { opacity: 1; transform: none; }
 }
 .download-meta dt { font-size: var(--font-size-xs); color: var(--color-text-muted); margin: 0; }
 .download-meta dd { font-size: var(--font-size-sm); font-weight: 700; margin: var(--space-1) 0 0 0; word-break: break-all; }
+/* A paragraph is a single reading flow, not three anonymous grid columns. */
+p.download-meta{display:block;}
+p.download-meta code{display:block;margin-block-start:var(--space-1);}
 
 .install-steps { padding: 0; padding-inline-start: var(--space-5); margin: var(--space-4) 0 0 0; max-width: 60ch; }
 .install-steps li { margin-bottom: var(--space-2); }

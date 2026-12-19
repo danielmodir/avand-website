@@ -1,0 +1,167 @@
+{
+  "assumptions": {
+    "currency": "toman",
+    "monthlyIncome": 10000000,
+    "sodaOnly": "Sara",
+    "dessertOnly": "Nika"
+  },
+  "scenarios": [
+    {
+      "id": 1,
+      "status": "partial",
+      "income": 10000000,
+      "personalTaskAndReminderPersist": true,
+      "scheduledAt": 1797312600000,
+      "phoneDelivery": "not physically tested",
+      "classPerMember": "verified separately in Django API test",
+      "crossDeviceDemoSync": false,
+      "classTaskSaved": {
+        "groupId": "qa-class",
+        "doneMode": "each",
+        "reminderScheduled": true
+      }
+    },
+    {
+      "id": 2,
+      "status": "gap",
+      "demoDoneModeSelectorVisible": false,
+      "backendSharedCompletion": "verified separately in Django API test",
+      "reason": "Offline group form hides the each/shared selector because groupsAvailable requires an online API session"
+    },
+    {
+      "id": 3,
+      "status": "partial",
+      "sodaOnlyFriendExcludedFromDinner": true,
+      "dinnerShares": [
+        {
+          "person": "Amir",
+          "amount": 300000
+        },
+        {
+          "person": "Nika",
+          "amount": 300000
+        },
+        {
+          "person": "Student",
+          "amount": 300000
+        }
+      ],
+      "payerIsForcedConsumer": true,
+      "sodaOnlyBill": "validation_error",
+      "walletAfter900000Bill": 10000000,
+      "expenseMustBeRecordedSeparately": true,
+      "walletAfterSeparateRestaurantExpense": 8950000
+    },
+    {
+      "id": 4,
+      "status": "gap",
+      "onlyConsumer": "Nika",
+      "amount": 90000,
+      "groupResult": "validation_error",
+      "incorrectWorkaroundShareIfPayerIncluded": 45000,
+      "expectedOwedByOnlyConsumer": 90000
+    },
+    {
+      "id": 5,
+      "status": "partial",
+      "studentVsAmir": {
+        "receivable": 300000,
+        "debt": 90000,
+        "net": 210000,
+        "payableBy": "Amir"
+      },
+      "singleNetCapsule": true,
+      "netPaymentReconciliationAction": false,
+      "singleConsumerCostsRequiredSeparateFriendRequests": true,
+      "fullMealReference": {
+        "balances": {
+          "Student": 660000,
+          "Amir": -30000,
+          "Sara": -150000,
+          "Nika": -480000
+        },
+        "transfers": [
+          {
+            "from": "Nika",
+            "to": "Student",
+            "amount": 480000
+          },
+          {
+            "from": "Sara",
+            "to": "Student",
+            "amount": 150000
+          },
+          {
+            "from": "Amir",
+            "to": "Student",
+            "amount": 30000
+          }
+        ],
+        "lowerBound": 3
+      }
+    },
+    {
+      "id": 6,
+      "status": "gap",
+      "grossObligationsAccumulateCorrectly": true,
+      "actualBalances": {
+        "Student": 600000,
+        "Amir": 200000,
+        "Sara": -200000,
+        "Nika": -600000
+      },
+      "expectedPlan": {
+        "balances": {
+          "Student": 600000,
+          "Amir": 200000,
+          "Sara": -200000,
+          "Nika": -600000
+        },
+        "transfers": [
+          {
+            "from": "Nika",
+            "to": "Student",
+            "amount": 600000
+          },
+          {
+            "from": "Sara",
+            "to": "Amir",
+            "amount": 200000
+          }
+        ],
+        "lowerBound": 2
+      },
+      "groupSettlementPlanAvailable": false,
+      "visibleActions": [
+        {
+          "label": "",
+          "action": "close"
+        },
+        {
+          "label": "",
+          "action": "more"
+        },
+        {
+          "label": "کار",
+          "action": "task"
+        },
+        {
+          "label": "عادت",
+          "action": "habit"
+        },
+        {
+          "label": "رویداد",
+          "action": "event"
+        },
+        {
+          "label": "دنگ",
+          "action": "splits"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "assetVersion": "2026-12-14.6",
+  "scope": "Isolated offline browser identities plus a separate Django test with two authenticated API clients; no physical phone or deployed API."
+}

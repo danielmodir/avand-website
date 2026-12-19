@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "a74cb1e",
+  "assetVersion": "2026-12-15.4",
+  "artifact": "dist/toojibee-site.zip",
+  "bytes": 2365010,
+  "sha256": "e63071c8e25e8204cc01dde314e18f36965f9455f900399b0eafe00ddef4cb29",
+  "entries": 293,
+  "staticChecks": "passed",
+  "deployment": "deferred by owner; no host files or settings changed"
+}

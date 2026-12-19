@@ -19,6 +19,7 @@ function openLayers(){
     const chain = [];
     for(let sub = state.menuSubView || 'profile'; sub; sub = MENU_PARENT[sub]) chain.unshift('menu:' + sub);
     layers.push(...chain);
+    if(state.menuSubView==='friends'&&typeof friendSelectionState==='function'&&friendSelectionState().size)layers.push('friend-selection');
   }
   if(state.deskFull) layers.push('deskfull');
   if(state.calFull) layers.push('calfull');
@@ -26,18 +27,33 @@ function openLayers(){
   if(state.daySheetOpen) layers.push('daysheet');
   if(state.navExpanded) layers.push('fab');
   if(document.getElementById('period-quiz-sheet')?.classList.contains('show')) layers.push('quiz');
+  if(typeof groupViewId!=='undefined' && groupViewId){layers.push('group-view');if(typeof groupSplitDraft!=='undefined'&&groupSplitDraft)layers.push('group-split-form');}
   if(state.popupOpen){
     layers.push('popup');
     if(state.popupSubView) layers.push('popup-sub');
   }
+  if(typeof groupDraft!=='undefined' && groupDraft) layers.push('group-dialog');
   if(state.authOpen) layers.push('auth');
+  if(document.getElementById('occasion-reminder-modal')) layers.push('occasion-reminder');
+  if(state.financeAccountOpen) layers.push('finance-account');
+  if(document.querySelector('.finance-entry-options.show')) layers.push('finance-entry-menu');
+  if(state.financeEntryOpen) layers.push('finance-entry');
   if(typeof dp !== 'undefined' && dp) layers.push('date-picker');
   return layers;
 }
 
 function closeLayer(layer){
+  if(layer==='friend-selection'){friendSelection.clear();syncFriendsSelectionUI();return;}
+  if(layer==='group-split-form'){if(groupSplitDraft?.busy)return;groupSplitDraft=null;renderGroupView();return;}
+
+  if(layer==='group-view') return closeGroupView();
+  if(layer==='group-dialog') return closeGroupDialog();
+  if(layer === 'finance-entry-menu') return FinanceDesk.closeEntryMenu();
+  if(layer === 'finance-entry') return FinanceDesk.closeEntryDialog();
+  if(layer === 'finance-account') return FinanceDesk.closeAccountDialog();
   if(layer === 'date-picker') return closeDatePicker();
   if(layer === 'auth') return closeAuth();
+  if(layer === 'occasion-reminder') return closeOccasionReminderDialog();
   if(layer === 'popup-sub'){ repeatDraft = null; reminderDraft = null; state.popupSubView = null; renderPopupBody(); return; }
   if(layer === 'popup') return closePopup();
   if(layer === 'quiz') return closePeriodQuiz();
@@ -49,6 +65,7 @@ function closeLayer(layer){
   if(layer.startsWith('menu:')){
     // Unsaved profile edits: stay unless the person confirms (Back is re-armed by syncBackSteps).
     if(layer === 'menu:profile-edit' && !leaveProfileEditOk()) return;
+    if(layer==='menu:friend-add'&&typeof friendGroupDraft!=='undefined'&&friendGroupDraft.origin==='selection'){friendTab='people';friendSelection=new Set(friendGroupDraft.selected);}
     const parent = MENU_PARENT[layer.slice(5)];
     if(parent) state.menuSubView = parent;
     else { state.menuPanelOpen = false; state.menuSubView = null; }

@@ -1,8 +1,6 @@
 function renderHome(){
   const d = state.homeDate;
   const {tasks, habits, events} = itemsForDate(d);
-  /* The day summary card follows its setting (planningDaySummary) on
-     both phone and desktop. */
   return renderDesktops(d, {tasks, habits, events});
 }
 
@@ -11,17 +9,20 @@ function renderHome(){
    `d`, not hardcoded to today, so paging the home date updates it too. */
 function renderOccasionsPane(d, events){
   const items = visibleOccasionsForDate(d); // null while still loading
-  const occasionsHtml = items === null ? `<div class="empty-hint">…</div>` : (() => {
-    return items.length ? items.map(it => `<div class="occasion-row ${it.is_holiday?'holiday':''}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}${escapeHtml(it.event_name)}</div>`).join('') : '';
+  const occasionsHtml = items === null ? loadingSkeleton(2) : (() => {
+    return items.length ? items.map(it => {
+      const open = state.occasionEditorKey === it.key;
+      return `<article class="occasion-card ${open?'expanded':''}" data-occasion-card="${escapeAttr(it.key)}"><button type="button" class="occasion-row occasion-open ${it.is_holiday?'holiday':''}" data-action="occasion-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}${open?`<small class="occasion-calendar-source">${escapeHtml(t('occasionCategory'+occasionCategory(it)))} · ${escapeHtml(t(it.calendar))}</small>`:''}</span></button>${open ? renderOccasionDetails(it,d) : ''}</article>`;
+    }).join('') : '';
   })();
-  const dayEvents = pref('occasionsShowEvents') ? (events || []) : [];
+  const dayEvents = pref('occasionsShowEvents') ? (events || []).filter(e => eventVisibleIn(e, 'occasions')) : [];
   const eventsHtml = dayEvents.length ? `
     <div class="section-title">${t('events')} <span class="count">${dig(dayEvents.length)}</span></div>
     <div class="events-scroll">${sortEvents(dayEvents).map(e=>eventCard(e)).join('')}</div>
   ` : '';
-  const share = `<div class="occ-share-row">${shareCardBtn('day', '', 'cardDay')}</div>`;
-  if(!occasionsHtml && !eventsHtml) return `<div class="empty-hint">${t('noOccasionsToday')}</div>` + countdownsHtml() + prayerBlockHtml(d) + share;
-  return occasionsHtml + eventsHtml + countdownsHtml() + prayerBlockHtml(d) + share;
+  const share = '';
+  if(!occasionsHtml && !eventsHtml) return `<div class="empty-hint occasion-empty">${t('noOccasionsToday')}</div>` + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
+  return occasionsHtml + eventsHtml + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
 }
 
 /* The day's prayer times (js/core/prayer.js) for the chosen city; on today
@@ -91,31 +92,53 @@ function renderArticleStrip(place){
 /* Which desks show, in order (also used to jump to one: search, a group link). */
 function deskKeys(){
   const keys = [];
-  /* Planning is the main desk: always there for an account and always
-     first, so signing in or opening the app lands on it (the owner's
-     request, 2026-10-25). Guests only browse the calendar and occasions. */
-  if(!state.guest) keys.push('planning');
+  if(!state.guest && pref('profileAsDesk')) keys.push('profile');
+  // Only enabled desks appear. Guests browse the calendar and occasions.
   if(pref('occasionsEnabled')) keys.push('occasionsDesktop');
-  if(pref('groupsEnabled') && groupsAvailable()) keys.push('groupsDesktop'); // needs our API and an account
-  if(periodViews().length) keys.push('periodDesktop'); // her own cycle and/or ones friends share with this person
-  // The main desk (Settings > General) comes first, so the app opens on it.
-  const main = MAIN_DESKS[(state.settings.prefs || {}).mainDesk];
-  if(main && keys.includes(main)){ keys.splice(keys.indexOf(main), 1); keys.unshift(main); }
+  if(!state.guest && pref('planningDeskEnabled')) keys.push('planning');
+  if(!state.guest && pref('habitsDeskEnabled')) keys.push('habitsDesktop');
+  if(!state.guest && pref('financeDeskEnabled')) keys.push('financeDesktop');
+  if(UNIVERSITY_DESK_AVAILABLE && !state.guest && pref('universityDeskEnabled') && typeof UniversityDesk !== 'undefined') keys.push('universityDesktop');
+  if(pref('periodDeskEnabled') && periodViews().length) keys.push('periodDesktop');
   return keys;
 }
 
-const MAIN_DESKS = { planning: 'planning', occasions: 'occasionsDesktop', groups: 'groupsDesktop', period: 'periodDesktop' };
+function renderHabitDesk(d, todayHabits){
+  if(!todayHabits.length) return '';
+  todayHabits = deskHabitItems(todayHabits,d);
+  if(!todayHabits.length) return '';
+  return `<section class="habit-desk">
+    <div class="section-title">${t('habitsToday')} <span class="count">${dig(todayHabits.length)}</span></div>
+    ${todayHabits.map(h => habitRow(h, d, 'home-habits')).join('')}
+  </section>`;
+}
+const UNIVERSITY_DESK_AVAILABLE = false;
+
+function renderDeskAddButton(type){
+  const label = t('new' + type[0].toUpperCase() + type.slice(1));
+  return `<div class="planning-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="open-popup" data-type="${type}" aria-label="${escapeAttr(label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+}
 
 function renderDesktops(d, data){
   const {tasks, habits, events} = data;
   const panes = deskKeys().map(key => {
-    if(key === 'occasionsDesktop') return { key, html: renderOccasionsPane(d, events) };
-    if(key === 'planning') return { key, html:`
+    if(key==='profile') return {key,html:'<div class="profile-desk">'+renderProfilePage(true)+'</div>'};
+    if(key === 'occasionsDesktop') return { key, html: renderDeskAddButton('event') + renderOccasionsPane(d, events) };
+    if(key === 'planning'){
+      const shownEvents = events.filter(e => eventVisibleIn(e, 'planning')
+        && (typeof UniversityDesk === 'undefined' || UniversityDesk.visibleInPlanning('event', e.id)));
+      const shownTasks = tasks.filter(task => typeof UniversityDesk === 'undefined'
+        || UniversityDesk.visibleInPlanning('task', task.id));
+      return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
-      ${pref('planningDaySummary') ? renderDayStatsCard(tasks, habits, events, d) : ''}
-      ${renderItemSections(tasks, habits, events, d)}
+      ${renderDeskAddButton('task')}
+      ${!state.tasks?.length&&!shownTasks.length&&!shownEvents.length?`<p class="workspace-empty-hint">${t('firstTaskHint')}</p>`:''}
+      ${renderItemSections(deskPlanningTasks(shownTasks,d), [], shownEvents, d, 'home-planning')}
     ` };
-    if(key === 'groupsDesktop') return { key, html: renderGroupsPane(d) };
+    }
+    if(key === 'habitsDesktop') return { key, html: (pref('habitsShowReport') ? renderHabitSummary(d) : '') + renderDeskAddButton('habit') + renderHabitDesk(d, habits) };
+    if(key === 'financeDesktop') return { key, html: FinanceDesk.renderDesk() };
+    if(key === 'universityDesktop') return { key, html: UniversityDesk.renderDesk() };
     return { key, html: renderPeriodPage('') + renderArticleStrip('app_period') };
   });
   /* Every desktop switched off: on a phone the app becomes a full-screen
@@ -124,6 +147,9 @@ function renderDesktops(d, data){
   if(!panes.length){
     state.activeDesktopIndex = 0;
     syncPeriodDeskOnCalendar(null);
+    const device = document.getElementById('device');
+    device?.style.removeProperty('--workspace-chrome');
+    device?.classList.remove('profile-desk-active','workspace-chrome-moving');
     if(window.innerWidth < 960) return renderHomeCalWidget(true);
     return `<div class="desktop-box desktop-box-empty"><div class="empty-hint">${t('noDesktopsEnabled')}</div></div>`;
   }
@@ -131,39 +157,44 @@ function renderDesktops(d, data){
   // dropping the period pane) out from under whatever was active.
   state.activeDesktopIndex = Math.max(0, Math.min(state.activeDesktopIndex || 0, panes.length - 1));
   const activeKey = panes[state.activeDesktopIndex]?.key || 'workspace';
+  const captionKey = (activeKey==='profile' ? panes[1]?.key : activeKey) || '';
   syncPeriodDeskOnCalendar(activeKey);
-  const atStart = state.activeDesktopIndex <= 0;
-  const atEnd = state.activeDesktopIndex >= panes.length - 1;
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
-      <div class="desktop-box-topbar">
-        <button type="button" class="desk-full-btn" data-action="toggle-desk-full" aria-pressed="${!!state.deskFull}" aria-label="${t(state.deskFull ? 'deskExitFull' : 'deskFull')}" title="${t(state.deskFull ? 'deskExitFull' : 'deskFull')}">
-          ${state.deskFull
-            ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h2v7H4V9h3.6L3.3 4.7l1.4-1.4L9 7.6V4zm6 16h-2v-7h7v2h-3.6l4.3 4.3-1.4 1.4-4.3-4.3V20z"/></svg>'
-            : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h7v2H7.4l4.3 4.3-1.4 1.4L6 7.4V11H4V4zm16 16h-7v-2h3.6l-4.3-4.3 1.4-1.4 4.3 4.3V13h2v7z"/></svg>'}
-        </button>
-        <div class="desktop-box-title-group">
-          <button type="button" class="desktop-nav-arrow ${atStart?'disabled':''}" data-action="desktop-step" data-dir="-1" aria-label="${t('prev')}">${ICONS.chevronLeft}</button>
-          <div class="desktop-box-title" id="desktop-box-title" data-action="toggle-desktop-title-menu">${t(activeKey)}</div>
-          <button type="button" class="desktop-nav-arrow ${atEnd?'disabled':''}" data-action="desktop-step" data-dir="1" aria-label="${t('next')}">${ICONS.chevronRight}</button>
-          ${state.desktopTitleMenuOpen ? `
-            <div class="cal-dropdown" id="desktop-title-menu" style="top:calc(100% + 6px);">
-              ${panes.map((p,i) => `<div class="cal-dropdown-item ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}">${t(p.key)}</div>`).join('')}
-            </div>
-          ` : ''}
-        </div>
-      </div>
+      <div class="workspace-header"><div class="workspace-caption" id="desktop-box-title" data-caption-desk="${captionKey}" aria-live="polite">${workspaceCaption(captionKey)}</div><nav class="desktop-dots" id="desktop-dots" aria-label="${t('workspace')}">${panes.map((p,i)=>p.key==='profile'?'':`<button type="button" class="desktop-dot ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-current="${i===state.activeDesktopIndex?'page':'false'}" aria-label="${escapeAttr(t(p.key))}"><span aria-hidden="true"></span></button>`).join('')}</nav></div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
-          ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}">${p.html}</div>`).join('')}
+          ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}" data-desk="${p.key}">${p.key==='mainDashboardDesktop'?'':MainDashboard.sourceAction(p.key)}${p.html}</div>`).join('')}
         </div>
       </div>
-      <div class="desktop-dots" id="desktop-dots">
-        ${panes.map((p,i) => `<span class="${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-label="${t(p.key)}"></span>`).join('')}
-      </div>
+
     </div>
   `;
+}
+function workspaceCaption(key){
+  if(!key) return '';
+  return `<span>${t(key)}</span><button type="button" class="workspace-share" data-action="share-card" data-kind="${key==='occasionsDesktop'?'day':'desk'}" data-id="${escapeAttr(key)}" aria-label="${t('cardShare')}">${ICONS.shareOutlineIcon||ICONS.shareIcon}</button>`;
+}
+
+/* Calendar and desk controls follow the boundary between Profile and the
+   first regular desk. Other desks share the calendar at full size. */
+function paintWorkspaceChrome(wrap, position){
+  const device = document.getElementById('device');
+  const profileFirst = wrap.querySelector('.desktop-pane')?.dataset.desk === 'profile';
+  const progress = profileFirst ? Math.min(1, Math.max(0, position)) : 1;
+  device.style.setProperty('--workspace-chrome',progress);
+  const hidden = window.innerWidth < 960 ? progress <= .45 : progress === 0;
+  device.classList.toggle('profile-desk-active',hidden);
+  if(window.innerWidth < 960 && progress===0 && state.calDensity!=='compact') setCalDensity('compact',{animate:false});
+  device.classList.toggle('workspace-chrome-moving',progress>0 && progress<1);
+  [document.querySelector('#page-home > .home-cal-widget'),document.getElementById('page-calendar'),
+    wrap.previousElementSibling].forEach(el => { if(el) el.inert = hidden; });
+}
+
+function positionDesktop(wrap, position, direction){
+  paintWorkspaceChrome(wrap,position);
+  wrap.scrollLeft = position * wrap.clientWidth * direction;
 }
 
 /* Updates the box title + prev/next arrow disabled state to match pane
@@ -174,199 +205,183 @@ function syncDesktopTopbar(i){
   const dots = document.getElementById('desktop-dots');
   if(!dots) return;
   const dotEls = Array.from(dots.children);
-  const key = dotEls[i]?.dataset.key;
+  const key = deskKeys()[i];
+  dotEls.forEach(dot=>{const active=Number(dot.dataset.i)===i;dot.classList.toggle('active',active);dot.setAttribute('aria-current',active?'page':'false');});
   const titleEl = document.getElementById('desktop-box-title');
-  if(titleEl && key) titleEl.textContent = t(key);
+  const captionKey = (key==='profile' ? deskKeys()[1] : key) || '';
+  if(titleEl && titleEl.dataset.captionDesk !== captionKey){
+    titleEl.dataset.captionDesk = captionKey;
+    titleEl.innerHTML = workspaceCaption(captionKey);
+  }
   // The period desk has its own palette, frame included (period.css).
   dots.closest('.desktop-box')?.classList.toggle('period-mode', key === 'periodDesktop');
   syncPeriodDeskOnCalendar(key);
   const arrows = document.querySelectorAll('.desktop-nav-arrow');
   if(arrows[0]) arrows[0].classList.toggle('disabled', i <= 0);
-  if(arrows[1]) arrows[1].classList.toggle('disabled', i >= dotEls.length - 1);
+  if(arrows[1]) arrows[1].classList.toggle('disabled', i >= deskKeys().length - 1);
+}
+
+let desktopNavigationFrame = 0;
+let desktopPagerProgrammatic = false;
+let workspaceCalendarObserver;
+
+function desktopScrollDirection(wrap){
+  return getComputedStyle(wrap).direction === 'rtl' ? -1 : 1;
 }
 
 function goToDesktopIndex(i){
+  cancelAnimationFrame(desktopNavigationFrame);
+  desktopPagerProgrammatic = false;
+  const keys = deskKeys();
+  i = Math.max(0, Math.min(keys.length - 1, i));
   state.activeDesktopIndex = i;
-  const wrap = document.getElementById('desktop-wrap');
-  if(wrap){ desktopPagerProgrammatic = true; wrap.scrollTo({ left: i * wrap.clientWidth, behavior:'smooth' }); }
-  // Title, arrows and dots go straight to the target (the scroll listener
-  // stays quiet until the animation settles).
-  document.querySelectorAll('#desktop-dots span').forEach((el, idx) => el.classList.toggle('active', idx === i));
   syncDesktopTopbar(i);
-  tourWatch();
+  const wrap = document.getElementById('desktop-wrap');
+  if(!wrap) return;
+
+  const direction = desktopScrollDirection(wrap);
+  const start = wrap.scrollLeft * direction / wrap.clientWidth;
+  const finish = () => {
+    positionDesktop(wrap,i,direction);
+    wrap.style.scrollSnapType = '';
+    desktopPagerProgrammatic = false;
+    desktopNavigationFrame = 0;
+    tourWatch();
+  };
+  if(Math.abs(start - i) < .002 || matchMedia('(prefers-reduced-motion: reduce)').matches){
+    finish();
+    return;
+  }
+
+  desktopPagerProgrammatic = true;
+  wrap.style.scrollSnapType = 'none';
+  const started = performance.now();
+  const duration = Math.min(650, 330 + 200 * Math.abs(i - start));
+  function advance(now){
+    if(!wrap.isConnected) return;
+    const progress = Math.min(1, (now - started) / duration);
+    const eased = 0.5 - Math.cos(Math.PI * progress) / 2;
+    positionDesktop(wrap,start + (i - start) * eased,direction);
+    if(progress < 1) desktopNavigationFrame = requestAnimationFrame(advance);
+    else finish();
+  }
+  desktopNavigationFrame = requestAnimationFrame(advance);
+}
+
+/* Leave gestures inside horizontally scrolling shelves and checklist
+   action rows with those controls. The rest of the pane follows the finger. */
+function desktopSwipeStartsInControl(target, wrap){
+  if(target.closest('input, textarea, select, .swipe-wrap, .dashboard-editing')) return true;
+  for(let el = target; el && el !== wrap; el = el.parentElement){
+    if(el.scrollWidth > el.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(el).overflowX)) return true;
+  }
+  return false;
 }
 
 function attachDesktopPager(){
+  workspaceCalendarObserver?.disconnect();
   const wrap = document.getElementById('desktop-wrap');
-  const dots = document.getElementById('desktop-dots');
-  if(!wrap || !dots) return;
-  const dotEls = Array.from(dots.children);
-  /* render() rebuilds this whole pager from scratch on every call (any
-     action anywhere re-renders), which would otherwise reset a fresh
-     #desktop-wrap's scrollLeft to 0 — snapping the user back to the
-     first ("اصلی"/occasions) pane no matter which one they were
-     actually on. Restore the persisted pane instantly (no animation;
-     this isn't a user-initiated navigation) right after the fresh DOM
-     is wired up. */
-  wrap.scrollLeft = (state.activeDesktopIndex || 0) * wrap.clientWidth;
-  let raf = null, settleTimer = null;
+  if(!wrap || !document.getElementById('desktop-dots')) return;
+  cancelAnimationFrame(desktopNavigationFrame);
+  desktopPagerProgrammatic = false;
+  const paneCount = deskKeys().length;
+  const direction = desktopScrollDirection(wrap);
+  const visibleIndex = () => Math.max(0, Math.min(paneCount - 1, Math.round(wrap.scrollLeft * direction / wrap.clientWidth)));
   let shownIndex = state.activeDesktopIndex || 0;
-  wrap.addEventListener('scroll', () => {
-    // Live dot/title sync during a finger swipe — purely visual, never
-    // written to state here. Skipped while a programmatic jump (title
-    // menu, arrows, dots) is animating: that already shows its target,
-    // and following every in-between frame made the title flicker
-    // through the panes it passed. abs(): scrollLeft is negative in RTL.
-    if(!raf && !desktopPagerProgrammatic){
-      raf = requestAnimationFrame(() => {
-        raf = null;
-        const i = Math.max(0, Math.min(dotEls.length - 1, Math.round(Math.abs(wrap.scrollLeft) / wrap.clientWidth)));
-        if(i === shownIndex) return; // only when it actually changes
-        shownIndex = i;
-        dotEls.forEach((el, idx) => el.classList.toggle('active', idx === i));
-        syncDesktopTopbar(i);
-      });
+  const home = wrap.closest('#page-home');
+  const calendar = home?.querySelector(':scope > .home-cal-widget');
+  if(calendar){
+    const labels = calendar.querySelector('.home-cal-labels');
+    const measure = () => {
+      const css = getComputedStyle(calendar);
+      const full = calendar.offsetHeight + parseFloat(css.marginBlockStart) + parseFloat(css.marginBlockEnd);
+      home.style.setProperty('--workspace-calendar-height',full+'px');
+      calendar.style.setProperty('--cal-title-width',labels.offsetWidth+'px');
+    };
+    measure();
+    if(typeof ResizeObserver === 'function'){
+      workspaceCalendarObserver = new ResizeObserver(measure);
+      workspaceCalendarObserver.observe(calendar);
+      workspaceCalendarObserver.observe(labels);
     }
-    /* Only COMMIT the active pane to state once scroll events have
-       stopped arriving for a beat — not on every mid-animation frame.
-       A smooth-scroll (from goto-desktop/the wheel switcher) fires a
-       stream of scroll events while in flight; committing a mid-flight
-       frame's rounded position is a real race: if an unrelated render()
-       happens to land in that exact window, it rebuilds the pager and
-       instantly jumps to whatever (wrong, transient) index was last
-       committed, undoing the navigation the user just made. */
+  }
+  positionDesktop(wrap,shownIndex,direction);
+
+  let settleTimer;
+  wrap.addEventListener('scroll', () => {
+    if(desktopPagerProgrammatic || !wrap.clientWidth) return;
+    const i = visibleIndex();
+    if(i !== shownIndex){
+      shownIndex = i;
+      syncDesktopTopbar(i);
+    }
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
-      if(desktopPagerProgrammatic){ desktopPagerProgrammatic = false; shownIndex = state.activeDesktopIndex; return; }
-      state.activeDesktopIndex = Math.round(Math.abs(wrap.scrollLeft) / wrap.clientWidth);
+      if(!wrap.isConnected || desktopPagerProgrammatic || !wrap.clientWidth) return;
+      const i = visibleIndex();
+      state.activeDesktopIndex = i;
+      positionDesktop(wrap,i,direction);
       tourWatch();
-    }, 120);
+    }, 140);
   }, {passive:true});
-  /* Only a genuinely horizontal wheel/trackpad gesture switches
-     میزکار desktops — vertical scroll must always reach each pane's own
-     content underneath (.desktop-pane's overflow-y:auto) so a long
-     pane (e.g. period's wheel+tips) can actually be scrolled
-     with a plain mouse wheel. An earlier version also treated a *plain*
-     vertical wheel as "switch panes" (reasoning that some mice have no
-     horizontal wheel at all), but that unconditionally called
-     preventDefault() on every vertical scroll over the pager — which
-     silently broke scrolling a tall pane's content entirely. Removed;
-     a mouse without horizontal scroll support just can't wheel-switch
-     panes here (the dots and swipe/drag still work). */
-  /* A single physical trackpad swipe fires a whole burst of wheel events
-     (a ramp-up then an inertial decelerating tail), not one atomic
-     event — reacting to the first event in that burst and then only
-     locking out new ones for a fixed 350ms let a slow/long swipe's
-     later tail events slip past the lockout and trigger a *second*
-     step change, so one swipe could jump two panes instead of one.
-     Instead, treat the whole burst as a single gesture: accumulate
-     deltaX and only act once, after wheel events stop arriving for a
-     beat (gestureIdleTimer) — exactly one step per physical swipe,
-     regardless of how long its tail runs. */
-  let gestureDeltaX = 0, gestureIdleTimer = null, navigating = false;
-  wrap.addEventListener('wheel', e => {
-    if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical (or ambiguous): let it scroll the pane's content natively
-    e.preventDefault();
-    if(navigating) return;
-    gestureDeltaX += e.deltaX;
-    clearTimeout(gestureIdleTimer);
-    gestureIdleTimer = setTimeout(() => {
-      const dir = gestureDeltaX > 0 ? 1 : -1;
-      gestureDeltaX = 0;
-      const i = Math.max(0, Math.min(dotEls.length - 1, Math.round(wrap.scrollLeft / wrap.clientWidth) + dir));
-      if(i === state.activeDesktopIndex){ return; }
-      navigating = true;
-      goToDesktopIndex(i);
-      setTimeout(() => { navigating = false; }, 350);
-    }, 60);
-  }, { passive:false });
-}
 
-/* Small dashboard-style stat card: a progress ring for the day's overall
-   completion + a 3-line breakdown. Numbers animate in on every render via
-   animateDayStats() (called from render()), not just on first paint. */
-const STAT_RING_CIRC = 2 * Math.PI * 42;
-
-/* The day's numbers for the card: what share of the ring each kind's
-   done items fill (tasks then habits, each in its own color). */
-function dayStats(d){
-  const key = dateKey(d);
-  const { tasks, habits } = itemsForDate(d);
-  const doneTasks = tasks.filter(x => taskStatusOn(x, key) === 'done').length;
-  const doneHabits = habits.filter(h => h.completedDates.includes(key)).length;
-  const total = tasks.length + habits.length;
-  return {
-    tasks, habits, doneTasks, doneHabits,
-    pct: total ? Math.round((doneTasks + doneHabits) / total * 100) : 0,
-    taskFrac: total ? doneTasks / total : 0, habitFrac: total ? doneHabits / total : 0,
-  };
-}
-
-function renderDayStatsCard(tasks, habits, events, d){
-  const s = dayStats(d);
-  return `
-    <div class="stat-card" id="day-stat-card" data-pct="${s.pct}" data-task-frac="${s.taskFrac}" data-habit-frac="${s.habitFrac}">
-      <div class="stat-ring-wrap">
-        <svg viewBox="0 0 100 100" class="stat-ring">
-          <circle cx="50" cy="50" r="42" class="stat-ring-track"></circle>
-          <circle cx="50" cy="50" r="42" class="stat-ring-progress stat-ring-habits" id="stat-ring-habits" stroke-dasharray="0 ${STAT_RING_CIRC}"></circle>
-          <circle cx="50" cy="50" r="42" class="stat-ring-progress stat-ring-tasks" id="stat-ring-progress" stroke-dasharray="0 ${STAT_RING_CIRC}"></circle>
-        </svg>
-        <div class="stat-ring-label"><span id="stat-ring-pct">0%</span></div>
-      </div>
-      <div class="stat-mini-list">
-        <div class="stat-mini"><span class="stat-dot" style="background:var(--task-color)"></span>${t('tasks')} <b>${dig(s.doneTasks)}/${dig(tasks.length)}</b></div>
-        <div class="stat-mini"><span class="stat-dot" style="background:var(--habit-color)"></span>${t('habits')} <b>${dig(s.doneHabits)}/${dig(habits.length)}</b></div>
-        <div class="stat-mini"><span class="stat-dot" style="background:var(--event-color)"></span>${t('events')} <b>${dig(events.length)}</b></div>
-      </div>
-    </div>
-  `;
-}
-
-function animateDayStats(){
-  const card = document.getElementById('day-stat-card');
-  const ring = document.getElementById('stat-ring-progress');
-  const habitRing = document.getElementById('stat-ring-habits');
-  const label = document.getElementById('stat-ring-pct');
-  if(!card || !ring || !label) return;
-  const pct = Number(card.dataset.pct) || 0;
-  // Tasks' arc first, the habits' arc right after it.
-  const taskLen = STAT_RING_CIRC * (Number(card.dataset.taskFrac) || 0);
-  const habitLen = STAT_RING_CIRC * (Number(card.dataset.habitFrac) || 0);
-  requestAnimationFrame(() => {
-    ring.style.strokeDasharray = `${taskLen} ${STAT_RING_CIRC}`;
-    if(habitRing){ habitRing.style.strokeDasharray = `${habitLen} ${STAT_RING_CIRC}`; habitRing.style.strokeDashoffset = -taskLen; }
-  });
-
-  const start = Number(label.dataset.animFrom || 0);
-  const duration = 500;
-  const t0 = performance.now();
-  function step(now){
-    const p = Math.min(1, (now - t0) / duration);
-    const val = Math.round(start + (pct - start) * p);
-    label.textContent = dig(val) + '%';
-    if(p < 1) requestAnimationFrame(step); else label.dataset.animFrom = pct;
+  let swipe = null;
+  wrap.addEventListener('touchstart', e => {
+    if(e.touches.length !== 1){ finishSwipe(true); return; }
+    if(paneCount < 2 || desktopSwipeStartsInControl(e.target, wrap)) return;
+    const touch = e.touches[0];
+    swipe = {x:touch.clientX, y:touch.clientY, dx:0, active:false};
+  }, {passive:true});
+  wrap.addEventListener('touchmove', e => {
+    if(!swipe || e.touches.length !== 1) return;
+    const {clientX, clientY} = e.touches[0];
+    const dx = clientX - swipe.x, dy = clientY - swipe.y;
+    if(!swipe.active){
+      if(Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+      if(Math.abs(dx) <= Math.abs(dy) || !e.cancelable){ swipe = null; return; }
+      cancelAnimationFrame(desktopNavigationFrame);
+      desktopPagerProgrammatic = true;
+      swipe.active = true;
+      swipe.index = visibleIndex();
+      swipe.position = wrap.scrollLeft * direction / wrap.clientWidth;
+      swipe.width = wrap.clientWidth;
+      shownIndex = swipe.index;
+      syncDesktopTopbar(shownIndex);
+      wrap.style.scrollSnapType = 'none';
+    }
+    if(e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    swipe.dx = dx;
+    const position = Math.min(paneCount - 1,Math.max(0,swipe.position - dx * direction / swipe.width));
+    positionDesktop(wrap,position,direction);
+    const i = visibleIndex();
+    if(i !== shownIndex){ shownIndex = i; syncDesktopTopbar(i); }
+  }, {passive:false});
+  function finishSwipe(cancelled){
+    if(!swipe) return;
+    const {active, index, dx} = swipe;
+    swipe = null;
+    if(!active) return;
+    const advance = !cancelled && Math.abs(dx) > Math.min(52, wrap.clientWidth / 5);
+    goToDesktopIndex(index + (advance ? -Math.sign(dx) * direction : 0));
+    shownIndex = state.activeDesktopIndex;
   }
-  requestAnimationFrame(step);
-}
+  wrap.addEventListener('touchend', e => { if(!e.touches.length) finishSwipe(false); }, {passive:true});
+  wrap.addEventListener('touchcancel', () => finishSwipe(true), {passive:true});
 
-/* Recomputes and animates the stat card's ring/percentage and the
-   tasks/habits mini-counts in place, without touching any other DOM —
-   used after toggling a task/habit so the whole page never re-renders
-   just because a checkbox was tapped (see the toggle-task/habit/pin
-   action handlers). The card node persists, so animateDayStats() eases
-   from its current value instead of restarting from 0. */
-function updateDayStatsInPlace(){
-  const card = document.getElementById('day-stat-card');
-  if(!card) return;
-  const s = dayStats(state.homeDate);
-  card.dataset.pct = s.pct;
-  card.dataset.taskFrac = s.taskFrac;
-  card.dataset.habitFrac = s.habitFrac;
-  animateDayStats();
-  const counts = card.querySelectorAll('.stat-mini b');
-  if(counts[0]) counts[0].textContent = `${dig(s.doneTasks)}/${dig(s.tasks.length)}`;
-  if(counts[1]) counts[1].textContent = `${dig(s.doneHabits)}/${dig(s.habits.length)}`;
+  // Treat a trackpad's horizontal inertia as one navigation gesture.
+  let wheelDistance = 0, wheelTimer;
+  wrap.addEventListener('wheel', e => {
+    if(Math.abs(e.deltaX) <= Math.abs(e.deltaY) || desktopSwipeStartsInControl(e.target, wrap)) return;
+    e.preventDefault();
+    wheelDistance += e.deltaX * direction;
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => {
+      const step = Math.sign(wheelDistance);
+      wheelDistance = 0;
+      if(wrap.isConnected && step) goToDesktopIndex(state.activeDesktopIndex + step);
+    }, 70);
+  }, {passive:false});
 }
 
 /* Expand/collapse the merged calendar widget — reversed from the old
@@ -374,10 +389,12 @@ function updateDayStatsInPlace(){
    anymore (it collapses back to the week strip instead). The month view
    only opens via a "pull" gesture at the very top of the page: mouse
    wheel scrolled up, or a touch/pointer drag downward, while already at
-   scrollTop 0. Nothing here calls preventDefault, so native scrolling
-   (wheel and touch) stays completely unaffected either way. */
+   scrollTop 0. Only a downward pull at the top is intercepted; normal scrolling
+   (wheel and touch) stays native while content can still scroll. */
 function initHomeScrollExpand(){
   const el = document.getElementById('page-home');
+  const pullSurface = document.getElementById('device');
+  let pullDragging = false;
   /* The page itself no longer scrolls on phones — the workspace panes
      do. "Scrolled away from the top" therefore means the pane under the
      pointer (or the page, on layouts where it still scrolls). Scroll
@@ -385,6 +402,7 @@ function initHomeScrollExpand(){
   const paneOf = target => target && target.closest ? target.closest('.desktop-pane') : null;
   const scrolledFrom = target => (paneOf(target)?.scrollTop || 0) + el.scrollTop;
   el.addEventListener('scroll', (e) => {
+    if(pullDragging || e.target?.dataset?.desk === 'profile') return;
     const t = e.target;
     if(t !== el && !(t.classList && t.classList.contains('desktop-pane'))) return; // the horizontal pager, tips, etc.
     if(t.scrollTop > 4 && state.calDensity !== 'compact'){
@@ -392,38 +410,94 @@ function initHomeScrollExpand(){
     }
   }, { passive: true, capture: true });
 
-  el.addEventListener('wheel', (e) => {
+  pullSurface.addEventListener('wheel', (e) => {
+    if(!e.target.closest('#page-home, .app-banner') || e.target.closest('.home-cal-widget, .profile-desk')) return;
     // Horizontal scroll here no longer changes the day at all (removed
     // per explicit request — it was firing on any left/right scroll
     // over the page, which read as a bug, not a gesture).
     if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    if(scrolledFrom(e.target) <= 0 && e.deltaY < -10 && state.calDensity !== 'full'){
-      setCalDensity('full');
+    if(scrolledFrom(e.target) <= 1 && !state.monthDropdownOpen && !state.yearDropdownOpen && !state.daySheetOpen){
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+      if(feedHomeCalendarWheel(dy) && e.cancelable) e.preventDefault();
     }
-  }, { passive: true });
+  }, { passive: false });
 
-  let pullStartY = null, pullActive = false;
-  el.addEventListener('pointerdown', (e) => {
-    pullActive = scrolledFrom(e.target) <= 0;
-    pullStartY = e.clientY;
-  }, { passive: true });
-  el.addEventListener('pointermove', (e) => {
-    if(!pullActive || pullStartY === null || state.calDensity === 'full') return;
-    if(e.clientY - pullStartY > 50){
-      setCalDensity('full');
-      pullActive = false;
+  // Native touch scrolling cancels pointermove. Touch events continue
+  // reaching us when the pane arrives at its upper scroll boundary.
+  let pullStartY = null, pullStartX = null;
+  let pullMetrics = null, pullRows = 1, pullStartRows = 1;
+  pullSurface.addEventListener('touchstart', e => {
+    if(e.touches.length !== 1 || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget, .profile-desk, .dashboard-editing')){
+      pullStartY = null; return;
     }
-  }, { passive: true });
-  el.addEventListener('pointerup', () => { pullActive = false; pullStartY = null; }, { passive: true });
-  el.addEventListener('pointercancel', () => { pullActive = false; pullStartY = null; }, { passive: true });
+    pullStartY = e.touches[0].clientY;
+    pullStartX = e.touches[0].clientX;
+    pullMetrics = null;
+  }, { passive:true });
+  pullSurface.addEventListener('touchmove', e => {
+    if(pullStartY === null || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const dy = touch.clientY - pullStartY;
+    if(Math.abs(touch.clientX - pullStartX) > Math.abs(dy)) return;
+    if(!pullDragging && scrolledFrom(e.target) > 1){
+      pullStartY = touch.clientY; pullStartX = touch.clientX; return;
+    }
+    if(!pullDragging && ((dy < 0 && state.calDensity === 'compact') || (dy > 0 && state.calDensity === 'full'))) return;
+    if(Math.abs(dy) < 3 || document.querySelector('.home-cal-full')) return;
+    if(e.cancelable) e.preventDefault();
+    if(!pullMetrics){
+      pullMetrics = homeCalMetrics();
+      if(!pullMetrics) return;
+      pullStartRows = state.calDensity === 'compact' ? 1 : state.calDensity === 'mid' ? 2 : pullMetrics.total;
+      beginHomeCalResize(pullMetrics);
+      pullDragging = true;
+    }
+    pullRows = Math.max(1, Math.min(pullMetrics.total, pullStartRows + dy * .7 / (pullMetrics.rowH + pullMetrics.rowGap)));
+    drawHomeCalAt(pullMetrics, pullRows);
+  }, { passive:false });
+  const endPull = cancelled => {
+    if(pullDragging && pullMetrics){
+      const stops = [['compact', 1], ['mid', 2], ['full', pullMetrics.total]];
+      const rows = cancelled ? pullStartRows : pullRows;
+      const closest = stops.reduce((best, stop) => Math.abs(stop[1] - rows) < Math.abs(best[1] - rows) ? stop : best);
+      setCalDensity(closest[0]);
+    }
+    pullDragging = false; pullMetrics = null; pullStartY = null; pullStartX = null;
+  };
+  pullSurface.addEventListener('touchend', () => endPull(false), { passive:true });
+  pullSurface.addEventListener('touchcancel', () => endPull(true), { passive:true });
+
+  let mouseStartY = null, mouseStartX = 0, mouseMetrics = null, mouseStartRows = 1, mouseRows = 1, mouseFrame = 0;
+  const endMousePull = cancelled => {
+    if(mouseFrame) cancelAnimationFrame(mouseFrame);
+    mouseFrame = 0;
+    if(mouseMetrics){
+      const rows = cancelled ? mouseStartRows : mouseRows;
+      const stops = [['compact',1],['mid',2],['full',mouseMetrics.total]];
+      const closest = stops.reduce((best,stop)=>Math.abs(stop[1]-rows)<Math.abs(best[1]-rows)?stop:best);
+      setCalDensity(closest[0]);
+    }
+    mouseStartY = null; mouseMetrics = null; pullDragging = false;
+  };
+  pullSurface.addEventListener('pointerdown', e => {
+    if(window.innerWidth >= 960 || e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest('#page-home, .app-banner') || e.target.closest('button, a, input, textarea, select, .home-cal-widget, .profile-desk') || scrolledFrom(e.target) > 1 || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
+    mouseStartY = e.clientY; mouseStartX = e.clientX;
+  }, {passive:true});
+  pullSurface.addEventListener('pointermove', e => {
+    if(e.pointerType !== 'mouse' || mouseStartY === null) return;
+    const dy = e.clientY - mouseStartY;
+    if(Math.abs(e.clientX-mouseStartX) > Math.abs(dy) || Math.abs(dy)<8) return;
+    if(!mouseMetrics){
+      mouseMetrics = homeCalMetrics();
+      if(!mouseMetrics) return;
+      mouseStartRows = state.calDensity === 'compact' ? 1 : state.calDensity === 'mid' ? 2 : mouseMetrics.total;
+      beginHomeCalResize(mouseMetrics);
+      pullDragging = true;
+      try{pullSurface.setPointerCapture(e.pointerId);}catch(err){}
+    }
+    mouseRows = Math.max(1,Math.min(mouseMetrics.total,mouseStartRows + dy * .7 / (mouseMetrics.rowH + mouseMetrics.rowGap)));
+    if(!mouseFrame) mouseFrame=requestAnimationFrame(()=>{mouseFrame=0;if(mouseMetrics) drawHomeCalAt(mouseMetrics,mouseRows);});
+  }, {passive:true});
+  pullSurface.addEventListener('pointerup', e => {if(e.pointerType==='mouse') endMousePull(false);}, {passive:true});
+  pullSurface.addEventListener('pointercancel', e => {if(e.pointerType==='mouse') endMousePull(true);}, {passive:true});
 }
-
-/* Set true by any code that programmatically drives #desktop-wrap's
-   scroll (goto-desktop, the wheel switcher) right before calling
-   scrollTo — attachDesktopPager()'s own scroll listener checks it so
-   it never "corrects" state.activeDesktopIndex from a mid-animation
-   scrollLeft reading back to the pane the user just navigated away
-   from. The index is already known synchronously at the moment of a
-   programmatic navigation; the scroll listener only needs to infer it
-   for organic touch-swipe/drag, which never sets this flag. */
-let desktopPagerProgrammatic = false;

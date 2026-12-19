@@ -53,3 +53,5 @@
 .dp-time-row.off{ opacity:.45; }
 .dp-time-check{ display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; user-select:none; }
 .dp-time-check input{ width:18px; height:18px; accent-color:var(--primary); margin:0; }
+
+.dp-topbar{touch-action:pan-y}

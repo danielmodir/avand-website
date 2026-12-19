@@ -47,10 +47,13 @@ INSTALLED_APPS = [
     "apps.period",
     "apps.social",
     "apps.notifications",
+    "apps.finance",
+    "apps.university",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.gzip.GZipMiddleware",
     "apps.common.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -92,6 +95,8 @@ MODULE_DATABASES = {
     "period":         ("DB_PERIOD",        "toojibee_period"),
     "social":         ("DB_SOCIAL",        "toojibee_social"),
     "notifications":  ("DB_NOTIFICATIONS", "toojibee_notifications"),
+    "finance":        ("DB_FINANCE",       "toojibee_finance"),
+    "university":     ("DB_UNIVERSITY",    "toojibee_university"),
 }
 
 
@@ -114,7 +119,7 @@ def mysql_databases():
             "USER": env("DB_MIGRATOR_USER", "tj_migrator") if as_migrator else env(f"{prefix}_USER", f"tj_{module}"),
             "PASSWORD": env("DB_MIGRATOR_PASSWORD", required=True) if as_migrator else env(f"{prefix}_PASSWORD", required=True),
             "OPTIONS": dict(options),
-            "CONN_MAX_AGE": 60,
+            "CONN_MAX_AGE": max(0, int(env("DB_CONN_MAX_AGE", "60"))),
             "CONN_HEALTH_CHECKS": True,
             "TEST": {"CHARSET": "utf8mb4", "COLLATION": "utf8mb4_0900_ai_ci"},
         }
@@ -142,7 +147,6 @@ AUTH_PASSWORD_VALIDATORS = [
 JWT_SECRET = env("JWT_SECRET", required=True)
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=int(env("ACCESS_TOKEN_MINUTES", "15")))
 REFRESH_TOKEN_LIFETIME = timedelta(days=int(env("REFRESH_TOKEN_DAYS", "30")))
-ACCOUNT_DELETION_GRACE = timedelta(days=30)
 EMAIL_TOKEN_LIFETIME = timedelta(hours=24)
 PASSWORD_RESET_TOKEN_LIFETIME = timedelta(hours=1)
 GOOGLE_CLIENT_IDS = [c.strip() for c in env("GOOGLE_CLIENT_IDS", "").split(",") if c.strip()]  # mobile ID tokens
@@ -151,6 +155,7 @@ GOOGLE_CLIENT_IDS = [c.strip() for c in env("GOOGLE_CLIENT_IDS", "").split(",") 
 GOOGLE_WEB_CLIENT_ID = env("GOOGLE_WEB_CLIENT_ID", "")
 GOOGLE_WEB_CLIENT_SECRET = env("GOOGLE_WEB_CLIENT_SECRET", "")
 GOOGLE_REDIRECT_URI = env("GOOGLE_REDIRECT_URI", "")
+GOOGLE_CALENDAR_REDIRECT_URI = env("GOOGLE_CALENDAR_REDIRECT_URI", "")
 
 # Links inside emails point at the web app.
 FRONTEND_URL = env("FRONTEND_URL", "http://localhost:8080/demo/")
@@ -174,6 +179,8 @@ PURGE_HANDLERS = {
     "period": "apps.period.services.purge_user",
     "social": "apps.social.services.purge_user",
     "notifications": "apps.notifications.services.purge_user",
+    "finance": "apps.finance.services.purge_user",
+    "university": "apps.university.services.purge_user",
 }
 
 # ── API ──────────────────────────────────────────────────────────────────

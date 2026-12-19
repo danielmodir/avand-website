@@ -2,7 +2,8 @@
    look around the calendar and the occasions. Every other action opens
    the sign-in popup instead (requireAccount). */
 const GUEST_ACTIONS = new Set([
-  'share-day',
+  'share-day','toggle-workspace-menu',
+  'occasion-open','occasion-more',
   'cal-prev-week','cal-next-week','cal-prev-day','cal-next-day','cal-prev-month','cal-next-month',
   'home-prev-month','home-next-month','home-pick-month','home-pick-year','set-cal-mode',
   'pick-month','pick-year','tap-month','tap-year','tap-sec-month','tap-sec-year','pick-sec-month','pick-sec-year',
@@ -12,6 +13,9 @@ const GUEST_ACTIONS = new Set([
   'open-auth','close-auth','auth-tab','auth-submit','auth-google','auth-resend','start-tour',
 ]);
 
+document.addEventListener('change', e => {
+  if(e.target.id === 'university-activity-type') document.getElementById('university-activity-item').innerHTML = UniversityDesk.picker(e.target.value);
+});
 function requireAccount(){
   openAuth('signup', 'authGateSub');
 }
@@ -24,18 +28,24 @@ document.getElementById('device').addEventListener('click', (e) => {
   const el = e.target.closest('[data-action]');
   if(!el) return;
   const action = el.dataset.action;
+  if(action==='google-calendar'){GoogleCalendar.refresh(el.dataset.op);return;}
 
   // Guests may browse; anything that needs an account opens the sign-in popup.
   if(state.guest && !GUEST_ACTIONS.has(action)){ e.preventDefault(); requireAccount(); return; }
+  if(['occasion-open','occasion-more','occasion-toggle-reminder','occasion-toggle-countdown','occasion-toggle-star'].includes(action)){
+    occasionDetailAction(action,el.dataset.key); return;
+  }
+  if(action==='toggle-habit-summary'){toggleHabitSummary(el);return;}
 
   // Leaving the profile edit page with unsaved changes asks first (menu.js).
   if(['open-menu', 'close-menu-overlay', 'menu-back', 'menu-nav'].includes(action) && !leaveProfileEditOk()) return;
 
   if(action === 'toggle-subtasks'){
-    state.expandedTasks[el.dataset.id] = !state.expandedTasks[el.dataset.id];
-    render();
+    toggleChecklistChildren('task',el.dataset.id,el);
     return;
   }
+  if(action === 'toggle-subhabits'){toggleChecklistChildren('habit',el.dataset.id,el);return;}
+  if(action === 'toggle-subhabit'){toggleSubhabit(el.dataset.hid,el.dataset.sid,el.dataset.date);return;}
   if(action === 'toggle-subtask'){
     toggleSubtask(el.dataset.taskId, el.dataset.subId);
     return;
@@ -53,10 +63,20 @@ document.getElementById('device').addEventListener('click', (e) => {
     applyQuicksetState(el, !habit.completedDates.includes(dk));
     return;
   }
+  if(action === 'item-more'){
+    const eventCard = el.closest('.event-card');
+    if(eventCard) openEventMenu(eventCard, el);
+    else {
+      const row = selectableFrom(el);
+      if(row) {
+        if(isSelected(row.dataset.selectType, row.dataset.selectId)) clearSelection();
+        else selectItem(row, null);
+      }
+    }
+    return;
+  }
   if(action === 'delete-event'){
-    if(!deleteGroupAware('event', el.dataset.id)){ state.events = state.events.filter(x=>x.id!==el.dataset.id); cloudSync(() => Cloud.deleteEvent(el.dataset.id)); }
-    forgetItemReminders('event', el.dataset.id); // its reminders go too (js/core/notify.js)
-    render(); return;
+    requestItemDeletion('event', el.dataset.id); return;
   }
   // Group planning (components/groups/groups.js).
   // A habit's counter and timer (js/core/trackers.js).
@@ -65,12 +85,100 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'group-new'){ openGroupDialog(null); return; }
   if(action === 'group-open'){ openGroupDialog(el.dataset.id); return; }
   if(action === 'group-view'){ openGroupView(el.dataset.id); return; }
-  if(action === 'toggle-groups-enabled'){ setPref('groupsEnabled', !pref('groupsEnabled')); render(); return; }
 
   if(action === 'open-popup'){ openPopup(el.dataset.type, el, null); return; }
   if(action === 'view-item'){ openItemDetails(el.dataset.type, el.dataset.id, el); return; } // tap: details first (popup.js)
+  if(action === 'finance-unlock'){
+    FinanceDesk.unlock(document.getElementById('finance-passphrase')?.value || ''); return;
+  }
+  if(action === 'finance-lock'){ FinanceDesk.lock(); return; }
+  if(action.startsWith('finance-recurrence-')){ FinanceDesk.recurrenceAction(action.slice('finance-recurrence-'.length), el); return; }
+  if(action === 'finance-savings-add'){
+    FinanceDesk.createSavingsGoal(document.getElementById('finance-savings-name')?.value,
+      document.getElementById('finance-savings-target')?.value); return;
+  }
+  if(action === 'finance-savings-move'){
+    FinanceDesk.moveSavings(document.getElementById('finance-savings-account')?.value,
+      document.getElementById('finance-savings-from')?.value, document.getElementById('finance-savings-to')?.value,
+      document.getElementById('finance-savings-amount')?.value); return;
+  }
+  if(action === 'finance-savings-discard'){ FinanceDesk.discardSavingsMovement(); return; }
+  if(action === 'finance-add-account'){
+    FinanceDesk.createAccount(document.getElementById('finance-account-name')?.value,
+      document.getElementById('finance-account-kind')?.value,
+      document.getElementById('finance-opening')?.value); return;
+  }
+  if(action === 'finance-open-account'){ FinanceDesk.openAccountDialog(); return; }
+  if(action === 'finance-toggle-accounts'){ FinanceDesk.toggleAccounts(); return; }
+  if(action === 'finance-toggle-amounts'){ FinanceDesk.toggleAmounts(); return; }
+  if(action === 'finance-new-entry'){ FinanceDesk.newEntry(el); return; }
+  if(action === 'finance-entry-kind'){ FinanceDesk.chooseEntry(el.dataset.kind); return; }
+  if(action === 'finance-top-up'){ FinanceDesk.topUp(el.dataset.id); return; }
+  if(action === 'finance-account-menu'){ FinanceDesk.accountMenu(el.dataset.id); return; }
+  if(action === 'finance-select-account'){ FinanceDesk.selectAccount(el.dataset.id); return; }
+  if(action === 'finance-add-category'){
+    FinanceDesk.createCategory(document.getElementById('finance-category-name')?.value,
+      document.getElementById('finance-category-kind')?.value,
+      document.getElementById('finance-parent-category')?.value); return;
+  }
+  if(action === 'finance-add-budget'){
+    FinanceDesk.createBudget(document.getElementById('finance-budget-name')?.value,
+      document.getElementById('finance-budget-amount')?.value,
+      document.getElementById('finance-budget-category')?.value,
+      document.getElementById('finance-budget-period')?.value,
+      document.getElementById('finance-budget-start')?.value,
+      document.getElementById('finance-budget-end')?.value,
+      !!document.getElementById('finance-budget-rollover')?.checked); return;
+  }
+  if(action === 'finance-add-debt'){
+    FinanceDesk.createDebt(document.getElementById('finance-debt-kind')?.value,
+      document.getElementById('finance-debt-person')?.value, document.getElementById('finance-debt-subject')?.value,
+      document.getElementById('finance-debt-principal')?.value, document.getElementById('finance-debt-due')?.value,
+      document.getElementById('finance-debt-remind')?.checked, document.getElementById('finance-debt-friend')?.value);
+    return;
+  }
+  if(action === 'finance-settle-debt'){
+    const debt = el.closest('[data-debt-id]');
+    FinanceDesk.settleDebt(debt?.dataset.debtId, debt?.querySelector('.finance-debt-settlement-account')?.value,
+      debt?.querySelector('.finance-debt-settlement-amount')?.value);
+    return;
+  }
+  if(action === 'finance-sms-enable'){ FinanceDesk.smsSetEnabled(true); return; }
+  if(action === 'finance-sms-disable'){ FinanceDesk.smsSetEnabled(false); return; }
+  if(action === 'finance-sms-dismiss'){
+    FinanceDesk.smsDismiss(el.closest('.finance-sms-draft')?.dataset.smsId); return;
+  }
+  if(action === 'finance-sms-confirm'){
+    const draft = el.closest('.finance-sms-draft');
+    FinanceDesk.smsConfirm(draft?.dataset.smsId, draft?.querySelector('.finance-sms-amount')?.value,
+      draft?.querySelector('.finance-sms-account')?.value); return;
+  }
+  if(action === 'university-add-dossier'){ UniversityDesk.createDossier(); return; }
+  if(action === 'university-add-term'){ UniversityDesk.createTerm(); return; }
+  if(action === 'university-add-course'){ UniversityDesk.createCourse(); return; }
+  if(action === 'university-update-course'){
+    const card = el.closest('.university-course');
+    UniversityDesk.updateCourseGrade(el.dataset.id, card?.querySelector('.university-edit-grade')?.value,
+      card?.querySelector('.university-edit-status')?.value); return;
+  }
+  if(action === 'university-add-resource'){ UniversityDesk.createResource(); return; }
+  if(action === 'university-add-transfer'){ UniversityDesk.createTransfer(); return; }
+  if(action === 'university-create-activity'){ UniversityDesk.newActivity(el); return; }
+  if(action === 'university-add-activity'){ UniversityDesk.createActivity(); return; }
+  if(action === 'university-save-rules'){ UniversityDesk.setRules(); return; }
+  if(action === 'university-select-dossier'){ UniversityDesk.selectDossier(el.dataset.id); return; }
+  if(action === 'university-select-term'){ UniversityDesk.selectTerm(el.dataset.id); return; }
+  if(action === 'finance-post'){
+    FinanceDesk.post(document.getElementById('finance-kind')?.value,
+      document.getElementById('finance-amount')?.value,
+      document.getElementById('finance-source')?.value,
+      document.getElementById('finance-destination')?.value,
+      document.getElementById('finance-note')?.value,
+      document.getElementById('finance-transaction-category')?.value); return;
+  }
   if(action === 'edit-item'){
     const item = findItem(el.dataset.type, el.dataset.id);
+    if(item?.externalSource==='google'){GoogleCalendar.view(item);return;}
     if(!groupItemEditable(el.dataset.type === 'task' ? (findTaskOrSub(el.dataset.id).parent || item) : item)){ showToast(t('groupNotYours')); return; }
     openPopup(el.dataset.type, el, item); return;
   }
@@ -92,6 +200,14 @@ document.getElementById('device').addEventListener('click', (e) => {
     state.homeDate = day; state.calCursor = new Date(day);
     state.calFull = false; haptic(10); render(); return;
   }
+  if(action === 'open-menu' && (el.dataset.sub||'profile')==='profile' && pref('profileAsDesk')){
+    const wasOpen = state.menuPanelOpen;
+    state.menuPanelOpen = false;
+    state.menuSubView = null;
+    if(wasOpen) render();
+    goToDesktopIndex(0);
+    return;
+  }
   if(action === 'open-menu'){
     /* Tapping the same nav button that's already open closes the panel
        instead of re-opening to the same view — the only way to close it
@@ -101,7 +217,18 @@ document.getElementById('device').addEventListener('click', (e) => {
     if(state.menuPanelOpen && state.menuSubView === (el.dataset.sub || null)){
       state.menuPanelOpen = false; render(); return;
     }
+    const panel = document.getElementById('page-menu');
+    const iconRect = el.getBoundingClientRect();
+    const parentRect = panel.offsetParent ? panel.offsetParent.getBoundingClientRect() : { left:0, top:0 };
+    panel.style.setProperty('--menu-origin-x', (iconRect.left + iconRect.width / 2 - parentRect.left - panel.offsetLeft) + 'px');
+    panel.style.setProperty('--menu-origin-y', (iconRect.top + iconRect.height / 2 - parentRect.top - panel.offsetTop) + 'px');
+    const wasOpen = state.menuPanelOpen;
     state.menuSubView = el.dataset.sub || null; state.menuPanelOpen = true; render();
+    if(wasOpen && panel.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      panel.getAnimations().forEach(animation => animation.cancel());
+      panel.animate([{ transform:'scale(.06)', opacity:0 }, { transform:'scale(1)', opacity:1 }],
+        { duration:360, easing:'cubic-bezier(.22,1,.36,1)' });
+    }
     if(state.menuSubView === 'friends') refreshConnections();
     return;
   }
@@ -109,17 +236,17 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'toggle-menu-maximize'){ state.menuMaximized = !state.menuMaximized; render(); return; }
   if(action === 'home-pick-month'){ state.homeDate = setMonthOf(state.homeDate, Number(el.dataset.month)); state.monthDropdownOpen=false; render(); return; }
   if(action === 'home-pick-year'){ state.homeDate = setYearOf(state.homeDate, Number(el.dataset.year)); state.yearDropdownOpen=false; render(); return; }
-  if(action === 'submit-popup'){ submitPopup(); return; }
+  if(action === 'submit-popup'){ RequestPolicy.action('popup:'+String(state.profile.userId||''),el,submitPopup).catch(()=>showToast(t('saveFailed'))); return; }
   if(action === 'notification-coming-soon'){ showToast(t('notificationComingSoon')); return; }
   if(action === 'open-subview' && el.dataset.sub === 'calendar'){
     // The item's date (or a range: press and drag) in the small date picker.
     openDatePicker({
-      // Within a year back and five years ahead (it used to allow 1926).
-      // A new task or event can't go on a day that has passed.
-      title: t('dateTitle'), range: true, min: state.editingId ? dateYearsAgo(1) : dateKey(today), max: dateKey(stepYear(today, 5)), value: formDraft.date, end: formDraft.timeMode === 'range' ? formDraft.endDate : formDraft.date,
+      // Events can record past activity; task creation keeps its current rule.
+      title: t('dateTitle'), range: true, min: popupDateMinimum(state.popupType, !!state.editingId, formDraft.date), max: dateKey(stepYear(today, 5)), value: formDraft.date, end: formDraft.timeMode === 'range' ? formDraft.endDate : formDraft.date,
       time: { start: formDraft.startTime, end: formDraft.endTime },
       onPick: (start, end, time) => {
         formDraft.date = start; formDraft.endDate = end;
+        formDraft.dateSelected = true;
         formDraft.timeMode = start === end ? 'single' : 'range';
         if(time){ formDraft.startTime = time.start; formDraft.endTime = time.end; }
         renderPopupBody();
@@ -128,10 +255,11 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'open-subview'){
-    if(el.dataset.sub === 'repeat') startRepeatDraft(); // edited as a draft until "Confirm" (popup.js)
-    if(el.dataset.sub === 'notification') startReminderDraft();
-    if(el.dataset.sub === 'counter' || el.dataset.sub === 'timer') startTrackerDraft(el.dataset.sub); // a habit's counter / timer (popup.js)
-    state.popupSubView = el.dataset.sub; renderPopupBody(); return;
+    const sub = el.dataset.sub === 'tracker' ? formDraft.tracker?.kind || 'counter' : el.dataset.sub;
+    if(sub === 'repeat') startRepeatDraft(); // edited as a draft until "Confirm" (popup.js)
+    if(sub === 'notification') startReminderDraft();
+    if((sub === 'counter' || sub === 'timer') && trackerDraft?.kind !== sub) startTrackerDraft(sub);
+    state.popupSubView = sub; renderPopupBody(); return;
   }
   if(action === 'close-subview'){ repeatDraft = null; reminderDraft = null; trackerDraft = null; state.popupSubView = null; renderPopupBody(); return; }
 
@@ -172,17 +300,14 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'set-cal-mode'){ state.calMode = el.dataset.mode; state.daySheetOpen = false; render(); return; }
   if(action === 'toggle-section'){
     const key = el.dataset.section;
-    if(window.innerWidth < 960) state.sectionCollapsed[key] = !state.sectionCollapsed[key];
+    if(pref('collapsibleSections')){toggleItemSectionWithMotion(key,el);return;}
+    if(window.innerWidth < 960||pref('collapsibleSections')) state.sectionCollapsed[key] = !state.sectionCollapsed[key];
     else state.sectionExpanded[key] = !state.sectionExpanded[key];
     render();
     return;
   }
   if(action === 'toggle-pin'){
-    const t = state.tasks.find(x=>x.id===el.dataset.id);
-    if(!t || t.groupId) return; // pins are personal; group tasks have none
-    t.pinned = !t.pinned;
-    el.classList.toggle('active', t.pinned);
-    cloudSync(() => Cloud.saveTask(t));
+    toggleTaskPin(el.dataset.id);
     return;
   }
 
@@ -201,7 +326,17 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'contact-send'){ sendContactMessage(); return; }
   if(action === 'articles-cat'){ articlesView.cat = el.dataset.val; render(); return; }
   if(action === 'start-tour'){ startTour(el.dataset.tourId); return; }
-  if(action === 'auth-google'){ Cloud.signInWithGoogle(); return; }  if(action === 'remove-profile-photo'){
+  if(action === 'auth-google'){
+    if(authBusy)return;
+    authBusy=true;renderAuth();
+    Promise.resolve().then(() => Cloud.signInWithGoogle()).catch(() => {
+      authBusy=false;
+      authErrors.general = t('errGoogleDisabled');
+      renderAuth();
+    });
+    return;
+  }
+  if(action === 'remove-profile-photo'){
     if(profileDraft) profileDraft.photo = null; // edit page: waits for "Save changes"
     else { state.profile.photo = null; cloudSync(() => Cloud.saveProfile(state.profile)); }
     render(); return;
@@ -217,21 +352,28 @@ document.getElementById('device').addEventListener('click', (e) => {
   }
   if(action === 'toggle-app-theme'){
     // The circle opens from the sun/moon icon (or the switch's knob) itself.
-    const icon = [...el.querySelectorAll('svg, .knob')].find(n => n.getBoundingClientRect().width > 0) || el;
+    const icon = [...el.querySelectorAll('svg, .knob')].find(n => {
+      const style=getComputedStyle(n);
+      return style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity)>0&&n.getBoundingClientRect().width>0;
+    }) || el;
     const r = icon.getBoundingClientRect();
     switchThemeAnimated(r.left + r.width / 2, r.top + r.height / 2, () => {
       state.settings.theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       applyAppearance();
+      cloudSync(() => Cloud.saveSettings(state.settings));
       render();
     });
-    cloudSync(() => Cloud.saveSettings(state.settings));
     return;
   }
-  if(action === 'set-palette'){
-    state.settings.palette = el.dataset.val === 'classic' ? 'classic' : 'toojibee';
+  if(action === 'set-palette' || action === 'set-appearance'){
+    const focusAction = action, focusVal = el.dataset.val;
+    if(action === 'set-palette') state.settings.palette = AppThemes.validId(el.dataset.val);
+    else state.settings.theme = AppThemes.validMode(el.dataset.val);
     applyAppearance();
     cloudSync(() => Cloud.saveSettings(state.settings));
+    // Refresh only the settings panel; preserve the surrounding app state.
     render();
+    document.querySelector('[data-action="'+focusAction+'"][data-val="'+focusVal+'"]')?.focus({preventScroll:true});
     return;
   }
   if(action === 'toggle-notifications'){
@@ -277,6 +419,14 @@ document.getElementById('device').addEventListener('click', (e) => {
       });
     }
     syncAndroidSchedule(true);
+    render();
+    return;
+  }
+  if(action === 'toggle-desk-enabled'){
+    const key = el.dataset.key;
+    if(!['planningDeskEnabled','habitsDeskEnabled','financeDeskEnabled','universityDeskEnabled'].includes(key)) return;
+    setPref(key, !pref(key));
+    state.activeDesktopIndex = 0;
     render();
     return;
   }
@@ -345,6 +495,11 @@ document.getElementById('device').addEventListener('click', (e) => {
       menu.querySelectorAll('.cal-dropdown-item').forEach(x => x.classList.toggle('active', x === el));
       setTimeout(() => menu.remove(), 120);
     }
+    if(el.closest('#fab-menu')){
+      state.navExpanded = false;
+      state.menuPanelOpen = false;
+      render();
+    }
     goToDesktopIndex(Number(el.dataset.i));
     return;
   }
@@ -354,17 +509,14 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'desktop-step'){
-    const dots = document.getElementById('desktop-dots');
-    const count = dots ? dots.children.length : 1;
+    const count = deskKeys().length;
     const i = Math.max(0, Math.min(count - 1, (state.activeDesktopIndex || 0) + Number(el.dataset.dir)));
     goToDesktopIndex(i);
     return;
   }
   if(action === 'share-item-link'){ shareItemLink(el.dataset.kind, el.dataset.id); return; } // components/items
-  if(action === 'set-accent'){ if(accentUnlocked(el.dataset.val)){ setPref('accent', el.dataset.val); applyAppearance(); scheduleWidgetData(); render(); } return; } // css/palette-accents.css
   if(action === 'start-quickstart'){ state.menuPanelOpen = false; render(); startQuickStart(true); return; } // js/core/onboarding.js
   // Ready-made plans and the focus timer (js/core/templates.js)
-  if(action === 'apply-template'){ applyTemplate(el.dataset.key); return; }
   if(action === 'focus-toggle'){ focusToggle(); return; }
   if(action === 'focus-reset'){ focusReset(); return; }
   if(action === 'challenge-nudge'){ challengeNudge(el.dataset.name, el.dataset.title); return; } // js/core/challenge.js
@@ -381,6 +533,16 @@ document.getElementById('device').addEventListener('click', (e) => {
     state.menuSubView = el.dataset.sub;
     render();
     return;
+  }
+  if(action === 'toggle-period-desk-enabled'){
+    const enabled = !(pref('periodDeskEnabled') && periodViews().length);
+    setPref('periodDeskEnabled', enabled);
+    if(enabled && state.profile.gender === 'female' && periodAgeOk() && !state.period.enabled){
+      state.period.enabled = true;
+      savePeriodSetup();
+    }
+    state.activeDesktopIndex = 0;
+    render(); return;
   }
   if(action === 'toggle-period-enabled'){ state.period.enabled = !state.period.enabled; savePeriodSetup(); render(); return; }
   if(action === 'toggle-planning-enabled'){ state.settings.planningEnabled = !state.settings.planningEnabled; cloudSync(() => Cloud.saveSettings(state.settings)); render(); return; }
@@ -425,12 +587,22 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'menu-nav'){
-    state.menuSubView = el.dataset.sub; render();
+    if(el.dataset.sub === 'friend-add'){
+      friendAddTab = friendTab;
+      friendGroupDraft = { name:'', selected:new Set(), busy:false, error:'' };
+    }
+    state.menuSubView = el.dataset.sub;
+    state.menuPanelOpen = true;
+    render();
     if(state.menuSubView === 'friends') refreshConnections();
     if(state.menuSubView === 'ai-connect') refreshMcpLink();
+    if(state.menuSubView === 'google-calendar') GoogleCalendar.refresh();
     return;
   }
   if(action === 'menu-back'){
+    if(state.menuSubView==='friends'&&friendSelectionState().size){friendSelection.clear();syncFriendsSelectionUI();return;}
+    if(state.menuSubView==='friend-add'&&friendGroupDraft.origin==='selection'){friendTab='people';friendSelection=new Set(friendGroupDraft.selected);}
+
     /* Profile/Store/Management have no parent (MENU_PARENT maps them to
        null) since each is its own entry point from the bottom bar now —
        falling back to null used to show a root "menu home" list, but
@@ -513,3 +685,5 @@ document.getElementById('device').addEventListener('keydown', (e) => {
   e.preventDefault();
   cb.click();
 });
+
+document.addEventListener('change',e=>{if(e.target.id==='occasion-countdown-limit'){const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=7){setPref('occasionCountdownLimit',n);render();}}});

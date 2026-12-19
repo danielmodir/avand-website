@@ -6,6 +6,26 @@
    reference's. */
 const CAL_DENSITY_ORDER = ['full','mid','compact'];
 
+/* A wheel burst is one deliberate resize, shared by the grid and workspace.
+   Ignore trailing trackpad inertia while the previous size settles. */
+let homeDensityWheel = {distance:0,direction:0,last:0,settleUntil:0};
+function feedHomeCalendarWheel(deltaY, now = performance.now()){
+  if(window.innerWidth >= 960 || document.querySelector('.home-cal-full')) return false;
+  const direction = deltaY > 0 ? 1 : -1;
+  const index = CAL_DENSITY_ORDER.indexOf(state.calDensity || 'full');
+  if(index + direction < 0 || index + direction >= CAL_DENSITY_ORDER.length) return false;
+  if(now < homeDensityWheel.settleUntil) return true;
+  if(now - homeDensityWheel.last > 240 || direction !== homeDensityWheel.direction) homeDensityWheel.distance = 0;
+  homeDensityWheel.direction = direction; homeDensityWheel.last = now;
+  homeDensityWheel.distance += Math.min(Math.abs(deltaY),120);
+  if(homeDensityWheel.distance >= 100){
+    homeDensityWheel.distance = 0; homeDensityWheel.settleUntil = now + 650;
+    setCalDensity(CAL_DENSITY_ORDER[index + direction]);
+  }
+  return true;
+}
+
+
 /* `el` is the gesture surface (the month grid); `scopeEl` is the page
    container the data-density attribute is set on, so CSS can also
    shrink siblings of the grid (weekday header, month/year title) —
@@ -21,7 +41,7 @@ const CAL_DENSITY_ORDER = ['full','mid','compact'];
    a compacted grid stuck on a layout that no longer needs it. */
 if(!window.__densityBreakpointWatcher){
   window.__densityBreakpointWatcher = true;
-  window.matchMedia('(min-width:768px)').addEventListener('change', () => {
+  window.matchMedia('(min-width:960px)').addEventListener('change', () => {
     state.calDensity = 'full';
     render();
   });
@@ -73,7 +93,7 @@ function attachCalWheelMonthNav(el, stepFn){
 
 function attachDensityGesture(el, scopeEl){
   if(!el || !scopeEl) return;
-  if(window.innerWidth >= 768){ scopeEl.removeAttribute('data-density'); return; }
+  if(window.innerWidth >= 960){ scopeEl.removeAttribute('data-density'); return; }
   if(el.closest('.home-cal-full')){ scopeEl.setAttribute('data-density', 'full'); return; } // full-screen calendar never shrinks
   if(!state.calDensity) state.calDensity = 'full';
   scopeEl.setAttribute('data-density', state.calDensity);
@@ -111,7 +131,7 @@ function attachDensityGesture(el, scopeEl){
      #page-home's own pull-to-expand wheel/touch listeners
      (initHomeScrollExpand), which read the very same gesture and
      immediately stomp whatever density this just set. */
-  el.addEventListener('wheel', e => { if(!blocked() && Math.abs(e.deltaY) > 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); e.stopPropagation(); feed(-e.deltaY); } }, {passive:false});
+  el.addEventListener('wheel', e => { if(!blocked() && Math.abs(e.deltaY) > 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); e.stopPropagation(); if(el.id === 'home-cal-grid') feedHomeCalendarWheel(e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1)); else feed(-e.deltaY); } }, {passive:false});
   // The phone home widget's finger drags are handled live, following the
   // finger (attachHomeCalDrag); only the mouse wheel steps it here.
   if(el.id === 'home-cal-grid') return;
@@ -187,6 +207,17 @@ function clampDropdowns(){
   ['month-dropdown','year-dropdown','home-month-dropdown','home-year-dropdown','sec-month-dropdown','sec-year-dropdown','home-sec-month-dropdown','home-sec-year-dropdown'].forEach(id => {
     const el = document.getElementById(id);
     if(!el) return;
+    const home = el.closest('.home-cal-widget');
+    if(home && (id === 'home-month-dropdown' || id === 'home-year-dropdown')){
+      const label = home.querySelector(id === 'home-month-dropdown' ? '#home-cal-month-label' : '#home-cal-year-label');
+      const anchor = label.getBoundingClientRect(), bounds = home.getBoundingClientRect();
+      const left = Math.max(8, Math.min(bounds.width - el.offsetWidth - 8, anchor.left - bounds.left + (anchor.width - el.offsetWidth) / 2));
+      el.style.transform = 'none';
+      el.style.left = left + 'px';
+      el.style.top = (anchor.bottom - bounds.top + 6) + 'px';
+      el.style.maxHeight = Math.min(220, Math.max(80, innerHeight - anchor.bottom - 16)) + 'px';
+      return;
+    }
     el.style.transform = 'translateX(-50%)';
     const card = el.closest('.desktop-box') || el.closest('.card') || el.parentElement;
     const bounds = card.getBoundingClientRect();
@@ -207,7 +238,7 @@ function scrollYearDropdownActive(){
     const el = document.getElementById(id);
     if(!el) return;
     const active = el.querySelector('.cal-dropdown-item.active');
-    if(active) active.scrollIntoView({ block:'center' });
+    if(active) el.scrollTop = active.offsetTop - (el.clientHeight - active.offsetHeight) / 2;
   });
 }
 
@@ -224,8 +255,15 @@ function attachCalendarGestures(){
 
 function attachRollGesture(el, onChange){
   if(!el) return;
-  let startY = null, startX = null, moved = false;
-  el.addEventListener('pointerdown', e => { startY = e.clientY; startX = e.clientX; moved = false; e.stopPropagation(); });
+  let startY = null, startX = null, moved = false, dragged = false;
+  const button = el.tagName === 'BUTTON';
+  if(button) el.addEventListener('click', event => {
+    if(!dragged) onChange('tap');
+    dragged = false;
+    event.stopPropagation();
+  });
+  el.addEventListener('pointercancel', () => { startY = null; dragged = false; });
+  el.addEventListener('pointerdown', e => { startY = e.clientY; startX = e.clientX; moved = false; dragged = false; e.stopPropagation(); });
   el.addEventListener('pointermove', e => {
     if(startY === null) return;
     if(Math.abs(e.clientY - startY) > 8 || Math.abs(e.clientX - startX) > 8) moved = true;
@@ -233,8 +271,9 @@ function attachRollGesture(el, onChange){
   el.addEventListener('pointerup', e => {
     if(startY === null) return;
     const dy = e.clientY - startY;
+    dragged = moved;
     if(moved && Math.abs(dy) > 28) onChange(dy < 0 ? 1 : -1);
-    else if(!moved) onChange('tap');
+    else if(!moved && !button) onChange('tap');
     startY = null;
   });
 }
@@ -364,7 +403,7 @@ function homeCalMetrics(){
   const clip = document.getElementById('home-cal-grid-clip');
   const grid = document.getElementById('home-cal-grid');
   if(!clip || !grid || !grid.children.length) return null;
-  const rowGap = 4;
+  const rowGap = parseFloat(getComputedStyle(grid).rowGap) || 0;
   const rowH = grid.children[0].getBoundingClientRect().height;
   const total = Math.ceil(grid.children.length / 7);
   const key = dateKey(state.homeDate);
@@ -373,13 +412,14 @@ function homeCalMetrics(){
     if(grid.children[i].dataset.date === key){ rowIndex = Math.floor(i / 7); break; }
   }
   const heightFor = rows => rows * rowH + Math.max(0, rows - 1) * rowGap;
-  return { clip, grid, rowGap, rowH, total, rowIndex, heightFor };
+  return { clip, grid, widget:clip.closest('.home-cal-widget'), rowGap, rowH, total, rowIndex, heightFor };
 }
 
 // Draws the grid at any (fractional) number of visible rows — the window
 // slides so the selected day's row stays in view, like the snapped sizes.
 function drawHomeCalAt(m, rows){
   const startRow = Math.max(0, Math.min(m.rowIndex, m.total - rows));
+  m.widget.style.setProperty('--cal-open', Math.max(0, Math.min(1, rows - 1)));
   m.clip.style.height = m.heightFor(rows) + 'px';
   m.grid.style.transform = `translateY(-${startRow * (m.rowH + m.rowGap)}px)`;
   syncBackTodayButton();
@@ -394,14 +434,15 @@ function attachHomeCalDrag(){
   let drawFrame = 0, pendingRows = null;
   const stopDrawing = () => { if(drawFrame) cancelAnimationFrame(drawFrame); drawFrame = 0; pendingRows = null; };
 
-  const rowsFor = d => d === 'compact' ? 1 : d === 'mid' ? Math.min(2, m.total) : m.total;
-
   function onDown(e, isHandle){
-    if(state.monthDropdownOpen || state.yearDropdownOpen) return;
+    if(!e.isPrimary || e.button !== 0 || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
     startX = e.clientX; startY = e.clientY; moved = false; axis = null; fromHandle = isHandle;
     lastY = e.clientY; lastT = e.timeStamp; velocity = 0;
     m = homeCalMetrics();
-    if(m) startRows = rowsFor(state.calDensity || 'full');
+    if(m){
+      const height = m.clip.getBoundingClientRect().height;
+      startRows = Math.max(1, Math.min(m.total, (height + m.rowGap) / (m.rowH + m.rowGap)));
+    }
     // Only the handle captures the pointer: capturing on the grid surface
     // would steal pointerup from the day cells (tap to pick a day).
     if(isHandle){ try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(err){} }
@@ -413,20 +454,24 @@ function attachHomeCalDrag(){
     if(!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
       axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
       moved = true;
-      if(axis === 'y'){ m.clip.style.transition = 'none'; m.grid.style.transition = 'none'; }
     }
     if(axis !== 'y') return;
     const dt = Math.max(1, e.timeStamp - lastT);
     velocity = 0.8 * ((e.clientY - lastY) / dt) + 0.2 * velocity; // px per ms, smoothed
     lastY = e.clientY; lastT = e.timeStamp;
-    // 1 row of drag = 1 row of calendar; a soft rubber band past the ends.
-    let rows = startRows + dy / (m.rowH + m.rowGap);
+    // Damp the drag so the calendar grows gently; rubber-band past the ends.
+    let rows = startRows + dy * .7 / (m.rowH + m.rowGap);
     if(rows < 1) rows = 1 - (1 - rows) * 0.25;
     if(rows > m.total) rows = m.total + (rows - m.total) * 0.25;
     // Once per frame: a phone sends touch moves faster than it can lay
     // the page out, and each draw moves everything under the calendar.
     pendingRows = rows;
-    if(!drawFrame) drawFrame = requestAnimationFrame(() => { drawFrame = 0; if(m && pendingRows != null) drawHomeCalAt(m, pendingRows); });
+    if(!drawFrame) drawFrame = requestAnimationFrame(() => {
+      drawFrame = 0;
+      if(!m || pendingRows == null) return;
+      if(!m.widget.classList.contains('cal-resizing')) m.widget.classList.add('cal-resizing');
+      drawHomeCalAt(m, pendingRows);
+    });
   }
   function onUp(e){
     if(startY === null) return;
@@ -440,12 +485,11 @@ function attachHomeCalDrag(){
         state.homeDate = state.calDensity === 'full' ? stepMonth(state.homeDate, dir) : addDays(state.homeDate, dir*7);
       });
     } else if(axis === 'y' && m){
-      // Where the finger would have gone in ~180ms, then the nearest size.
-      const projected = startRows + (dy + velocity * 180) / (m.rowH + m.rowGap);
+      // A short, damped projection, then settle to the nearest size.
+      const projected = startRows + (dy * .7 + velocity * 70) / (m.rowH + m.rowGap);
       const stops = [['compact', 1], ['mid', Math.min(2, m.total)], ['full', m.total]];
       let best = stops[0];
       stops.forEach(s => { if(Math.abs(s[1] - projected) < Math.abs(best[1] - projected)) best = s; });
-      m.clip.style.transition = ''; m.grid.style.transition = '';
       setCalDensity(best[0]);
     } else if(!moved && fromHandle){
       setCalDensity(state.calDensity === 'full' ? 'compact' : 'full');
@@ -456,8 +500,7 @@ function attachHomeCalDrag(){
     if(startY === null) return;
     startY = null;
     stopDrawing();
-    if(m){ m.clip.style.transition = ''; m.grid.style.transition = ''; }
-    positionHomeCalGrid(); // back to the size it had
+    if(axis === 'y') setCalDensity(state.calDensity);
   }
 
   if(handle){
@@ -480,7 +523,7 @@ function attachHomeCalDrag(){
    the two animations never fight each other. */
 function slideHomeCalDate(dir, updateFn){
   const slide = document.getElementById('home-cal-slide');
-  if(!slide){ updateFn(); render(); return; }
+  if(!slide || matchMedia('(prefers-reduced-motion: reduce)').matches){ updateFn(); render(); return; }
   slide.style.transition = 'transform .16s ease, opacity .16s ease';
   // The old month leaves the way the finger went, the new one comes from
   // the other side (mirrored for the right-to-left Persian calendar).
@@ -514,14 +557,21 @@ function slideHomeCalDate(dir, updateFn){
    calling positionHomeCalGrid() on the SAME, already-transitioning DOM
    node is what makes the grow/shrink animate properly — and also avoids
    re-attaching gesture listeners onto elements that never went away. */
-function setCalDensity(density){
+function setCalDensity(density,{animate=true}={}){
   if(document.querySelector('.home-cal-full')) density = 'full';
   state.calDensity = density;
   const widget = document.getElementById('home-cal-widget');
-  const scopeEl = document.getElementById('page-home');
-  if(scopeEl) scopeEl.setAttribute('data-density', density);
+  if(!animate) widget?.classList.add('cal-resizing');
+  document.getElementById('page-home')?.setAttribute('data-density',density);
   if(!widget){ render(); return; }
+  widget.style.removeProperty('--cal-open');
+  if(animate) widget.classList.remove('cal-resizing');
   positionHomeCalGrid();
+  if(!animate){
+    // Commit the new geometry while Profile is hiding the calendar.
+    widget.getBoundingClientRect();
+    widget.classList.remove('cal-resizing');
+  }
 }
 
 /* Sizes/positions the merged widget's month grid so only a window of
@@ -537,10 +587,26 @@ function positionHomeCalGrid(){
   const clip = document.getElementById('home-cal-grid-clip');
   const grid = document.getElementById('home-cal-grid');
   if(!clip || !grid || !grid.children.length) return;
-  const rowGap = 4;
+  const widget = clip.closest('.home-cal-widget');
+  const details = widget.querySelector('.home-cal-details');
+  const detailsHeight = details?.scrollHeight || 0;
+  widget.style.setProperty('--cal-details-height',detailsHeight+'px');
+  const rowGap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+  const totalRows = Math.ceil(grid.children.length / 7);
+  const home = widget.parentElement;
+  if(home.id === 'page-home' && !widget.classList.contains('home-cal-full')){
+    // Fit the completed month before measuring the row height used for all densities.
+    const style = getComputedStyle(widget);
+    const verticalFrame = ['marginTop','marginBottom','paddingTop','paddingBottom','borderTopWidth','borderBottomWidth']
+      .reduce((sum,key) => sum + parseFloat(style[key]),0);
+    const expandedHeading = ['--space-2','--space-6'].reduce((sum,key) => sum + parseFloat(style.getPropertyValue(key)),0);
+    const workspaceRoom = parseFloat(style.getPropertyValue('--space-8'));
+    const rowsHeight = home.clientHeight - verticalFrame - expandedHeading - detailsHeight - workspaceRoom;
+    const fit = Math.floor((rowsHeight - (totalRows-1)*rowGap) / totalRows);
+    widget.style.setProperty('--cal-fit-row',fit+'px');
+  }
   const rowH = grid.children[0].getBoundingClientRect().height;
   if(!rowH) return;
-  const totalRows = Math.ceil(grid.children.length / 7);
   const key = dateKey(state.homeDate);
   let rowIndex = 0;
   for(let i = 0; i < grid.children.length; i++){
@@ -586,8 +652,10 @@ const BACK_TODAY_GAP = 8;
 
 let backTodayFollowUntil = 0;
 function followBackTodayButton(){
+  if(window.innerWidth >= 960) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ syncBackTodayButton(); return; }
   const running = backTodayFollowUntil > performance.now();
-  backTodayFollowUntil = performance.now() + 480; // a bit longer than the .42s resize
+  backTodayFollowUntil = performance.now() + 700; // follow through the .65s calendar resize
   if(running) return;
   const tick = () => {
     syncBackTodayButton();

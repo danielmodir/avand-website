@@ -1,17 +1,7 @@
-/* ============ GROUP PLANNING (data) ============
-   Groups come from our own API (Cloud.groups(): lib/groups.php or Django
-   apps/social/groups.py). A group's tasks, habits and events are put into
-   state.tasks / habits / events like the person's own, marked with
-   groupId, so the desks, calendar, search and reminders show them as
-   usual. They're never part of the person's own synced document (the API
-   clients leave groupId items out); they're saved to the group instead.
-
-   Ticks are "marks" on the server: one per person per day (or "once" for a
-   one-off task, "once:<subtask id>" for a subtask). doneMode 'each': my
-   own mark is my tick; 'shared': anyone's mark is everybody's tick. */
+/* Friend group membership is shared with split bills. Keep the original API payload in cache. */
 const GROUP_KIND_KEY = { task: 'tasks', habit: 'habits', event: 'events' };
 const GROUP_CACHE_KEY = 'toojibee-groups-v1';
-const GROUP_LOCAL_FIELDS = ['groupId', 'doneMode', 'groupMine', 'groupBy', 'groupMarks', 'pinned', 'progress',
+const GROUP_LOCAL_FIELDS = ['groupId', 'groupAssignee', 'groupProgress', 'doneMode', 'groupMine', 'groupBy', 'groupMarks', 'pinned', 'progress',
   'done', 'skipped', 'statusByDate', 'completedDates', 'skippedDates'];
 
 function groupsAvailable(){ return !!Cloud.supportsGroups && !REAL_LOGIN_DISABLED && !state.guest && Cloud.hasSession(); }
@@ -22,6 +12,7 @@ function groupColorOf(item){ const g = item && item.groupId ? groupById(item.gro
 function groupItemEditable(item){
   if(!item || !item.groupId) return true;
   const g = groupById(item.groupId);
+  if(item.groupProgress) return groupCanAdd(g);
   return !!g && (item.groupMine || g.owner);
 }
 
@@ -38,24 +29,10 @@ function groupColorChoices(){
 /* ---- server payload -> state ---- */
 function applyGroupsPayload(p, fromCache){
   state.groups = (p && p.groups || []).map(g => ({
-    id: String(g.id), name: g.name || '', color: g.color || ITEM_COLOR_CHOICES[0], owner: !!g.owner,
-    token: g.token || '', members: g.members || [],
+    id: String(g.id), name: g.name || '', photo:g.photo || '', color: g.color || ITEM_COLOR_CHOICES[0], owner: !!g.owner,
+    admin: !!g.admin, supergroup: g.group_type === 'supergroup', token: g.token || '', members: g.members || [],
   }));
   ['tasks', 'habits', 'events'].forEach(k => { state[k] = state[k].filter(x => !x.groupId); });
-  (p && p.items || []).forEach(it => {
-    const k = GROUP_KIND_KEY[it.kind];
-    if(!k || !groupById(String(it.group))) return;
-    const item = Object.assign({}, it.data || {}, {
-      id: it.id, groupId: String(it.group), doneMode: it.done_mode === 'shared' ? 'shared' : 'each',
-      groupMine: !!it.mine, groupBy: it.by || null, groupMarks: (it.marks || []).slice(), pinned: false,
-    });
-    item.recurrence = item.recurrence || { mode: null, interval: 1, weekdays: [] };
-    item.notification = item.notification || { type: null };
-    if(it.kind === 'task') item.subtasks = (item.subtasks || []).map(s => normalizeSubtask(s, item));
-    if(it.kind === 'habit') item.startDate = item.startDate || dateKey(today);
-    projectGroupMarks(item, it.kind);
-    state[k].push(item);
-  });
   state.groupsLoaded = true;
   if(!fromCache) saveGroupsCache(p);
 }
@@ -76,7 +53,7 @@ function projectGroupMarks(item, kind){
     item.statusByDate = {};
     days.forEach(k => { const s = groupMarkStatus(item, k); if(s) item.statusByDate[k] = s; });
     const once = groupMarkStatus(item, 'once');
-    item.done = once === 'done'; item.skipped = once === 'not_done';
+    item.done = item.groupProgress ? item.groupProgress === 'done' : once === 'done'; item.skipped = once === 'not_done';
     (item.subtasks || []).forEach(s => {
       const st = groupMarkStatus(item, 'once:' + s.id);
       s.done = st === 'done'; s.skipped = st === 'not_done';
@@ -113,9 +90,9 @@ function loadGroups(){
   if(!groupsAvailable()) return Promise.resolve();
   if(groupsLoading) return groupsLoading;
   groupsLoading = Cloud.groups().then(p => {
-    const before = JSON.stringify([state.groups, state.tasks.filter(x => x.groupId), state.habits.filter(x => x.groupId), state.events.filter(x => x.groupId)]);
+    const before = JSON.stringify(state.groups);
     applyGroupsPayload(p);
-    const after = JSON.stringify([state.groups, state.tasks.filter(x => x.groupId), state.habits.filter(x => x.groupId), state.events.filter(x => x.groupId)]);
+    const after = JSON.stringify(state.groups);
     if(before !== after && !state.popupOpen && !state.selection) render();
   }).catch(() => { /* offline: keep what we had */ }).finally(() => { groupsLoading = null; });
   return groupsLoading;
@@ -138,6 +115,8 @@ function groupErrorText(err){
   if(code === 'too_many_groups') return t('groupErrTooMany');
   if(code === 'group_full' || code === 'too_many') return t('groupErrFull');
   if(code === 'not_owner' || code === 'not_yours') return t('groupNotYours');
+  if(code === 'invalid_assignee') return t('groupChooseAssignee');
+  if(code === 'not_assignee' || code === 'not_admin') return t('groupNotYours');
   if(code === 'group_not_found') return t('groupLinkInvalid');
   return authErrorMessage(err);
 }
@@ -169,6 +148,7 @@ function groupSetMark(item, key, status){
 
 /* After a tick on a group task: its marks follow the task's fields. */
 function groupMarkTask(task, dayKey, subId){
+  if(task.groupProgress) return;
   const st = x => x.done ? 'done' : x.skipped ? 'not_done' : null;
   const once = !isRecurringTask(task);
   if(subId){
@@ -187,7 +167,7 @@ function groupMarkHabit(habit, dayKey){
    it was a group item (handled here). */
 function deleteGroupAware(kind, id){
   const arr = GROUP_KIND_KEY[kind];
-  const item = state[arr].find(x => x.id === id);
+  const item = arr && state[arr].find(x => x.id === id);
   if(!item || !item.groupId) return false;
   if(!groupItemEditable(item)){ showToast(t('groupNotYours')); return true; }
   state[arr] = state[arr].filter(x => x.id !== id);
@@ -214,7 +194,7 @@ async function joinPendingGroup(){
     const p = await Cloud.joinGroup(code);
     applyGroupsPayload(p);
     showToast(t('groupJoined').replace('{name}', p.name || ''));
-    goToGroupsDesk();
+    showFriendGroups();
     render();
   }catch(err){ showToast(groupErrorText(err)); }
 }

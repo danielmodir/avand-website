@@ -20,6 +20,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.webkit.JavascriptInterface
+import android.webkit.GeolocationPermissions
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -41,6 +42,8 @@ class MainActivity : Activity() {
         private const val REQ_NOTIFY = 2
         private const val REQ_LOCK = 3
         private const val REQ_SAVE = 4
+        private const val REQ_BANK_SMS = 5
+        private const val REQ_WEATHER_LOCATION = 6
         private const val LOCK_AFTER_MS = 60_000L
         private const val MAX_SAVE = 8_000_000 // characters of a saved file
         private const val RELOAD_AFTER_MS = 10 * 60_000L
@@ -53,6 +56,8 @@ class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     /** A file waiting for the Save screen's answer (saveFile). */
     private var pendingSave: String? = null
+    private var pendingSmsOwner: String? = null
+    private var pendingGeolocation: Pair<String, GeolocationPermissions.Callback>? = null
     private var pageReady = false
     private var pageVisible = false
     private var canvas = 0 // the theme's background color (status bar, splash, behind the page)
@@ -62,6 +67,7 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingSmsOwner = savedInstanceState?.getString("pendingSmsOwner")
         WebFiles.init(this)
         // Splash: the logo on the app's last theme color (the theme's own
         // splash, drawable/splash.xml, covers the moment before this), shown
@@ -80,6 +86,8 @@ class MainActivity : Activity() {
         web.settings.offscreenPreRaster = true
         if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
         AppWeb.setup(web)
+        // The visible app may request approximate weather location. Hidden PhoneActions pages stay disabled.
+        web.settings.setGeolocationEnabled(true)
         web.addJavascriptInterface(Bridge(), "ToojibeeAndroid")
         current = java.lang.ref.WeakReference(this)
         web.webViewClient = Client()
@@ -92,6 +100,7 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putString("pendingSmsOwner", pendingSmsOwner)
         web.saveState(outState)
     }
 
@@ -143,6 +152,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        AppWeb.applyTextScale(web)
         if (leftAt > 0 && System.currentTimeMillis() - leftAt > LOCK_AFTER_MS) unlocked = false
         if (lockOn() && !unlocked) askUnlock()
         Reminders.appOnScreen = true
@@ -154,7 +164,13 @@ class MainActivity : Activity() {
             web.loadUrl(WebFiles.START)
         }
         leftAt = 0
+        financeSmsChanged()
         WebFiles.checkForUpdate()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppWeb.applyTextScale(web)
     }
 
     override fun onPause() {
@@ -171,6 +187,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         if (current?.get() === this) current = null
+        cancelGeolocation()
         web.destroy()
         super.onDestroy()
     }
@@ -219,7 +236,10 @@ class MainActivity : Activity() {
         }
 
         // Which page is open decides whether the bridge answers (AppWeb.trustedPage).
-        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) { AppWeb.pageChanged(url) }
+        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+            cancelGeolocation()
+            AppWeb.pageChanged(url)
+        }
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) { AppWeb.pageChanged(url) }
 
         override fun onPageFinished(view: WebView, url: String) {
@@ -244,6 +264,21 @@ class MainActivity : Activity() {
     }
 
     private inner class Chrome : WebChromeClient() {
+        override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+            cancelGeolocation()
+            if (origin.trimEnd('/') != "https://toojibee.ir" || !AppWeb.trustedPage || (lockOn() && !unlocked)) {
+                callback.invoke(origin, false, false); return
+            }
+            if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                callback.invoke(origin, true, false)
+            } else {
+                pendingGeolocation = origin to callback
+                requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), REQ_WEATHER_LOCATION)
+            }
+        }
+
+        override fun onGeolocationPermissionsHidePrompt() { pendingGeolocation = null }
+
         // <input type="file"> (profile photo, attachments)
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
             fileCallback?.onReceiveValue(null)
@@ -254,6 +289,11 @@ class MainActivity : Activity() {
                 fileCallback = null; false
             }
         }
+    }
+
+    private fun cancelGeolocation() {
+        val pending = pendingGeolocation; pendingGeolocation = null
+        pending?.second?.invoke(pending.first, false, false)
     }
 
     @Deprecated("Activity's own result callback; no AndroidX here")
@@ -274,7 +314,24 @@ class MainActivity : Activity() {
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_WEATHER_LOCATION) {
+            val pending = pendingGeolocation; pendingGeolocation = null
+            val allowed = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED && AppWeb.trustedPage && (!lockOn() || unlocked)
+            pending?.second?.invoke(pending.first, allowed, false)
+        }
         if (requestCode == REQ_NOTIFY) answerPermission()
+        if (requestCode == REQ_BANK_SMS) {
+            pendingSmsOwner?.let { BankSms.setEnabled(this, it, true) }
+            pendingSmsOwner = null
+            financeSmsChanged()
+        }
+    }
+
+    internal fun financeSmsChanged() {
+        if (pageReady && AppWeb.trustedPage) {
+            web.evaluateJavascript("typeof window.toojibeeFinanceSmsChanged==='function'&&window.toojibeeFinanceSmsChanged()", null)
+        }
     }
 
     private fun notifyPermission(): String {
@@ -296,6 +353,56 @@ class MainActivity : Activity() {
     private inner class Bridge {
         private val ok get() = AppWeb.trustedPage
 
+        @JavascriptInterface fun haptic(ms: Int) {
+            if (!ok) return
+            ui.post {
+                if (!ok || isFinishing || !web.hasWindowFocus()) return@post
+                if (android.provider.Settings.System.getInt(contentResolver, android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return@post
+                try {
+                    val vibrator = getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
+                    if (vibrator.hasVibrator()) {
+                        val duration = ms.coerceIn(1, 200).toLong()
+                        if (android.os.Build.VERSION.SDK_INT >= 26) vibrator.vibrate(android.os.VibrationEffect.createOneShot(duration, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                        else @Suppress("DEPRECATION") vibrator.vibrate(duration)
+                    }
+                } catch (_: Exception) { }
+            }
+        }
+
+
+        @JavascriptInterface fun financeSeal(uid: String?, plain: String?): String =
+            if (ok) FinanceCrypto.seal(uid, plain) else ""
+
+        @JavascriptInterface fun financeOpen(uid: String?, sealed: String?): String =
+            if (ok) FinanceCrypto.open(uid, sealed) else ""
+
+        @JavascriptInterface fun financeSmsStatus(uid: String?): String =
+            if (ok) BankSms.status(this@MainActivity, uid) else "disabled"
+
+        @JavascriptInterface fun financeSmsDrafts(uid: String?): String =
+            if (ok) BankSms.drafts(this@MainActivity, uid) else "[]"
+
+        @JavascriptInterface fun financeSmsDismiss(uid: String?, id: String?): Boolean =
+            ok && BankSms.dismiss(this@MainActivity, uid, id)
+
+        @JavascriptInterface fun financeSmsSetEnabled(uid: String?, enabled: Boolean) {
+            if (!ok || !BankSms.validOwner(uid)) return
+            ui.post {
+                if (!ok || BankSms.status(this@MainActivity, uid) == "other-account") return@post
+                if (!enabled) {
+                    if (pendingSmsOwner == uid) pendingSmsOwner = null
+                    BankSms.setEnabled(this@MainActivity, uid, false)
+                    financeSmsChanged()
+                } else if (BankSms.permitted(this@MainActivity)) {
+                    BankSms.setEnabled(this@MainActivity, uid, true)
+                    financeSmsChanged()
+                } else if (pendingSmsOwner == null) {
+                    pendingSmsOwner = uid
+                    requestPermissions(arrayOf(Manifest.permission.RECEIVE_SMS), REQ_BANK_SMS)
+                }
+            }
+        }
+
         @JavascriptInterface fun permission(): String = if (ok) notifyPermission() else "denied"
 
         @JavascriptInterface fun requestPermission() { if (!ok) return; ui.post {
@@ -314,6 +421,25 @@ class MainActivity : Activity() {
             Reminders.show(this@MainActivity, AppWeb.text(title, 300), AppWeb.text(body, 1000), AppWeb.text(tag, 300),
                 AppWeb.kind(kind), AppWeb.text(id, 100), AppWeb.text(date, 10))
         }
+
+        @JavascriptInterface fun showAlarm(title: String?, body: String?, slot: String?, kind: String?, id: String?, date: String?) {
+            if (!ok) return
+            val r = JSONObject().put("title", AppWeb.text(title, 300)).put("body", AppWeb.text(body, 1000))
+                .put("slot", AppWeb.text(slot, 300)).put("kind", AppWeb.kind(kind)).put("id", AppWeb.text(id, 100))
+                .put("date", AppWeb.text(date, 10)).put("delivery", "alarm").put("at", System.currentTimeMillis())
+            ui.post { if (ok && web.hasWindowFocus()) Reminders.showAlarm(this@MainActivity, r) }
+        }
+
+        @JavascriptInterface fun setAlarmContext(json: String?) {
+            if (ok) AppWeb.json(json)?.let { try { AlarmDelivery.setContext(this@MainActivity, JSONObject(it)) } catch (_: Exception) {} }
+        }
+
+        @JavascriptInterface fun openAlarmSettings() { if (!ok) return; ui.post {
+            if (!ok || !web.hasWindowFocus()) return@post
+            val action = if (Build.VERSION.SDK_INT >= 34) android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT
+                else android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            try { startActivity(Intent(action, Uri.parse("package:$packageName"))) } catch (_: ActivityNotFoundException) {}
+        } }
 
         @JavascriptInterface fun share(title: String?, text: String?) { if (!ok) return; ui.post {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, AppWeb.text(title, 300)).putExtra(Intent.EXTRA_TEXT, AppWeb.text(text))

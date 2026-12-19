@@ -79,8 +79,7 @@ function renderQuickStart(){
 
 /* After a form that step 2 opened is closed (render runs), the card comes back. */
 function onboardResume(){
-  if(!onboard && onboardSaved() && !tourSeen('general') && tourAllowed() && !state.popupOpen) startQuickStart();
-  else if(onboard && !document.getElementById('onboard-root') && !state.popupOpen) renderQuickStart();
+  if(onboard && !document.getElementById('onboard-root') && !state.popupOpen) renderQuickStart();
 }
 
 /* ============ INSTALL THE WEB APP (PWA) ============

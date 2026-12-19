@@ -9,11 +9,16 @@ const state = {
   menuPanelOpen: false, // true while the Menu overlay/side-panel is open
   menuMaximized: false, // desktop-only: full-height panel vs the inset card
   popupOpen: false,
+  financeAccountOpen: false,
+  financeEntryOpen: false,
   popupType: null,
   // Which میزکار desktop pane (occasions/planning/period) is currently
   // shown — persisted so a re-render (which rebuilds the pager's whole
   // DOM) doesn't snap it back to pane 0.
   activeDesktopIndex: 0,
+  habitDeskSelectedId: null,
+  occasionEditorKey: null,
+  occasionMoreKey: null,
   monthDropdownOpen: false,
   yearDropdownOpen: false,
   /* Tapping a *secondary* (non-primary) calendar system's month/year in
@@ -53,7 +58,7 @@ const state = {
     userId: genUserId()
   },
   settings: { notifications: true, weekStartDay: 'saturday', showAddMenuLabels: true, language: 'fa', calendarSystem: 'jalali', calendarEnabled: { gregorian: true, jalali: true, hijri: true }, planningEnabled: true,
-    theme: null, palette: 'toojibee', prefs: {} },
+    theme: 'system', palette: 'sustainable-tangerine', prefs: {} },
   /* Admin-editable "About us" text, per language. Empty string means
      "use the default aboutDesc translation" — renderAboutPage() falls
      back to t('aboutDesc') until an admin actually fills this in. */
@@ -162,6 +167,7 @@ function occursOnDate(item, date){
   const dKey = dateKey(date);
   const rec = item.recurrence || {mode:null};
   if(item.timeMode === 'range' && !rec.mode){
+    if(item.externalSource==='google' && item.startTime && item.endTime==='00:00' && item.endDate>item.date) return dKey>=item.date && dKey<item.endDate;
     return dKey >= item.date && dKey <= item.endDate;
   }
   if(rec.mode === 'interval'){
@@ -216,10 +222,23 @@ function habitOccursOnDate(habit, date){
 
 function daysBetween(a,b){ return Math.round((new Date(dateKey(b)) - new Date(dateKey(a))) / 86400000); }
 
+let itemsRenderCache=null;
+function beginItemsRenderCache(){const previous=itemsRenderCache;itemsRenderCache=new Map();return previous}
+function endItemsRenderCache(previous){itemsRenderCache=previous}
 function itemsForDate(date){
-  return {
-    tasks: state.tasks.filter(t => occursOnDate(t, date)),
-    habits: state.habits.filter(h => habitOccursOnDate(h, date)),
-    events: state.events.filter(e => occursOnDate(e, date))
+  const key=dateKey(date),copy=row=>({tasks:row.tasks.slice(),habits:row.habits.slice(),events:row.events.slice()});
+  if(itemsRenderCache?.has(key))return copy(itemsRenderCache.get(key));
+  const pending = typeof isItemPendingDeletion === 'function' ? isItemPendingDeletion : () => false;
+  const result={
+    tasks: state.tasks.filter(t => !pending('task', t.id) && occursOnDate(t, date)).concat(globalThis.FriendActivity?.forDate('task', dateKey(date)) || []),
+    habits: state.habits.filter(h => !pending('habit', h.id) && habitOccursOnDate(h, date)).concat(globalThis.FriendActivity?.forDate('habit', dateKey(date)) || []),
+    events: state.events.filter(e => !pending('event', e.id) && occursOnDate(e, date)).concat(typeof GoogleCalendar!=='undefined'?GoogleCalendar.forDate(date):[]).concat(globalThis.FriendActivity?.forDate('event', dateKey(date)) || [])
   };
+  if(itemsRenderCache)itemsRenderCache.set(key,result);return copy(result);
+}
+
+/* A missing flag is an older event: it remains visible on both desks.
+   This only controls presentation; reminders and the stored event stay put. */
+function eventVisibleIn(event, desk){
+  return desk === 'occasions' ? event.showInOccasions !== false : event.showInPlanning !== false;
 }

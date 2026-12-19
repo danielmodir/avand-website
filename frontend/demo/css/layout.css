@@ -44,7 +44,8 @@
      cutting the calendar's last row off. */
   #page-home{
     overflow-y:auto; display:flex; flex-direction:column;
-    padding:0 14px;
+    --home-inline-padding:calc(var(--space-4) - var(--space-1) / 2);
+    padding:0 var(--home-inline-padding);
   }
   #page-home > .home-cal-widget{ flex:0 0 auto; border-top-width:0; border-top-left-radius:0; border-top-right-radius:0; }
   /* The workspace box runs all the way to the bottom edge, under the
@@ -64,7 +65,7 @@
 }
 /* Phones: the banner is edge to edge, so the column under it is too. */
 @media (max-width:600px){
-  #page-home{ padding-left:0; padding-right:0; }
+  #page-home{ --home-inline-padding:0px; }
   #page-home > .home-cal-widget, #page-home > .desktop-box{ border-left-width:0; border-right-width:0; }
 }
 @media (min-width: 960px){

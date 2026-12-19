@@ -42,9 +42,31 @@ object Widgets {
     const val NEXT = "ir.toojibee.app.WIDGET_NEXT"
     const val ADD = "ir.toojibee.app.ADD"
 
-    fun save(c: Context, json: String) {
+    val dashboardTypes = linkedMapOf(
+        OccasionsWidget::class.java to "W01",
+        CountdownsWidget::class.java to "W02",
+        StarredOccasionsWidget::class.java to "W03",
+        EventsWidget::class.java to "W04",
+        TasksWidget::class.java to "W05",
+        TaskReportWidget::class.java to "W06",
+        HabitsWidget::class.java to "W07",
+        HabitReportWidget::class.java to "W08",
+        BalanceWidget::class.java to "W09",
+        DebtsWidget::class.java to "W10",
+        CycleWidget::class.java to "W11"
+    )
+
+    @Synchronized fun save(c: Context, json: String) {
         val d = JSONObject(json) // only valid data is kept
-        File(c.filesDir, FILE).writeText(json)
+        val previous = load(c)
+        // A boot-time privacy clear knows no authenticated owner yet. Retain
+        // just that marker so the same owner's pending ticks survive boot.
+        if (!d.has("owner") && previous?.has("owner") == true) d.put("owner", previous.optString("owner"))
+        if (d.has("owner") && previous?.optString("owner") != d.optString("owner")) {
+            // A queued launcher tick belongs to the old account, never the next.
+            PhoneActions.take(c)
+        }
+        File(c.filesDir, FILE).writeText(d.toString())
         syncPeriodWidget(c, d)
         updateAll(c)
         scheduleMidnight(c)
@@ -58,7 +80,7 @@ object Widgets {
     /** Also redraws the always-there date notification (Ongoing.kt). */
     fun updateAll(c: Context) {
         val m = AppWidgetManager.getInstance(c)
-        for (cls in listOf(DateWidget::class.java, MonthWidget::class.java, DeskWidget::class.java, PeriodWidget::class.java)) {
+        for (cls in listOf(DateWidget::class.java, MonthWidget::class.java, DeskWidget::class.java, PeriodWidget::class.java) + dashboardTypes.keys) {
             val ids = m.getAppWidgetIds(ComponentName(c, cls))
             if (ids.isNotEmpty()) update(c, m, cls, ids)
         }
@@ -72,7 +94,8 @@ object Widgets {
                 DateWidget::class.java -> date(c, d)
                 MonthWidget::class.java -> month(c, d, id, heightDp(m, id))
                 DeskWidget::class.java -> desk(c, d, heightDp(m, id))
-                else -> period(c, d)
+                PeriodWidget::class.java -> period(c, d)
+                else -> dashboard(c, d, dashboardTypes[cls] ?: "", heightDp(m, id))
             }
             m.updateAppWidget(id, framed(c, views, Look(d)))
         }
@@ -450,6 +473,53 @@ object Widgets {
         PhoneActions.add(c, kind, id, date, done)
     }
 
+    /** Display-only projections from the exact W01–W11 web registry. No native
+     * date or business math. An expired daily snapshot requests a refresh rather
+     * than presenting yesterday's private totals as today's. */
+    private fun dashboard(c: Context, d: JSONObject?, type: String, height: Int): RemoteViews {
+        val look = Look(d)
+        val v = base(c, R.layout.widget_dashboard, look)
+        val snapshot = d?.optJSONObject("dashboard")?.optJSONObject(type)
+        val open = openApp(c, ("dashboard|" + type).hashCode(), todayKey(), "dashboard", type)
+        v.setOnClickPendingIntent(R.id.root, open)
+        v.setOnClickPendingIntent(R.id.title, open)
+        v.setTextViewText(R.id.title, snapshot?.optString("title") ?: "Toojibee")
+        v.setTextColor(R.id.title, look.text)
+        v.setTextColor(R.id.empty, look.muted)
+        v.removeAllViews(R.id.list)
+        v.setViewVisibility(R.id.progress, View.GONE)
+        val expired = d?.optString("built") != todayKey()
+        if (snapshot == null || expired) {
+            v.setTextViewText(R.id.empty, if (look.fa) "برای به‌روزرسانی توجیبی را باز کن" else "Open Toojibee to refresh")
+            return v
+        }
+        v.setTextViewText(R.id.empty, snapshot.optString("summary"))
+        val percent = snapshot.optDouble("percent", Double.NaN)
+        if (percent.isFinite()) {
+            v.setViewVisibility(R.id.progress, View.VISIBLE)
+            v.setProgressBar(R.id.progress, 100, percent.toInt().coerceIn(0, 100), false)
+        }
+        val rows = snapshot.optJSONArray("rows") ?: JSONArray()
+        val count = minOf(rows.length(), ((if (height > 0) height else 250) - 74).coerceAtLeast(48) / 48, 8)
+        for (i in 0 until count) {
+            val row = rows.getJSONObject(i)
+            val item = RemoteViews(c.packageName, R.layout.widget_dashboard_row)
+            item.setTextViewText(R.id.title, row.optString("title")); item.setTextColor(R.id.title, look.text)
+            item.setTextViewText(R.id.sub, row.optString("meta")); item.setTextColor(R.id.sub, look.muted)
+            val kind = row.optString("kind")
+            val tap = if (kind in listOf("task", "habit", "event", "occasion"))
+                openApp(c, (type + "|" + kind + "|" + row.optString("id") + "|" + row.optString("date")).hashCode(),
+                    row.optString("date"), kind, row.optString("id")) else open
+            item.setOnClickPendingIntent(R.id.row, tap)
+            val progress = row.optDouble("percent", Double.NaN)
+            item.setViewVisibility(R.id.progress, if (progress.isFinite()) View.VISIBLE else View.GONE)
+            if (progress.isFinite()) item.setProgressBar(R.id.progress, 100, progress.toInt().coerceIn(0,100), false)
+            v.addView(R.id.list, item)
+        }
+        if (rows.length() > count) v.setTextViewText(R.id.empty, "+" + look.digits((rows.length() - count).toString()))
+        return v
+    }
+
     // ── the period ring ─────────────────────────────────────────────────
     private fun period(c: Context, d: JSONObject?): RemoteViews {
         val look = Look(d)
@@ -528,3 +598,15 @@ class MonthWidget : BaseWidget() {
         }
     }
 }
+
+class OccasionsWidget : BaseWidget()
+class CountdownsWidget : BaseWidget()
+class StarredOccasionsWidget : BaseWidget()
+class EventsWidget : BaseWidget()
+class TasksWidget : BaseWidget()
+class TaskReportWidget : BaseWidget()
+class HabitsWidget : BaseWidget()
+class HabitReportWidget : BaseWidget()
+class BalanceWidget : BaseWidget()
+class DebtsWidget : BaseWidget()
+class CycleWidget : BaseWidget()
