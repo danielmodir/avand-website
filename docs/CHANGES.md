@@ -27,7 +27,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — larger app header logo / assets 2026-12-18.20
+## Latest change — app logo size / assets 2026-12-18.21
+
+- Increase the shared header logo from 28 to 32 CSS pixels. Keep the banner
+  dimensions.
+
+## Previous change — larger app header logo / assets 2026-12-18.20
 
 - Increase the shared app header mark from 24 to 28 CSS pixels.
 
