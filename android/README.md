@@ -1,5 +1,10 @@
 # Toojibee for Android
 
+Release 1.5.2 (version code 18) is the existing signed build with embedded
+web assets 2026-12-17.1. Once online, the app checks the primary site's
+`demo/app-files.json` for current web assets. The release certificate
+matches 1.5.1 so the APK can update the existing installation.
+
 Release label1.5.1/code17 includes the owner's intervening compact-calendar
 and profile-menu fixes in assets2026-12-15.12.
 The public label overrides earlier development labels; code17 remains monotonic

@@ -27,7 +27,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — installment cards, due-date gestures and startup recovery / assets 2026-12-18.28
+## Latest change — Android 1.5.2 distribution
+
+- Publish the existing signed 1.5.2 APK (version code 18) under `frontend/download/` and update both language download pages with its SHA-256. Keep the 1.5.1 file available for existing links.
+- Record the published version in Android's build metadata. The APK embeds web assets 2026-12-17.1 and updates them from the live manifest when connected.
+
+## Previous change — installment cards, due-date gestures and startup recovery / assets 2026-12-18.28
 
 - Match the installment summary to the net balance capsule. Center financial form submit buttons and put transaction edit and delete side by side. Transaction delete uses the shared timed undo before applying a correction to the ledger.
 - Show paid/total inside the installment chart and the next due date at the bottom. Installment settings offer notification or alarm, time, optional lead days and text. Rules stay in the current device’s finance vault and use the app reminder scheduler. Paid or archived installments no longer schedule new reminders.
