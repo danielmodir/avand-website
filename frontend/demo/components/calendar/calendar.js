@@ -113,9 +113,9 @@ function calendarSecondaryHeading(d){
   const y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate();
   const j=toJalali(y,m,day),h=toHijri(y,m,day);
   const dates={
-    gregorian:`${toSysDigits(day,'gregorian')} ${monthName(m-1)} ${toSysDigits(y,'gregorian')}`,
-    jalali:`${toSysDigits(j.jd,'jalali')} ${jalaliMonthName(j.jm-1)} ${toSysDigits(j.jy,'jalali')}`,
-    hijri:`${toSysDigits(h.hd,'hijri')} ${hijriMonthName(h.hm-1)} ${toSysDigits(h.hy,'hijri')}`
+    gregorian:`${monthName(m-1)} ${toSysDigits(y,'gregorian')}`,
+    jalali:`${jalaliMonthName(j.jm-1)} ${toSysDigits(j.jy,'jalali')}`,
+    hijri:`${hijriMonthName(h.hm-1)} ${toSysDigits(h.hy,'hijri')}`
   };
   const others=['gregorian','jalali','hijri'].filter(s=>s!==primarySystem()&&state.settings.calendarEnabled[s]);
   return others.length?`<div class="cal-secondary-heading">${others.map(s=>`<span>${escapeHtml(dates[s])}</span>`).join('<span aria-hidden="true"> · </span>')}</div>`:'';

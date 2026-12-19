@@ -186,6 +186,7 @@ function paintWorkspaceChrome(wrap, position){
   device.style.setProperty('--workspace-chrome',progress);
   const hidden = window.innerWidth < 960 ? progress <= .45 : progress === 0;
   device.classList.toggle('profile-desk-active',hidden);
+  if(window.innerWidth < 960 && progress===0 && state.calDensity!=='compact') setCalDensity('compact',{animate:false});
   device.classList.toggle('workspace-chrome-moving',progress>0 && progress<1);
   [document.querySelector('#page-home > .home-cal-widget'),document.getElementById('page-calendar'),
     wrap.previousElementSibling].forEach(el => { if(el) el.inert = hidden; });

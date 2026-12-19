@@ -27,7 +27,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — finance desk and editor controls / assets 2026-12-18.22
+## Latest change — compact calendar on return from Profile / assets 2026-12-18.23
+
+- Show only the month and year in equivalent calendar headings.
+- Reset the mobile home calendar to one week while Profile hides it, so it
+  is already compact when returning to the other workspaces.
+
+## Previous change — finance desk and editor controls / assets 2026-12-18.22
 
 - Use the app calendar for debt and installment due dates. Add independently
   configurable debt, receivable and installment capsules to the Finance desk.

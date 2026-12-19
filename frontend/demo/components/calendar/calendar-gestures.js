@@ -557,18 +557,21 @@ function slideHomeCalDate(dir, updateFn){
    calling positionHomeCalGrid() on the SAME, already-transitioning DOM
    node is what makes the grow/shrink animate properly — and also avoids
    re-attaching gesture listeners onto elements that never went away. */
-function setCalDensity(density){
+function setCalDensity(density,{animate=true}={}){
   if(document.querySelector('.home-cal-full')) density = 'full';
   state.calDensity = density;
   const widget = document.getElementById('home-cal-widget');
-  const scopeEl = document.getElementById('page-home');
-  if(scopeEl) scopeEl.setAttribute('data-density', density);
+  if(!animate) widget?.classList.add('cal-resizing');
+  document.getElementById('page-home')?.setAttribute('data-density',density);
   if(!widget){ render(); return; }
-  if(widget.classList.contains('cal-resizing')){
-    widget.classList.remove('cal-resizing');
-    widget.style.removeProperty('--cal-open');
-  }
+  widget.style.removeProperty('--cal-open');
+  if(animate) widget.classList.remove('cal-resizing');
   positionHomeCalGrid();
+  if(!animate){
+    // Commit the new geometry while Profile is hiding the calendar.
+    widget.getBoundingClientRect();
+    widget.classList.remove('cal-resizing');
+  }
 }
 
 /* Sizes/positions the merged widget's month grid so only a window of
