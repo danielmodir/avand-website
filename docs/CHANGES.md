@@ -27,7 +27,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — compact calendar border and workspace motion / assets 2026-12-18.18
+## Latest change — fit the expanded mobile calendar / assets 2026-12-18.19
+
+- Remove the outer calendar scroll container. Fit month rows to short
+  viewports so the full grid and its drag handle remain within the frame.
+- Preserve direct calendar gestures and scrolling within its date menus.
+
+## Previous change — compact calendar border and workspace motion / assets 2026-12-18.18
 
 - Place the compact calendar title on the capsule outline. Cut the outline
   behind the month and year without a background patch.

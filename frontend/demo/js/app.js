@@ -23,6 +23,9 @@ window.addEventListener('resize', () => {
       wasDesktopLayout = isDesktop;
       state.daySheetOpen = false;
       render();
+    } else if(!isDesktop){
+      positionHomeCalGrid();
+      clampDropdowns();
     }
     updateNav();
   }, 120);

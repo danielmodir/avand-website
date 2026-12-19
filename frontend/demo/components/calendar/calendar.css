@@ -332,6 +332,7 @@
     margin:var(--space-4) var(--space-3);
     --cal-open:1;
     --cal-resize-time:.65s;
+    --cal-row-height:clamp(var(--space-5),var(--cal-fit-row,var(--space-7)),var(--space-7));
     --cal-resize-ease:cubic-bezier(.22,1,.36,1);
     --cal-title-right:calc(var(--space-3) + (50% - var(--space-3)) * var(--cal-open));
     padding:0 var(--space-2) var(--space-1);
@@ -360,7 +361,13 @@
   }
   /* A row keeps the same dimensions from the start of the drag through the snap. */
   #page-home > .home-cal-widget:not(.home-cal-full) .day-cell{
-    aspect-ratio:auto; height:var(--space-7); border-radius:var(--radius-sm); font-size:var(--font-size-sm);
+    aspect-ratio:auto; height:var(--cal-row-height); border-radius:var(--radius-sm); font-size:var(--font-size-sm);
+    --day-circle-r:calc(min(42px,var(--cal-row-height) - 2px) / 2);
+    --day-circle:min(calc(2 * var(--day-circle-r)),94%);
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full) .day-cell.rng::before,
+  #page-home > .home-cal-widget:not(.home-cal-full) .day-cell.ph::after{
+    height:calc(2 * var(--day-circle-r));
   }
   #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-topbar{
     height:calc(var(--space-2) + var(--space-6) * var(--cal-open)); margin:0; padding:0;
@@ -440,6 +447,5 @@
 .home-cal-widget .cal-dropdown-item.active{color:var(--primary-text)}
 .home-cal-widget .cal-dropdown-item:hover,.home-cal-labels button:active{background:var(--bg-soft)}
 @media(max-width:959px){
- .device #page-home > .home-cal-widget.home-cal-menu-open{overflow:visible}
  .home-cal-widget.home-cal-menu-open{z-index:5}
 }

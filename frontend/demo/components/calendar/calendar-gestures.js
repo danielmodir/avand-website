@@ -585,12 +585,25 @@ function positionHomeCalGrid(){
   const grid = document.getElementById('home-cal-grid');
   if(!clip || !grid || !grid.children.length) return;
   const widget = clip.closest('.home-cal-widget');
-  const details = widget?.querySelector('.home-cal-details');
-  if(details) widget.style.setProperty('--cal-details-height',details.scrollHeight+'px');
+  const details = widget.querySelector('.home-cal-details');
+  const detailsHeight = details?.scrollHeight || 0;
+  widget.style.setProperty('--cal-details-height',detailsHeight+'px');
   const rowGap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+  const totalRows = Math.ceil(grid.children.length / 7);
+  const home = widget.parentElement;
+  if(home.id === 'page-home' && !widget.classList.contains('home-cal-full')){
+    // Fit the completed month before measuring the row height used for all densities.
+    const style = getComputedStyle(widget);
+    const verticalFrame = ['marginTop','marginBottom','paddingTop','paddingBottom','borderTopWidth','borderBottomWidth']
+      .reduce((sum,key) => sum + parseFloat(style[key]),0);
+    const expandedHeading = ['--space-2','--space-6'].reduce((sum,key) => sum + parseFloat(style.getPropertyValue(key)),0);
+    const workspaceRoom = parseFloat(style.getPropertyValue('--space-8'));
+    const rowsHeight = home.clientHeight - verticalFrame - expandedHeading - detailsHeight - workspaceRoom;
+    const fit = Math.floor((rowsHeight - (totalRows-1)*rowGap) / totalRows);
+    widget.style.setProperty('--cal-fit-row',fit+'px');
+  }
   const rowH = grid.children[0].getBoundingClientRect().height;
   if(!rowH) return;
-  const totalRows = Math.ceil(grid.children.length / 7);
   const key = dateKey(state.homeDate);
   let rowIndex = 0;
   for(let i = 0; i < grid.children.length; i++){
