@@ -149,7 +149,7 @@ function renderDesktops(d, data){
     syncPeriodDeskOnCalendar(null);
     const device = document.getElementById('device');
     device?.style.removeProperty('--workspace-chrome');
-    device?.classList.remove('profile-desk-active');
+    device?.classList.remove('profile-desk-active','workspace-chrome-moving');
     if(window.innerWidth < 960) return renderHomeCalWidget(true);
     return `<div class="desktop-box desktop-box-empty"><div class="empty-hint">${t('noDesktopsEnabled')}</div></div>`;
   }
@@ -185,6 +185,7 @@ function paintWorkspaceChrome(wrap, position){
   const progress = profileFirst ? Math.min(1, Math.max(0, position)) : 1;
   device.style.setProperty('--workspace-chrome',progress);
   device.classList.toggle('profile-desk-active',progress===0);
+  device.classList.toggle('workspace-chrome-moving',progress>0 && progress<1);
   [document.querySelector('#page-home > .home-cal-widget'),document.getElementById('page-calendar'),
     wrap.previousElementSibling].forEach(el => { if(el) el.inert = progress===0; });
 }

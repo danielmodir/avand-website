@@ -100,14 +100,8 @@ body{
 .cal-mode-tabs{ background:var(--surface-2); border:1px solid var(--edge); }
 .cal-mode-tabs button.active{ background-image:var(--gradient-brand); box-shadow:var(--shadow-glow); }
 
-/* ---- toolbar: glass pill + glowing add button ---- */
-.toolbar-pill{
-  background:var(--glass);
-  border:1px solid var(--edge);
-  -webkit-backdrop-filter:blur(16px) saturate(150%);
-  backdrop-filter:blur(16px) saturate(150%);
-  box-shadow:var(--shadow-soft-lg), var(--edge-highlight);
-}
+/* Keep the dock surface inside the pill. */
+.toolbar-pill{background:var(--surface-solid);border:1px solid var(--edge);}
 .fab-add{
   background-image:var(--gradient-brand);
   box-shadow:var(--shadow-glow);

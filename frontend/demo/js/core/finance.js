@@ -244,24 +244,44 @@ const FinanceDesk = (function () {
     if(!entryMenuOpen) return;
     entryMenuOpen = false;
     entryMenuAnchor = null;
-    document.querySelector('.finance-entry-actions')?.style.removeProperty('padding-bottom');
-    const menu = document.querySelector('.finance-entry-options');
-    if(menu){ menu.classList.remove('show','finance-entry-portal'); menu.style.cssText=''; menu.inert = true; menu.setAttribute('aria-hidden','true'); document.querySelector('.finance-entry-actions')?.appendChild(menu); }
+    const menu = document.querySelector('.finance-entry-portal');
+    const actions = document.querySelector('.finance-entry-actions');
+    if(menu){
+      if(!actions || actions.querySelector('.finance-entry-options')) menu.remove();
+      else {
+        menu.classList.remove('show','finance-entry-portal');
+        menu.style.cssText='';
+        menu.inert = true;
+        menu.setAttribute('aria-hidden','true');
+        actions.appendChild(menu);
+      }
+    }
     document.querySelectorAll('[data-action="finance-new-entry"]').forEach(button=>button.setAttribute('aria-expanded','false'));
     if(typeof syncBackSteps==='function') syncBackSteps();
   }
   function positionEntryMenu(){
-    const menu=document.querySelector('.finance-entry-options'),button=entryMenuAnchor,device=document.getElementById('device');
-    if(!entryMenuOpen||!menu||!button?.isConnected||!device)return;
+    const menu=document.querySelector('.finance-entry-portal'),button=entryMenuAnchor,device=document.getElementById('device');
+    if(!entryMenuOpen||!menu||!device)return;
+    if(!button?.isConnected){ closeEntryMenu(); return; }
     const rect=button.getBoundingClientRect(),bounds=device.getBoundingClientRect(),banner=document.getElementById('app-banner')?.getBoundingClientRect();
-    const gap=parseFloat(getComputedStyle(menu).rowGap)||0,top=Math.max(bounds.top,banner?.bottom||0,0),bottom=Math.min(bounds.bottom,innerHeight);
-    const children=[...menu.children],natural=children.reduce((sum,item)=>sum+item.offsetHeight,0)+gap*Math.max(0,children.length-1);
-    const below=Math.max(0,bottom-rect.bottom-gap),above=Math.max(0,rect.top-top-gap);
-    const upward=below<natural&&above>below,height=Math.min(natural,upward?above:below),width=menu.offsetWidth;
+    const gap=parseFloat(getComputedStyle(menu).rowGap)||0,top=Math.max(bounds.top,banner?.bottom||0,0);
+    menu.style.maxWidth=Math.max(0,bounds.width-2*gap)+'px';
+    const width=menu.offsetWidth;
     const left=Math.max(gap,Math.min(rect.right-bounds.left-width,bounds.width-width-gap));
+    const viewportLeft=bounds.left+left;
+    let bottom=Math.min(bounds.bottom,innerHeight);
+    for(const element of document.querySelectorAll('#toolbar-pill, #fab-add')){
+      const dock=element.getBoundingClientRect();
+      if(dock.width && dock.height && dock.top>=rect.bottom &&
+        dock.left<viewportLeft+width && dock.right>viewportLeft) bottom=Math.min(bottom,dock.top);
+    }
+    const children=[...menu.children];
+    const natural=children.reduce((sum,item)=>sum+item.offsetHeight,0)+gap*Math.max(0,children.length-1);
+    const below=Math.max(0,bottom-rect.bottom-gap),above=Math.max(0,rect.top-top-gap);
+    const upward=below<natural&&above>below,height=Math.min(natural,upward?above:below);
     menu.style.position='absolute';menu.style.left=left+'px';menu.style.right='auto';menu.style.bottom='auto';
     menu.style.top=(upward?rect.top-bounds.top-gap-height:rect.bottom-bounds.top+gap)+'px';
-    menu.style.maxHeight=height+'px';menu.style.maxWidth=Math.max(0,bounds.width-2*gap)+'px';
+    menu.style.maxHeight=height+'px';
     menu.style.transformOrigin=upward?'bottom right':'top right';
   }
   function scheduleEntryMenuPosition(){
@@ -271,13 +291,12 @@ const FinanceDesk = (function () {
   window.addEventListener('resize',scheduleEntryMenuPosition);
   function newEntry(anchor){
     if(entryMenuOpen){closeEntryMenu();return;}
-    entryMenuOpen=true;
     const menu=document.querySelector('.finance-entry-options'),button=anchor||document.querySelector('[data-action="finance-new-entry"]');
     if(!menu||!button)return;
+    entryMenuOpen=true;
     menu.classList.add('show');menu.inert=false;menu.setAttribute('aria-hidden','false');
     button.setAttribute('aria-expanded','true');
     entryMenuAnchor=button;
-    button.closest('.finance-entry-actions')?.style.removeProperty('padding-bottom');
     document.getElementById('device').appendChild(menu);menu.classList.add('finance-entry-portal');
     positionEntryMenu();
     syncBackSteps();

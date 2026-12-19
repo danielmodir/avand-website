@@ -335,7 +335,7 @@
 .cf-cell.weekend:not(.today) .day-cell-num, .week-row.weekend .wd,
 .weekday-header .weekend-label{ color:var(--danger); }
 
-/* Floating home calendar. The compact title straddles the outline. */
+/* Give the animated heading its own space inside the calendar outline. */
 @media (max-width:959px){
   #page-home > .home-cal-widget:not(.home-cal-full){
     position:relative; z-index:3; flex:0 0 auto;
@@ -354,13 +354,13 @@
   #page-home[data-density="compact"] > .home-cal-widget:not(.home-cal-full){ --cal-open:0; }
   #page-home > .home-cal-widget.cal-resizing{ --cal-heading-time:0s; }
   #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-topbar{
-    height:calc((var(--space-7) - var(--space-2)) * var(--cal-open)); margin:0; padding:0;
+    height:calc(var(--space-5) + var(--space-4) * var(--cal-open)); margin:0; padding:0;
     z-index:2;
     transition:height var(--cal-heading-time) var(--ease-standard);
   }
   #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-labels{
     position:absolute;
-    top:calc(var(--space-6) * var(--cal-open));
+    top:calc(var(--space-3) + var(--space-4) * var(--cal-open));
     right:calc(var(--space-3) + (50% - var(--space-3)) * var(--cal-open));
     transform:translate(calc(50% * var(--cal-open)), -50%);
     gap:calc(var(--space-2) * var(--cal-open));
@@ -377,7 +377,7 @@
     transition:font-size var(--cal-heading-time) var(--ease-standard);
   }
   #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-details{
-    max-height:calc(var(--space-12, 48px) * var(--cal-open));
+    max-height:calc(var(--cal-details-height, var(--space-8)) * var(--cal-open));
     overflow:hidden;
     opacity:var(--cal-open);
     transform:translateY(calc(-1 * var(--space-2) * (1 - var(--cal-open))));

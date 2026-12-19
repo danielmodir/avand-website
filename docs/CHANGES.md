@@ -27,7 +27,18 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Profile transitions and editor controls / assets 2026-12-18.14
+## Latest change — remove overlapping UI surfaces / assets 2026-12-18.15
+
+- Put calendar headings and desk summary labels inside their own frames so
+  an overlay cannot cover text or icons. Keep the calendar heading motion
+  and standard outlines.
+- Remove redundant workspace and toolbar surfaces. Only the visible dock
+  controls intercept pointer events in the floating toolbar area.
+- Keep the finance add control in a compact action container and allow
+  chooser labels to wrap when space is limited. Keep the chooser clear of
+  floating navigation buttons.
+
+## Previous change — Profile transitions and editor controls / assets 2026-12-18.14
 
 - Keep the calendar and desk header attached to the regular desks during
   transitions to and from Profile. Center the Profile photo, name and ID.
