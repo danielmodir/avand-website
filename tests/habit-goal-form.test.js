@@ -18,8 +18,6 @@ test('habit form saves a period goal on the existing habit record', async () => 
   c.upsert=(kind,item)=>saved.push({kind,item});
   c.closePopup=()=>{};
   vm.runInContext(`formDraft={title:'Exercise',recurrence:{mode:'interval',interval:1},notification:{type:null},reminderQuiet:{mode:'on'},goal:{period:'weekly',target:3},tracker:null,groupId:'',challenge:0}`,c);
-  assert.match(c.habitGoalFields(), /max="7"/);
-  assert.match(c.habitGoalFields(), /value="3"/);
   await c.submitPopup();
   assert.equal(saved.length,1);
   assert.equal(saved[0].kind,'habits');
@@ -27,13 +25,12 @@ test('habit form saves a period goal on the existing habit record', async () => 
 });
 
 
-test('new habit retains a visible weekly day count without period/delivery selectors; legacy daily stays daily',()=>{
+test('new habits use a daily goal and saved weekly goals are preserved',()=>{
   const c=vm.createContext({Cloud:{},today:new Date(2026,11,6),state:{settings:{},homeDate:new Date(2026,11,6)},dateKey:()=> '2026-12-06',habitTracker:()=>null,t:k=>k});
   vm.runInContext(source,c);
   c.resetFormDraft('habit',null);
-  assert.match(c.habitGoalFields(),/id="f-habit-goal-target"/);
-  assert.match(c.habitGoalFields(),/habitWeeklyGoalSessions/);
-  assert.doesNotMatch(c.habitGoalFields(),/<select|habitDelivery/);
-  c.resetFormDraft('habit',{title:'Legacy',recurrence:{},notification:{}});
   assert.equal(vm.runInContext('formDraft.goal.period',c),'daily');
+  c.resetFormDraft('habit',{title:'Legacy',recurrence:{},notification:{},goal:{period:'weekly',target:3}});
+  assert.equal(vm.runInContext('formDraft.goal.period',c),'weekly');
+  assert.equal(vm.runInContext('formDraft.goal.target',c),3);
 });

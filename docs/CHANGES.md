@@ -27,7 +27,18 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — calendar, initial widgets and task occurrences / assets 2026-12-18.13
+## Latest change — Profile transitions and editor controls / assets 2026-12-18.14
+
+- Keep the calendar and desk header attached to the regular desks during
+  transitions to and from Profile. Center the Profile photo, name and ID.
+- Keep desk Share close to the title in a fixed column.
+- Align the sticker trigger with the title field and show a slashed circle
+  for clearing a sticker. Align the floating label to the start.
+- Replace the form's customization disclosure with a slim priority capsule.
+  Keep event colors alongside the existing event controls. Remove the habit
+  target editor and give new habits the daily default. Keep saved targets.
+
+## Previous change — calendar, initial widgets and task occurrences / assets 2026-12-18.13
 
 - Restore the mobile month and year controls and anchor their lists below
   the corresponding labels. Keep the existing drag-driven calendar heading.

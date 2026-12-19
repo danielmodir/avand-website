@@ -83,7 +83,7 @@ function renderProfilePage(inDesk=false){
             : `<span class="profile-username profile-no-name" data-action="menu-nav" data-sub="profile-edit">${t('profileNoName')}</span>`}
         </div>
         <div class="profile-id-row">
-          <span class="profile-id-text">${escapeHtml(p.userId)}</span>
+          <bdi class="profile-id-text" dir="ltr">${escapeHtml(p.userId)}</bdi>
           <button type="button" class="icon-btn-sm" data-action="copy-user-id" aria-label="${t('copyBtn')}">${ICONS.copyIcon}</button>
         </div>
       </div>

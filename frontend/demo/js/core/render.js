@@ -134,7 +134,6 @@ function renderNow(){
   scheduleLocalSave(); // no-backend mode: keep this device's data (local-store.js)
   if(Cloud.onStateChanged) Cloud.onStateChanged(); // PHP backend: debounced account sync (api-php.js)
   applyLanguageDom();
-  syncProfileDeskPresentation(deskKeys()[state.activeDesktopIndex||0]);
   applyItemColors(); // task / habit / event colors (items.js)
   renderAuth();
   renderBootScreen();

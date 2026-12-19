@@ -147,6 +147,9 @@ function renderDesktops(d, data){
   if(!panes.length){
     state.activeDesktopIndex = 0;
     syncPeriodDeskOnCalendar(null);
+    const device = document.getElementById('device');
+    device?.style.removeProperty('--workspace-chrome');
+    device?.classList.remove('profile-desk-active');
     if(window.innerWidth < 960) return renderHomeCalWidget(true);
     return `<div class="desktop-box desktop-box-empty"><div class="empty-hint">${t('noDesktopsEnabled')}</div></div>`;
   }
@@ -154,11 +157,12 @@ function renderDesktops(d, data){
   // dropping the period pane) out from under whatever was active.
   state.activeDesktopIndex = Math.max(0, Math.min(state.activeDesktopIndex || 0, panes.length - 1));
   const activeKey = panes[state.activeDesktopIndex]?.key || 'workspace';
+  const captionKey = (activeKey==='profile' ? panes[1]?.key : activeKey) || '';
   syncPeriodDeskOnCalendar(activeKey);
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
-      <div class="workspace-header"><div class="workspace-caption" id="desktop-box-title" aria-live="polite">${workspaceCaption(activeKey)}</div><nav class="desktop-dots" id="desktop-dots" aria-label="${t('workspace')}">${panes.map((p,i)=>p.key==='profile'?'':`<button type="button" class="desktop-dot ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-current="${i===state.activeDesktopIndex?'page':'false'}" aria-label="${escapeAttr(t(p.key))}"><span aria-hidden="true"></span></button>`).join('')}</nav></div>
+      <div class="workspace-header"><div class="workspace-caption" id="desktop-box-title" data-caption-desk="${captionKey}" aria-live="polite">${workspaceCaption(captionKey)}</div><nav class="desktop-dots" id="desktop-dots" aria-label="${t('workspace')}">${panes.map((p,i)=>p.key==='profile'?'':`<button type="button" class="desktop-dot ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-current="${i===state.activeDesktopIndex?'page':'false'}" aria-label="${escapeAttr(t(p.key))}"><span aria-hidden="true"></span></button>`).join('')}</nav></div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
           ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}" data-desk="${p.key}">${p.key==='mainDashboardDesktop'?'':MainDashboard.sourceAction(p.key)}${p.html}</div>`).join('')}
@@ -169,21 +173,25 @@ function renderDesktops(d, data){
   `;
 }
 function workspaceCaption(key){
+  if(!key) return '';
   return `<span>${t(key)}</span><button type="button" class="workspace-share" data-action="share-card" data-kind="${key==='occasionsDesktop'?'day':'desk'}" data-id="${escapeAttr(key)}" aria-label="${t('cardShare')}">${ICONS.shareOutlineIcon||ICONS.shareIcon}</button>`;
 }
 
-/* Profile uses the pager's transition, but has no calendar or desk-navigation dot.
-   Preserve the fractional scroll position when the desktop calendar column changes width. */
-function syncProfileDeskPresentation(key){
-  const device=document.getElementById('device');if(!device)return;
-  const profile=key==='profile'&&!state.guest&&pref('profileAsDesk');
-  if(device.classList.contains('profile-desk-active')===profile)return;
-  const wrap=document.getElementById('desktop-wrap'),width=wrap?.clientWidth||0;
-  const progress=width?wrap.scrollLeft/width:0;
-  device.classList.toggle('profile-desk-active',profile);
-  const home=document.getElementById('page-home');if(home)home.scrollTop=0;
-  if(wrap&&width&&wrap.clientWidth)wrap.scrollLeft=progress*wrap.clientWidth;
-  requestAnimationFrame(()=>{if(typeof positionHomeCalGrid==='function')positionHomeCalGrid();});
+/* Calendar and desk controls follow the boundary between Profile and the
+   first regular desk. Other desks share the calendar at full size. */
+function paintWorkspaceChrome(wrap, position){
+  const device = document.getElementById('device');
+  const profileFirst = wrap.querySelector('.desktop-pane')?.dataset.desk === 'profile';
+  const progress = profileFirst ? Math.min(1, Math.max(0, position)) : 1;
+  device.style.setProperty('--workspace-chrome',progress);
+  device.classList.toggle('profile-desk-active',progress===0);
+  [document.querySelector('#page-home > .home-cal-widget'),document.getElementById('page-calendar'),
+    wrap.previousElementSibling].forEach(el => { if(el) el.inert = progress===0; });
+}
+
+function positionDesktop(wrap, position, direction){
+  paintWorkspaceChrome(wrap,position);
+  wrap.scrollLeft = position * wrap.clientWidth * direction;
 }
 
 /* Updates the box title + prev/next arrow disabled state to match pane
@@ -197,7 +205,11 @@ function syncDesktopTopbar(i){
   const key = deskKeys()[i];
   dotEls.forEach(dot=>{const active=Number(dot.dataset.i)===i;dot.classList.toggle('active',active);dot.setAttribute('aria-current',active?'page':'false');});
   const titleEl = document.getElementById('desktop-box-title');
-  if(titleEl && key) titleEl.innerHTML = workspaceCaption(key);
+  const captionKey = (key==='profile' ? deskKeys()[1] : key) || '';
+  if(titleEl && titleEl.dataset.captionDesk !== captionKey){
+    titleEl.dataset.captionDesk = captionKey;
+    titleEl.innerHTML = workspaceCaption(captionKey);
+  }
   // The period desk has its own palette, frame included (period.css).
   dots.closest('.desktop-box')?.classList.toggle('period-mode', key === 'periodDesktop');
   syncPeriodDeskOnCalendar(key);
@@ -208,6 +220,7 @@ function syncDesktopTopbar(i){
 
 let desktopNavigationFrame = 0;
 let desktopPagerProgrammatic = false;
+let workspaceCalendarObserver;
 
 function desktopScrollDirection(wrap){
   return getComputedStyle(wrap).direction === 'rtl' ? -1 : 1;
@@ -223,18 +236,16 @@ function goToDesktopIndex(i){
   const wrap = document.getElementById('desktop-wrap');
   if(!wrap) return;
 
-  const start = wrap.scrollLeft;
-  const target = () => i * wrap.clientWidth * desktopScrollDirection(wrap);
-  const end = target();
+  const direction = desktopScrollDirection(wrap);
+  const start = wrap.scrollLeft * direction / wrap.clientWidth;
   const finish = () => {
-    syncProfileDeskPresentation(keys[i]);
-    wrap.scrollLeft = target();
+    positionDesktop(wrap,i,direction);
     wrap.style.scrollSnapType = '';
     desktopPagerProgrammatic = false;
     desktopNavigationFrame = 0;
     tourWatch();
   };
-  if(Math.abs(start - end) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(Math.abs(start - i) < .002 || matchMedia('(prefers-reduced-motion: reduce)').matches){
     finish();
     return;
   }
@@ -242,12 +253,12 @@ function goToDesktopIndex(i){
   desktopPagerProgrammatic = true;
   wrap.style.scrollSnapType = 'none';
   const started = performance.now();
-  const duration = Math.min(650, 330 + 200 * Math.abs(end - start) / wrap.clientWidth);
+  const duration = Math.min(650, 330 + 200 * Math.abs(i - start));
   function advance(now){
     if(!wrap.isConnected) return;
     const progress = Math.min(1, (now - started) / duration);
     const eased = 0.5 - Math.cos(Math.PI * progress) / 2;
-    wrap.scrollLeft = start + (end - start) * eased;
+    positionDesktop(wrap,start + (i - start) * eased,direction);
     if(progress < 1) desktopNavigationFrame = requestAnimationFrame(advance);
     else finish();
   }
@@ -265,6 +276,7 @@ function desktopSwipeStartsInControl(target, wrap){
 }
 
 function attachDesktopPager(){
+  workspaceCalendarObserver?.disconnect();
   const wrap = document.getElementById('desktop-wrap');
   if(!wrap || !document.getElementById('desktop-dots')) return;
   cancelAnimationFrame(desktopNavigationFrame);
@@ -273,8 +285,20 @@ function attachDesktopPager(){
   const direction = desktopScrollDirection(wrap);
   const visibleIndex = () => Math.max(0, Math.min(paneCount - 1, Math.round(wrap.scrollLeft * direction / wrap.clientWidth)));
   let shownIndex = state.activeDesktopIndex || 0;
-  syncProfileDeskPresentation(deskKeys()[shownIndex]);
-  wrap.scrollLeft = shownIndex * wrap.clientWidth * direction;
+  const calendar = document.querySelector('#page-home > .home-cal-widget');
+  if(calendar){
+    const measure = () => {
+      const css = getComputedStyle(calendar);
+      const full = calendar.offsetHeight + 2 * parseFloat(css.marginBlockStart);
+      calendar.style.setProperty('--workspace-calendar-height',full+'px');
+    };
+    measure();
+    if(typeof ResizeObserver === 'function'){
+      workspaceCalendarObserver = new ResizeObserver(measure);
+      workspaceCalendarObserver.observe(calendar);
+    }
+  }
+  positionDesktop(wrap,shownIndex,direction);
 
   let settleTimer;
   wrap.addEventListener('scroll', () => {
@@ -289,7 +313,7 @@ function attachDesktopPager(){
       if(!wrap.isConnected || desktopPagerProgrammatic || !wrap.clientWidth) return;
       const i = visibleIndex();
       state.activeDesktopIndex = i;
-      syncProfileDeskPresentation(deskKeys()[i]);
+      positionDesktop(wrap,i,direction);
       tourWatch();
     }, 140);
   }, {passive:true});
@@ -312,7 +336,8 @@ function attachDesktopPager(){
       desktopPagerProgrammatic = true;
       swipe.active = true;
       swipe.index = visibleIndex();
-      swipe.left = wrap.scrollLeft;
+      swipe.position = wrap.scrollLeft * direction / wrap.clientWidth;
+      swipe.width = wrap.clientWidth;
       shownIndex = swipe.index;
       syncDesktopTopbar(shownIndex);
       wrap.style.scrollSnapType = 'none';
@@ -320,7 +345,8 @@ function attachDesktopPager(){
     if(e.cancelable) e.preventDefault();
     e.stopPropagation();
     swipe.dx = dx;
-    wrap.scrollLeft = swipe.left - dx;
+    const position = Math.min(paneCount - 1,Math.max(0,swipe.position - dx * direction / swipe.width));
+    positionDesktop(wrap,position,direction);
     const i = visibleIndex();
     if(i !== shownIndex){ shownIndex = i; syncDesktopTopbar(i); }
   }, {passive:false});

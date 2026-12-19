@@ -71,7 +71,7 @@ function resetFormDraft(type, existing){
     challenge: existing && existing.challenge ? existing.challenge.days : 0,
     // A habit's counter or timer (js/core/trackers.js); null = a plain tick.
     tracker: existing && habitTracker(existing) ? Object.assign({}, existing.tracker) : null,
-    goal: existing?.goal ? Object.assign({}, existing.goal) : {period:existing ? 'daily' : 'weekly',target:1},
+    goal: existing?.goal ? Object.assign({}, existing.goal) : {period:'daily',target:1},
   };
   formPhotos = existing ? [...(existing.photos||[])] : [];
   formSubtasks = existing ? (existing[state.popupType==='habit'?'subhabits':'subtasks'] || []).map(s => ({...s,completedDates:[...(s.completedDates||[])]})) : [];
@@ -285,10 +285,10 @@ function subtaskEditRowHtml(s,i){
 }
 
 function formBody(type){
-  const parts = [popupIconRow(type), itemCustomizationHtml(type)];
+  const parts = [popupIconRow(type), itemPriorityField()];
   if(type === 'task') parts.push(descriptionBlock());
   if(type === 'habit') parts.push(descriptionBlock(false));
-  if(type === 'event'){ parts.unshift(eventKindRow()); parts.push(eventVisibilityRow(), eventLocationRow(), descriptionBlock(false)); } // events: a kind, a description, no photos
+  if(type === 'event'){ parts.unshift(eventKindRow()); parts.push(eventColorRow(), eventVisibilityRow(), eventLocationRow(), descriptionBlock(false)); } // events: a kind, a description, no photos
   return parts.join('');
 }
 
@@ -633,25 +633,14 @@ function renderPopupBody(){
     ${((state.popupType === 'task' && !state.editingParentId)||state.popupType === 'habit'&&!formDraft.groupId) ? subtasksBlock() : ''}
     ${formBody(state.popupType)}
     ${state.popupType === 'task' && !state.editingParentId && formDraft.endTime ? `<label class="field-label"><input type="checkbox" id="f-end-alarm" ${formDraft.endAlarm ? 'checked' : ''}> ${t('taskEndAlarm')}</label>` : ''}
-    ${state.popupType === 'habit' ? habitGoalFields() : ''}
   `;
   wireMainFormInteractivity();
-  document.getElementById('f-habit-goal-target')?.addEventListener('input', e => {
-    formDraft.goal.target = Number(e.target.value);
-  });
   // The Save button always sits at the bottom; it only works with a title.
   const titleInput = document.getElementById('f-title');
   const submitBtn = document.getElementById('popup-submit');
   const paint = () => submitBtn.classList.toggle('needs-title', !titleInput.value.trim());
   paint();
   titleInput.addEventListener('input', () => { formDraft.title = titleInput.value; paint(); });
-}
-
-function habitGoalFields(){
-  const goal = formDraft.goal || {period:'daily',target:1};
-  const limit = goal.period === 'weekly' ? 7 : 31;
-  return `${goal.period !== 'daily' ? `<div class="field"><label for="f-habit-goal-target">${t(goal.period === 'weekly' ? 'habitWeeklyGoalSessions' : 'habitGoalSessions')}</label><small class="habit-goal-help" id="habit-goal-help">${t(goal.period==='weekly'?'habitWeeklyGoalHelp':'habitMonthlyGoalHelp')}</small>
-      <input id="f-habit-goal-target" aria-describedby="habit-goal-help" type="number" inputmode="numeric" min="1" max="${limit}" step="1" value="${goal.target}"></div>` : ''}`;
 }
 
 function openItemStickerMenu(anchor){
@@ -672,13 +661,9 @@ function openItemStickerMenu(anchor){
 
 function wireMainFormInteractivity(){
   document.querySelector('[data-sticker-picker]')?.addEventListener('click', event => openItemStickerMenu(event.currentTarget));
-  const customization = document.querySelector('#add-popup .item-customization');
-  customization?.addEventListener('toggle', () => {
-    if(customization.isConnected) formDraft.customizationOpen = customization.open;
-  });
   document.getElementById('f-priority')?.addEventListener('change',e=>{formDraft.priority=Number(e.target.value);});
   document.getElementById('f-end-alarm')?.addEventListener('change', e => { formDraft.endAlarm = e.target.checked; });
-  document.querySelectorAll('[data-ecolor]').forEach(b => b.addEventListener('click', () => { formDraft.customizationOpen = customization?.open; formDraft.color = b.dataset.ecolor; renderPopupBody(); }));
+  document.querySelectorAll('[data-ecolor]').forEach(b => b.addEventListener('click', () => { formDraft.color = b.dataset.ecolor; renderPopupBody(); }));
   document.getElementById('f-show-in-planning')?.addEventListener('change', e => { formDraft.showInPlanning = e.target.checked; });
   document.getElementById('f-show-in-occasions')?.addEventListener('change', e => { formDraft.showInOccasions = e.target.checked; });
   document.getElementById('f-event-location')?.addEventListener('input', e => { formDraft.location = e.target.value; });

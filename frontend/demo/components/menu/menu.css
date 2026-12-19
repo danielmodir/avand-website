@@ -126,10 +126,13 @@
 .menu-item-row svg{ width:14px; height:14px; fill:var(--text-muted); flex:0 0 auto; }
 .settings-row > svg{ width:14px; height:14px; fill:var(--text-muted); flex:0 0 auto; }
 .profile-avatar-big{ width:84px; height:84px; border-radius:50%; background:var(--primary); color:var(--on-primary); font-weight:700; font-size:28px; line-height:1; display:flex; align-items:center; justify-content:center; margin:6px auto 4px auto; background-size:cover; background-position:center; }
-/* New profile header: photo top-start, username+edit pencil above the
-   user id+copy button, instead of a centered big avatar with the id
-   buried in a settings row further down. */
-.profile-header-new{ display:flex; align-items:center; gap:14px; }
+.profile-header-new{
+  position:relative;display:grid;justify-items:center;align-content:center;
+  gap:var(--space-2);padding-inline:var(--space-7);min-height:calc(var(--space-7) * 3);
+}
+.profile-header-new .profile-action-column{position:absolute;inset-block-start:0;inset-inline-end:0}
+.profile-header-text{max-width:100%;text-align:center}
+.profile-header-text .profile-username-row,.profile-header-text .profile-id-row{justify-content:center}
 .profile-avatar-sm{ flex:0 0 auto; width:56px; height:56px; border-radius:50%; background:var(--primary); color:var(--on-primary); font-weight:700; font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; background-size:cover; background-position:center; }
 .profile-header-text{ min-width:0; flex:1; }
 .profile-action-column{display:flex;flex-direction:column;gap:0;flex:0 0 auto}
