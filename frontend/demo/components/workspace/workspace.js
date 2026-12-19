@@ -184,10 +184,11 @@ function paintWorkspaceChrome(wrap, position){
   const profileFirst = wrap.querySelector('.desktop-pane')?.dataset.desk === 'profile';
   const progress = profileFirst ? Math.min(1, Math.max(0, position)) : 1;
   device.style.setProperty('--workspace-chrome',progress);
-  device.classList.toggle('profile-desk-active',progress===0);
+  const hidden = window.innerWidth < 960 ? progress <= .45 : progress === 0;
+  device.classList.toggle('profile-desk-active',hidden);
   device.classList.toggle('workspace-chrome-moving',progress>0 && progress<1);
   [document.querySelector('#page-home > .home-cal-widget'),document.getElementById('page-calendar'),
-    wrap.previousElementSibling].forEach(el => { if(el) el.inert = progress===0; });
+    wrap.previousElementSibling].forEach(el => { if(el) el.inert = hidden; });
 }
 
 function positionDesktop(wrap, position, direction){
@@ -286,17 +287,21 @@ function attachDesktopPager(){
   const direction = desktopScrollDirection(wrap);
   const visibleIndex = () => Math.max(0, Math.min(paneCount - 1, Math.round(wrap.scrollLeft * direction / wrap.clientWidth)));
   let shownIndex = state.activeDesktopIndex || 0;
-  const calendar = document.querySelector('#page-home > .home-cal-widget');
+  const home = wrap.closest('#page-home');
+  const calendar = home?.querySelector(':scope > .home-cal-widget');
   if(calendar){
+    const labels = calendar.querySelector('.home-cal-labels');
     const measure = () => {
       const css = getComputedStyle(calendar);
-      const full = calendar.offsetHeight + 2 * parseFloat(css.marginBlockStart);
-      calendar.style.setProperty('--workspace-calendar-height',full+'px');
+      const full = calendar.offsetHeight + parseFloat(css.marginBlockStart) + parseFloat(css.marginBlockEnd);
+      home.style.setProperty('--workspace-calendar-height',full+'px');
+      calendar.style.setProperty('--cal-title-width',labels.offsetWidth+'px');
     };
     measure();
     if(typeof ResizeObserver === 'function'){
       workspaceCalendarObserver = new ResizeObserver(measure);
       workspaceCalendarObserver.observe(calendar);
+      workspaceCalendarObserver.observe(labels);
     }
   }
   positionDesktop(wrap,shownIndex,direction);

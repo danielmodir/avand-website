@@ -27,7 +27,15 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — shared task checklist priority tint / assets 2026-12-18.17
+## Latest change — compact calendar border and workspace motion / assets 2026-12-18.18
+
+- Place the compact calendar title on the capsule outline. Cut the outline
+  behind the month and year without a background patch.
+- Keep the calendar and workspace header stationary above the regular
+  mobile desks. Profile and the other desks use the same horizontal pager
+  and keep their own vertical position throughout the swipe.
+
+## Previous change — shared task checklist priority tint / assets 2026-12-18.17
 
 - Paint the priority tint once on the parent task capsule, including when
   its checklist is expanded. Keep step rows transparent and retain their

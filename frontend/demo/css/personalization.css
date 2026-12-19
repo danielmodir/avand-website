@@ -74,7 +74,7 @@
 .device .desktop-wrap{min-height:0}
 .profile-desk .main-dashboard>.dashboard-section-heading .dashboard-edit-icon svg{width:var(--space-4);height:var(--space-4)}
 @media(max-width:959px){
- .device #page-home>.home-cal-widget:not(.home-cal-full){position:relative;top:auto;max-height:calc(100% - var(--space-9));overflow-y:auto}
+ .device #page-home>.home-cal-widget:not(.home-cal-full){max-height:calc(100% - var(--space-9));overflow-y:auto}
  /* The collapsed outline and title extend outside the widget box. */
  .device #page-home:is([data-density=compact],[data-density=mid])>.home-cal-widget:not(.home-cal-full){overflow:visible}
 }

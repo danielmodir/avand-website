@@ -211,10 +211,19 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device.profile-desk-active :is(.workspace-header,#page-calendar,#page-home>.home-cal-widget){visibility:hidden}
 .device.profile-desk-active #back-today-btn{display:none!important}
 @media(max-width:959px){
+  .device #page-home{position:relative}
   .device #page-home>.home-cal-widget:not(.home-cal-full){
-    opacity:var(--workspace-chrome,1);
-    margin-block-end:calc(var(--space-4) - (1 - var(--workspace-chrome,1)) * var(--workspace-calendar-height,0px));
-    transform:translateX(calc((1 - var(--workspace-chrome,1)) * 100%));
+    position:absolute;top:0;inset-inline:var(--home-inline-padding,0px);
+    opacity:clamp(0,calc((var(--workspace-chrome,1) - .45) * 3),1);
+  }
+  .device #page-home>.desktop-box>.workspace-header{
+    position:absolute;inset:var(--workspace-calendar-height,0px) 0 auto;
+    margin:0;opacity:clamp(0,calc((var(--workspace-chrome,1) - .45) * 3),1);
+  }
+  .device #page-home>.desktop-box .desktop-pane:not([data-desk=profile]){
+    --workspace-top-inset:calc(var(--workspace-calendar-height,0px) + var(--space-6));
+    margin-block-start:var(--workspace-top-inset);
+    height:max(0px,calc(100% - var(--workspace-top-inset)));
   }
 }
 @media(min-width:960px){

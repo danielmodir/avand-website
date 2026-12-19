@@ -325,7 +325,7 @@
 .cf-cell.weekend:not(.today) .day-cell-num, .week-row.weekend .wd,
 .weekday-header .weekend-label{ color:var(--danger); }
 
-/* Give the animated heading its own space inside the calendar outline. */
+/* The compact heading sits in a real opening in the capsule outline. */
 @media (max-width:959px){
   #page-home > .home-cal-widget:not(.home-cal-full){
     position:relative; z-index:3; flex:0 0 auto;
@@ -333,10 +333,21 @@
     --cal-open:1;
     --cal-resize-time:.65s;
     --cal-resize-ease:cubic-bezier(.22,1,.36,1);
+    --cal-title-right:calc(var(--space-3) + (50% - var(--space-3)) * var(--cal-open));
     padding:0 var(--space-2) var(--space-1);
-    border:2px solid var(--border); border-radius:var(--radius-xl);
+    border:2px solid transparent; border-radius:var(--radius-xl);
     background:transparent; box-shadow:none;
     -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full)::before{
+    content:'';position:absolute;inset:-2px;pointer-events:none;
+    border:2px solid var(--border);border-radius:inherit;
+    --title-width:var(--cal-title-width,var(--space-9));
+    --gap-end:calc(100% - var(--space-2) - var(--cal-title-right) + var(--title-width) * .5 * var(--cal-open) + var(--space-1));
+    --gap-start:calc(var(--gap-end) - (var(--title-width) + var(--space-2)) * clamp(0,calc(1.7 - var(--cal-open) * 2.8),1));
+    clip-path:polygon(0 0,var(--gap-start) 0,var(--gap-start) var(--space-1),
+      var(--gap-end) var(--space-1),var(--gap-end) 0,100% 0,100% 100%,0 100%);
+    transition:clip-path var(--cal-resize-time) var(--cal-resize-ease);
   }
   #page-home[data-density="compact"] > .home-cal-widget:not(.home-cal-full){ --cal-open:0; }
   #page-home > .home-cal-widget.cal-resizing{ --cal-resize-time:0s; }
@@ -352,14 +363,14 @@
     aspect-ratio:auto; height:var(--space-7); border-radius:var(--radius-sm); font-size:var(--font-size-sm);
   }
   #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-topbar{
-    height:calc(var(--space-5) + var(--space-4) * var(--cal-open)); margin:0; padding:0;
+    height:calc(var(--space-2) + var(--space-6) * var(--cal-open)); margin:0; padding:0;
     z-index:2;
     transition:height var(--cal-resize-time) var(--cal-resize-ease);
   }
   #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-labels{
     position:absolute;
-    top:calc(var(--space-3) + var(--space-4) * var(--cal-open));
-    right:calc(var(--space-3) + (50% - var(--space-3)) * var(--cal-open));
+    top:calc(-1px + (var(--space-6) - var(--space-1) + 1px) * var(--cal-open));
+    right:var(--cal-title-right);
     transform:translate(calc(50% * var(--cal-open)), -50%);
     gap:calc(var(--space-2) * var(--cal-open));
     white-space:nowrap;
