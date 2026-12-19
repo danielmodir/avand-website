@@ -156,7 +156,7 @@ function taskRow(task, key, scope='items'){
 function subtaskRow(task, s){
   const title = subTitle(s);
   const sel = isSelected('subtask', s.id);
-  return `<div class="subtask-row ${s.done?'done':''} ${s.skipped?'skipped':''} ${sel?'is-selected':''}" style="${itemPriorityCss(s,'task')}" data-task-id="${task.id}" data-sub-id="${s.id}" data-select-type="subtask" data-select-id="${s.id}">
+  return `<div class="subtask-row ${s.done?'done':''} ${s.skipped?'skipped':''} ${sel?'is-selected':''}" data-task-id="${task.id}" data-sub-id="${s.id}" data-select-type="subtask" data-select-id="${s.id}">
     ${task.groupProgress ? '' : `<div class="checkbox ${s.done?'checked':''} ${s.skipped?'skipped':''}" data-action="toggle-subtask" data-task-id="${task.id}" data-sub-id="${s.id}" role="checkbox" aria-checked="${!!s.done}" data-item-title="${escapeAttr(title)}" aria-label="${escapeAttr(checkboxLabel(title, s.done, s.skipped))}" tabindex="0">${s.done?ICONS.check:s.skipped?ICONS.close:''}</div>`}
     <p class="item-title" data-action="view-item" data-type="task" data-id="${s.id}">${itemStickerHtml(s)}${escapeHtml(title)}</p>
   </div>`;

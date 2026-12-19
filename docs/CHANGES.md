@@ -27,7 +27,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — synchronized calendar header resize / assets 2026-12-18.16
+## Latest change — shared task checklist priority tint / assets 2026-12-18.17
+
+- Paint the priority tint once on the parent task capsule, including when
+  its checklist is expanded. Keep step rows transparent and retain their
+  separators. Use an outline to identify the selected step.
+
+## Previous change — synchronized calendar header resize / assets 2026-12-18.16
 
 - Move and fade the secondary dates, weekdays and navigation arrows together
   with the calendar grid and month/year title. The motion follows the finger

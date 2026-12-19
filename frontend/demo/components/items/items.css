@@ -76,8 +76,7 @@
 .subtask-children{ display:flex; flex-direction:column; }
 .subtask-row{
   position:relative; display:flex; align-items:center; gap:var(--space-3);
-  padding:var(--space-2) var(--space-3); cursor:default;
-  transition:background-color .15s ease;
+  padding:var(--space-2) var(--space-3); cursor:default; background:transparent;
 }
 .device.lang-fa .subtask-row{ flex-direction:row-reverse; }
 .subtask-row:not(:last-child){ border-block-end:1px solid var(--divider); }
@@ -87,8 +86,6 @@
 .subtask-row.done .item-title{ text-decoration:line-through; color:var(--text-muted); }
 .subtask-row.skipped .item-title{ text-decoration:line-through; color:var(--danger); }
 .subtask-row.done .checkbox{ opacity:.6; }
-@media (hover:hover){ .subtask-row:hover{ background:var(--primary-soft); } }
-.subtask-row:last-child{ border-radius:0 0 17px 17px; }
 
 /* ---- selected row (long-press / right-click) ----
    Lifts out of the page: scales up with a colored glow. Uses the
@@ -98,15 +95,14 @@
 [data-select-type]{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 .swipe-wrap.is-selected{ overflow:visible; z-index:6; }
 .swipe-wrap.is-selected .swipe-delete-bg{ visibility:hidden; }
-.swipe-wrap .item-card.is-selected,
-.subtask-children .subtask-row.is-selected{
+.swipe-wrap .item-card.is-selected{
   scale:1.035; z-index:2;
   box-shadow:0 0 0 2px var(--select-ring), 0 0 26px 2px var(--select-glow), var(--select-lift);
   transition:scale .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease;
 }
-.subtask-children .subtask-row.is-selected{ background:var(--card); border-radius:14px; border-block-end-color:transparent; }
+.subtask-children .subtask-row.is-selected{ outline:2px solid var(--select-ring); outline-offset:-2px; border-radius:var(--radius-sm); }
 @media (prefers-reduced-motion:reduce){
-  .swipe-wrap .item-card.is-selected, .subtask-children .subtask-row.is-selected{ scale:1; }
+  .swipe-wrap .item-card.is-selected{ scale:1; }
 }/* event cards */
 .events-scroll{ display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
 .events-scroll::-webkit-scrollbar{ display:none; }
