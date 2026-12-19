@@ -107,11 +107,11 @@
 .finance-entry-options.finance-entry-portal{transform-origin:top right;}
 
 .finance-debt-capsule{display:block;min-height:calc(var(--desk-summary-height) - var(--space-2));padding:0 var(--space-3);border-width:1px;align-self:start;}
-.finance-debt-capsule>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;column-gap:var(--space-2);padding-block:var(--space-1);min-height:calc(var(--desk-summary-height) - var(--space-2) - 2px);list-style:none;cursor:pointer;}
+.finance-debt-capsule>:is(summary,.finance-installment-summary){display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;column-gap:var(--space-2);padding-block:var(--space-1);min-height:calc(var(--desk-summary-height) - var(--space-2) - 2px);list-style:none;cursor:pointer;}
 .finance-debt-capsule>summary::-webkit-details-marker{display:none;}
 .finance-debt-capsule>summary::marker{content:'';}
 .finance-debt-label{grid-column:1;grid-row:1;font-size:var(--font-size-xs);line-height:1.35;color:var(--text-muted);overflow-wrap:anywhere}
-.finance-debt-capsule>summary>strong{grid-column:1;grid-row:2;min-width:0}
+.finance-debt-capsule>summary>strong,.finance-installment-summary>strong{grid-column:1;grid-row:2;min-width:0}
 .finance-debt-capsule>summary>.finance-amount-toggle{grid-row:2;grid-column:2}
 .finance-debt-capsule>summary>.finance-amount-toggle+.finance-debt-chevron{grid-column:3}
 .finance-debt-chevron{grid-column:2;grid-row:1 / 3;width:var(--space-5);height:var(--space-5);transition:transform .25s ease}
@@ -131,27 +131,34 @@
 .finance-balance-line{line-height:1.2;}
 .finance-total-with-savings{line-height:1.3;}
 .finance-debt-capsule{min-height:var(--finance-debt-height);border-color:var(--divider);}
-.finance-debt-capsule>summary{min-height:calc(var(--finance-debt-height) - 2px);}
+.finance-debt-capsule>:is(summary,.finance-installment-summary){min-height:calc(var(--finance-debt-height) - 2px);}
 
 .finance-date-buttons,.finance-detail-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .finance-date-buttons>[data-finance-date]{flex:1}
 .finance-date-buttons>[hidden]{display:none}
 .finance-desk-capsules{grid-template-columns:repeat(var(--finance-capsules,2),minmax(0,1fr))}
 .finance-installment-summary{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:var(--space-1);
-  width:100%;cursor:pointer;color:var(--text);font:inherit;text-align:start;
+  width:100%;padding-inline:0;border:0;border-radius:var(--radius-full);
+  background:transparent;color:inherit;font:inherit;text-align:start;
 }
-.finance-installment-summary .finance-debt-chevron{grid-column:2}
-.finance-installment-summary strong{min-width:0}
 .finance-installment-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--space-9) * 1.5)),1fr));gap:var(--space-3)}
-.finance-installment-grid .finance-installment{
-  aspect-ratio:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;justify-items:center;
+.device .finance-installment-grid .finance-installment{
+  aspect-ratio:1;display:grid;align-content:center;justify-items:center;gap:var(--space-1);
   text-align:center;min-width:0;margin:0;
 }
 .finance-installment-grid .finance-installment b,.finance-installment-grid .finance-installment small{overflow-wrap:anywhere}
-.finance-installment-grid .installment-progress-ring{width:calc(var(--space-7) - var(--space-2));height:calc(var(--space-7) - var(--space-2))}
-.finance-installment-grid .installment-meta{display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);gap:0}
-.finance-installment-grid .installment-next{justify-content:center;gap:var(--space-1)}
+.installment-progress{position:relative;display:grid;place-items:center;width:calc(var(--space-9) * .75);max-width:100%;aspect-ratio:1}
+.installment-progress>strong{position:absolute;font-size:var(--font-size-sm);font-weight:700}
+.finance-installment-grid .installment-progress-ring{width:100%;height:100%;stroke-width:6}
+.installment-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-1)}
+.installment-actions .btn{display:inline-flex;align-items:center;gap:var(--space-1);border-radius:var(--radius-full)}
+.installment-actions svg{width:var(--space-4);height:var(--space-4)}
+.installment-due{line-height:1.35}
+.finance-form > .btn[type="submit"]{justify-self:center;min-width:var(--space-9);border-radius:var(--radius-full)}
+.finance-detail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.finance-detail-actions > .btn{width:100%;border-radius:var(--radius-full)}
+.finance-detail-actions > .btn:only-child{grid-column:1/-1}
+.finance-detail-actions [data-finance-edit]{color:var(--text-muted);background:var(--primary-soft)}
 .finance-installment-archive{margin-block-start:var(--space-3);color:var(--text-muted)}
 .finance-installment-archive summary{cursor:pointer}
 

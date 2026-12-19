@@ -197,7 +197,7 @@ function reminderSlots(day){
     x.completedDates.includes(previousKey) || (x.skippedDates || []).includes(previousKey)));
   state.events.filter(x => occursOnDate(x, previous)).forEach(x => tail('event', x, false));
   if(typeof occasionReminderSlots === 'function') out.push(...occasionReminderSlots(day));
-  if(typeof FinanceDesk !== 'undefined') out.push(...FinanceDesk.debtReminderSlots(day), ...FinanceDesk.recurrenceReminderSlots(day));
+  if(typeof FinanceDesk !== 'undefined') out.push(...FinanceDesk.debtReminderSlots(day), ...FinanceDesk.recurrenceReminderSlots(day), ...(FinanceDesk.installmentReminderSlots?.(day) || []));
   // Adhan at dawn, noon and maghrib for the chosen city (js/core/prayer.js).
   if(featureOn('prayer') && pref('prayerNotify')){
     const times = prayerTimesFor(day, prayerCityId()), city = prayerCity(prayerCityId());
@@ -305,9 +305,11 @@ async function reminderTick(){
 function openReminderTarget(d){
   if(!d) return;
   if(d.kind==='dashboard'){if(typeof DashboardData!=='undefined')DashboardData.open(d.id);return;}
-  if(d.kind === 'finance-debt' || d.kind === 'finance'){
+  if(d.kind === 'finance-debt' || d.kind === 'finance' || d.kind === 'finance-installment'){
     const index = deskKeys().indexOf('financeDesktop');
-    if(index >= 0){ state.activeDesktopIndex = index; state.menuPanelOpen = false; render(); }
+    if(index >= 0){ state.activeDesktopIndex = index; state.menuPanelOpen = false; render();
+      if(d.kind === 'finance-installment') requestAnimationFrame(() => document.getElementById('finance-installments')?.scrollIntoView({block:'start'}));
+    }
     return;
   }
   if(d.kind === 'notice'){ state.menuPanelOpen = true; state.menuSubView = 'notices'; noticeList = null; render(); return; } // a message from the team

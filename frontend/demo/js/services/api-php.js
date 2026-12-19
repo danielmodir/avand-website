@@ -174,8 +174,10 @@
       var both = await Promise.all([request('GET', '/me'), request('GET', '/sync')]);
       me = both[0]; doc = both[1];
     } catch (err) {
-      // No connection (no HTTP status): open with this device's last copy.
-      if (err.status || !cache) throw err;
+      // A transport failure or temporary server error can use this account's
+      // last good copy. Authentication failures still take the sign-in path.
+      const temporary = !err.status || err.status === 408 || err.status === 429 || err.status >= 500;
+      if (!temporary || !cache) throw err;
       me = cache.me; doc = cache;
     }
     if (!loadSession() || loadSession().user_id !== owner) throw ApiError(401, { error: 'session_changed' });

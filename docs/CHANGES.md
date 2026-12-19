@@ -27,7 +27,14 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — group messaging, social and item gestures / assets 2026-12-18.27
+## Latest change — installment cards, due-date gestures and startup recovery / assets 2026-12-18.28
+
+- Match the installment summary to the net balance capsule. Center financial form submit buttons and put transaction edit and delete side by side. Transaction delete uses the shared timed undo before applying a correction to the ledger.
+- Show paid/total inside the installment chart and the next due date at the bottom. Installment settings offer notification or alarm, time, optional lead days and text. Rules stay in the current device’s finance vault and use the app reminder scheduler. Paid or archived installments no longer schedule new reminders.
+- Single-date picker swipes change months using the main calendar’s RTL/LTR direction. Range drag, date selection and calendar limits retain their existing behavior.
+- PHP client can start with the current account’s last saved copy during a temporary server failure and still requires sign-in for expired sessions. The live bundle includes the period chart token.
+
+## Previous change — group messaging, social and item gestures / assets 2026-12-18.27
 
 - Friends and groups share horizontal navigation and long-press selection. The selection header exposes removal and the bottom action opens group creation.
 - Group threads send messages through the membership-scoped `/groups/<id>/messages` feed, with retry-safe message IDs. The offline preview stores its messages on the current device. Owners can edit the shared group photo, and members retain their own group color.

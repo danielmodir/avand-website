@@ -81,7 +81,7 @@ $css = ($cssFiles | ForEach-Object {
   if ($_ -eq '../assets/css/tokens.css') {
     # Keep shared spacing/radii and app summary tokens (including the habit
     # completion outline); leave marketing colors/font URLs out of this bundle.
-    $declarations = [regex]::Matches($sheet, '--(?:space-[0-9]+|radius-[a-z]+|(?:desk|finance|habit)-[a-z-]+)\s*:\s*[^;{}]+(?=;|})') | ForEach-Object { $_.Value.Trim() + ';' }
+    $declarations = [regex]::Matches($sheet, '--(?:space-[0-9]+|radius-[a-z]+|(?:desk|finance|habit)-[a-z-]+|period-chart-red)\s*:\s*[^;{}]+(?=;|})') | ForEach-Object { $_.Value.Trim() + ';' }
     if ($declarations.Count -lt 10) { throw 'App layout tokens are missing' }
     ':root{' + ($declarations -join '') + '}'
   } else { $sheet }
