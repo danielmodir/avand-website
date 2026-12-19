@@ -27,7 +27,7 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — group messaging, social and item gestures / assets 2026-12-18.26
+## Latest change — group messaging, social and item gestures / assets 2026-12-18.27
 
 - Friends and groups share horizontal navigation and long-press selection. The selection header exposes removal and the bottom action opens group creation.
 - Group threads send messages through the membership-scoped `/groups/<id>/messages` feed, with retry-safe message IDs. The offline preview stores its messages on the current device. Owners can edit the shared group photo, and members retain their own group color.

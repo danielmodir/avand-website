@@ -223,5 +223,3 @@ function publicCalendarFile(name){
   const load=()=>fetch(url).then(r=>{if(!r.ok)throw Error('calendar reference');return r.json()});
   return typeof RequestPolicy==='undefined'?load():RequestPolicy.reference(new URL(url,location.href).href,load);
 }
-
-window.addEventListener('online',loadOccasionsData);

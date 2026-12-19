@@ -332,6 +332,7 @@ async function start(){
   }
   loadSiteContent();
   loadOccasionsData();
+  window.addEventListener('online',loadOccasionsData);
   hideSplash();
 }
 
