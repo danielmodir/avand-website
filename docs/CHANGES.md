@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — fit the expanded mobile calendar / assets 2026-12-18.19
+## Latest change — larger app header logo / assets 2026-12-18.20
+
+- Increase the shared app header mark from 24 to 28 CSS pixels.
+
+## Previous change — fit the expanded mobile calendar / assets 2026-12-18.19
 
 - Remove the outer calendar scroll container. Fit month rows to short
   viewports so the full grid and its drag handle remain within the frame.

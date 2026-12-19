@@ -181,7 +181,6 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device :is(.item-title,.occasion-open .occasion-name,.search-result-title){font-size:var(--font-size-sm);font-weight:500}
 .device :is(.subtask-row .item-title,.subhabit-row){font-size:var(--font-size-xs);font-weight:400}
 .device .workspace-caption{font-weight:500}
-.device .app-banner-mark{width:var(--space-5);height:var(--space-5)}
 .device :is(.popup-option-title,.finance-hint,.field-label){font-size:var(--font-size-xs)}
 .device :is(.habit-summary-copy>strong,.habit-summary-donut>span,.finance-summary-copy strong){
   font-size:var(--font-size-md);font-weight:600;
