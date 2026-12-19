@@ -1284,14 +1284,14 @@ Object.assign(STRINGS.fa,{duplicateTaskPending:'یک تسک با همین عنو
 Object.assign(STRINGS.en,{duplicateTaskPending:'A task with this title is already open for this day. Mark its status first.',duplicateTaskSchedule:'This schedule overlaps an open task with the same title.',weatherTehran:'Tehran',weatherNearYou:'Near you',liveDataAsOf:'Updated',weatherSourceCredit:'Norwegian Meteorological Institute'});
 
 Object.assign(STRINGS.fa,{
-  financeCapsuleVisibility:'نمایش کپسول در میزکار مالی', financeInstallmentArchiveTitle:'آرشیو قسط‌ها',
+  financeNetBalance:'ماندهٔ طلب و بدهی', financeCapsuleVisibility:'نمایش کپسول در میزکار مالی', financeInstallmentArchiveTitle:'آرشیو قسط‌ها',
   financeNoInstallments:'قسط فعالی وجود ندارد.', financeDeleteTransaction:'این تراکنش حذف شود؟',
   financeTransactionLinked:'این تراکنش به یک پرداخت یا ثبت خودکار وابسته است.',
   financeTransactionChanged:'تراکنش تغییر کرده است. دوباره آن را باز کن.',
   financeClearDueDate:'پاک کردن تاریخ سررسید'
 });
 Object.assign(STRINGS.en,{
-  financeCapsuleVisibility:'Show this capsule on the Finance desk', financeInstallmentArchiveTitle:'Installment archive',
+  financeNetBalance:'Net balance', financeCapsuleVisibility:'Show this capsule on the Finance desk', financeInstallmentArchiveTitle:'Installment archive',
   financeNoInstallments:'No active installment plans.', financeDeleteTransaction:'Delete this transaction?',
   financeTransactionLinked:'This transaction belongs to a payment or an automatic entry.',
   financeTransactionChanged:'This transaction changed. Reopen it to try again.',

@@ -1,11 +1,26 @@
 /* One private wallet. The rendered cache and queued writes are sealed by
    FinanceVault; the general account sync and local-store never see them. */
 function financeDisplayNumber(value,inRial){
-  const number=Number(value)||0;
-  let text=number.toFixed(0);
-  if(inRial&&number!==0)text+='0';
+  const number=typeof value==='bigint'?value:Number(value)||0;
+  let text=typeof number==='bigint'?String(number):number.toFixed(0);
+  if(inRial&&text!=='0')text+='0';
   return text.replace(/\B(?=(\d{3})+(?!\d))/g,',');
 }
+const FINANCE_DISCLOSURE_ARROW = '<svg class="finance-debt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+function financeNetCapsuleHtml(summary, eye=''){
+  const {masked,people=[]}=summary;
+  const net=BigInt(summary.net??0);
+  const title=t(masked?'financeNetBalance':net>0n?'friendNetCreditor':net<0n?'friendNetDebtor':'friendNetSettled');
+  const rial=pref('financeInRial');
+  const formatted=value=>dig(financeDisplayNumber(value,rial))+' '+t(rial?'financeRial':'financeToman');
+  const rows=masked?'':people.map(({person,kind,value})=>
+    `<li><div><span>${escapeHtml(person)}</span><small>${t('financeEntry'+kind)}</small></div><b dir="auto">${escapeHtml(formatted(BigInt(value)))}</b></li>`).join('');
+  return `<details class="finance-debt-capsule finance-net-capsule"><summary><span class="finance-debt-label">${title}</span>
+    <strong dir="auto">${masked?'••••':escapeHtml(formatted(net<0n?-net:net))}</strong>${eye}${FINANCE_DISCLOSURE_ARROW}
+    </summary><div class="finance-debt-people">${rows?`<ul>${rows}</ul>`:`<p class="finance-hint">${t(masked?'dashHidden':'financeNoDebts')}</p>`}</div></details>`;
+}
+
 const FinanceDesk = (function () {
   'use strict';
   let data = null, owner = null, syncing = null, busy = false, error = '';
@@ -953,21 +968,34 @@ const FinanceDesk = (function () {
     if(amountsHidden)return {status:'ready',masked:true,rows:[]};
     return {status:rows.length?'ready':'empty',masked:false,...totals,net:totals.receivable-totals.debt,rows:rows.map(row=>({kind:row.kind,subject:row.subject||'',remaining:Number(row.remaining_toman)}))};
   }
+  function outstandingBalance(){
+    let debt=0n,receivable=0n,total=0;
+    const groups=new Map();
+    for(const row of visibleDeskDebts()){
+      const amount=Number(row.remaining_toman);
+      if(!Number.isSafeInteger(amount)||amount<=0) continue;
+      const value=BigInt(amount);
+      if(row.kind==='receivable') receivable+=value;
+      else debt+=value;
+      total++;
+      const person=String(row.person||row.subject||t('financeDebtPerson')).trim();
+      const key=row.kind+'|'+person;
+      const group=groups.get(key)||{person,kind:row.kind,value:0n};
+      group.value+=value;
+      groups.set(key,group);
+    }
+    const people=[...groups.values()].map(row=>({...row,value:String(row.value)}));
+    return {net:String(receivable-debt),receivable:Number(receivable),debt:Number(debt),total,people};
+  }
   function renderFinanceCapsules(active){
-    const rows=visibleDeskDebts();
-    const capsules=[['debt','financeShowDebtCapsule'],['receivable','financeShowReceivableCapsule']].filter(([,key])=>pref(key)).map(([kind])=>{
-      const people=new Map();
-      rows.filter(r=>r.kind===kind&&Number(r.remaining_toman)>0).forEach(r=>{
-        const name=String(r.person||r.subject||t('financeDebtPerson')).trim();
-        people.set(name,(people.get(name)||0)+Number(r.remaining_toman));
-      });
-      const total=[...people.values()].reduce((sum,n)=>sum+n,0);
-      return `<details class="finance-debt-capsule"><summary><span class="finance-debt-label">${t('financeEntry'+kind)}</span><strong dir="auto">${displayMoney(total)}</strong><svg class="finance-debt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="finance-debt-people">${people.size?`<ul>${[...people].map(([name,value])=>`<li><span>${escapeHtml(name)}</span><b dir="auto">${displayMoney(value)}</b></li>`).join('')}</ul>`:`<p class="finance-hint">${t('financeNoDebts')}</p>`}</div></details>`;
-    });
+    const capsules=[];
+    if(pref('financeShowNetCapsule')){
+      capsules.push(financeNetCapsuleHtml(amountsHidden?{masked:true}:outstandingBalance()));
+    }
     if(pref('financeShowInstallmentCapsule')){
       capsules.push(`<button type="button" class="finance-debt-capsule finance-installment-summary" data-finance-jump-installments>
         <span class="finance-debt-label">${t('financeInstallments')}</span><strong dir="auto">${displayMoney(active.reduce((sum,row)=>sum+row.left,0))}</strong>
-        <svg class="finance-debt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`);
+        ${FINANCE_DISCLOSURE_ARROW}</button>`);
     }
     return capsules.length?`<div class="finance-debt-capsules finance-desk-capsules" style="--finance-capsules:${capsules.length}">${capsules.join('')}</div>`:'';
   }
@@ -1055,18 +1083,8 @@ const FinanceDesk = (function () {
     const selected=settings.accountId?accounts.find(a=>a.client_id===settings.accountId):null;
     if(settings.accountId&&!selected)return {status:'empty',currency:'TOMAN',rows:[]};
     if(settings.debts){
-      const seen=new Set();let receivable=0,debt=0,total=0;
-      ledgerDebts().forEach(row=>{
-        // The authoritative remaining amount already includes partial settlements.
-        // Unconfirmed peer activity is deliberately excluded from this owner ledger.
-        const key=row.client_id||row.id;
-        if(seen.has(key)||row.disputed||row.pending_approval||['pending','disputed','rejected','cancelled'].includes(row.status))return;
-        seen.add(key);const value=Number(row.remaining_toman);
-        if(!Number.isFinite(value)||value<=0||!['receivable','debt'].includes(row.kind))return;
-        if(row.kind==='receivable')receivable+=value;else debt+=value;total++;
-      });
-      const groups=new Map();visibleDeskDebts().filter(r=>Number(r.remaining_toman)>0).forEach(r=>{const key=r.kind+'|'+r.person,old=groups.get(key)||{person:r.person,kind:r.kind,value:0};old.value+=Number(r.remaining_toman);groups.set(key,old);});
-      return {status:total?'ready':'empty',masked:false,currency:'TOMAN',receivable,debt,total,rows:[],people:[...groups.values()]};
+      const summary=outstandingBalance();
+      return {status:summary.total?'ready':'empty',masked:false,currency:'TOMAN',rows:[],...summary};
     }
     const included=selected?[selected]:accounts.filter(a=>a.kind!=='savings');
     if(!included.length)return {status:'empty',currency:'TOMAN',rows:[]};

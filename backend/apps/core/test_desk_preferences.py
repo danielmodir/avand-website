@@ -7,7 +7,7 @@ DEFAULTS = {'planning_show_completed': True, 'planning_sort_by_title': False,
             'habits_show_completed': True, 'habits_show_report': True,
             'finance_show_combined_savings': True, 'finance_sort_accounts_by_name': False,
             'finance_show_debt_capsule': True, 'finance_show_receivable_capsule': True,
-            'finance_show_installment_capsule': True,
+            'finance_show_installment_capsule': True, 'finance_show_net_capsule': True,
             'groups_sort_by_name': False, 'groups_show_member_count': True}
 
 
@@ -25,6 +25,12 @@ class DeskPreferenceTests(SimpleTestCase):
 
 
 class DeskPreferenceApiTests(ApiTestCase):
+    def test_legacy_hidden_pair_defaults_to_hidden_net_capsule(self):
+        old = UserSettings(preferences={'finance_show_debt_capsule': False, 'finance_show_receivable_capsule': False})
+        self.assertFalse(old.effective_preferences['finance_show_net_capsule'])
+        old.preferences['finance_show_net_capsule'] = True
+        self.assertTrue(old.effective_preferences['finance_show_net_capsule'])
+
     def test_partial_update_persists_without_erasing_other_preferences(self):
         client = self.register()
         url = '/api/v1/me/settings'

@@ -364,6 +364,7 @@ class UserSettings(models.Model):
         "habits_show_report": True,
         "finance_show_combined_savings": True,
         "finance_sort_accounts_by_name": False,
+        "finance_show_net_capsule": True,
         "finance_show_debt_capsule": True,
         "finance_show_receivable_capsule": True,
         "finance_show_installment_capsule": True,
@@ -443,7 +444,10 @@ class UserSettings(models.Model):
     @property
     def effective_preferences(self):
         prefs = dict(self.PREFERENCE_DEFAULTS)
-        prefs.update({k: v for k, v in (self.preferences or {}).items() if k in self.PREFERENCE_DEFAULTS})
+        saved = self.preferences or {}
+        prefs.update({k: v for k, v in saved.items() if k in self.PREFERENCE_DEFAULTS})
+        if "finance_show_net_capsule" not in saved:
+            prefs["finance_show_net_capsule"] = prefs["finance_show_debt_capsule"] or prefs["finance_show_receivable_capsule"]
         return prefs
 
 

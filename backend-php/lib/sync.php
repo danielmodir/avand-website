@@ -51,7 +51,7 @@ function tj_validate_desk_preferences($data): void {
     if (isset($prefs->periodCalendarMode) && !in_array($prefs->periodCalendarMode,['off','desk','always'],true)) tj_fail(400,'validation_error');
     foreach (['planningShowCompleted','planningSortByTitle','habitsShowCompleted','habitsShowReport',
         'financeShowCombinedSavings','financeSortAccountsByName','financeShowDebtCapsule','financeShowReceivableCapsule',
-        'financeShowInstallmentCapsule','groupsSortByName','groupsShowMemberCount',
+        'financeShowInstallmentCapsule','financeShowNetCapsule','groupsSortByName','groupsShowMemberCount',
         'calendarItemRings','calendarSecondaryDates','itemPriorityColors','eventRightBorder','collapsibleSections','profileAsDesk','installmentRing','financeInRial','widgetFrames','widgetSourceTitles','formOptionHints','hapticsEnabled','occasionsIranian','occasionsInternational','occasionsAncient','occasionsReligious'] as $key) {
         if (property_exists($prefs, $key) && !is_bool($prefs->$key)) tj_fail(400, 'validation_error', ['field'=>$key]);
     }

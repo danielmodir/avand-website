@@ -41,7 +41,7 @@ const DEFAULT_PREFS = {
   planningShowCompleted:true, planningSortByTitle:false,
   habitsShowCompleted:true, habitsShowReport:true,
   financeShowCombinedSavings:true, financeSortAccountsByName:false,
-  financeShowDebtCapsule:true, financeShowReceivableCapsule:true, financeShowInstallmentCapsule:true,
+  financeShowNetCapsule:true, financeShowDebtCapsule:true, financeShowReceivableCapsule:true, financeShowInstallmentCapsule:true,
   groupsSortByName:false, groupsShowMemberCount:true,
   habitDeskView: 'daily', periodDeskEnabled:true,
   occasionsEnabled: true, occasionsJalali: true, occasionsHijri: true, occasionsGregorian: true,
@@ -60,6 +60,7 @@ const DEFAULT_PREFS = {
 function prayerCityId(){ return (state.settings.prefs || {}).prayerCity || 'tehran'; }
 function pref(key){
   const p = state.settings.prefs || {};
+  if(key==='financeShowNetCapsule' && !(key in p)) return p.financeShowDebtCapsule!==false || p.financeShowReceivableCapsule!==false;
   return key in p ? !!p[key] : DEFAULT_PREFS[key];
 }
 function setPref(key, value){

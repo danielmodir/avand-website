@@ -136,7 +136,7 @@
 .finance-date-buttons,.finance-detail-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .finance-date-buttons>[data-finance-date]{flex:1}
 .finance-date-buttons>[hidden]{display:none}
-.finance-desk-capsules{grid-template-columns:repeat(var(--finance-capsules,3),minmax(0,1fr))}
+.finance-desk-capsules{grid-template-columns:repeat(var(--finance-capsules,2),minmax(0,1fr))}
 .finance-installment-summary{
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:var(--space-1);
   width:100%;cursor:pointer;color:var(--text);font:inherit;text-align:start;
@@ -154,3 +154,5 @@
 .finance-installment-grid .installment-next{justify-content:center;gap:var(--space-1)}
 .finance-installment-archive{margin-block-start:var(--space-3);color:var(--text-muted)}
 .finance-installment-archive summary{cursor:pointer}
+
+.finance-net-capsule .finance-debt-people small{display:block;color:var(--text-muted)}

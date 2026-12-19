@@ -27,7 +27,15 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — compact calendar on return from Profile / assets 2026-12-18.23
+## Latest change — net balance capsule / assets 2026-12-18.24
+
+- Combine debts and receivables in one capsule in Finance and Profile.
+  Subtract outstanding confirmed debts from receivables to show creditor,
+  debtor or settled. Keep the underlying debt breakdown and privacy mask.
+- Keep installments in the second Finance capsule. A single setting
+  controls the net capsule, with previously hidden pairs staying hidden.
+
+## Previous change — compact calendar on return from Profile / assets 2026-12-18.23
 
 - Show only the month and year in equivalent calendar headings.
 - Reset the mobile home calendar to one week while Profile hides it, so it

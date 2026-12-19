@@ -145,7 +145,7 @@ const MainDashboard = (() => {
     const eye=`<button type="button" class="finance-amount-toggle" data-dash="${w.settings.hidden!==false?'reveal':'finance-eye'}" data-id="${attr(w.id)}" aria-label="${attr(t(masked?'dashReveal':'dashHide'))}">${masked?ICONS.eyeOff:ICONS.eye}</button>`;
     const arrow='<svg class="finance-debt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     if(w.type==='W09')return `<details class="finance-wallet dashboard-wallet"><summary class="finance-summary"><div class="finance-summary-copy"><span>${esc(t('financeWallet'))}</span><div class="finance-balance-line"><strong dir="auto">${esc(money(data.value))}</strong>${eye}</div>${!masked&&data.combinedValue!=null?`<small class="finance-total-with-savings">${esc(t('financeTotalWithSavings'))} · ${esc(money(data.combinedValue))}</small>`:''}</div>${arrow}</summary><div class="dashboard-wallet-accounts">${(data.accounts||[]).map(row=>`<div><span>${esc(row.name)}</span><b dir="auto">${esc(money(row.balance))}</b></div>`).join('')}</div></details>`;
-    return `<div class="finance-debt-capsules">${['debt','receivable'].map(kind=>`<details class="finance-debt-capsule"><summary><span class="finance-debt-label">${esc(t('financeEntry'+kind))}</span><strong dir="auto">${esc(money(kind==='debt'?data.debt:data.receivable))}</strong>${eye}${arrow}</summary><div class="finance-debt-people">${(data.people||[]).filter(row=>row.kind===kind).length?`<ul>${data.people.filter(row=>row.kind===kind).map(row=>`<li><span>${esc(row.person)}</span><b dir="auto">${esc(money(row.value))}</b></li>`).join('')}</ul>`:`<p class="finance-hint">${esc(masked?t('dashHidden'):t('financeNoDebts'))}</p>`}</div></details>`).join('')}</div>`;
+    return financeNetCapsuleHtml(data,eye);
   }
   function content(w,size){
     if(['W12','W13'].includes(w.type))return available(reg(w.type))?LiveWidgets.render(w.type):`<div class="dashboard-state"><p>${esc(t('dashState_disabled'))}</p></div>`;
@@ -167,8 +167,6 @@ const MainDashboard = (() => {
       if(size!=='S') html+=`<p class="dashboard-summary">${esc(t('dashCompletedCount').replace('{done}',dig(data.done??data.completed??0)).replace('{total}',dig(data.total??0)))}</p><p class="dashboard-muted">${esc(t('dashPeriod_'+(w.settings.period||'daily')))}</p>`;
     }else if(w.type==='W09'){
       html=`<strong class="dashboard-money">${esc(data.formattedValue??dig(Number(data.value).toLocaleString('en-US')))}</strong><p>${esc(data.currency==='TOMAN'?t('financeToman'):data.currency||'')}</p>`;
-    }else if(w.type==='W10'){
-      html=`<dl class="dashboard-balances"><dt>${esc(t('dashReceivable'))}</dt><dd>${esc(dig(Number(data.receivable).toLocaleString('en-US')))} ${esc(t('financeToman'))}</dd><dt>${esc(t('dashDebt'))}</dt><dd>${esc(dig(Number(data.debt).toLocaleString('en-US')))} ${esc(t('financeToman'))}</dd></dl>`;
     }else if(w.type==='W11'){
       const label=t('dashCycleDay').replace('{day}',dig(data.cycleDay)).replace('{length}',dig(data.cycleLength));
       html=`<div class="period-wheel-wrap dashboard-cycle-wheel" role="img" aria-label="${attr(data.phaseLabel + ' · ' + label)}">

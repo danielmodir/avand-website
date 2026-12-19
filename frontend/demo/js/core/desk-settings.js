@@ -13,8 +13,7 @@ const DESK_SETTINGS_ROWS = {
     ['financeInRial','prefFinanceRial','prefFinanceRialSub'],
     ['financeShowCombinedSavings','prefFinanceShowCombinedSavings','prefFinanceShowCombinedSavingsSub'],
     ['financeSortAccountsByName','prefFinanceSortAccountsByName','prefFinanceSortAccountsByNameSub'],
-    ['financeShowDebtCapsule','financeEntrydebt','financeCapsuleVisibility'],
-    ['financeShowReceivableCapsule','financeEntryreceivable','financeCapsuleVisibility'],
+    ['financeShowNetCapsule','financeNetBalance','financeCapsuleVisibility'],
     ['financeShowInstallmentCapsule','financeInstallments','financeCapsuleVisibility']
   ],
   groups:[

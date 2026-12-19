@@ -153,7 +153,8 @@ test('debt disclosures group outstanding amounts per person and exclude settled 
  const {desk,wallet}=await fixture();
  wallet.debts=[{client_id:'a',kind:'debt',person:'Ali',remaining_toman:100},{client_id:'b',kind:'debt',person:'Ali',remaining_toman:50},{client_id:'c',kind:'receivable',person:'Sara',remaining_toman:200},{client_id:'d',kind:'debt',person:'Settled',remaining_toman:0},{client_id:'e',kind:'debt',person:'Pending',remaining_toman:900,pending_approval:true}];
  const html=desk.renderDesk(),capsules=html.slice(html.indexOf('<div class="finance-debt-capsules finance-desk-capsules"'),html.indexOf('<div class="planning-actions finance-entry-actions">'));
- assert.equal((capsules.match(/<details class="finance-debt-capsule">/g)||[]).length,2);
+ assert.equal((capsules.match(/<details class="finance-debt-capsule finance-net-capsule">/g)||[]).length,1);
+ assert.match(capsules,/friendNetCreditor/);assert.match(capsules,/>50 financeToman</);
  assert.equal((capsules.match(/<span>Ali<\/span>/g)||[]).length,1);assert.match(capsules,/150 financeToman/);assert.match(capsules,/Sara/);assert.doesNotMatch(capsules,/Settled|Pending/);
  desk.toggleAmounts();const masked=desk.renderDesk();assert.match(masked,/\*\*\*\* financeToman/);assert.doesNotMatch(masked,/150 financeToman|200 financeToman/);
 });
@@ -243,14 +244,38 @@ test('expense edits and removals update and persist the account balance',async()
  assert.equal(persisted.transactions.length,0);
 });
 
-test('three finance capsules respond to settings and the final installment moves to the archive',async()=>{
+test('two finance capsules respond to settings and the final installment moves to the archive',async()=>{
  const {desk,wallet,context}=await fixture();
  await desk.createInstallmentPlan({client_id:'plan',name:'Laptop',total_toman:50,count:1,first_due_date:'2027-01-31'});
- assert.match(desk.renderDesk(),/--finance-capsules:3/);
+ assert.match(desk.renderDesk(),/--finance-capsules:2/);
  context.state.settings.prefs.financeShowDebtCapsule=false;
+ assert.match(desk.renderDesk(),/--finance-capsules:2/);
+ context.state.settings.prefs.financeShowReceivableCapsule=false;
+ assert.match(desk.renderDesk(),/--finance-capsules:1/);
+ context.state.settings.prefs.financeShowNetCapsule=true;
  assert.match(desk.renderDesk(),/--finance-capsules:2/);
  assert.equal(await desk.payInstallment({client_id:'plan',index:0,account_client_id:'bank'}),true);
  assert.equal(wallet.installmentPlans[0].archived,true);
  assert.match(desk.renderDesk(),/finance-installment-archive/);
  assert.doesNotMatch(desk.renderDesk(),/data-installment-pay="plan"/);
+});
+
+test('net balance switches title, uses confirmed remaining amounts and preserves the exact difference',async()=>{
+ const {desk,wallet}=await fixture();
+ const debt={client_id:'large-debt',kind:'debt',remaining_toman:9000000000000000};
+ const receivable={client_id:'large-credit',kind:'receivable',remaining_toman:9000000000000000};
+ const small={client_id:'small-credit',kind:'receivable',remaining_toman:1};
+ wallet.debts=[debt,receivable,small,{client_id:'pending',kind:'debt',remaining_toman:9,pending_approval:true}];
+ assert.equal(desk.dashboardSnapshot({debts:true}).net,'1');
+ assert.match(desk.renderDesk(),/friendNetCreditor/);
+ small.remaining_toman=0;
+ assert.equal(desk.dashboardSnapshot({debts:true}).net,'0');
+ assert.match(desk.renderDesk(),/friendNetSettled/);
+ small.kind='debt';small.remaining_toman=1;
+ assert.equal(desk.dashboardSnapshot({debts:true}).net,'-1');
+ assert.match(desk.renderDesk(),/friendNetDebtor/);
+ desk.toggleAmounts();
+ const masked=desk.renderDesk().match(/<details class="finance-debt-capsule finance-net-capsule">.*?<\/details>/s)[0];
+ assert.match(masked,/financeNetBalance/);
+ assert.doesNotMatch(masked,/friendNetDebtor|financeEntrydebt|financeEntryreceivable/);
 });
