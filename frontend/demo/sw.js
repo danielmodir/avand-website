@@ -11,7 +11,7 @@
    the app doesn't show it again when it opens. */
 const SHOWN_CACHE = 'tj-shown-v1';
 
-const SHELL_CACHE = 'tj-shell-2026-12-18.24';
+const SHELL_CACHE = 'tj-shell-2026-12-18.25';
 const IN_ANDROID_APP = /ToojibeeAndroid/.test(self.navigator.userAgent);
 function shellPath(url){
   return url.pathname.startsWith(new URL(self.registration.scope).pathname) || url.pathname.startsWith(new URL('../assets/',self.registration.scope).pathname);
@@ -39,7 +39,7 @@ async function prepareShell(){
     }
   }
   await add(scope.href);
-  await Promise.all(['../assets/data/occasions.json','../assets/data/hijri-months.json'].map(path=>add(path)));
+  await Promise.all(['../assets/data/occasions.json','../assets/data/hijri-months.json','../assets/data/public-widgets.json'].map(path=>add(path)));
 }
 self.addEventListener('install', e => e.waitUntil(prepareShell().then(()=>self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {

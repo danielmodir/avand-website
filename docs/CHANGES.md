@@ -27,7 +27,20 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — net balance capsule / assets 2026-12-18.24
+## Latest change — reliable market and weather capsules / assets 2026-12-18.25
+
+- Style market and weather as simple themed capsules. Start with USD and
+  switch rates on demand. Public widgets work independently of source desks.
+- Retry public data requests and use newer valid same-origin data. Pages
+  refreshes the quote snapshot at deployment and includes hourly Tehran
+  forecasts for the next 48 hours. Current-hour values are selected in the
+  client and stale readings are marked. The offline app caches the snapshot.
+- Use MET Norway weather as the own-origin backend fallback when a paid
+  provider key is unavailable. Send rounded coordinates after explicit
+  location permission. Forecast symbols are simplified into app conditions.
+  [MET Norway licensing and attribution](https://api.met.no/doc/TermsOfService).
+
+## Previous change — net balance capsule / assets 2026-12-18.24
 
 - Combine debts and receivables in one capsule in Finance and Profile.
   Subtract outstanding confirmed debts from receivables to show creditor,

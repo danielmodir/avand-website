@@ -47,9 +47,18 @@ class PublicWidgetTests(SimpleTestCase):
             self.assertEqual(result["temperature"], 18.5)
             self.assertIn("latitude=35.7", read.call_args.args[0])
             self.assertNotIn("35.712345", read.call_args.args[0])
-            # A preview cache must never enable an unconfigured production endpoint.
-            with self.assertRaisesRegex(ValueError, "weather_not_configured"):
-                providers.weather("35.712345", "51.412345")
+        met = {"properties": {"timeseries": [{"time": self.stamp, "data": {
+            "instant": {"details": {"air_temperature": 11.5}},
+            "next_1_hours": {"summary": {"symbol_code": "rain"}},
+        }}]}}
+        with patch.dict(os.environ, {"OPEN_METEO_API_KEY":""}), patch.object(providers, "_read", return_value=met) as read:
+            result = providers.weather("35.712345", "51.412345")
+            self.assertEqual(result["temperature"], 11.5)
+            self.assertEqual(result["code"], 61)
+            self.assertEqual(result["source"], "MET Norway")
+            self.assertIn("api.met.no", read.call_args.args[0])
+            self.assertIn("lat=35.7&lon=51.4", read.call_args.args[0])
+            self.assertNotIn("35.712345", read.call_args.args[0])
 
     def test_public_routes_errors_never_leak_provider_details(self):
         client = APIClient()

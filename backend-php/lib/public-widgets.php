@@ -6,7 +6,7 @@ function tj_public_fetch(string $url): array {
     if (!function_exists('curl_init')) throw new RuntimeException('provider_unavailable');
     $body = ''; $c = curl_init($url);
     curl_setopt_array($c, [CURLOPT_TIMEOUT=>8, CURLOPT_CONNECTTIMEOUT=>4, CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,
-        CURLOPT_FOLLOWLOCATION=>false, CURLOPT_USERAGENT=>'Toojibee/1.0 public-widgets', CURLOPT_HTTPHEADER=>['Accept: application/json'],
+        CURLOPT_FOLLOWLOCATION=>false, CURLOPT_USERAGENT=>'Toojibee/1.0 (https://github.com/danielmodir/avand-website)', CURLOPT_HTTPHEADER=>['Accept: application/json'],
         CURLOPT_WRITEFUNCTION=>function ($curl, string $chunk) use (&$body): int { if (strlen($body)+strlen($chunk)>1000000) return 0; $body.=$chunk; return strlen($chunk); }]);
     $ok=curl_exec($c); $status=curl_getinfo($c,CURLINFO_HTTP_CODE); curl_close($c);
     if ($ok===false || $status!==200) throw new RuntimeException('provider_unavailable');
@@ -59,15 +59,34 @@ function tj_public_market(): void {
     catch(Throwable $e) { tj_fail(503,'public_data_unavailable'); }
     header('Cache-Control: public, max-age=60');tj_json($data);
 }
+function tj_met_weather(float $lat, float $lon): array {
+    $query=http_build_query(['lat'=>$lat,'lon'=>$lon]);
+    $rows=tj_public_fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?'.$query)['properties']['timeseries']??[];
+    $row=null; $selectedTime=0;
+    foreach($rows as $item){
+        $stamp=strtotime($item['time']??'');
+        if($stamp!==false && $stamp<=time()+300 && $stamp>$selectedTime){$row=$item;$selectedTime=$stamp;}
+    }
+    $data=$row['data']??[];
+    $value=$data['instant']['details']['air_temperature']??null;
+    if(!(is_int($value)||is_float($value)) || !is_finite((float)$value)) throw new RuntimeException('invalid_weather');
+    $symbol=$data['next_1_hours']['summary']['symbol_code']??$data['next_6_hours']['summary']['symbol_code']??'';
+    $code=3;
+    foreach(['thunder'=>95,'snow'=>71,'sleet'=>71,'rain'=>61,'fog'=>45,'clearsky'=>0,'fair'=>1] as $part=>$label){
+        if(str_contains($symbol,$part)){$code=$label;break;}
+    }
+    return ['temperature'=>$value,'code'=>$code,'updated_at'=>tj_public_stamp($row['time']),
+        'source'=>'MET Norway','stale'=>false];
+}
 function tj_public_weather(): void {
     $lat=filter_var($_GET['lat']??null,FILTER_VALIDATE_FLOAT);$lon=filter_var($_GET['lon']??null,FILTER_VALIDATE_FLOAT);
     if ($lat===false || $lat===null || $lon===false || $lon===null || !is_finite($lat) || !is_finite($lon) || abs($lat)>90 || abs($lon)>180) tj_fail(400,'invalid_coordinates');
     $lat=round($lat,1);$lon=round($lon,1);
     tj_throttle('public-weather',$_SERVER['REMOTE_ADDR']??'',30,3600);
     $key=(string)((tj_config()['open_meteo_api_key']??'') ?: (getenv('OPEN_METEO_API_KEY') ?: ''));
-    if ($key==='') tj_fail(503,'weather_not_configured');
     try {
         $data=tj_public_cached('weather:'.$lat.':'.$lon,900,function () use($lat,$lon,$key): array {
+            if ($key==='') return tj_met_weather($lat,$lon);
             $query=http_build_query(['latitude'=>$lat,'longitude'=>$lon,'current'=>'temperature_2m,weather_code','timezone'=>'GMT','forecast_days'=>1,'apikey'=>$key]);
             $row=tj_public_fetch('https://customer-api.open-meteo.com/v1/forecast?'.$query)['current']??[];
             $temperature=$row['temperature_2m']??null;

@@ -2,7 +2,7 @@
 
 import json
 import math
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -45,21 +45,26 @@ def market_data():
     return {"items": [rows[key] for key in MARKET_IDS if key in rows], "source": "NerkhAra"}
 
 
-def weather_data():
-    raw = fetch("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=35.6892&lon=51.3890")
-    rows = raw["properties"]["timeseries"]
-    now = datetime.now(timezone.utc)
-    preceding = [record for record in rows if timestamp(record["time"]) <= now]
-    row = preceding[-1] if preceding else rows[0]
-    data = row["data"]
+def forecast_reading(record):
+    data = record["data"]
     temperature = data["instant"]["details"]["air_temperature"]
     if type(temperature) not in (int, float) or not math.isfinite(temperature):
         raise ValueError("temperature unavailable")
     symbol = next((data[key]["summary"]["symbol_code"] for key in ("next_1_hours", "next_6_hours") if key in data), "")
     code = next((code for name, code in (("thunder", 95), ("snow", 71), ("sleet", 71), ("rain", 61),
                  ("fog", 45), ("clearsky", 0), ("fair", 1)) if name in symbol), 3)
-    return {"temperature": temperature, "code": code, "updated_at": timestamp(row["time"]).isoformat(),
-            "source": "MET Norway"}
+    return {"temperature": temperature, "code": code, "updated_at": timestamp(record["time"]).isoformat()}
+
+
+def weather_data():
+    raw = fetch("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=35.6892&lon=51.3890")
+    now = datetime.now(timezone.utc)
+    rows = [forecast_reading(record) for record in raw["properties"]["timeseries"]
+            if now - timedelta(hours=2) <= timestamp(record["time"]) <= now + timedelta(hours=48)]
+    if not rows:
+        raise ValueError("empty forecast")
+    current = next((row for row in reversed(rows) if timestamp(row["updated_at"]) <= now), rows[0])
+    return {**current, "source": "MET Norway", "forecast": rows}
 
 
 def main():

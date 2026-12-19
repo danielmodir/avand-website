@@ -1,91 +1,195 @@
-/* Public reference data only, requested from our own server. No provider SDKs. */
+/* Public widgets read the app's public snapshot and same-origin API. */
 const LiveWidgets=(()=>{
- let market=null,weather=null,marketBusy=false,weatherBusy=false,marketChecked=0,weatherChecked=0,location=null,locationError='',index=0,paused=false,gesture=null,weatherOwner=null,locationEpoch=0;
- const ids=['usd','eur','silver-999','gold-18k'];
- let snapshotRequest, cityWeather = null;
- const fresh = value => Date.now() - Date.parse(value) < 60 * 60 * 1000;
- function loadSnapshot(){
-  if(!snapshotRequest) snapshotRequest = publicCalendarFile('public-widgets.json').then(data=>{
-   if(!market && data?.market?.items?.length) market = data.market;
-   if(Number.isFinite(data?.weather?.temperature)) cityWeather = data.weather;
-   MainDashboard.refresh();
-  }).catch(()=>{});
-  return snapshotRequest;
- }
- const markets = () => market?.items?.map(row=>row.id).filter(id=>ids.includes(id)) || ['usd'];
+  const ids=['usd','eur','silver-999','gold-18k'];
+  const refreshTime=10*60*1000, retryTime=30*1000;
+  let snapshot={}, market=null, localWeather=null;
+  let snapshotPending=false, snapshotNext=0, marketPending=false, marketNext=0;
+  let marketIndex=0, location=null, locationPending=false, locationError='', weatherNext=0, weatherOwner='', locationEpoch=0;
 
- const api=()=>TOOJIBEE_CONFIG.publicDataBase||TOOJIBEE_CONFIG.apiBase||'';
- const esc=value=>escapeHtml(String(value??''));
- const when=value=>{const d=new Date(value);return Number.isFinite(d.getTime())?d.toLocaleString(lang()==='fa'?'fa-IR':'en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—';};
- async function get(path){
-  const base=api();if(!base)throw Error('offline');
-  const url=new URL(base+path,locationOrigin());if(url.origin!==locationOrigin())throw Error('origin');
-  const ctrl=typeof AbortController==='function'?new AbortController():null;let timer;
-  const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{if(ctrl)ctrl.abort();reject(Error('timeout'));},10000);});
-  const request=(async()=>{const response=await fetch(url.href,{...(ctrl?{signal:ctrl.signal}:{}),credentials:'omit',cache:'no-store'});if(!response.ok)throw Error('unavailable');return await response.json();})();
-  try{return await Promise.race([request,deadline]);}finally{clearTimeout(timer);}
- }
- function locationOrigin(){return window.location.origin;}
- const currentOwner=()=>String(state.profile.userId||'')+'|'+!!state.guest;
- function syncWeatherOwner(){if(weatherOwner!==currentOwner()){weatherOwner=currentOwner();locationEpoch++;location=null;weather=null;weatherBusy=false;weatherChecked=0;locationError='';}}
- async function refreshMarket(){
-  if(marketBusy||Date.now()-marketChecked<600000||!api())return;
-  marketBusy=true;marketChecked=Date.now();
-  try{const response=await get('/public/market');if(!Array.isArray(response.items))throw Error('invalid');const items=ids.map(id=>response.items.find(r=>r.id===id)).filter(r=>r&&Number.isFinite(r.price_toman)&&r.price_toman>0&&Number.isFinite(Date.parse(r.updated_at)));if(!items.length)throw Error('empty');market={...response,items};}catch(e){if(market)market.stale=true;}finally{marketBusy=false;MainDashboard.refresh();}
- }
- async function refreshWeather(){
-  if(weatherBusy||!location||!api()||Date.now()-weatherChecked<900000)return;
-  const point=location;weatherBusy=true;weatherChecked=Date.now();
-  try{const response=await get('/public/weather?lat='+point.lat+'&lon='+point.lon);if(typeof response.temperature!=='number'||!Number.isFinite(response.temperature)||!Number.isFinite(Date.parse(response.updated_at)))throw Error('invalid');if(point===location&&weatherOwner===currentOwner()){weather=response;locationError='';}}catch(e){if(point===location&&weatherOwner===currentOwner()){locationError='liveUnavailable';if(weather)weather.stale=true;}}finally{if(point===location&&weatherOwner===currentOwner())weatherBusy=false;MainDashboard.refresh();}
- }
- function locate(){
-  syncWeatherOwner();
-  if(!api()){locationError='liveNeedsConnection';MainDashboard.refresh();return;}
-  if(weatherBusy)return;
-  if(!navigator.geolocation){locationError='weatherDenied';MainDashboard.refresh();return;}
-  weatherBusy=true;locationError='';const epoch=locationEpoch,owner=weatherOwner;MainDashboard.refresh();
-  navigator.geolocation.getCurrentPosition(pos=>{if(epoch!==locationEpoch||owner!==currentOwner())return;weatherBusy=false;location={lat:Math.round(pos.coords.latitude*10)/10,lon:Math.round(pos.coords.longitude*10)/10};weather=null;weatherChecked=0;refreshWeather();},()=>{if(epoch!==locationEpoch||owner!==currentOwner())return;weatherBusy=false;locationError='weatherDenied';MainDashboard.refresh();},{enableHighAccuracy:false,timeout:10000,maximumAge:900000});
- }
- function marketHtml(){
-  Promise.resolve().then(loadSnapshot).then(refreshMarket);
-  const choices = markets(), id = choices[index % choices.length];
-  const row=market?.items.find(entry=>entry.id===id);
-  const stale = row && (row.stale || market.stale || !fresh(row.updated_at));
-  const price = row ? dig(financeDisplayNumber(Math.round(row.price_toman),pref('financeInRial'))) : '—';
-  return `<section class="live-market" data-live-market tabindex="0" aria-label="${t('dashW12')}">
-    <span class="live-market-name">${t('market_'+id)}</span>
-    <div class="live-market-slide"><strong dir="auto">${esc(price)}</strong>${row?`<small>${t(pref('financeInRial')?'financeRial':'financeToman')}</small>`:''}</div>
-    <small class="live-data-status">${row?esc(t('liveDataAsOf'))+' '+esc(when(row.updated_at))+(stale?' · '+t('liveStale'):''):t('liveUnavailable')}</small>
-    ${choices.length>1?`<div class="live-market-footer"><div class="live-market-dots">${choices.map((key,i)=>`<button type="button" aria-label="${esc(t('market_'+key))}" data-market-index="${i}" aria-pressed="${key===id}"><span></span></button>`).join('')}</div>
-    <button type="button" class="live-pause" data-market-pause aria-label="${esc(t(paused?'livePlay':'livePause'))}" aria-pressed="${paused}">${paused?'▶':'Ⅱ'}</button></div>`:''}
-    ${row?`<small class="live-data-source">NerkhAra</small>`:''}
-  </section>`;
- }
- function weatherHtml(){
-  syncWeatherOwner();
-  Promise.resolve().then(loadSnapshot);
-  if(location)Promise.resolve().then(refreshWeather);
-  const reading=weather || cityWeather;
-  const code=reading?.code,condition=code===0?'weatherClear':code<=3?'weatherCloud':code<=48?'weatherFog':code<=67?'weatherRain':code<=77?'weatherSnow':code<=86?'weatherRain':'weatherStorm';
-  const cloud='<path d="M7 18h10a4 4 0 0 0 0-8h-.5A6 6 0 0 0 5 12a3 3 0 0 0 2 6Z"/>';
-  const sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M19 5l-1 1M6 18l-1 1"/>';
-  const symbol=code===0?sun:cloud+(code>=51?'<path d="m9 20-1 2m5-2-1 2m5-2-1 2"/>':'');
-  return `<section class="live-weather" aria-label="${t('dashW13')}">
-    <div class="live-weather-place">${t(weather?'weatherNearYou':'weatherTehran')}</div>
-    <div class="live-weather-reading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">${symbol}</svg><strong dir="ltr">${reading?esc(dig(Math.round(reading.temperature)))+'°':'—'}</strong></div>
-    <small>${reading?esc(t(condition)):t(weatherBusy?'weatherLoading':'liveUnavailable')}</small>
-    ${reading?`<small class="live-data-status">${esc(t('liveDataAsOf'))} ${esc(when(reading.updated_at))}${reading.stale||!fresh(reading.updated_at)?' · '+t('liveStale'):''}</small>`:''}
-    ${reading?.source==='MET Norway'?`<small class="live-data-source">${t('weatherSourceCredit')}</small>`:''}
-    ${api()?`<button type="button" class="link-btn" data-weather-locate ${weatherBusy?'disabled':''}>${t('weatherLocate')}</button>`:''}
-    ${locationError?`<small role="status">${t(locationError)}</small>`:''}
-  </section>`;
- }
- function move(n){const count=markets().length;index=(n+count)%count;MainDashboard.refresh();}
- document.addEventListener('click',e=>{const dot=e.target.closest('[data-market-index]');if(dot){move(Number(dot.dataset.marketIndex));return;}if(e.target.closest('[data-market-pause]')){paused=!paused;MainDashboard.refresh();}if(e.target.closest('[data-weather-locate]'))locate();});
- document.addEventListener('keydown',e=>{if(!e.target.closest('[data-live-market]')||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();move(index+(e.key==='ArrowRight'?1:-1));});
- document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-live-market]');if(el&&!e.target.closest('button'))gesture={x:e.clientX,y:e.clientY,id:e.pointerId,el};});
- document.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const g=gesture;gesture=null;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy)*1.5){e.stopPropagation();move(index+(dx<0?1:-1));}});
- document.addEventListener('pointercancel',()=>{gesture=null;});
- setInterval(()=>{if(document.hidden||paused||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.querySelector('[data-live-market]')||document.querySelector('.dashboard-editing')||document.activeElement?.closest('[data-live-market]'))return;move(index+1);},5000);
- return {render:type=>type==='W12'?marketHtml():weatherHtml()};
+  const api=()=>{
+    try{
+      const base=TOOJIBEE_CONFIG.publicDataBase||TOOJIBEE_CONFIG.apiBase;
+      const url=base&&new URL(base,window.location.href);
+      return url?.origin===window.location.origin ? url.href.replace(/\/$/,'') : '';
+    }catch(e){return '';}
+  };
+  const esc=value=>escapeHtml(String(value??''));
+  const timeMs=value=>Date.parse(value);
+  const items=response=>ids.map(id=>response?.items?.find?.(row=>row.id===id)).filter(row=>
+    row && Number.isFinite(row.price_toman) && row.price_toman>0 && Number.isFinite(timeMs(row.updated_at)));
+  const validWeather=row=>row && Number.isFinite(row.temperature) && Number.isInteger(row.code) && Number.isFinite(timeMs(row.updated_at));
+  const owner=()=>String(state.profile.userId||'')+'|'+!!state.guest;
+  function refresh(){
+    for(const node of document.querySelectorAll('[data-live-widget]')){
+      const html=node.dataset.liveWidget==='market'?marketHtml():weatherHtml();
+      const next=document.createElement('template');
+      next.innerHTML=html;
+      const replacement=next.content.firstElementChild;
+      if(!replacement||node.isEqualNode(replacement))continue;
+      const action=document.activeElement?.closest('[data-live-action]');
+      const focus=node.contains(action)?action.dataset.liveAction:'';
+      node.replaceWith(replacement);
+      if(focus)replacement.querySelector(`[data-live-action="${focus}"]`)?.focus({preventScroll:true});
+    }
+  }
+
+  async function get(url,cache){
+    const ctrl=typeof AbortController==='function'?new AbortController():null;
+    let timer;
+    const timeout=new Promise((_,reject)=>{
+      timer=setTimeout(()=>{ctrl?.abort();reject(Error('timeout'));},8000);
+    });
+    try{
+      return await Promise.race([timeout,(async()=>{
+        const response=await fetch(url,{signal:ctrl?.signal,cache,credentials:'omit'});
+        if(!response.ok) throw Error('unavailable');
+        return await response.json();
+      })()]);
+    }finally{clearTimeout(timer);}
+  }
+  async function loadSnapshot(force=false){
+    if(snapshotPending||!force&&Date.now()<snapshotNext)return;
+    snapshotPending=true;
+    try{
+      const url=new URL('../assets/data/public-widgets.json',window.location.href);
+      const data=await get(url.href,'no-cache');
+      if(!items(data?.market).length&&!validWeather(data?.weather))throw Error('empty_snapshot');
+      snapshot={market:items(data.market).length?data.market:snapshot.market,
+        weather:validWeather(data.weather)?data.weather:snapshot.weather};
+      snapshotNext=Date.now()+refreshTime;
+    } catch(e){snapshotNext=Date.now()+retryTime;}
+    finally{snapshotPending=false;refresh();}
+  }
+  async function loadMarket(force=false){
+    const base=api();
+    if(!base||marketPending||!force&&Date.now()<marketNext)return;
+    marketPending=true;
+    try{
+      const data=await get(base+'/public/market','no-cache');
+      if(!items(data).length)throw Error('empty_market');
+      market=data;
+      marketNext=Date.now()+refreshTime;
+    }catch(e){marketNext=Date.now()+retryTime;}
+    finally{marketPending=false;refresh();}
+  }
+  function marketRows(){
+    const published=items(snapshot.market), live=items(market);
+    return ids.map(id=>{
+      const a=published.find(row=>row.id===id),b=live.find(row=>row.id===id);
+      return b&&(!a||timeMs(b.updated_at)>=timeMs(a.updated_at))?{...b,stale:b.stale||market.stale}:a;
+    }).filter(Boolean);
+  }
+  function weatherForTehran(){
+    const latest=snapshot.weather;
+    const forecast=Array.isArray(latest?.forecast)?latest.forecast.filter(validWeather):[];
+    const now=Date.now();
+    let available=null;
+    for(const row of forecast){
+      if(timeMs(row.updated_at)<=now && (!available||timeMs(row.updated_at)>timeMs(available.updated_at))) available=row;
+    }
+    return available?{...available,source:latest.source}:latest;
+  }
+  function resetWeatherOwner(){
+    if(weatherOwner===owner())return;
+    weatherOwner=owner();locationEpoch++;location=null;localWeather=null;
+    locationPending=false;locationError='';weatherNext=0;
+  }
+  async function loadWeather(force=false){
+    const base=api(),point=location,epoch=locationEpoch;
+    if(!base||!point||locationPending||!force&&Date.now()<weatherNext)return;
+    locationPending=true;
+    const active=()=>epoch===locationEpoch&&weatherOwner===owner();
+    try{
+      const row=await get(base+'/public/weather?lat='+point.lat+'&lon='+point.lon,'no-store');
+      if(!validWeather(row))throw Error('invalid_weather');
+      if(active()){localWeather=row;locationError='';weatherNext=Date.now()+refreshTime;}
+    }catch(e){if(active()){locationError='liveUnavailable';weatherNext=Date.now()+retryTime;}}
+    finally{if(active()){locationPending=false;refresh();}}
+  }
+  function locate(){
+    resetWeatherOwner();
+    if(!api()||locationPending)return;
+    if(!navigator.geolocation){locationError='weatherDenied';refresh();return;}
+    locationPending=true;locationError='';
+    const epoch=++locationEpoch;
+    refresh();
+    navigator.geolocation.getCurrentPosition(pos=>{
+      if(epoch!==locationEpoch||weatherOwner!==owner())return;
+      locationPending=false;localWeather=null;
+      location={lat:Math.round(pos.coords.latitude*10)/10,lon:Math.round(pos.coords.longitude*10)/10};
+      loadWeather(true);
+    },()=>{
+      if(epoch!==locationEpoch||weatherOwner!==owner())return;
+      locationPending=false;locationError='weatherDenied';refresh();
+    },{enableHighAccuracy:false,timeout:10000,maximumAge:900000});
+  }
+
+  const nextIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  const locIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>';
+  const retryIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5m-4 0a7 7 0 0 1 11-7l4 3M4 14l4 3a7 7 0 0 0 11-3"/></svg>';
+  function action(kind,label,icon){
+    return `<button class="live-action" type="button" data-live-action="${kind}" aria-label="${esc(t(label))}">${icon}</button>`;
+  }
+  function status(row,source,maxAge){
+    const date=new Date(row.updated_at);
+    const label=date.toLocaleString(lang()==='fa'?'fa-IR':'en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const stale=row.stale||Date.now()-date.getTime()>maxAge;
+    return `<small class="live-status" title="${esc(source)}"><time datetime="${esc(row.updated_at)}">${esc(label)}</time>${stale?`<span>${t('liveStaleShort')}</span>`:''}</small>`;
+  }
+  function capsule(kind,title,credit,reading,footer,controls=''){
+    const dir=lang()==='fa'?'rtl':'ltr';
+    return `<section class="live-capsule live-${kind}" dir="${dir}" data-live-widget="${kind}" aria-label="${esc(title)}">
+      <div class="live-heading"><span><strong>${esc(title)}</strong>${credit?`<small>${credit}</small>`:''}</span>${controls}</div>
+      ${reading}
+      ${footer}
+    </section>`;
+  }
+  function unavailable(initial){
+    return `<p class="live-empty" role="status">${t(initial?'liveFetching':'liveUnavailable')}</p>`;
+  }
+  function marketHtml(){
+    Promise.resolve().then(()=>{loadSnapshot();loadMarket();});
+    const rows=marketRows(),row=rows[marketIndex%Math.max(1,rows.length)];
+    const rial=pref('financeInRial'), inFlight=marketPending||snapshotPending||!snapshotNext;
+    const reading=row?`<div class="live-reading"><strong dir="ltr">${esc(dig(financeDisplayNumber(Math.round(row.price_toman),rial)))}</strong><small>${t(rial?'financeRial':'financeToman')}</small></div>`:unavailable(inFlight);
+    const credit=row?'NerkhAra':'';
+    return capsule('market',t('market_'+(row?.id||'usd')),credit,reading,row?status(row,'NerkhAra',3600000):'',
+      rows.length>1?action('market-next','liveNextRate',nextIcon):row?'':action('market-refresh','liveRefresh',retryIcon));
+  }
+  function weatherHtml(){
+    resetWeatherOwner();
+    Promise.resolve().then(()=>{loadSnapshot();loadWeather();});
+    const row=localWeather||weatherForTehran();
+    const code=row?.code,condition=code===0?'weatherClear':code<=3?'weatherCloud':code<=48?'weatherFog':code<=67?'weatherRain':code<=77?'weatherSnow':code<=86?'weatherRain':'weatherStorm';
+    const sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M19 5l-1 1M6 18l-1 1"/>';
+    const cloud='<path d="M7 17h10a4 4 0 0 0 0-8h-.5A6 6 0 0 0 5 11a3 3 0 0 0 2 6Z"/>';
+    const symbol=code===0?sun:cloud+(code>=51?'<path d="m9 19-1 2m5-2-1 2m5-2-1 2"/>':'');
+    const icon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${symbol}</svg>`;
+    const reading=row?`<div class="live-reading">${icon}<strong dir="ltr">${esc(dig(Math.round(row.temperature)))}°</strong><small>${t(condition)}</small></div>`:unavailable(snapshotPending||!snapshotNext||locationPending);
+    const source=row?.source==='MET Norway'?t('weatherSourceCredit'):row?.source||'';
+    const footer=locationError?`<small class="live-status" role="status">${t(locationError)}</small>`:row?status(row,source,90*60000):'';
+    const credit=row?.source==='MET Norway'?`<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" aria-label="${esc(source+' · CC BY 4.0')}">MET Norway</a>`:'';
+    return capsule('weather',t(localWeather?'weatherNearYou':'weatherTehran'),credit,reading,footer,
+      api()?action('weather-locate','weatherLocate',locIcon):row?'':action('weather-refresh','liveRefresh',retryIcon));
+  }
+
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-live-action]');
+    if(!button)return;
+    if(button.dataset.liveAction==='market-next'){
+      marketIndex++;
+      refresh();
+    }
+    if(button.dataset.liveAction==='market-refresh'){loadSnapshot(true);loadMarket(true);}
+    if(button.dataset.liveAction==='weather-refresh')loadSnapshot(true);
+    if(button.dataset.liveAction==='weather-locate')locate();
+  });
+  setInterval(()=>{
+    if(!document.hidden&&document.querySelector('.main-dashboard:not(.dashboard-editing) [data-live-widget]'))refresh();
+  },30000);
+  window.addEventListener('online',()=>{
+    snapshotNext=0;marketNext=0;weatherNext=0;
+    if(document.querySelector('[data-live-widget]'))refresh();
+  });
+  return {render:type=>type==='W12'?marketHtml():weatherHtml()};
 })();

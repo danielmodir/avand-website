@@ -121,7 +121,7 @@ $appFiles = @(
   'demo/index.html', 'demo/css/bundle.css', 'demo/js/bundle.js', 'demo/js/core/performance.js',
   'assets/fonts/baloo-bhaijaan-2/BalooBhaijaan2-Arabic-VF.woff2',
   'assets/fonts/baloo-bhaijaan-2/BalooBhaijaan2-Latin-VF.woff2',
-  'assets/data/occasions.json', 'assets/data/hijri-months.json',
+  'assets/data/occasions.json', 'assets/data/hijri-months.json', 'assets/data/public-widgets.json',
   'assets/icons/logo.svg', 'assets/icons/icon-192.png', 'assets/icons/favicon-48.png',
   'assets/icons/logo-sustainable-tangerine-light.svg', 'assets/icons/logo-sustainable-tangerine-dark.svg',
   'assets/icons/logo-emerald-nature-light.svg', 'assets/icons/logo-emerald-nature-dark.svg',

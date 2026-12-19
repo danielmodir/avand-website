@@ -1297,3 +1297,6 @@ Object.assign(STRINGS.en,{
   financeTransactionChanged:'This transaction changed. Reopen it to try again.',
   financeClearDueDate:'Clear due date'
 });
+
+Object.assign(STRINGS.fa,{liveFetching:'در حال دریافت…',liveNextRate:'نمایش نرخ بعدی',liveRefresh:'دریافت دوباره',liveStaleShort:'آخرین داده',dashDescW13:'پیش‌بینی تهران و هوای منطقه با اجازهٔ موقعیت مکانی'});
+Object.assign(STRINGS.en,{liveFetching:'Getting data…',liveNextRate:'Show next rate',liveRefresh:'Try again',liveStaleShort:'Last available',dashDescW13:'Tehran forecast and local weather with location permission'});
