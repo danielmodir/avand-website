@@ -3,7 +3,8 @@ declare(strict_types=1);
 function tj_fail(int $status, string $code, array $extra = []): never { throw new RuntimeException("$status:$code"); }
 require __DIR__ . '/../lib/sync.php';
 foreach (['planningShowCompleted','planningSortByTitle','habitsShowCompleted','habitsShowReport',
-    'financeShowCombinedSavings','financeSortAccountsByName','groupsSortByName','groupsShowMemberCount'] as $key) {
+    'financeShowCombinedSavings','financeSortAccountsByName','financeShowDebtCapsule','financeShowReceivableCapsule',
+    'financeShowInstallmentCapsule','groupsSortByName','groupsShowMemberCount'] as $key) {
     foreach ([true,false] as $value) tj_validate_desk_preferences((object)['settings'=>(object)['prefs'=>(object)[$key=>$value]]]);
     foreach ([null,0,1,'true',[],new stdClass()] as $value) {
         try { tj_validate_desk_preferences((object)['settings'=>(object)['prefs'=>(object)[$key=>$value]]]); }

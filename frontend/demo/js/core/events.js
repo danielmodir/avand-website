@@ -243,11 +243,11 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'open-subview'){
-    if(el.dataset.sub === 'tracker') trackerDraft = null;
-    if(el.dataset.sub === 'repeat') startRepeatDraft(); // edited as a draft until "Confirm" (popup.js)
-    if(el.dataset.sub === 'notification') startReminderDraft();
-    if(el.dataset.sub === 'counter' || el.dataset.sub === 'timer') startTrackerDraft(el.dataset.sub); // a habit's counter / timer (popup.js)
-    state.popupSubView = el.dataset.sub; renderPopupBody(); return;
+    const sub = el.dataset.sub === 'tracker' ? formDraft.tracker?.kind || 'counter' : el.dataset.sub;
+    if(sub === 'repeat') startRepeatDraft(); // edited as a draft until "Confirm" (popup.js)
+    if(sub === 'notification') startReminderDraft();
+    if((sub === 'counter' || sub === 'timer') && trackerDraft?.kind !== sub) startTrackerDraft(sub);
+    state.popupSubView = sub; renderPopupBody(); return;
   }
   if(action === 'close-subview'){ repeatDraft = null; reminderDraft = null; trackerDraft = null; state.popupSubView = null; renderPopupBody(); return; }
 

@@ -52,5 +52,10 @@ function tj_installment_pay(): void {
     $row=tj_installment_schedule((int)$plan['total_toman'],(int)$plan['installment_count'],$plan['first_due_date'])[$index];$stable='installment-'.$plan['id'].'-'.$index;
     [$tx,$created]=tj_finance_post($db,$uid,$stable,'expense',$row['amount_toman'],$account,null,null,'[Installment payment] '.$plan['name'],'installment:'.$client.':'.$index,null);
     $db->prepare('INSERT INTO tj_finance_installment_payments(plan_id,installment_index,account_id,transaction_id) VALUES(?,?,?,?)')->execute([$plan['id'],$index,$account,$tx]);
+    $q=$db->prepare('SELECT COUNT(*) FROM tj_finance_installment_payments WHERE plan_id=?');
+    $q->execute([$plan['id']]);
+    if((int)$q->fetchColumn()===(int)$plan['installment_count']){
+        $db->prepare('UPDATE tj_finance_installments SET archived=1,revision=revision+1 WHERE id=?')->execute([$plan['id']]);
+    }
     tj_tx_commit($db);tj_json(['client_id'=>$client,'index'=>$index,'account_id'=>$account]);
 }

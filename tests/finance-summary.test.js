@@ -20,7 +20,7 @@ async function fixture(storage = new Map()) {
   const saves = {fail:false, last:null};
   let sequence = 0;
   const context = vm.createContext({
-    state:{profile:{userId:'owner'},settings:{prefs:{}}}, lang:()=> 'en',dateKey:d=>d.toISOString().slice(0,10),
+    state:{profile:{userId:'owner'},settings:{prefs:{}}}, lang:()=> 'en',dateKey:d=>d.toISOString().slice(0,10),formatDateLabel:String,
     window:{addEventListener(){}},
     document:{addEventListener(){}, querySelector(){return null;}},
     localStorage:{getItem:key=>storage.get(key)||null, setItem:(key,value)=>storage.set(key,value)},
@@ -33,7 +33,7 @@ async function fixture(storage = new Map()) {
   const util=fs.readFileSync(require.resolve('../frontend/demo/js/core/util.js'),'utf8');
   vm.runInContext(util.slice(util.indexOf('const DEFAULT_PREFS'),util.indexOf('function setPref')),context);
   vm.runInContext(fs.readFileSync(require.resolve('../frontend/demo/js/core/desk-settings.js'),'utf8'),context);
-  vm.runInContext(source.replace('createInstallmentPlan:body=>', 'payInstallment:body=>changeInstallment("installmentPay",body),createInstallmentPlan:body=>') + '\nthis.desk = FinanceDesk;', context);
+  vm.runInContext(source.replace('createInstallmentPlan:body=>', 'correctTransaction,payInstallment:body=>changeInstallment("installmentPay",body),createInstallmentPlan:body=>') + '\nthis.desk = FinanceDesk;', context);
   vm.runInContext(fs.readFileSync('frontend/demo/js/core/finance-installments.js','utf8'),context);
   await context.desk.unlock();
   return {desk:context.desk,wallet,storage,saves,context};
@@ -152,7 +152,7 @@ test('desk capsules total remaining approved debts, ledger distinguishes all fou
 test('debt disclosures group outstanding amounts per person and exclude settled or pending entries',async()=>{
  const {desk,wallet}=await fixture();
  wallet.debts=[{client_id:'a',kind:'debt',person:'Ali',remaining_toman:100},{client_id:'b',kind:'debt',person:'Ali',remaining_toman:50},{client_id:'c',kind:'receivable',person:'Sara',remaining_toman:200},{client_id:'d',kind:'debt',person:'Settled',remaining_toman:0},{client_id:'e',kind:'debt',person:'Pending',remaining_toman:900,pending_approval:true}];
- const html=desk.renderDesk(),capsules=html.slice(html.indexOf('<div class="finance-debt-capsules">'),html.indexOf('<div class="planning-actions finance-entry-actions">'));
+ const html=desk.renderDesk(),capsules=html.slice(html.indexOf('<div class="finance-debt-capsules finance-desk-capsules"'),html.indexOf('<div class="planning-actions finance-entry-actions">'));
  assert.equal((capsules.match(/<details class="finance-debt-capsule">/g)||[]).length,2);
  assert.equal((capsules.match(/<span>Ali<\/span>/g)||[]).length,1);assert.match(capsules,/150 financeToman/);assert.match(capsules,/Sara/);assert.doesNotMatch(capsules,/Settled|Pending/);
  desk.toggleAmounts();const masked=desk.renderDesk();assert.match(masked,/\*\*\*\* financeToman/);assert.doesNotMatch(masked,/150 financeToman|200 financeToman/);
@@ -224,4 +224,33 @@ test('load-more merges transaction pages without duplicates or replacing current
 test('unexpected wallet failures show a localized fallback instead of raw exception text',async()=>{
  const {desk,context}=await fixture();desk.lock(false);context.FinanceVault.open=async()=>{throw Error('SQLSTATE private-path secret')};await desk.unlock();
  const html=desk.renderDesk();assert.doesNotMatch(html,/SQLSTATE|private-path|secret/);assert.match(html,/financeSaveError/);
+});
+
+test('expense edits and removals update and persist the account balance',async()=>{
+ const {desk,saves}=await fixture();
+ assert.equal(await desk.post('expense','150','bank',null,'Lunch'),true);
+ // Reload the exact saved object, as an unlocked wallet would do.
+ const {desk:reopened,context}=await fixture();
+ const persisted=saves.last;
+ context.FinanceVault.open=async()=>persisted;
+ await reopened.unlock();
+ const entry=persisted.transactions[0];
+ assert.equal(await reopened.correctTransaction(entry,{amount_toman:200,note:'Dinner',remove:false}),true);
+ assert.equal(persisted.accounts[0].balance_toman,800);
+ assert.equal(persisted.transactions[0].note,'Dinner');
+ assert.equal(await reopened.correctTransaction(persisted.transactions[0],{remove:true}),true);
+ assert.equal(persisted.accounts[0].balance_toman,1000);
+ assert.equal(persisted.transactions.length,0);
+});
+
+test('three finance capsules respond to settings and the final installment moves to the archive',async()=>{
+ const {desk,wallet,context}=await fixture();
+ await desk.createInstallmentPlan({client_id:'plan',name:'Laptop',total_toman:50,count:1,first_due_date:'2027-01-31'});
+ assert.match(desk.renderDesk(),/--finance-capsules:3/);
+ context.state.settings.prefs.financeShowDebtCapsule=false;
+ assert.match(desk.renderDesk(),/--finance-capsules:2/);
+ assert.equal(await desk.payInstallment({client_id:'plan',index:0,account_client_id:'bank'}),true);
+ assert.equal(wallet.installmentPlans[0].archived,true);
+ assert.match(desk.renderDesk(),/finance-installment-archive/);
+ assert.doesNotMatch(desk.renderDesk(),/data-installment-pay="plan"/);
 });

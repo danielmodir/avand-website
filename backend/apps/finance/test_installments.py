@@ -49,3 +49,16 @@ class InstallmentTests(ApiTestCase):
         foreign = other.post('/api/v1/finance/accounts', {'name':'Other','kind':'cash','client_id':'other'}, format='json').json()['id']
         self.assertEqual(self.client.post('/api/v1/finance/installments/pay', {**payload,'account_id':foreign}, format='json').status_code, 400)
         self.assertEqual(MoneyTransaction.objects.count(), 1)
+
+    def test_final_payment_archives_plan_and_remains_retryable(self):
+        plan = {**self.body, "count": 1}
+        self.assertEqual(self.client.post("/api/v1/finance/installments", plan, format="json").status_code, 201)
+        self.client.post("/api/v1/finance/transactions", {
+            "request_id": "fund-final", "kind": "opening", "amount_toman": 1000, "account_id": self.account,
+        }, format="json")
+        payload = {"client_id": "plan", "index": 0, "account_id": self.account}
+        for status in (201, 200):
+            self.assertEqual(self.client.post("/api/v1/finance/installments/pay", payload, format="json").status_code, status)
+        response = self.client.get("/api/v1/finance/installments").json()
+        self.assertTrue(response["plans"][0]["archived"])
+        self.assertEqual(len(response["payments"]), 1)

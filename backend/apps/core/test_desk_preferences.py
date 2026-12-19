@@ -6,6 +6,8 @@ from .serializers import SettingsSerializer
 DEFAULTS = {'planning_show_completed': True, 'planning_sort_by_title': False,
             'habits_show_completed': True, 'habits_show_report': True,
             'finance_show_combined_savings': True, 'finance_sort_accounts_by_name': False,
+            'finance_show_debt_capsule': True, 'finance_show_receivable_capsule': True,
+            'finance_show_installment_capsule': True,
             'groups_sort_by_name': False, 'groups_show_member_count': True}
 
 

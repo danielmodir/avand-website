@@ -4,6 +4,7 @@ declare(strict_types=1);
 /* Private, owner-scoped ledger. Amounts are integer toman; no finance row
  * enters the general /sync document, and no group endpoint can read it. */
 const TJ_FINANCE_MAX_TOMAN = 9000000000000000;
+const TJ_FINANCE_VOID_SOURCE = 'finance:void';
 
 // Called only inside the locked friend-activity transaction. Acceptance records
 // obligations; money moves exclusively through the existing settlement API.
@@ -81,7 +82,7 @@ function tj_finance_state(): void {
         $c['id'] = (int)$c['id'];$c['parent_id'] = $c['parent_id'] === null ? null : (int)$c['parent_id'];
         $c['archived'] = $c['archived_at'] !== null;unset($c['archived_at']);$categories[] = $c;
     }
-    $where='user_id=?';$args=[$uid];
+    $where='user_id=? AND source_id<>?';$args=[$uid,TJ_FINANCE_VOID_SOURCE];
     if($before!==null){
         $q=$db->prepare('SELECT occurred_at FROM tj_finance_transactions WHERE user_id=? AND id=?');$q->execute([$uid,$before]);$anchor=$q->fetch();
         if(!$anchor)tj_fail(404,'not_found');
@@ -204,12 +205,65 @@ function tj_finance_transaction_create(): void {
     if ($categoryId !== null && !in_array($kind,['income','expense'],true)) tj_fail(400,'category_not_found');
     $note = tj_finance_text($b['note'] ?? '', 2000);
     $sourceId = tj_finance_text($b['source_id'] ?? '', 120);
+    if (strtolower($sourceId) === TJ_FINANCE_VOID_SOURCE) tj_fail(400, 'validation_error');
     $rawDate = $b['occurred_at'] ?? null;
     $db = tj_db(); tj_tx_begin($db); tj_finance_lock_user($db,$uid);
     [$id, $created] = tj_finance_post($db, $uid, $requestId, $kind, $amount, $accountId,
         $destinationId, $categoryId, $note, $sourceId, $rawDate);
     tj_tx_commit($db);
     tj_json(['id'=>$id,'request_id'=>$requestId], $created ? 201 : 200);
+}
+
+/* Correct an ordinary entry without changing its original request identity. */
+function tj_finance_transaction_correct(): void {
+    $uid = (int)tj_require_user()['id']; $b = tj_body();
+    $requestId = tj_finance_text($b['request_id'] ?? null, 80, true);
+    $changeId = tj_finance_text($b['correction_id'] ?? null, 80, true);
+    $remove = $b['remove'] ?? null; $previousAmount = $b['expected_amount_toman'] ?? null;
+    $previousNote = tj_finance_text($b['expected_note'] ?? null, 2000);
+    $amount = $b['amount_toman'] ?? null;
+    $note = $remove === true ? null : tj_finance_text($b['note'] ?? null, 2000);
+    if (!is_bool($remove) || !is_int($previousAmount) || $previousAmount < 1 ||
+        (!$remove && (!is_int($amount) || $amount < 1 || $amount > TJ_FINANCE_MAX_TOMAN))) {
+        tj_fail(400, 'validation_error');
+    }
+    $replacement = json_encode([$requestId,$remove,$remove ? null : $amount,$note,$previousAmount,$previousNote], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    $db = tj_db(); tj_tx_begin($db); tj_finance_lock_user($db, $uid);
+    $fail = static function(int $status,string $code) use ($db): void { tj_tx_rollback($db); tj_fail($status,$code); };
+    $q = $db->prepare('SELECT transaction_id,replacement_values FROM tj_finance_transaction_changes WHERE user_id=? AND client_id=?');
+    $q->execute([$uid,$changeId]);
+    if ($old = $q->fetch()) {
+        if ($old['replacement_values'] !== $replacement) $fail(409,'request_conflict');
+        tj_tx_commit($db); tj_json(['id'=>(int)$old['transaction_id']]);
+    }
+    $q = $db->prepare('SELECT id,kind,amount_toman,note,source_id FROM tj_finance_transactions WHERE user_id=? AND request_id=?');
+    $q->execute([$uid,$requestId]); $row = $q->fetch();
+    if (!$row || $row['source_id'] === TJ_FINANCE_VOID_SOURCE) $fail(404,'transaction_not_found');
+    if (!in_array($row['kind'], ['income','expense'], true) || $row['source_id'] !== '' ||
+        str_starts_with($row['note'], '[Installment payment]')) $fail(400,'unsupported_kind');
+    if ((int)$row['amount_toman'] !== $previousAmount || trim($row['note']) !== $previousNote) $fail(409,'request_conflict');
+    $id = (int)$row['id'];
+    $q = $db->prepare('SELECT id,account_id,amount_toman FROM tj_finance_entries WHERE user_id=? AND transaction_id=?');
+    $q->execute([$uid,$id]); $entries = $q->fetchAll();
+    if (count($entries) !== 1) $fail(400,'unsupported_kind');
+    $entry = $entries[0];
+    $signed = $remove ? 0 : ($row['kind'] === 'expense' ? -$amount : $amount);
+    $delta = $signed - (int)$entry['amount_toman'];
+    $balance = tj_finance_balance($db,$uid,(int)$entry['account_id']) + $delta;
+    if ($delta < 0 && $balance < 0) $fail(400,'financeInsufficientFunds');
+    $q = $db->prepare('SELECT COALESCE(SUM(amount_toman),0) FROM tj_finance_entries WHERE user_id=?');
+    $q->execute([$uid]);
+    if (abs($balance) > TJ_FINANCE_MAX_TOMAN || abs((int)$q->fetchColumn() + $delta) > TJ_FINANCE_MAX_TOMAN) $fail(400,'balance_limit');
+    $db->prepare('INSERT INTO tj_finance_transaction_changes (user_id,client_id,transaction_id,previous_values,replacement_values) VALUES (?,?,?,?,?)')
+        ->execute([$uid,$changeId,$id,json_encode([$previousAmount,$row['note']], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),$replacement]);
+    if ($remove) {
+        $db->prepare('DELETE FROM tj_finance_entries WHERE user_id=? AND id=?')->execute([$uid,$entry['id']]);
+        $db->prepare('UPDATE tj_finance_transactions SET source_id=? WHERE user_id=? AND id=?')->execute([TJ_FINANCE_VOID_SOURCE,$uid,$id]);
+    } else {
+        $db->prepare('UPDATE tj_finance_transactions SET amount_toman=?,note=? WHERE user_id=? AND id=?')->execute([$amount,$note,$uid,$id]);
+        $db->prepare('UPDATE tj_finance_entries SET amount_toman=? WHERE user_id=? AND id=?')->execute([$signed,$uid,$entry['id']]);
+    }
+    tj_tx_commit($db); tj_json(['id'=>$id]);
 }
 
 /* An authenticated caller owns the transaction and wallet lock. */

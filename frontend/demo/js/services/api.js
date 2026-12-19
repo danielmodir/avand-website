@@ -955,6 +955,7 @@
       return request('POST', '/university/' + kind, body);
     },
     financePostTransaction: function (body) { return request('POST', '/finance/transactions', body); },
+    financeCorrectTransaction: function (body) { return request('POST', '/finance/transactions/correct', body); },
     sendSupportMessage: sendSupportMessage, supportMessages: supportMessages, supportUnread: supportUnread, notices: notices, noticesSeen: noticesSeen, savePeriod: savePeriod,
     pushKey: pushKey, pushSubscribe: pushSubscribe, pushUnsubscribe: pushUnsubscribe, pushSchedule: pushSchedule,
     changePassword: changePassword, deleteAccount: deleteAccount, usernameAvailable: usernameAvailable,

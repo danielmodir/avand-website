@@ -27,7 +27,20 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — app logo size / assets 2026-12-18.21
+## Latest change — finance desk and editor controls / assets 2026-12-18.22
+
+- Use the app calendar for debt and installment due dates. Add independently
+  configurable debt, receivable and installment capsules to the Finance desk.
+- Show active installment plans in square cards with progress rings. Archive
+  completed plans and keep their payments in the ledger.
+- Allow edits and deletion of manual income and expenses from transaction
+  details. Update account balances atomically and retain correction history
+  in PHP schema 43 and Django's existing correction table. Linked payments
+  keep their source record.
+- Keep the title underline, give priority its own row, and switch between
+  counter and timer using the reminder control style.
+
+## Previous change — app logo size / assets 2026-12-18.21
 
 - Increase the shared header logo from 28 to 32 CSS pixels. Keep the banner
   dimensions.

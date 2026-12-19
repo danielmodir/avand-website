@@ -22,3 +22,52 @@ $ids=[];$before=null;do{$params=['limit'=>'7'];if($before!==null)$params['before
 check(count($ids)===20&&count(array_unique($ids))===20,'cursor lost or repeated rows');check($ids===range(20,1),'stable timestamp ordering');
 foreach([['limit'=>'0'],['before_id'=>'bad'],['before_id'=>'99']] as $invalid){try{read_state($invalid);throw new RuntimeException('invalid page accepted');}catch(RuntimeException $e){check(in_array($e->getMessage(),['400:validation_error','404:not_found'],true),'unexpected cursor error');}}
 echo "PASS PHP batched finance queries, page ordering, balances and owner isolation\n";
+
+function tj_body(): array { return $GLOBALS['correction']; }
+function tj_driver(): string { return 'sqlite'; }
+function tj_tx_begin(PDO $db): void { $db->beginTransaction(); }
+function tj_tx_commit(PDO $db): void { $db->commit(); }
+function tj_tx_rollback(PDO $db): void { $db->rollBack(); }
+function correct_transaction(array $payload): array {
+    $GLOBALS['correction'] = $payload;
+    try { tj_finance_transaction_correct(); }
+    catch (ReadResult $result) { return $result->body; }
+    throw new RuntimeException('no correction response');
+}
+$db->exec('CREATE TABLE tj_finance_transaction_changes(
+    user_id INT, client_id TEXT, transaction_id INT, previous_values TEXT, replacement_values TEXT,
+    PRIMARY KEY (user_id,client_id))');
+$edit = ['request_id'=>'request-20','correction_id'=>'edit','expected_amount_toman'=>1,'expected_note'=>'',
+    'amount_toman'=>4,'note'=>'Updated','remove'=>false];
+check(correct_transaction($edit)['id']===20, 'correction not saved');
+check(correct_transaction($edit)['id']===20, 'correction retry changed');
+$updated = read_state([]);
+check($updated['wallet_balance_toman']===23 && $updated['transactions'][0]['note']==='Updated', 'correction balance or note lost');
+$remove = ['request_id'=>'request-20','correction_id'=>'delete','expected_amount_toman'=>4,'expected_note'=>'Updated','remove'=>true];
+check(correct_transaction($remove)['id']===20, 'deletion not saved');
+check(correct_transaction($remove)['id']===20, 'deletion retry changed');
+$updated = read_state([]);
+check($updated['wallet_balance_toman']===19 && count($updated['transactions'])===19, 'voided transaction still visible or counted');
+check($updated['transactions'][0]['id']===19, 'voided transaction in history');
+echo "PASS PHP transaction corrections, idempotent deletion and balance projection\n";
+
+function tj_now(): string { return '2026-12-18 00:00:00'; }
+$db->exec("ALTER TABLE tj_finance_transactions ADD COLUMN payload_hash TEXT NOT NULL DEFAULT ''");
+$db->exec("ALTER TABLE tj_finance_transactions ADD COLUMN created_at TEXT NOT NULL DEFAULT ''");
+$db->exec('CREATE TABLE tj_finance_installments(
+    id INTEGER PRIMARY KEY, user_id INT, client_id TEXT, name TEXT, total_toman INT,
+    installment_count INT, first_due_date TEXT, archived INT, revision INT)');
+$db->exec('CREATE TABLE tj_finance_installment_payments(
+    plan_id INT, installment_index INT, account_id INT, transaction_id INT,
+    PRIMARY KEY (plan_id,installment_index))');
+$db->exec("INSERT INTO tj_finance_installments VALUES(1,17,'plan','Plan',4,1,'2027-01-31',0,0)");
+require __DIR__.'/../lib/finance-installments.php';
+$GLOBALS['correction'] = ['client_id'=>'plan','index'=>0,'account_id'=>1];
+for($i=0;$i<2;$i++){
+    try { tj_installment_pay(); throw new RuntimeException('no payment response'); }
+    catch (ReadResult $result) { check($result->body['index']===0, 'incorrect payment'); }
+}
+check((int)$db->query('SELECT archived FROM tj_finance_installments WHERE id=1')->fetchColumn()===1, 'completed plan was not archived');
+check((int)$db->query('SELECT COUNT(*) FROM tj_finance_installment_payments')->fetchColumn()===1, 'payment repeated');
+check(read_state([])['wallet_balance_toman']===15, 'payment balance incorrect');
+echo "PASS PHP final installment archival and retry safety\n";

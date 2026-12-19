@@ -487,6 +487,7 @@
       return request('POST', '/university/' + kind, body);
     },
     financePostTransaction: function (body) { return request('POST', '/finance/transactions', body); },
+    financeCorrectTransaction: function (body) { return request('POST', '/finance/transactions/correct', body); },
     uuid: base.uuid, isConfigured: function () { return true; }, hasSession: hasSession,
     // Changes made here that haven't reached the server yet (the connection dot, app-error.js).
     syncPending: function () { return loaded && dirty && hasSession(); },

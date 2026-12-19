@@ -10,6 +10,7 @@ from .models import Account, Budget, Card, Category, Debt, LedgerEntry, MoneyTra
 
 DB = "finance"
 KINDS = {"opening", "income", "expense", "transfer"}
+VOID_SOURCE = "finance:void"
 MAX_TOMAN = 9_000_000_000_000_000  # exact in every supported JavaScript Number
 
 

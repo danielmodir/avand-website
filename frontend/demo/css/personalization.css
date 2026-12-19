@@ -19,9 +19,9 @@
 .sticker-popover .item-sticker-options{position:relative;margin:0}
 @keyframes sticker-unfold{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.tj-menu.sticker-popover{animation:none}}
-.item-priority-field{display:flex;align-items:center;gap:var(--space-2);margin-block-end:var(--space-3);color:var(--text-muted)}
+.item-priority-field{display:grid;gap:var(--space-2);margin-block-end:var(--space-3);color:var(--text-muted)}
 .item-priority-field #f-priority{
-  width:auto;max-width:100%;min-height:var(--space-7);margin:0;padding:var(--space-1) var(--space-3);
+  width:100%;max-width:100%;min-height:var(--space-7);margin:0;padding:var(--space-1) var(--space-3);
   border-radius:var(--radius-full);font-size:var(--font-size-sm);
 }
 .item-sticker-options{display:flex;flex-wrap:wrap;gap:var(--space-1);margin-block:var(--space-3)}

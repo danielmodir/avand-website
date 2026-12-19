@@ -129,4 +129,8 @@ class InstallmentPayView(APIView):
             except LedgerError as exc:
                 raise ApiError(str(exc), 409 if str(exc) == "request_conflict" else 400) from exc
             payment = InstallmentPayment.objects.using(DB).create(user_id=uid, plan=row, index=index, transaction=tx)
+            if row.payments.count() == row.count:
+                row.archived = True
+                row.revision += 1
+                row.save(using=DB, update_fields=["archived", "revision"])
         return Response(payment_dict(payment), status=201)

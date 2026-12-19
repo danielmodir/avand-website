@@ -741,6 +741,15 @@ function tj_migrate(PDO $db): void {
             FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE)$tail");
         $db->exec('INSERT INTO tj_schema (version) VALUES (42)');
     }
+    if ($v < 43) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_transaction_changes (
+            user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL, transaction_id $fk NOT NULL,
+            previous_values $text NOT NULL, replacement_values $text NOT NULL,
+            PRIMARY KEY (user_id,client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (transaction_id) REFERENCES tj_finance_transactions(id) ON DELETE CASCADE)$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (43)');
+    }
 
 
 

@@ -162,7 +162,7 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 /* Put keyboard focus indication on the rounded search controls. */
 .device input:focus-visible,.device textarea:focus-visible,.device select:focus-visible,.device a:focus-visible,.device [tabindex]:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;}
 .device .search-capsule:focus-within,.device .search-bar-inner:focus-within{outline:2px solid var(--focus-ring);outline-offset:2px;}
-.device #friend-search:focus-visible,.device #search-input:focus-visible{outline:0;}
+.device #friend-search:focus-visible,.device #search-input:focus-visible,.device #f-title:focus-visible{outline:0;}
 .device .popup-option-title,.device .field-label,.device .finance-hint{font-weight:500;}
 .device code,.device pre{font-family:var(--font-code);font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero" 1;overflow-wrap:anywhere;}
 .device pre{white-space:pre-wrap;max-width:100%;}

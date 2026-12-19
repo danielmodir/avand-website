@@ -4,7 +4,6 @@ from datetime import timedelta
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch, Q, Sum
 from django.utils import timezone
-from django.utils.dateparse import parse_datetime
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -12,7 +11,7 @@ from apps.common.exceptions import ApiError
 
 from .budgets import BUDGET_ZONE, parse_budget_date
 from .models import Account, Card, Category, LedgerEntry, MoneyTransaction, TransactionCorrection, Wallet
-from .services import DB, MAX_TOMAN
+from .services import DB, MAX_TOMAN, VOID_SOURCE
 from .views import _positive_id, _text
 
 
@@ -25,7 +24,7 @@ class LedgerHistoryView(APIView):
     def get(self, request):
         uid = request.user.id
         params = request.query_params
-        rows = MoneyTransaction.objects.using(DB).filter(user_id=uid)
+        rows = MoneyTransaction.objects.using(DB).filter(user_id=uid).exclude(source_id=VOID_SOURCE)
         for name, lookup in (("start", "occurred_at__gte"), ("end", "occurred_at__lt")):
             if params.get(name):
                 try:
@@ -75,23 +74,18 @@ class TransactionCorrectionView(APIView):
         uid = request.user.id
         body = request.data
         request_id = _text(body.get("request_id"), limit=80, required=True)
-        amount = body.get("amount_toman")
-        if type(amount) is not int or not 0 < amount <= MAX_TOMAN:
-            raise ApiError("invalid_amount")
-        note = _text(body.get("note", ""), limit=2000)
-        raw_date = body.get("occurred_at")
-        try:
-            date = parse_datetime(raw_date) if isinstance(raw_date, str) else None
-        except ValueError:
-            date = None
-        if date is None or timezone.is_naive(date):
+        remove = body.get("remove")
+        previous_amount = body.get("expected_amount_toman")
+        previous_note = _text(body.get("expected_note"), limit=2000)
+        if type(remove) is not bool or type(previous_amount) is not int or previous_amount < 1:
             raise ApiError("validation_error")
-        category_id = body.get("category_id")
-        if category_id is not None:
-            _positive_id(category_id)
+        amount = None if remove else body.get("amount_toman")
+        if not remove and (type(amount) is not int or not 0 < amount <= MAX_TOMAN):
+            raise ApiError("invalid_amount")
+        note = None if remove else _text(body.get("note"), limit=2000)
         correction_id = _text(body.get("correction_id"), limit=80, required=True)
-        replacement = {"request_id": request_id, "amount_toman": amount,
-                       "category_id": category_id, "note": note, "occurred_at": date.isoformat()}
+        replacement = {"request_id": request_id, "remove": remove, "amount_toman": amount, "note": note,
+                       "expected_amount_toman": previous_amount, "expected_note": previous_note}
         with transaction.atomic(using=DB):
             _lock(uid)
             corrections = TransactionCorrection.objects.using(DB).filter(user_id=uid)
@@ -101,29 +95,37 @@ class TransactionCorrectionView(APIView):
                     raise ApiError("request_conflict", 409)
                 return Response({"id": existing.transaction_id})
             row = MoneyTransaction.objects.using(DB).filter(user_id=uid, request_id=request_id).first()
-            if row is None:
+            if row is None or row.source_id == VOID_SOURCE:
                 raise ApiError("transaction_not_found", 404)
-            if row.kind not in {"income", "expense"}:
+            if row.kind not in {"income", "expense"} or row.source_id or row.note.startswith("[Installment payment]"):
                 raise ApiError("unsupported_kind")
-            if category_id is not None and not Category.objects.using(DB).filter(
-                user_id=uid, id=category_id, kind=row.kind, archived_at__isnull=True
-            ).exists():
-                raise ApiError("category_not_found", 404)
+            if row.amount_toman != previous_amount or row.note.strip() != previous_note:
+                raise ApiError("request_conflict", 409)
             entries = LedgerEntry.objects.using(DB).filter(user_id=uid)
-            entry = entries.get(transaction_id=row.id)
-            new_amount = -amount if row.kind == "expense" else amount
+            posting = list(entries.filter(transaction_id=row.id)[:2])
+            if len(posting) != 1:
+                raise ApiError("unsupported_kind")
+            entry = posting[0]
+            new_amount = 0 if remove else (-amount if row.kind == "expense" else amount)
             delta = new_amount - entry.amount_toman
-            for ledger in (entries, entries.filter(account_id=entry.account_id)):
-                if abs((ledger.aggregate(total=Sum("amount_toman"))["total"] or 0) + delta) > MAX_TOMAN:
-                    raise ApiError("balance_limit")
+            balance = (entries.filter(account_id=entry.account_id).aggregate(total=Sum("amount_toman"))["total"] or 0) + delta
+            total = (entries.aggregate(total=Sum("amount_toman"))["total"] or 0) + delta
+            if delta < 0 and balance < 0:
+                raise ApiError("financeInsufficientFunds")
+            if abs(balance) > MAX_TOMAN or abs(total) > MAX_TOMAN:
+                raise ApiError("balance_limit")
             corrections.create(client_id=correction_id, user_id=uid, transaction_id=row.id,
-                               previous={"amount_toman": row.amount_toman, "category_id": row.category_id,
-                                         "note": row.note, "occurred_at": row.occurred_at.isoformat()},
+                               previous={"amount_toman": row.amount_toman, "note": row.note},
                                replacement=replacement)
-            row.amount_toman, row.category_id, row.note, row.occurred_at = amount, category_id, note, date
-            row.save(using=DB, update_fields=["amount_toman", "category", "note", "occurred_at"])
-            entry.amount_toman = new_amount
-            entry.save(using=DB, update_fields=["amount_toman"])
+            if remove:
+                entry.delete(using=DB)
+                row.source_id = VOID_SOURCE
+                row.save(using=DB, update_fields=["source_id"])
+            else:
+                row.amount_toman, row.note = amount, note
+                row.save(using=DB, update_fields=["amount_toman", "note"])
+                entry.amount_toman = new_amount
+                entry.save(using=DB, update_fields=["amount_toman"])
         return Response({"id": row.id})
 
 

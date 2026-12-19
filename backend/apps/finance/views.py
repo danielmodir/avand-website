@@ -12,7 +12,7 @@ from apps.common.exceptions import ApiError
 
 from .budgets import BUDGET_ZONE, budget_periods, parse_budget_date
 from .models import Account, Budget, Category, LedgerEntry, MoneyTransaction, Wallet
-from .services import MAX_TOMAN, LedgerError, account_balance, post_transaction
+from .services import MAX_TOMAN, VOID_SOURCE, LedgerError, account_balance, post_transaction
 
 DB = "finance"
 
@@ -60,7 +60,7 @@ class FinanceStateView(APIView):
             anchor=txs.only("occurred_at").filter(pk=before).first()
             if anchor is None:raise ApiError("not_found",404)
             txs=txs.filter(Q(occurred_at__lt=anchor.occurred_at)|Q(occurred_at=anchor.occurred_at,id__lt=before))
-        txs=list(txs.only("id","request_id","kind","amount_toman","occurred_at","category_id","note","source_id")
+        txs=list(txs.exclude(source_id=VOID_SOURCE).only("id","request_id","kind","amount_toman","occurred_at","category_id","note","source_id")
             .order_by("-occurred_at","-id").prefetch_related(Prefetch("entries",
                 queryset=LedgerEntry.objects.using(DB).filter(user_id=uid).only("transaction_id","account_id","amount_toman"),to_attr="page_entries"))[:limit+1])
         has_more=len(txs)>limit;txs=txs[:limit]
@@ -170,6 +170,8 @@ class TransactionsView(APIView):
             category_id = _positive_id(category_id)
         note = _text(body.get("note", ""), limit=2000)
         source_id = _text(body.get("source_id", ""), limit=120)
+        if source_id.lower() == VOID_SOURCE:
+            raise ApiError("validation_error")
         occurred_at = body.get("occurred_at")
         if occurred_at is not None:
             if not isinstance(occurred_at, str):

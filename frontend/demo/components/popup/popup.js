@@ -353,17 +353,16 @@ function renderPopupSubView(){
   let title = '', content = '';
   if(sub === 'repeat'){ title = t('repeatTitle'); content = repeatSubviewHtml(type); }
   else if(sub === 'notification'){ title = t('reminderTitle'); content = notificationSubviewHtml(); }
-  else if(sub === 'tracker'){
+  else if(sub === 'counter' || sub === 'timer'){
     title = t('trackerTools');
-    content = `<div class="tracker-type-options" role="group" aria-label="${escapeAttr(t('trackerTools'))}">
-      ${[['counter', 'counterIcon', 'trackerCounter'], ['timer', 'timerIcon', 'trackerTimer']].map(([kind,icon,label]) => `<button type="button" class="btn btn-outline tracker-type-choice" data-action="open-subview" data-sub="${kind}">${ICONS[icon]}<span>${t(label)}</span></button>`).join('')}
-    </div>`;
+    const choices = [['counter','counterIcon','trackerCounter'],['timer','timerIcon','trackerTimer']];
+    content = `<div class="reminder-delivery" role="group" aria-label="${escapeAttr(title)}">${choices.map(([kind,icon,label]) =>
+      `<button type="button" class="btn ${sub===kind?'btn-primary':'btn-outline'}" data-action="open-subview" data-sub="${kind}" aria-pressed="${sub===kind}">${ICONS[icon]}<span>${t(label)}</span></button>`).join('')}</div>
+      ${sub==='counter'?counterSubviewHtml():timerSubviewHtml()}`;
   }
-  else if(sub === 'counter'){ title = t('trackerCounter'); content = counterSubviewHtml(); }
-  else if(sub === 'timer'){ title = t('trackerTimer'); content = timerSubviewHtml(); }
   return `
     <div class="popup-subview-header">
-      <button type="button" aria-label="${escapeAttr(t('tourBack'))}" class="popup-back" data-action="${sub === 'counter' || sub === 'timer' ? 'open-subview' : 'close-subview'}" data-sub="tracker">${ICONS.arrowBack}</button>
+      <button type="button" aria-label="${escapeAttr(t('tourBack'))}" class="popup-back" data-action="close-subview">${ICONS.arrowBack}</button>
       <div class="popup-subview-title">${title}</div>
     </div>
     ${content}
