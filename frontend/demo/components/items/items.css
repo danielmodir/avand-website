@@ -194,3 +194,10 @@
 .checklist-reveal .subhabit-row,.checklist-reveal .subtask-row{height:calc(var(--space-7) - var(--space-1));min-height:calc(var(--space-7) - var(--space-1));box-sizing:border-box;flex-shrink:0}
 .checklist-reveal .subhabit-row span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){.checklist-reveal,.checklist-toggle svg{transition:none}}
+
+.item-more{position:absolute;left:var(--space-2);top:50%;transform:translateY(-50%);display:inline-grid;place-items:center;flex:none;width:var(--space-7);height:var(--space-7);padding:var(--space-3);border:0;border-radius:var(--radius-pill);background:transparent;color:var(--text-muted);cursor:pointer}
+.item-more svg{width:var(--space-4);height:var(--space-4)}
+.event-card.user-event-card{display:flex;flex-direction:row;align-items:center}
+.event-card.user-event-card .occasion-open{flex:1;min-width:0}
+.device .item-card:has(> .item-more),.device .event-card.user-event-card{padding-left:calc(var(--space-7) + var(--space-2))}
+.device .event-card.user-event-card{padding-block:0}

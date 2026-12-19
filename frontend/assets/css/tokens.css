@@ -199,3 +199,5 @@
 :root{--desk-summary-height:72px;--habit-summary-outline:#FFFFFF;}
 
 :root{--finance-summary-height:calc(var(--desk-summary-height) - var(--space-3));--finance-debt-height:calc(var(--desk-summary-height) - var(--space-5));--habit-summary-height:calc(var(--finance-summary-height) + var(--finance-debt-height) + var(--space-4));}
+
+:root{--period-chart-red:#c62828}

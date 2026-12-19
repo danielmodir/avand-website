@@ -128,6 +128,10 @@ function checkboxLabel(title, done, skipped){
   return title + ' — ' + t(done ? 'qsDone' : skipped ? 'qsUndone' : 'statusUnrecorded');
 }
 
+function itemMoreButton(){
+  return `<button type="button" class="item-more" data-action="item-more" aria-haspopup="menu" aria-label="${escapeAttr(t('editBtn'))}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`;
+}
+
 function taskRow(task, key, scope='items'){
   if(task.friendActivity) return FriendActivity.row(task, key);
   const subs = (task.subtasks || []).filter(s => !isItemPendingDeletion('subtask', s.id));
@@ -137,7 +141,7 @@ function taskRow(task, key, scope='items'){
   const sel = isSelected('task', task.id);
   const revealId = checklistRevealId('task',task.id,key,scope);
   return `<div class="swipe-wrap task-wrap ${subs.length?'task-checklist-capsule':''} ${open?'subs-open':''} ${sel?'is-selected':''}" data-swipe-type="task" data-swipe-id="${task.id}"${groupStyleAttr(task, itemPriorityCss(task,'task'))}>
-    <div class="swipe-delete-bg">${ICONS.trash}</div>
+    <div class="swipe-delete-bg swipe-bg-done" aria-hidden="true"></div>
     <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
       ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" data-item-title="${escapeAttr(task.title)}" aria-label="${escapeAttr(checkboxLabel(task.title, done, skipped))}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
       <div class="task-title-wrap" data-action="view-item" data-type="task" data-id="${task.id}">
@@ -146,7 +150,7 @@ function taskRow(task, key, scope='items'){
         ${groupRowBadge(task, key)}
       </div>
       ${task.pinned && !task.groupId ? `<span class="task-pin" role="img" aria-label="${escapeAttr(t('taskPinned'))}">${taskPushpinIcon()}</span>` : ''}
-      ${subs.length ? checklistToggleHtml('task',task.id,open,revealId) : ''}
+      ${subs.length ? checklistToggleHtml('task',task.id,open,revealId) : ''}${itemMoreButton()}
     </div>
     ${subs.length ? checklistRevealHtml(revealId,open,`<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>`) : ''}
   </div>`;
@@ -170,12 +174,12 @@ function habitRow(h, date, scope='items'){
   const revealId = checklistRevealId('habit',h.id,key,scope);
   const skipped = !checked && (h.skippedDates||[]).includes(key);
   return `<div class="swipe-wrap ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h, itemPriorityCss(h,'habit'))}>
-    <div class="swipe-delete-bg">${ICONS.trash}</div>
+    <div class="swipe-delete-bg swipe-bg-done" aria-hidden="true"></div>
     <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" data-select-type="habit" data-select-id="${h.id}">
       <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
       <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${itemStickerHtml(h)}${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</p>
       ${(h.subhabits||[]).length?'':trackerHtml(h, key)}
-      ${hasChildren?checklistToggleHtml('habit',h.id,!!state.expandedHabits?.[h.id],revealId):''}
+      ${hasChildren?checklistToggleHtml('habit',h.id,!!state.expandedHabits?.[h.id],revealId):''}${itemMoreButton()}
     </div>${subhabitsHtml(h,key,revealId)}
   </div>`;
 }
@@ -215,11 +219,12 @@ function countdownsHtml(){
 
 /* An event's menu (long press or right click on its card, instead of a
    trash button): edit, share a copy, delete with a five-second undo window. */
-function openEventMenu(card){
+function openEventMenu(card, anchor = card){
+  if(tjMenuOwner === anchor){ closeTjMenu(); return; }
   const id = card.dataset.id, e = state.events.find(x => x.id === id);
   if(!e) return;
   const editable = groupItemEditable(e);
-  const m = tjMenu(card, `
+  const m = tjMenu(anchor, `
     ${editable ? `<button type="button" class="tj-option" data-m="edit">${t('editBtn')}</button>` : ''}
     <button type="button" class="tj-option" data-m="share">${t('itemShareLink')}</button>
     ${editable ? `<button type="button" class="tj-option tj-danger" data-m="delete">${t('deleteBtn')}</button>` : ''}`, 'item-menu');
@@ -239,17 +244,40 @@ function deleteEventById(id){
 }
 /* Long press (450 ms without moving) or right click on an event card. */
 (function attachEventMenu(){
-  let timer = null, sx = 0, sy = 0, card = null;
-  document.addEventListener('contextmenu', ev => { const c = ev.target.closest('#device .event-card'); if(c){ ev.preventDefault(); openEventMenu(c); } });
-  document.addEventListener('pointerdown', ev => {
-    card = ev.target.closest('#device .event-card'); if(!card || ev.pointerType === 'mouse') return;
-    sx = ev.clientX; sy = ev.clientY;
-    clearTimeout(timer); timer = setTimeout(() => { const c = card; card = null; if(c){ c.dataset.longPressed = '1'; openEventMenu(c); } }, 450);
+  let timer, press, suppress;
+  const cancel = () => { clearTimeout(timer); press = null; };
+  document.addEventListener('contextmenu', e => {
+    const card = e.target.closest('#device .event-card');
+    if(!card) return;
+    e.preventDefault();
+    if(suppress?.card === card && Date.now() < suppress.until) return;
+    cancel();
+    suppress = {card, until:Date.now()+650};
+    openEventMenu(card);
   });
-  document.addEventListener('pointermove', ev => { if(card && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10){ clearTimeout(timer); card = null; } });
-  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { clearTimeout(timer); card = null; }));
-  // The tap that ends a long press doesn't also open the details.
-  document.addEventListener('click', ev => { const c = ev.target.closest('.event-card[data-long-pressed]'); if(c){ ev.stopPropagation(); ev.preventDefault(); delete c.dataset.longPressed; } }, true);
+  document.addEventListener('pointerdown', e => {
+    cancel();
+    const card = e.target.closest('#device .event-card');
+    if(!card || e.button !== 0 || e.target.closest('.item-more')) return;
+    press = {card, x:e.clientX, y:e.clientY};
+    timer = setTimeout(() => {
+      suppress = {card, until:Infinity};
+      openEventMenu(card);
+    }, 450);
+  });
+  document.addEventListener('pointermove', e => {
+    if(press && Math.hypot(e.clientX-press.x,e.clientY-press.y)>10) cancel();
+  });
+  for(const name of ['pointerup','pointercancel']) document.addEventListener(name, () => {
+    if(suppress?.until === Infinity) suppress.until = Date.now()+650;
+    cancel();
+  });
+  document.addEventListener('click', e => {
+    if(suppress?.card !== e.target.closest('.event-card') || Date.now() >= suppress.until) return;
+    e.stopPropagation();
+    e.preventDefault();
+    suppress = null;
+  }, true);
 })();
 
 /* An event's own colour (a #RRGGBB from the form; anything else is ignored). */
@@ -259,7 +287,7 @@ function eventCard(e){
   if(e.friendActivity) return FriendActivity.row(e, e.date || '');
   const time = e.startTime ? itemTimeLabel(e) : (eventTime(e) || '');
   return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" style="${itemPriorityCss(e,'event')}${eventColor(e)?'--event-color:'+eventColor(e)+';':''}${e.groupId?'--group-c:'+groupById(e.groupId)?.color:''}" data-event-id="${escapeAttr(e.id)}" data-id="${escapeAttr(e.id)}">
-    <button type="button" class="occasion-row occasion-open" data-action="view-item" data-type="event" data-id="${escapeAttr(e.id)}"><span class="occasion-name">${itemStickerHtml(e)}${escapeHtml(e.title)}${e.externalSource==='google'?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
+    <button type="button" class="occasion-row occasion-open" data-action="view-item" data-type="event" data-id="${escapeAttr(e.id)}"><span class="occasion-name">${itemStickerHtml(e)}${escapeHtml(e.title)}${e.externalSource==='google'?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}${itemMoreButton()}
   </article>`;
 }
 
@@ -478,7 +506,7 @@ function syncTaskDom(task){
 const LONG_PRESS_MS = 450;
 
 function selectableFrom(target){
-  if(target.closest('.star-mini, .subtask-toggle, .row-context-menu, .group-add-item, .habit-tracker, .group-progress')) return null;
+  if(target.closest('.star-mini, .subtask-toggle, .row-context-menu, .group-add-item, .group-person, .habit-tracker, .group-progress')) return null;
   return target.closest('[data-select-type]');
 }
 
@@ -685,7 +713,7 @@ function attachItemSelection(){
     if(e.target.closest('.row-context-menu')) return;
     const el = selectableFrom(e.target);
     if(!el || !el.classList.contains('is-selected')) clearSelection();
-    if(!el || e.button !== 0) return;
+    if(!el || e.button !== 0 || e.target.closest('.item-more')) return;
     pressedEl = el; startX = e.clientX; startY = e.clientY;
     cancel();
     timer = setTimeout(() => {
@@ -698,10 +726,15 @@ function attachItemSelection(){
   root.addEventListener('pointermove', e => {
     if(timer && (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8)) cancel();
   }, true);
-  root.addEventListener('pointerup', cancel, true);
-  root.addEventListener('pointercancel', cancel, true);
+  const release = () => {
+    if(swallowClick) lastLongPress = Date.now();
+    cancel();
+  };
+  root.addEventListener('pointerup', release, true);
+  root.addEventListener('pointercancel', release, true);
   root.addEventListener('click', e => {
     if(!swallowClick) return;
+    if(Date.now() - lastLongPress > 800 || !pressedEl?.contains(e.target)){ swallowClick = false; return; }
     swallowClick = false;
     e.stopPropagation();
     e.preventDefault();

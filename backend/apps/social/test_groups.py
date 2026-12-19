@@ -25,6 +25,34 @@ class GroupTests(ApiTestCase):
         self.assertEqual(self.ali.get("/api/v1/groups").json()["groups"][0]["color"], "#E5484D")
         self.assertEqual(self.sara.get("/api/v1/groups").json()["groups"][0]["color"], "#3E63DD")  # only theirs changed
 
+    def test_messages_are_member_only_and_retries_do_not_duplicate(self):
+        gid, _ = self.create()
+        url = f"/api/v1/groups/{gid}/messages"
+        first = {"clientId": "message-1", "text": "سلام"}
+        sent = self.sara.post(url, first, format="json")
+        self.assertEqual(sent.status_code, 201, sent.content)
+        retry = self.sara.post(url, first, format="json")
+        self.assertEqual(retry.status_code, 200)
+        self.assertEqual(retry.json()["id"], sent.json()["id"])
+        self.assertEqual(self.sara.post(url, {**first, "text": "Different"}, format="json").status_code, 409)
+        self.assertEqual(self.ali.post(url, {**first, "text": "Reply"}, format="json").status_code, 201)
+        rows = self.ali.get(url).json()
+        self.assertEqual([(row["text"], row["mine"]) for row in rows], [("سلام", False), ("Reply", True)])
+        self.assertEqual(self.neda.get(url).status_code, 404)
+        self.assertEqual(self.neda.post(url, first, format="json").status_code, 404)
+        self.ali.post(f"/api/v1/groups/{gid}/leave")
+        self.assertEqual(self.ali.get(url).status_code, 404)
+
+    def test_photo_is_shared_and_editable_by_the_owner(self):
+        gid, _ = self.create()
+        url = f"/api/v1/groups/{gid}"
+        photo = "data:image/webp;base64,AAAA"
+        self.assertEqual(self.ali.patch(url, {"photo": photo}, format="json").status_code, 403)
+        self.assertEqual(self.sara.patch(url, {"photo": "https://example.com/image.jpg"}, format="json").status_code, 400)
+        self.assertEqual(self.sara.patch(url, {"photo": photo}, format="json").status_code, 200)
+        self.assertEqual(self.ali.get("/api/v1/groups").json()["groups"][0]["photo"], photo)
+        self.assertEqual(self.sara.patch(url, {"photo": ""}, format="json").json()["groups"][0]["photo"], "")
+
     def test_only_friends_can_be_added(self):
         r = self.sara.post("/api/v1/groups", {"name": "X", "color": "#3E63DD", "members": [self.ids[self.neda]]}, format="json")
         self.assertEqual(r.json()["error"], "not_a_friend")

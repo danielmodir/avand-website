@@ -981,6 +981,8 @@
     createFriendActivity: function (body) { return request('POST', '/social/friend-activities/', body); },
     updateFriendActivity: function (id, body) { return request('PATCH', '/social/friend-activities/' + encodeURIComponent(id) + '/', body); },
     supportsGroups: true, groups: groups, createGroup: createGroup, updateGroup: updateGroup, deleteGroup: deleteGroup, leaveGroup: leaveGroup,
+    groupMessages: function (id) { return request('GET', '/groups/' + encodeURIComponent(id) + '/messages'); },
+    sendGroupMessage: function (id, body) { return request('POST', '/groups/' + encodeURIComponent(id) + '/messages', body); },
     groupSplits: function (id) { return request('GET', '/groups/' + encodeURIComponent(id) + '/splits'); },
     createGroupSplit: function (id, body) { return request('POST', '/groups/' + encodeURIComponent(id) + '/splits', body); },
     decideGroupSplit: function (id, share, decision) { return request('PATCH', '/groups/' + encodeURIComponent(id) + '/splits/shares/' + encodeURIComponent(share), {decision: decision}); },

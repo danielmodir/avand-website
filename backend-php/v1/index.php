@@ -27,6 +27,7 @@ require __DIR__ . '/../lib/support.php';
 require __DIR__ . '/../lib/notices.php';
 require __DIR__ . '/../lib/groups.php';
 require __DIR__ . '/../lib/group-splits.php';
+require __DIR__ . '/../lib/group-messages.php';
 require __DIR__ . '/../lib/mcp.php';
 require __DIR__ . '/../lib/stats.php';
 require __DIR__ . '/../lib/finance.php';
@@ -217,6 +218,11 @@ if (preg_match('#^/social/task-shares/([a-f0-9]{32})$#', $path, $m)) {
     if ($method === 'PATCH') tj_task_share_edit($m[1]);
     if ($method === 'DELETE') tj_task_share_revoke($m[1]);
     tj_fail(405, 'method_not_allowed');
+}
+
+if (preg_match('#^/groups/([a-f0-9]{32})/messages$#', $path, $m)) {
+    if ($method === 'GET') tj_group_messages_list($m[1]);
+    if ($method === 'POST') tj_group_message_create($m[1]);
 }
 
 if (preg_match('#^/groups/([a-f0-9]{32})/splits(?:/shares/([a-f0-9]{32}))?$#', $path, $m)) {

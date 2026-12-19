@@ -71,7 +71,7 @@ function selectDay(d){
   old.replaceWith(fresh);
   if(state.daySheetOpen) renderDaySheet();
   attachDesktopPager();
-  attachSwipeToDelete(home);
+  attachSwipeToComplete(home);
   positionHomeCalGrid();
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     selectionOrigins.forEach((origin, id) => {
@@ -203,11 +203,11 @@ function renderNow(){
   scrollYearDropdownActive();
   if(homeChanged){
     attachDesktopPager();
-    attachSwipeToDelete(document.getElementById('page-home'));
+    attachSwipeToComplete(document.getElementById('page-home'));
     attachHomeHeaderSwipe();
     attachHomeCalDrag();
   }
-  if(calChanged) attachSwipeToDelete(document.getElementById('page-calendar'));
+  if(calChanged) attachSwipeToComplete(document.getElementById('page-calendar'));
   positionHomeCalGrid();
   /* Runs after positionHomeCalGrid() specifically because the
      back-to-today pill measures #home-cal-widget's own rendered

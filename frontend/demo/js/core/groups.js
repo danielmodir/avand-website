@@ -29,7 +29,7 @@ function groupColorChoices(){
 /* ---- server payload -> state ---- */
 function applyGroupsPayload(p, fromCache){
   state.groups = (p && p.groups || []).map(g => ({
-    id: String(g.id), name: g.name || '', color: g.color || ITEM_COLOR_CHOICES[0], owner: !!g.owner,
+    id: String(g.id), name: g.name || '', photo:g.photo || '', color: g.color || ITEM_COLOR_CHOICES[0], owner: !!g.owner,
     admin: !!g.admin, supergroup: g.group_type === 'supergroup', token: g.token || '', members: g.members || [],
   }));
   ['tasks', 'habits', 'events'].forEach(k => { state[k] = state[k].filter(x => !x.groupId); });

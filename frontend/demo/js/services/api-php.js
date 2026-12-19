@@ -542,6 +542,8 @@
     // cycles friends show me.
     // Group planning (lib/groups.php); the changes answer with the whole list.
     groups: function () { return request('GET', '/groups'); },
+    groupMessages: function (id) { return request('GET', '/groups/' + encodeURIComponent(id) + '/messages'); },
+    sendGroupMessage: function (id, body) { return request('POST', '/groups/' + encodeURIComponent(id) + '/messages', body); },
     groupSplits: function (id) { return request('GET', '/groups/' + encodeURIComponent(id) + '/splits'); },
     createGroupSplit: function (id, body) { return request('POST', '/groups/' + encodeURIComponent(id) + '/splits', body); },
     decideGroupSplit: function (id, share, decision) { return request('PATCH', '/groups/' + encodeURIComponent(id) + '/splits/shares/' + encodeURIComponent(share), {decision: decision}); },

@@ -750,6 +750,18 @@ function tj_migrate(PDO $db): void {
             FOREIGN KEY (transaction_id) REFERENCES tj_finance_transactions(id) ON DELETE CASCADE)$tail");
         $db->exec('INSERT INTO tj_schema (version) VALUES (43)');
     }
+    if ($v < 44) {
+        $db->exec("ALTER TABLE tj_groups ADD COLUMN photo $text NULL");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_group_messages (
+            id $id, group_id $fk NOT NULL, sender_id $fk NOT NULL,
+            client_id VARCHAR(80) NOT NULL, message TEXT NOT NULL, created_at DATETIME NOT NULL,
+            UNIQUE(group_id,sender_id,client_id),
+            FOREIGN KEY(group_id) REFERENCES tj_groups(id) ON DELETE CASCADE,
+            FOREIGN KEY(sender_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('CREATE INDEX tj_group_message_feed ON tj_group_messages(group_id,id)');
+        $db->exec('INSERT INTO tj_schema (version) VALUES (44)');
+    }
 
 
 

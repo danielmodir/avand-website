@@ -1,8 +1,8 @@
-function attachSwipeToDelete(container){
+function attachSwipeToComplete(container){
   if(!container) return;
   container.querySelectorAll('.swipe-wrap').forEach(wrap => {
     const fg = wrap.querySelector('.item-card');
-    if(!fg || fg.dataset.swipeBound) return;
+    if(!fg?.querySelector('.checkbox[data-action]') || fg.dataset.swipeBound) return;
     fg.dataset.swipeBound = '1';
     let startX=null, startY=null, dx=0, dragging=false, decided=false, isHorizontal=false, suppressClickUntil=0;
     fg.addEventListener('click', e => {
@@ -26,25 +26,18 @@ function attachSwipeToDelete(container){
       const ddy = e.clientY - startY;
       if(!decided && (Math.abs(ddx) > 6 || Math.abs(ddy) > 6)){
         decided = true;
-        isHorizontal = Math.abs(ddx) > Math.abs(ddy);
+        isHorizontal = ddx < -Math.abs(ddy);
         // The colored layer exists only during a real sideways swipe — a tap
         // or long press (which shrinks the card a little) never shows it.
         if(isHorizontal){ wrap.classList.add('swiping'); fg.setPointerCapture?.(e.pointerId); }
       }
       if(!isHorizontal) return;
       e.stopPropagation();
-      dx = ddx;
+      dx = Math.min(0, ddx);
       fg.style.transform = `translateX(${dx}px)`;
-      /* Swiping toward screen-left previews "mark done" (green check);
-         toward screen-right previews delete (red trash) — only swaps
-         once the drag has a real direction, so a tiny jitter at
-         pointerdown doesn't flash the wrong one. */
-      if(bg && Math.abs(dx) > 4){
-        // The icon sits on the side the card uncovers, and grows to full
-        // size as the swipe reaches the point where it will act.
-        bg.classList.toggle('swipe-bg-done', dx < 0);
-        bg.innerHTML = `<span class="swipe-bg-icon">${dx < 0 ? ICONS.check : ICONS.trash}</span>`;
-        bg.style.setProperty('--swipe-p', Math.min(1, Math.abs(dx) / 60).toFixed(2));
+      if(bg){
+        bg.innerHTML = `<span class="swipe-bg-icon">${ICONS.check}</span>`;
+        bg.style.setProperty('--swipe-p', Math.min(1, -dx / 60).toFixed(2));
       }
     });
     const end = e => {
@@ -52,28 +45,15 @@ function attachSwipeToDelete(container){
       dragging = false;
       if(isHorizontal) suppressClickUntil = Date.now() + 450;
       fg.style.transition = 'transform .22s ease';
-      const type = wrap.dataset.swipeType, id = wrap.dataset.swipeId;
-      if(e.type === 'pointerup' && isHorizontal && Math.abs(dx) > 60){
-        if(dx < 0){
-          /* Swipe left: toggle done in place, same as tapping the
-             checkbox — the row snaps back, it doesn't disappear. */
-          fg.style.transform = 'translateX(0)';
-          const cb = wrap.querySelector('.checkbox[data-action]');
-          if(cb) applyQuicksetState(cb, !cb.classList.contains('checked'));
-        } else {
-          fg.style.transform = 'translateX(0)';
-          const item = findItem(type, id);
-          if(item && groupItemEditable(item)){
-            requestItemDeletion(type, id);
-          }
-        }
-      } else {
-        fg.style.transform = 'translateX(0)';
+      fg.style.transform = 'translateX(0)';
+      if(e.type === 'pointerup' && isHorizontal && dx < -60){
+        const cb = fg.querySelector('.checkbox[data-action]');
+        if(cb) applyQuicksetState(cb, !cb.classList.contains('checked'));
       }
       // The layer hides again once the card is back in place.
       setTimeout(() => {
         wrap.classList.remove('swiping');
-        if(bg){ bg.classList.remove('swipe-bg-done'); bg.innerHTML = ''; bg.style.removeProperty('--swipe-p'); }
+        if(bg){ bg.innerHTML = ''; bg.style.removeProperty('--swipe-p'); }
       }, 230);
     };
     fg.addEventListener('pointerup', end);

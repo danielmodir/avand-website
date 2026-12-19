@@ -121,7 +121,7 @@ def payload(me):
     for gid, m in groups.items():
         g = m.group
         out.append({
-            "id": str(g.id), "name": g.name, "color": m.color, "owner": str(g.owner_user_id) == str(me), "admin": m.role == "admin",
+            "id": str(g.id), "name": g.name, "photo": g.photo, "color": m.color, "owner": str(g.owner_user_id) == str(me), "admin": m.role == "admin",
             "token": g.invite_token, "group_type": "supergroup" if g.supergroup else "ordinary",
             "members": [{**people[str(x.user_id)], "status": "member", "owner": str(x.user_id) == str(g.owner_user_id),
                          "admin": x.role == "admin", "me": str(x.user_id) == str(me)}
@@ -190,10 +190,21 @@ class GroupListView(APIView):
 
 
 class GroupDetailView(APIView):
+    @transaction.atomic(using=DB)
     def patch(self, request, group_id):
         me = request.user.id
         group, member = _mine(me, group_id)
         data = request.data
+        if any(key in data for key in ("name", "members", "admins", "photo")) and str(group.owner_user_id) != str(me):
+            raise ApiError("not_owner", 403)
+        if "photo" in data:
+            photo = data["photo"]
+            if not isinstance(photo, str) or len(photo) > 180000 or (
+                photo and not re.fullmatch(r"data:image/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}", photo)
+            ):
+                raise ApiError("validation_error", extra={"fields": {"photo": ["invalid"]}})
+            group.photo = photo
+            group.save(update_fields=["photo", "updated_at"])
         if "color" in data:
             member.color = _color(data["color"])
             member.save(update_fields=["color"])

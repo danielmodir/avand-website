@@ -93,7 +93,7 @@ function tj_groups_payload(array $me): array {
         $owner = (int)$g['owner_id'] === $uid;
         $byId[(int)$g['id']] = $g['public_id'];
         $groups[(int)$g['id']] = [
-            'id' => $g['public_id'], 'name' => $g['name'], 'color' => $g['my_color'],
+            'id' => $g['public_id'], 'name' => $g['name'], 'photo' => $g['photo'] ?? '', 'color' => $g['my_color'],
             'group_type' => $g['supergroup'] ? 'supergroup' : 'ordinary',
             'owner' => $owner, 'admin' => $g['my_role'] === 'admin', 'token' => $g['invite_token'], 'members' => [],
         ];
@@ -201,6 +201,14 @@ function tj_group_update(string $publicId): void {
     $g = tj_group_mine($me, $publicId);
     $b = tj_body();
     $db = tj_db();
+    $profileFields = array_intersect(['name', 'members', 'admins', 'photo'], array_keys($b));
+    if ($profileFields && !tj_group_is_owner($g, $me)) tj_fail(403, 'not_owner');
+    if (array_key_exists('photo', $b)) {
+        $photo = $b['photo'];
+        if (!is_string($photo) || strlen($photo) > 180000 || ($photo !== '' && !preg_match('~^data:image/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$~D', $photo))) {
+            tj_fail(400, 'validation_error', ['fields' => ['photo' => ['invalid']]]);
+        }
+    }
     if (array_key_exists('color', $b)) {
         $color = tj_group_color($b['color']);
         if (!$color) tj_fail(400, 'validation_error', ['fields' => ['color' => ['invalid']]]);
@@ -244,6 +252,9 @@ function tj_group_update(string $publicId): void {
             }
         }
         if (array_key_exists('admins', $b)) tj_group_set_admins((int)$g['id'], $b['admins']);
+    }
+    if (isset($photo)) {
+        $db->prepare('UPDATE tj_groups SET photo = ?, updated_at = ? WHERE id = ?')->execute([$photo, tj_now(), $g['id']]);
     }
     tj_json(tj_groups_payload($me));
 }

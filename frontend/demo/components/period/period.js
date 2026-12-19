@@ -66,7 +66,7 @@ function periodSummaryText(cats, own = true, pd = state.period){
    and PMS. Hovering (or tapping) an arc lifts it and shows the phase's
    name, length and dates in the middle; a dot marks today. */
 // Fills (arcs, legend dots) and text shades — period.css' .period-themed tokens.
-const PERIOD_PHASE_COLOR = { period:'var(--period-blood)', pms:'var(--period-pms)', fertile:'var(--period-fertile)', normal:'var(--period-ring-rest)' };
+const PERIOD_PHASE_COLOR = { period:'var(--period-chart-red)', pms:'var(--period-pms)', fertile:'var(--period-fertile)', normal:'var(--period-ring-rest)' };
 const PERIOD_PHASE_INK = { period:'var(--period-flow-ink)', pms:'var(--period-pms-ink)', fertile:'var(--period-fertile-ink)', normal:'var(--text)' };
 const PERIOD_PHASE_LABEL = { period:'legendPeriod', pms:'legendPms', fertile:'legendFertile', normal:'legendRegular' };
 

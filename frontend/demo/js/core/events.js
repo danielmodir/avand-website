@@ -63,6 +63,18 @@ document.getElementById('device').addEventListener('click', (e) => {
     applyQuicksetState(el, !habit.completedDates.includes(dk));
     return;
   }
+  if(action === 'item-more'){
+    const eventCard = el.closest('.event-card');
+    if(eventCard) openEventMenu(eventCard, el);
+    else {
+      const row = selectableFrom(el);
+      if(row) {
+        if(isSelected(row.dataset.selectType, row.dataset.selectId)) clearSelection();
+        else selectItem(row, null);
+      }
+    }
+    return;
+  }
   if(action === 'delete-event'){
     requestItemDeletion('event', el.dataset.id); return;
   }

@@ -27,7 +27,16 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — reliable market and weather capsules / assets 2026-12-18.25
+## Latest change — group messaging, social and item gestures / assets 2026-12-18.26
+
+- Friends and groups share horizontal navigation and long-press selection. The selection header exposes removal and the bottom action opens group creation.
+- Group threads send messages through the membership-scoped `/groups/<id>/messages` feed, with retry-safe message IDs. The offline preview stores its messages on the current device. Owners can edit the shared group photo, and members retain their own group color.
+- A friend split can name either participant as the debtor. The recipient still approves the proposal before it appears in either ledger.
+- Task, habit and event cards expose their action menu by hold or by the left-side overflow button. Task and habit cards only complete with a left swipe.
+- Public occasions fall back to the bundled calendars when the API fails or is incomplete. All three are enabled by default. The profile editor uses a square image, and only the cycle chart uses the stronger red.
+- PHP message route in `backend-php/lib/group-messages.php`, photo/message schema 44 in `lib/bootstrap.php`. Django equivalents are `backend/apps/social/group_messages.py` and social migration 0011. Android receives the web bundle changes through the normal update manifest.
+
+## Previous change — reliable market and weather capsules / assets 2026-12-18.25
 
 - Style market and weather as simple themed capsules. Start with USD and
   switch rates on demand. Public widgets work independently of source desks.

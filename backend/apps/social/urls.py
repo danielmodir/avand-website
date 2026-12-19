@@ -1,8 +1,9 @@
 from django.urls import path
 
-from . import activities, groups, group_splits, task_grants, views
+from . import activities, group_messages, groups, group_splits, task_grants, views
 
 urlpatterns = [
+    path("groups/<uuid:group_id>/messages", group_messages.Feed.as_view()),
     path("groups/<uuid:group_id>/splits", group_splits.Feed.as_view()),
     path("groups/<uuid:group_id>/splits/shares/<uuid:share_id>", group_splits.Decision.as_view()),
     path("social/friend-activities/", activities.Feed.as_view()),

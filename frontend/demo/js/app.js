@@ -324,7 +324,12 @@ async function start(){
   await boot();
   GoogleCalendar.takeRedirect();
   GoogleCalendar.check();
-  if(window.TOOJIBEE_EXAMPLES) await seedExampleData();
+  if(window.TOOJIBEE_EXAMPLES){
+    await seedExampleData();
+    const removed = new Set(removedLocalFriendIds());
+    state.connections = state.connections.filter(c => !removed.has(String(c.id)));
+    render();
+  }
   loadSiteContent();
   loadOccasionsData();
   hideSplash();

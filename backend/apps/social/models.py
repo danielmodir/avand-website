@@ -120,6 +120,7 @@ class Group(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
     name = models.CharField(max_length=60)
+    photo = models.TextField(blank=True, default="")
     owner_user_id = models.UUIDField(db_index=True)
     supergroup = models.BooleanField(default=False)
     invite_token = models.CharField(max_length=20, unique=True)
@@ -255,3 +256,17 @@ class GroupSplitShare(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["split", "recipient"], name="social_split_recipient_uq")]
+
+
+class GroupMessage(models.Model):
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name="messages")
+    sender_id = models.UUIDField()
+    client_id = models.CharField(max_length=80)
+    text = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["group", "sender_id", "client_id"], name="social_group_message_client"),
+        ]
+        indexes = [models.Index(fields=["group", "id"], name="social_group_message_feed")]

@@ -35,8 +35,8 @@ function loadOccasionsData(){
   if(occasionsLoading)return occasionsLoading;
   // The PHP backend has no calendar API: it uses the same static files.
   const fromApi = Cloud.isConfigured() && Cloud.supportsCalendar !== false;
-  const loaded = fromApi ? loadOccasionsFromApi() : loadOccasionsFromFiles();
-  occasionsLoading=loaded.then(()=>scheduleRender()).catch(() => { OCCASIONS_DATA = []; }).finally(()=>{occasionsLoading=null});
+  const loaded = fromApi ? loadOccasionsFromApi().catch(loadOccasionsFromFiles) : loadOccasionsFromFiles();
+  occasionsLoading=loaded.then(()=>scheduleRender()).catch(() => {}).finally(()=>{occasionsLoading=null});
   return occasionsLoading;
 }
 
@@ -44,6 +44,9 @@ async function loadOccasionsFromApi(){
   const jy = toJalali(today.getFullYear(), today.getMonth()+1, today.getDate()).jy;
   const years = await Promise.all([jy - 1, jy, jy + 1].map(y => Cloud.calendarYear(y)));
   const byDate = {}, months = [];
+  if(years.some(year => !['jalali','gregorian','hijri'].every(calendar => year?.occasions?.some(row => row.calendar === calendar)))){
+    throw new Error('Incomplete calendar');
+  }
   years.forEach(y => {
     months.push(...y.hijri_months);
     y.occasions.forEach(o => { (byDate[o.date] = byDate[o.date] || []).push({ event_name: o.title_fa, is_holiday: o.is_holiday, calendar: o.calendar,
@@ -220,3 +223,5 @@ function publicCalendarFile(name){
   const load=()=>fetch(url).then(r=>{if(!r.ok)throw Error('calendar reference');return r.json()});
   return typeof RequestPolicy==='undefined'?load():RequestPolicy.reference(new URL(url,location.href).href,load);
 }
+
+window.addEventListener('online',loadOccasionsData);
