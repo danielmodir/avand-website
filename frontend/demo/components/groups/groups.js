@@ -49,7 +49,11 @@ function showFriendGroups(){
   state.menuSubView = 'friends';
 }
 
-function renderGroupsPane(d){
+function renderGroupDesk(){
+  return `<div class="planning-actions"><button type="button" class="btn btn-primary" data-action="group-new">${GROUP_PLUS}<span>${t('groupNew')}</span></button></div>`+renderGroupsPane();
+}
+
+function renderGroupsPane(){
   if(!state.groups.length){
     return `<div class="groups-empty">
       <div class="groups-empty-icon">${ICONS.peopleIcon}</div>
@@ -232,6 +236,7 @@ function renderGroupView(){
     else if(b.dataset.gv === 'splits') { groupSplitDraft=groupSplitDraft?null:{clientId:uid(),title:'',amount:'',members:new Set(g.members.map(m=>GroupSplits.memberId(m))),busy:false};renderGroupView(); }
     else if(b.dataset.gv === 'split-cancel') { groupSplitDraft = null; renderGroupView(); }
   });
+  attachSwipeToComplete(el);
   bindGroupSplitForm(el,g);
   bindGroupMessageForm(el,groupChat);
 }
@@ -250,7 +255,10 @@ function groupThreadMarkup(g){
     </div>
     <div class="group-dialog-body group-view-body">
       ${groupViewMembers ? `<section class="group-thread-members" aria-label="${escapeAttr(t('groupMembers'))}"><div class="section-title">${t('groupMembers')}</div><div class="group-member-list">${g.members.map(m => groupMemberChip(m)).join('')}</div></section>` : ''}
-      ${[...items,...habits,...events].join('')}
+      ${items.length||habits.length||events.length?`<div class="group-view-day">${escapeHtml(formatDateLabel(key))}</div>`:''}
+      ${items.length?`<div class="section-title">${t('tasks')}</div>${items.join('')}`:''}
+      ${habits.length?`<div class="section-title">${t('habits')}</div>${habits.join('')}`:''}
+      ${events.length?`<div class="section-title">${t('events')}</div>${events.join('')}`:''}
       ${groupSplitsMarkup(g)}
       <div class="group-chat-status" role="status">${escapeHtml(groupChat?.error || '')}</div>
       <div class="group-message-list" id="group-message-list" role="log" aria-label="${escapeAttr(t('friendMessage'))}"></div>
@@ -495,6 +503,7 @@ function openGroupDialog(id){
   groupDraft = {
     id: g ? g.id : null, owner: g ? g.owner : true,
     name: g ? g.name : '',
+    groupType:g?.supergroup?'supergroup':'ordinary',
     photo: g?.photo || '',
     color: g ? g.color : (choices[0] || ITEM_COLOR_CHOICES[0]),
     members: new Set(g ? g.members.filter(m => !m.me).map(m => String(m.id)) : []),
@@ -548,6 +557,8 @@ function renderGroupDialog(){
       ${canEdit
         ? `<div class="float-field"><input type="text" id="group-name" placeholder=" " maxlength="60" value="${escapeAttr(d.name)}" autocomplete="off"><label for="group-name">${t('groupName')}</label></div>`
         : `<h3 class="group-dialog-name">${escapeHtml(d.name)}</h3>`}
+      ${!g?`<label class="field-label" for="group-type">${t('groupType')}</label><select class="settings-select" id="group-type"><option value="ordinary">${t('ordinaryGroup')}</option><option value="supergroup" ${d.groupType==='supergroup'?'selected':''}>${t('supergroup')}</option></select>`:''}
+      ${d.groupType==='supergroup'?`<p class="profile-hint">${t('supergroupHint')}</p>`:''}
       <div class="field-label">${t('groupMembers')}</div>
       ${canEdit ? `
         <button type="button" class="group-friends-toggle ${d.friendsOpen ? 'open' : ''}" data-gd="friends" aria-expanded="${d.friendsOpen}">
@@ -567,7 +578,7 @@ function renderGroupDialog(){
         ${choices.map(c => `<button type="button" class="color-swatch ${d.color === c ? 'active' : ''}" data-gd="color" data-color="${c}" style="--c:${c}" role="radio" aria-checked="${d.color === c}" aria-label="${c}"></button>`).join('')}
       </div>
       <div class="profile-hint">${t(g ? 'groupColorMine' : 'groupColorHint')}</div>
-      ${g ? `
+      ${g?.token ? `
         <div class="field-label">${t('groupLink')}</div>
         <div class="group-link-row">
           <span class="group-link-url" dir="ltr">${escapeHtml(groupUrl(g.token))}</span>
@@ -588,6 +599,7 @@ function renderGroupDialog(){
 
 function wireGroupDialog(el){
   const d = groupDraft;
+  el.querySelector('#group-type')?.addEventListener('change',e=>{d.groupType=e.target.value;renderGroupDialog();});
   document.getElementById('group-name')?.addEventListener('input', e => { d.name = e.target.value; });
   // An admin is a member too; someone who isn't a member isn't an admin.
   el.querySelectorAll('[data-role]').forEach(cb => cb.addEventListener('change', () => {
@@ -640,15 +652,17 @@ function saveGroupDialog(){
   if(groupBlockedColors().includes(d.color.toUpperCase())){ showToast(t('groupColorTaken')); return; }
   d.busy = true; renderGroupDialog();
   const members = [...d.members], admins = [...d.admins].filter(id => d.members.has(id));
-  if(REAL_LOGIN_DISABLED && d.id){
+  if(REAL_LOGIN_DISABLED){
     const previous = state.groups;
-    const g = groupById(d.id);
+    const g = groupById(d.id) || {id:'local-group-'+uid(),owner:true,admin:true,token:'',supergroup:d.groupType==='supergroup',
+      members:[{id:state.profile.userId,name:state.profile.name||t('friendYou'),me:true,admin:true}]};
     const existing = new Map(g.members.map(m => [String(m.id),m]));
     const edited = d.owner ? {name, photo:d.photo, members:[
       ...g.members.filter(m => m.me),
       ...groupFriendsList().filter(f => d.members.has(f.id)).map(f => ({...existing.get(f.id), id:f.id, name:f.name, me:false, admin:d.admins.has(f.id)})),
     ]} : {};
-    state.groups = previous.map(group => group.id === d.id ? {...group, ...edited, color:d.color} : group);
+    const saved={...g,...edited,color:d.color};
+    state.groups=d.id?previous.map(group=>group.id===d.id?saved:group):[...previous,saved];
     if(!saveLocalData()){
       state.groups = previous;
       d.busy = false;
@@ -658,11 +672,11 @@ function saveGroupDialog(){
     }
     closeGroupDialog();
     render();
-    showToast(t('groupSaved'));
+    showToast(t(d.id?'groupSaved':'groupCreated'));
     return;
   }
   const call = !d.id
-    ? () => Cloud.createGroup({ name, color: d.color, members, admins, group_type: 'ordinary' })
+    ? () => Cloud.createGroup({ name, color: d.color, members, admins, group_type: d.groupType })
     : d.owner ? () => Cloud.updateGroup(d.id, { name, photo:d.photo, color: d.color, members, admins })
     : () => Cloud.updateGroup(d.id, { color: d.color });
   groupCall(call, t(d.id ? 'groupSaved' : 'groupCreated')).then(() => {

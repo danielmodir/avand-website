@@ -47,19 +47,22 @@ function searchFind(q){
   const rows = [];
   const add = row => { if(searchNorm([row.title, row.meta].filter(Boolean).join(' ')).includes(nq)) rows.push(row); };
   if(!state.guest){
+    const groups = new Map((state.groups || []).map(group => [String(group.id), group]));
     deskKeys().forEach(key => add({kind:'workspace',deskKey:key,title:t(key)}));
     ['task','habit','event'].forEach(kind => {
       (kind==='event'&&typeof calendarEventRows==='function'?calendarEventRows():(state[kind + 's'] || [])).forEach(item => {
         if(typeof isItemPendingDeletion==='function'&&isItemPendingDeletion(kind,item.id))return;
-        if(item.groupId) return;
+        const group = item.groupId ? groups.get(String(item.groupId)) : null;
+        if(item.groupId && !group) return;
+        const groupFields = group ? {groupId:group.id, meta:group.name} : {};
         if(searchNorm(item.title + ' ' + (item.description || '')).includes(nq)){
-          rows.push({kind, id:item.id, title:item.title,
+          rows.push({kind, id:item.id, title:item.title, ...groupFields,
             date:searchEventDate(Object.assign({}, item, {date:item.date || item.startDate || todayKey}))});
         }
         if(kind === 'task') (item.subtasks || []).forEach(sub => {
           if(typeof isItemPendingDeletion==='function'&&isItemPendingDeletion('task',sub.id))return;
           if(searchNorm(sub.title).includes(nq)) rows.push({kind:'task', id:sub.id, parentId:item.id,
-            title:sub.title, meta:item.title, date:item.date || todayKey});
+            title:sub.title, ...groupFields, meta:[item.title, group?.name].filter(Boolean).join(' · '), date:item.date || todayKey});
         });
       });
     });
@@ -133,6 +136,7 @@ function searchTypeLabel(row){
 }
 function searchWorkspaceLabel(row){
   if(row.kind==='friend'||row.kind==='friend-activity')return t('connections');
+  if(row.groupId)return t('groupsDesktop');
   if(row.kind==='group')return t('friendGroups');
   if(row.source==='university')return t('universityDesktop');
   if(row.source==='finance'||['account','transaction','debt','budget','saving','installment'].includes(row.kind))return t('financeDesktop');
@@ -163,12 +167,13 @@ function goToSearchResult(key, kind){
   closeSearch();
   state.homeDate = d; state.selectedDate = d; state.calCursor = new Date(d);
   state.calFull = false; state.deskFull = false; state.menuPanelOpen = false;
-  const index = row.kind === 'workspace' ? deskKeys().indexOf(row.deskKey) : row.source==='university'?deskKeys().indexOf('universityDesktop'):searchDeskIndex(row.kind);
+  const index = row.groupId ? deskKeys().indexOf('groupsDesktop') : row.kind === 'workspace' ? deskKeys().indexOf(row.deskKey) : row.source==='university'?deskKeys().indexOf('universityDesktop'):searchDeskIndex(row.kind);
   if(index >= 0) state.activeDesktopIndex = index;
   haptic(10);
   render();
   if(row.source === 'finance' && typeof FinanceDesk.openSearchResult === 'function') return FinanceDesk.openSearchResult(row);
   if(row.source === 'university' && typeof UniversityDesk.openSearchResult === 'function') return UniversityDesk.openSearchResult(row);
+  if(row.groupId && typeof openGroupView === 'function') return openGroupView(row.groupId);
   if(row.kind === 'group' && typeof openGroupView === 'function') return openGroupView(row.id);
   if(row.kind === 'occasion'&&row.key){state.occasionEditorKey=row.key;render();}
   if(row.kind === 'friend'||row.kind==='friend-activity'){

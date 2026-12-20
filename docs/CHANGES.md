@@ -27,7 +27,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — matching authentication buttons / assets 2026-12-20.2
+## Latest change — group planning restored / assets 2026-12-20.3
+
+- Restore the Group Planning desk, its management and default-desk settings, its profile shortcut and sharing.
+- Restore ordinary and supergroup creation, shared or individual completion, task assignment in connected supergroups, habit challenges and dated group items in search.
+- Reuse existing group membership, messaging and split-bill records and APIs. Personal desks still exclude group items.
+
+## Previous change — matching authentication buttons / assets 2026-12-20.2
 
 - Center the Create account button and give it the same compact dimensions as Sign in.
 

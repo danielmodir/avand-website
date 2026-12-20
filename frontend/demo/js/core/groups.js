@@ -101,16 +101,24 @@ function clearGroupsState(){
 /* Again whenever the app comes back to the foreground and every two
    minutes while it's open, so the others' changes show up. */
 let groupsLoading = null;
+let groupsLoadingOwner = null;
 function loadGroups(){
   if(!groupsAvailable()) return Promise.resolve();
-  if(groupsLoading) return groupsLoading;
-  groupsLoading = Cloud.groups().then(p => {
-    const before = JSON.stringify(state.groups);
+  const owner=state.profile.userId;
+  if(groupsLoading && groupsLoadingOwner===owner) return groupsLoading;
+  groupsLoadingOwner=owner;
+  const snapshot=()=>JSON.stringify([state.groups,...['tasks','habits','events'].map(key=>state[key].filter(item=>item.groupId))]);
+  const pending = Cloud.groups().then(p => {
+    if(groupsLoading!==pending || !groupsAvailable() || state.profile.userId!==owner) return;
+    const before = snapshot();
     applyGroupsPayload(p);
-    const after = JSON.stringify(state.groups);
+    const after = snapshot();
     if(before !== after && !state.popupOpen && !state.selection) render();
-  }).catch(() => { /* offline: keep what we had */ }).finally(() => { groupsLoading = null; });
-  return groupsLoading;
+  }).catch(() => { /* offline: keep what we had */ }).finally(() => {
+    if(groupsLoading===pending){ groupsLoading=null; groupsLoadingOwner=null; }
+  });
+  groupsLoading=pending;
+  return pending;
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) loadGroups(); });
 setInterval(() => { if(!document.hidden) loadGroups(); }, 120000);

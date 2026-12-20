@@ -442,7 +442,7 @@ const MainDashboard = (() => {
   }
   document.addEventListener('click',e=>{if(e.target.closest('[data-action], [data-tracker], .task-check, .habit-check'))requestAnimationFrame(refresh);});
   function restoreDefault(){
-    const aliases={occasions:'occasionsDesktop',habits:'habitsDesktop',finance:'financeDesktop',period:'periodDesktop',university:'universityDesktop'};
+    const aliases={occasions:'occasionsDesktop',habits:'habitsDesktop',finance:'financeDesktop',period:'periodDesktop',groups:'groupsDesktop',university:'universityDesktop'};
     const key=state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning');
     if(['dashboard','profile'].includes(key)){
       if(!state.guest){state.menuSubView=pref('profileAsDesk')?null:'profile';state.menuPanelOpen=!pref('profileAsDesk');state.activeDesktopIndex=0;}

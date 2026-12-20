@@ -12,7 +12,7 @@ test('planning desk omits habits while the habit desk shows the same records', (
     window:{innerWidth:1280},
     state:{guest:false, habits:[habit], settings:{prefs:{}}, activeDesktopIndex:0, desktopTitleMenuOpen:false},
     pref:key => ['occasionsEnabled','profileAsDesk'].includes(key) ? false : true,
-    periodViews:()=>[], groupsAvailable:()=>false,
+    periodViews:()=>[], groupsAvailable:()=>false, REAL_LOGIN_DISABLED:false,
     FinanceDesk:{renderDesk:()=>'<finance></finance>'},
     MainDashboard:{render:()=>'<main-dashboard></main-dashboard>',sourceAction:()=>''},
     t:key=>key, dig:String,

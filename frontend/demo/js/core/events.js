@@ -429,7 +429,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   }
   if(action === 'toggle-desk-enabled'){
     const key = el.dataset.key;
-    if(!['planningDeskEnabled','habitsDeskEnabled','financeDeskEnabled','universityDeskEnabled'].includes(key)) return;
+    if(!['planningDeskEnabled','habitsDeskEnabled','financeDeskEnabled','universityDeskEnabled','groupsEnabled'].includes(key)) return;
     setPref(key, !pref(key));
     state.activeDesktopIndex = 0;
     render();

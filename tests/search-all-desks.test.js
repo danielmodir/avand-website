@@ -24,7 +24,12 @@ test('all local planning types, subtasks, groups and accepted friends are search
   assert.deepEqual(new Set(rows.map(r=>r.kind)),new Set(['task','habit','event','group','friend']));
   assert.equal(rows.some(r=>r.id==='s'),true);
   assert.equal(rows.some(r=>r.id==='blocked'),false);
-  assert.equal(rows.some(r=>r.id==='legacy'),false);
+  const grouped=rows.find(r=>r.id==='legacy');
+  assert.equal(grouped.groupId,'g');
+  assert.equal(c.searchWorkspaceLabel(grouped),'groupsDesktop');
+  let opened; c.openGroupView=id=>{opened=id;};
+  c.goToSearchResult(grouped);
+  assert.equal(opened,'g');
   assert.equal(c.searchNorm('عَرَبِي كِتاب'),c.searchNorm('عربی کتاب'));
 });
 test('finance search only uses provider data and guest searches contain no private records',()=>{

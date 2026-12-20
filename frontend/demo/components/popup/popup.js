@@ -641,6 +641,7 @@ function renderPopupBody(){
     </div>
     ${((state.popupType === 'task' && !state.editingParentId)||state.popupType === 'habit'&&!formDraft.groupId) ? subtasksBlock() : ''}
     ${formBody(state.popupType)}
+    ${groupFieldHtml()}
     ${state.popupType === 'task' && !state.editingParentId && formDraft.endTime ? `<label class="field-label"><input type="checkbox" id="f-end-alarm" ${formDraft.endAlarm ? 'checked' : ''}> ${t('taskEndAlarm')}</label>` : ''}
   `;
     wireMainFormInteractivity();
@@ -669,7 +670,38 @@ function openItemStickerMenu(anchor){
   });
 }
 
+function groupFieldHtml(){
+  if(state.editingParentId || (!groupsAvailable()&&!REAL_LOGIN_DISABLED) || !state.groups.some(x => groupCanAdd(x) || x.id === formDraft.groupId)) return '';
+  const g = formDraft.groupId ? groupById(formDraft.groupId) : null;
+  return `
+    <div class="field group-field"${g ? ` style="--group-c:${escapeAttr(g.color)}"` : ''}>
+      <label class="field-label" for="f-group">${t('groupField')}</label>
+      <div class="group-select-wrap">${g ? '<span class="group-dot" aria-hidden="true"></span>' : ''}
+        <select class="settings-select" id="f-group" style="width:100%;">
+          <option value="">${t('groupNone')}</option>
+          ${state.groups.filter(x => groupCanAdd(x) || x.id === formDraft.groupId).map(x => `<option value="${escapeAttr(x.id)}" ${x.id === formDraft.groupId ? 'selected' : ''}>${escapeHtml(x.name)}</option>`).join('')}
+        </select>
+      </div>
+      ${g?.supergroup && state.popupType === 'task' && !REAL_LOGIN_DISABLED ? `
+        <label class="field-label" for="f-assignee">${t('groupAssignee')}</label>
+        <select class="settings-select" id="f-assignee" required>
+          <option value="">${t('groupChooseAssignee')}</option>
+          ${g.members.map(m => `<option value="${escapeAttr(String(m.id))}" ${String(m.id) === formDraft.groupAssignee ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+        </select>` : g && state.popupType !== 'event' ? `
+        <label class="field-label" for="f-done-mode" style="margin-top:10px;">${t('groupDoneMode')}</label>
+        <select class="settings-select" id="f-done-mode" style="width:100%;">
+          <option value="each" ${formDraft.doneMode !== 'shared' ? 'selected' : ''}>${t('groupDoneEach')}</option>
+          <option value="shared" ${formDraft.doneMode === 'shared' ? 'selected' : ''}>${t('groupDoneShared')}</option>
+        </select>` : ''}
+      ${g && state.popupType === 'habit' ? challengeFieldHtml() : ''}
+    </div>`;
+}
+
 function wireMainFormInteractivity(){
+  document.getElementById('f-group')?.addEventListener('change',e=>{formDraft.groupId=e.target.value;formDraft.groupAssignee='';renderPopupBody();});
+  document.getElementById('f-assignee')?.addEventListener('change',e=>{formDraft.groupAssignee=e.target.value;});
+  document.getElementById('f-done-mode')?.addEventListener('change',e=>{formDraft.doneMode=e.target.value==='shared'?'shared':'each';});
+
   document.querySelector('[data-sticker-picker]')?.addEventListener('click', event => openItemStickerMenu(event.currentTarget));
   document.getElementById('f-priority')?.addEventListener('change',e=>{formDraft.priority=Number(e.target.value);});
   document.getElementById('f-end-alarm')?.addEventListener('change', e => { formDraft.endAlarm = e.target.checked; });
@@ -1062,7 +1094,7 @@ async function submitPopup(){
     // A new, unticked subtask makes a finished parent unfinished again.
     if(obj.subtasks.length && !obj.recurrence.mode){ obj.done = obj.subtasks.every(s => s.done); if(obj.done) obj.skipped = false; }
     const group = groupById(formDraft.groupId);
-    if(group?.supergroup){
+    if(group?.supergroup && !REAL_LOGIN_DISABLED){
       if(!group.members.some(m => String(m.id) === formDraft.groupAssignee)){
         showToast(t('groupChooseAssignee')); return;
       }
