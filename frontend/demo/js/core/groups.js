@@ -33,6 +33,21 @@ function applyGroupsPayload(p, fromCache){
     admin: !!g.admin, supergroup: g.group_type === 'supergroup', token: g.token || '', members: g.members || [],
   }));
   ['tasks', 'habits', 'events'].forEach(k => { state[k] = state[k].filter(x => !x.groupId); });
+  (p && p.items || []).forEach(it => {
+    const k = GROUP_KIND_KEY[it.kind];
+    if(!k || !groupById(String(it.group))) return;
+    const item = Object.assign({}, it.data || {}, {
+      id: it.id, groupId: String(it.group), doneMode: it.done_mode === 'shared' ? 'shared' : 'each',
+      groupProgress: it.kind === 'task' && groupById(String(it.group)).supergroup ? it.progress || 'not_started' : null,
+      groupAssignee: it.assignee || null, groupMine: !!it.mine, groupBy: it.by || null, groupMarks: (it.marks || []).slice(), pinned: false,
+    });
+    item.recurrence = item.recurrence || { mode: null, interval: 1, weekdays: [] };
+    item.notification = item.notification || { type: null };
+    if(it.kind === 'task') item.subtasks = (item.subtasks || []).map(s => normalizeSubtask(s, item));
+    if(it.kind === 'habit') item.startDate = item.startDate || dateKey(today);
+    projectGroupMarks(item, it.kind);
+    state[k].push(item);
+  });
   state.groupsLoaded = true;
   if(!fromCache) saveGroupsCache(p);
 }

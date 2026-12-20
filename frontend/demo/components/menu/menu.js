@@ -540,7 +540,6 @@ function renderFriendThread(){
   const draft = friendThread;
   const peer = state.connections.find(c => String(c.id) === draft.friendId && c.status === 'accepted');
   if(!peer) return subHeader(t('connections'));
-  const planning = ['task','habit','event'].includes(draft.kind);
   const actions = ['message','task','habit','event','debt'];
   const buttons = actions.map(kind => `<button type="button" class="btn btn-primary" data-compose-kind="${kind}" aria-pressed="${draft.kind===kind}">${t(FRIEND_KIND_LABEL[kind])}</button>`).join('');
   const username = String(peer.username || peer.name || '').replace(/^@+/, '');
@@ -550,11 +549,10 @@ function renderFriendThread(){
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
     </button>
   </div>
-    <div class="friend-history" aria-live="polite">${friendFinanceCapsules(peer)}<section class="friend-shared-card"><h3>${t('friendSharedWork')}</h3><div class="friend-shared-items">${friendHistory(peer,['task','habit','event'])}</div></section>${friendHistory(peer,['message','debt'])}</div>
+    <div class="friend-history" aria-live="polite">${friendFinanceCapsules(peer)}<section class="friend-shared-card"><h3>${t('friendSharedWork')}</h3><div class="friend-shared-items">${FriendActivity.list().filter(row=>String(row.friendId)===String(peer.id)&&['task','habit','event'].includes(row.kind)).map(row=>FriendActivity.row({...row,activityId:row.id},dateKey(state.homeDate||today))).join('')}</div></section>${friendHistory(peer,['message','debt'])}</div>
     <div class="friend-dock"><div class="friend-tabs">${buttons}</div>
     ${draft.kind ? `<form class="friend-form" id="friend-compose">
       <label>${t(draft.kind === 'message' ? 'friendMessage' : 'friendTitle')}<textarea required name="title" maxlength="${draft.kind === 'message' ? 280 : 160}" dir="auto">${escapeHtml(draft.title)}</textarea></label>
-      ${planning ? `<label>${t('friendDate')}<input type="date" name="date" required value="${escapeAttr(draft.date)}"></label>` : ''}
       ${draft.kind === 'debt' ? `<label>${t('financeAmount')} (${t('financeToman')})<input class="finance-money-input" inputmode="numeric" name="amount" required value="${escapeAttr(draft.amount)}"></label><label>${t('friendDebtDebtor')}<select name="debtDirection"><option value="recipient" ${draft.debtDirection!=='sender'?'selected':''}>${escapeHtml(peer.name)}</option><option value="sender" ${draft.debtDirection==='sender'?'selected':''}>${t('friendYou')}</option></select></label><p class="finance-hint">${t('friendDebtNeedsApproval')}</p>` : ''}
       <button type="submit" class="btn btn-primary" ${draft.busy ? 'disabled' : ''}>${t('friendSend')}</button>
     </form>` : ''}</div>`;
@@ -708,6 +706,10 @@ function wireFriendsUI(){
   });
   panel.querySelectorAll('[data-compose-kind]').forEach(btn => btn.onclick = () => {
     if(friendThread.busy) return;
+    if(['task','habit','event'].includes(btn.dataset.composeKind)){
+      openPopup(btn.dataset.composeKind,btn,null,{friend:{id:friendThread.friendId,clientId:uid()}});
+      return;
+    }
     friendThread.kind = friendThread.kind === btn.dataset.composeKind ? null : btn.dataset.composeKind;
     friendThread.title = ''; friendThread.amount = ''; friendThread.clientId = uid(); render();
   });

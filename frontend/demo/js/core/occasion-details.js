@@ -162,7 +162,10 @@ function occasionCountdownLimit(){
 }
 function visibleCountdownEntries(){
   const own=occasionCountdownRows().map(row=>({...row,kind:'occasion'}));
-  const events=(state.events||[]).filter(e=>e.kind && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion('event',e.id))).map(e=>({kind:'event',id:e.id,title:e.title,days:eventDaysLeft(e)})).filter(row=>row.days!=null && row.days>=0 && row.days<=7);
+  const options=state.settings.prefs?.eventOccasionOptions || {};
+  const events=(state.events||[]).filter(e=>(options[e.id]?.countdown ?? !!e.kind) && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion('event',e.id))).map(e=>({
+    kind:'event',id:e.id,title:e.title,days:e.kind ? eventDaysLeft(e) : e.date ? daysBetween(today,parseDateKey(e.date)) : null,
+  })).filter(row=>row.days!=null && row.days>=0 && row.days<=7);
   return [...own,...events].sort((a,b)=>a.days-b.days || a.title.localeCompare(b.title)).slice(0,occasionCountdownLimit());
 }
 function renderOccasionCountdowns(){

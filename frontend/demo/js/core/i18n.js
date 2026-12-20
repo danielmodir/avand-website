@@ -376,6 +376,11 @@ const STRINGS = {
     continueWithGoogle:'Continue with Google', authOr:'or',
     nameRequired:'Enter your full name', emailInvalid:'Enter a valid email address',
     passwordTooShort:'Password must be at least 8 characters',
+    loginIdentifier:'Username or email',
+    loginIdentifierInvalid:'Enter a valid username or email address',
+    passwordConfirm:'Confirm password',
+    passwordConfirmRequired:'Confirm your password',
+    passwordMismatch:'The passwords do not match',
     loginSignup:'Log in / Sign up',
     authGateSub:'Create a free account to add tasks, habits and events and keep them on all your devices.',
     firstTaskHint:'Use + to add your first task.',errWeakPassword:'Choose a longer, less common password.',
@@ -533,7 +538,7 @@ const STRINGS = {
     periodStartsTodayOther:'Their period starts today',
     checkEmailToVerify:'Welcome! We sent you an email to confirm your address.',
     emailVerified:'Your email is confirmed.',
-    errInvalidCredentials:'Email or password is incorrect.',
+    errInvalidCredentials:'The username, email or password is incorrect.',
     errEmailTaken:'An account with this email already exists. Log in instead.',
     errSuspended:'This account has been suspended.',
     errLinkExpired:'This link has expired or was already used. Ask for a new one.',
@@ -541,14 +546,14 @@ const STRINGS = {
     errGoogleDisabled:'Google sign-in is not available right now.',
     errGoogleCancelled:'Google sign-in was cancelled.',
     errNetwork:'Could not reach the server. Check your connection and try again.',
-    errServer:'Something went wrong on our side. Please try again.',
+    errServer:'Unable to connect. Please try again.',
     sessionExpired:'Your session expired — please log in again.',
     googleNotAvailable:'Google sign-in isn\'t set up yet.',
     authSubmitting:'Please wait…',
     authFooter:'Your data is saved to your account and synced across your devices.',
     retryBtn:'Retry',
     errOfflineTitle:"You're offline", errOfflineDesc:"Looks like you're not connected to the internet. Toojibee will try again as soon as you're back.",
-    errServerTitle:'Something went wrong on our side', errServerDesc:"Our server didn't answer this time. It's not you — give it a moment and try again.",
+    errServerTitle:'Unable to connect', errServerDesc:"The server did not respond. Try again in a moment.",
     errCrashTitle:'Oops, something broke', errCrashDesc:'The app hit an unexpected error. Reloading usually fixes it; your saved data is safe.',
     reloadBtn:'Reload', continueBtn:'Continue anyway',
     offlineStrip:"You're offline. Your changes are kept here and go up when you're back online.", backOnline:"You're back online",
@@ -968,6 +973,11 @@ const STRINGS = {
     continueWithGoogle:'ورود با گوگل', authOr:'یا',
     nameRequired:'نام و نام خانوادگی رو وارد کن', emailInvalid:'یه ایمیل معتبر وارد کن',
     passwordTooShort:'رمز عبور باید حداقل ۸ کاراکتر باشه',
+    loginIdentifier:'نام کاربری یا ایمیل',
+    loginIdentifierInvalid:'یه نام کاربری یا ایمیل معتبر وارد کن',
+    passwordConfirm:'تأیید رمز عبور',
+    passwordConfirmRequired:'رمز عبورت رو دوباره وارد کن',
+    passwordMismatch:'رمز عبور و تأییدش یکی نیستن',
     loginSignup:'ورود / ثبت‌نام',
     authGateSub:'برای اضافه کردن کار، عادت و رویداد و داشتنشون روی همه‌ی دستگاه‌هات، یه حساب رایگان بساز.',
     firstTaskHint:'برای ثبت اولین کار، + را بزن.',errWeakPassword:'یک رمز طولانی‌تر و غیرقابل‌حدس انتخاب کن.',
@@ -1125,7 +1135,7 @@ const STRINGS = {
     periodStartsTodayOther:'عادت ماهانه‌اش امروز شروع می‌شه',
     checkEmailToVerify:'خوش اومدی! یه ایمیل برای تأیید آدرست فرستادیم.',
     emailVerified:'ایمیلت تأیید شد.',
-    errInvalidCredentials:'ایمیل یا رمز عبور اشتباهه.',
+    errInvalidCredentials:'نام کاربری، ایمیل یا رمز عبور اشتباهه.',
     errEmailTaken:'با این ایمیل قبلاً حساب ساخته شده. از قسمت ورود وارد شو.',
     errSuspended:'این حساب مسدود شده.',
     errLinkExpired:'این لینک منقضی شده یا قبلاً استفاده شده. یه لینک جدید بگیر.',
@@ -1140,7 +1150,7 @@ const STRINGS = {
     authFooter:'اطلاعاتت در حسابت ذخیره و بین دستگاه‌هات همگام می‌شه.',
     retryBtn:'تلاش دوباره',
     errOfflineTitle:'اینترنت قطعه', errOfflineDesc:'به نظر می‌رسه به اینترنت وصل نیستی. وصل که بشی، توجیبی خودش دوباره امتحان می‌کنه.',
-    errServerTitle:'یه مشکل از سمت ما پیش اومد', errServerDesc:'سرور این بار جواب نداد. تقصیر تو نیست؛ چند لحظه بعد دوباره امتحان کن.',
+    errServerTitle:'ارتباط با سرور برقرار نشد', errServerDesc:'سرور پاسخ نداد. چند لحظه دیگر دوباره امتحان کن.',
     errCrashTitle:'اوپس! یه چیزی خراب شد', errCrashDesc:'برنامه به یه خطای غیرمنتظره خورد. معمولاً با بارگذاری دوباره درست می‌شه؛ داده‌های ذخیره‌شده‌ات سر جاشونه.',
     reloadBtn:'بارگذاری دوباره', continueBtn:'ادامه بده',
     offlineStrip:'آفلاینی. تغییراتت همین‌جا نگه داشته می‌شن و وقتی وصل شدی، خودشون می‌رن.', backOnline:'دوباره آنلاین شدی',
@@ -1232,8 +1242,8 @@ Object.assign(STRINGS.fa,{mainDashboardDesktop:'میزکار من',profileMainDa
 Object.assign(STRINGS.en,{addSubhabit:'+ Add step',subhabitTitle:'Habit step'});
 Object.assign(STRINGS.fa,{addSubhabit:'+ ریزعادت',subhabitTitle:'عنوان ریزعادت'});
 
-Object.assign(STRINGS.en,{financeEntryinstallment:'Installment',financeInstallmentNextDue:'Next due', financeInstallmentReminderTitle:'Installment reminder', financeInstallmentReminderDay:'Remind me', financeInstallmentOnDue:'On the due date', financeInstallments:'Installments',financeInstallmentTotal:'Total amount',financeInstallmentCount:'Number of monthly payments',financeInstallmentFirstDue:'First due date',financeInstallmentCreate:'New installment plan',financeInstallmentPay:'Record payment',financeInstallmentRemaining:'Remaining',financeInstallmentArchive:'Archive plan',financeInstallmentHint:'Monthly Gregorian dates; short months use their last day. Creating a plan does not move money.',financeInstallmentSaved:'Plan saved',financeInstallmentPaid:'Payment recorded'});
-Object.assign(STRINGS.fa,{financeEntryinstallment:'قسط',financeInstallmentNextDue:'سررسید بعدی', financeInstallmentReminderTitle:'یادآور قسط', financeInstallmentReminderDay:'روز یادآوری', financeInstallmentOnDue:'روز سررسید', financeInstallments:'قسط‌ها',financeInstallmentTotal:'مبلغ کل',financeInstallmentCount:'تعداد قسط‌های ماهانه',financeInstallmentFirstDue:'اولین سررسید',financeInstallmentCreate:'برنامهٔ قسط جدید',financeInstallmentPay:'ثبت پرداخت',financeInstallmentRemaining:'باقی‌مانده',financeInstallmentArchive:'بایگانی برنامهٔ قسط',financeInstallmentHint:'ماهانه بر اساس تاریخ میلادی؛ ماه کوتاه‌تر، آخرین روز ماه. ساخت برنامه پولی از حساب کم نمی‌کند.',financeInstallmentSaved:'برنامهٔ قسط ذخیره شد',financeInstallmentPaid:'پرداخت ثبت شد'});
+Object.assign(STRINGS.en,{financeEntryinstallment:'Installment',financeReceiptPhotos:'Receipt photos',financeReceiptLimit:'Add up to three photos.',financeInstallmentNextDue:'Next due', financeInstallmentReminderTitle:'Installment reminder', financeInstallmentReminderDay:'Remind me', financeInstallmentOnDue:'On the due date', financeInstallments:'Installments',financeInstallmentTotal:'Total amount',financeInstallmentCount:'Number of monthly payments',financeInstallmentFirstDue:'First due date',financeInstallmentCreate:'New installment plan',financeInstallmentPay:'Record payment',financeInstallmentRemaining:'Remaining',financeInstallmentArchive:'Archive plan',financeInstallmentHint:'Monthly Gregorian dates; short months use their last day. Creating a plan does not move money.',financeInstallmentSaved:'Plan saved',financeInstallmentPaid:'Payment recorded'});
+Object.assign(STRINGS.fa,{financeEntryinstallment:'قسط',financeReceiptPhotos:'عکس‌های رسید',financeReceiptLimit:'حداکثر سه عکس اضافه کن.',financeInstallmentNextDue:'سررسید بعدی', financeInstallmentReminderTitle:'یادآور قسط', financeInstallmentReminderDay:'روز یادآوری', financeInstallmentOnDue:'روز سررسید', financeInstallments:'قسط‌ها',financeInstallmentTotal:'مبلغ کل',financeInstallmentCount:'تعداد قسط‌های ماهانه',financeInstallmentFirstDue:'اولین سررسید',financeInstallmentCreate:'برنامهٔ قسط جدید',financeInstallmentPay:'ثبت پرداخت',financeInstallmentRemaining:'باقی‌مانده',financeInstallmentArchive:'بایگانی برنامهٔ قسط',financeInstallmentHint:'ماهانه بر اساس تاریخ میلادی؛ ماه کوتاه‌تر، آخرین روز ماه. ساخت برنامه پولی از حساب کم نمی‌کند.',financeInstallmentSaved:'برنامهٔ قسط ذخیره شد',financeInstallmentPaid:'پرداخت ثبت شد'});
 
 Object.assign(STRINGS.en,{financeInstallmentAmount:'Amount per installment',financeInsufficientFunds:'Insufficient account balance',insufficient_funds:'Insufficient account balance',financeInstallmentPayment:'Installment payment',financeInstallmentHint:'Monthly Gregorian dates; short months use their last day.',checklistExpand:'Show steps',checklistCollapse:'Hide steps',occasionReminderAction:'Reminder',occasionCountdownAction:'Countdown',occasionStarAction:'Bookmark',occasionAddBookmark:'Bookmark occasion',occasionRemoveBookmark:'Remove bookmark',occasionBookmarked:'Bookmarked occasion',reminderDelivery:'Reminder delivery',deliveryNotification:'Notification',deliveryAlarm:'Alarm',alarmPreview:'Preview alarm',alarmPermission:'Enable full-screen alarms',alarmNativeHint:'Uses the phone’s default alarm sound.',alarmWebHint:'Browser alarms work while this app is open.',alarmDismiss:'Dismiss',alarmSnooze:'Snooze 10 min',alarmOpenItem:'Open item',alarmPlaySound:'Play sound',alarmTitle:'Alarm'});
 Object.assign(STRINGS.fa,{financeInstallmentAmount:'مبلغ هر قسط',financeInsufficientFunds:'موجودی حساب کافی نیست',insufficient_funds:'موجودی حساب کافی نیست',financeInstallmentPayment:'پرداخت قسط',financeInstallmentHint:'ماهانه بر اساس تاریخ میلادی؛ ماه کوتاه‌تر، آخرین روز ماه.',checklistExpand:'نمایش ریزها',checklistCollapse:'بستن ریزها',occasionReminderAction:'یادآوری',occasionCountdownAction:'روزشمار',occasionStarAction:'نشان',occasionAddBookmark:'نشان‌کردن مناسبت',occasionRemoveBookmark:'برداشتن نشان',occasionBookmarked:'مناسبت نشان‌شده',reminderDelivery:'نوع یادآوری',deliveryNotification:'اعلان',deliveryAlarm:'آلارم',alarmPreview:'آزمایش آلارم',alarmPermission:'فعال‌سازی آلارم تمام‌صفحه',alarmNativeHint:'با صدای پیش‌فرض آلارم گوشی پخش می‌شود.',alarmWebHint:'در مرورگر، آلارم هنگام بازبودن برنامه کار می‌کند.',alarmDismiss:'بستن',alarmSnooze:'۱۰ دقیقه بعد',alarmOpenItem:'نمایش مورد',alarmPlaySound:'پخش صدا',alarmTitle:'آلارم'});
@@ -1251,7 +1261,7 @@ Object.assign(STRINGS.en,{friendCreateGroup:"Create group"});
 Object.assign(STRINGS.fa,{friendCreateGroup:"ساخت گروه"});
 
 Object.assign(STRINGS.en,{habitWeeklyGoalHelp:'How many days per week you aim to complete this habit (1–7).',habitMonthlyGoalHelp:'How many days per month you aim to complete this habit.',dashLauncherHint:'Hold a widget to move it. Drag either side to resize.',dashKeyboardHint:'Space picks up or drops; arrows move; Shift + arrows resize; Delete removes; Escape cancels.',dashDeleteDrop:'Drop to remove',dashWidgetRemoved:'Widget removed',dashUndo:'Undo'});
-Object.assign(STRINGS.fa,{habitWeeklyGoalHelp:'تعداد روزهایی که می‌خواهی این عادت را در هفته انجام بدهی؛ از ۱ تا ۷ روز.',habitMonthlyGoalHelp:'تعداد روزهایی که می‌خواهی این عادت را در ماه انجام بدهی.',dashLauncherHint:'برای جابه‌جایی، ویجت را نگه دار؛ برای تغییر اندازه، لبه‌اش را بکش.',dashKeyboardHint:'فاصله: گرفتن و گذاشتن؛ فلش‌ها: جابه‌جایی؛ شیفت و فلش: تغییر اندازه؛ حذف: برداشتن؛ اسکیپ: لغو.',dashDeleteDrop:'برای حذف اینجا رها کن',dashWidgetRemoved:'ویجت برداشته شد',dashUndo:'بازگرداندن'});
+Object.assign(STRINGS.fa,{habitWeeklyGoalHelp:'تعداد روزهایی که می‌خواهی این عادت را در هفته انجام بدهی؛ از ۱ تا ۷ روز.',habitMonthlyGoalHelp:'تعداد روزهایی که می‌خواهی این عادت را در ماه انجام بدهی.',dashLauncherHint:'ویجت رو نگه دار تا جابه‌جا بشه. لبه‌ش رو بکش تا اندازه‌ش عوض بشه.',dashKeyboardHint:'فاصله: گرفتن و گذاشتن؛ فلش‌ها: جابه‌جایی؛ شیفت و فلش: تغییر اندازه؛ حذف: برداشتن؛ اسکیپ: لغو.',dashDeleteDrop:'برای حذف اینجا رها کن',dashWidgetRemoved:'ویجت برداشته شد',dashUndo:'بازگرداندن'});
 
 Object.assign(STRINGS.en,{habitOverviewCompleted:'Completed',habitOverviewRemaining:'Remaining'});
 Object.assign(STRINGS.fa,{habitOverviewCompleted:'انجام‌شده',habitOverviewRemaining:'باقی‌مانده'});

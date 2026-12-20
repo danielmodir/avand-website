@@ -164,7 +164,7 @@
      answers with tokens straight away.) */
   async function signUp(f) {
     var r = await request('POST', '/auth/register', Object.assign({
-      email: f.email, password: f.password, username: f.username, gender: f.gender, birth_date: f.dob,
+      email: f.email, password: f.password, username: f.username,
     }, deviceMeta()), { auth: false });
     if (r && r.access_token) storeSession(r);
     return r;
@@ -174,8 +174,9 @@
   }
   function resendVerifyCode(email) { return request('POST', '/auth/email/code/resend', { email: email }, { auth: false }); }
 
-  async function signIn(email, password) {
-    storeSession(await request('POST', '/auth/login', Object.assign({ email: email, password: password }, deviceMeta()), { auth: false }));
+  async function signIn(identifier, password) {
+    var credentials = identifier.includes('@') ? { email: identifier } : { username: identifier };
+    storeSession(await request('POST', '/auth/login', Object.assign(credentials, { password: password }, deviceMeta()), { auth: false }));
   }
 
   async function signInWithGoogle() {

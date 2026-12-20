@@ -237,7 +237,7 @@ function goToDesktopIndex(i){
   state.activeDesktopIndex = i;
   syncDesktopTopbar(i);
   const wrap = document.getElementById('desktop-wrap');
-  if(!wrap) return;
+  if(!wrap?.clientWidth) return;
 
   const direction = desktopScrollDirection(wrap);
   const start = wrap.scrollLeft * direction / wrap.clientWidth;
@@ -293,16 +293,22 @@ function attachDesktopPager(){
   if(calendar){
     const labels = calendar.querySelector('.home-cal-labels');
     const measure = () => {
+      if(!calendar.isConnected)return;
       const css = getComputedStyle(calendar);
       const full = calendar.offsetHeight + parseFloat(css.marginBlockStart) + parseFloat(css.marginBlockEnd);
-      home.style.setProperty('--workspace-calendar-height',full+'px');
-      calendar.style.setProperty('--cal-title-width',labels.offsetWidth+'px');
+      const height=full+'px', width=(labels?.offsetWidth||0)+'px';
+      if(home.style.getPropertyValue('--workspace-calendar-height')!==height)home.style.setProperty('--workspace-calendar-height',height);
+      if(calendar.style.getPropertyValue('--cal-title-width')!==width)calendar.style.setProperty('--cal-title-width',width);
     };
     measure();
     if(typeof ResizeObserver === 'function'){
-      workspaceCalendarObserver = new ResizeObserver(measure);
+      let measureFrame=0;
+      workspaceCalendarObserver = new ResizeObserver(() => {
+        if(measureFrame)return;
+        measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure();});
+      });
       workspaceCalendarObserver.observe(calendar);
-      workspaceCalendarObserver.observe(labels);
+      if(labels)workspaceCalendarObserver.observe(labels);
     }
   }
   positionDesktop(wrap,shownIndex,direction);

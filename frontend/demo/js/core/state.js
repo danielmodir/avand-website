@@ -230,9 +230,9 @@ function itemsForDate(date){
   if(itemsRenderCache?.has(key))return copy(itemsRenderCache.get(key));
   const pending = typeof isItemPendingDeletion === 'function' ? isItemPendingDeletion : () => false;
   const result={
-    tasks: state.tasks.filter(t => !pending('task', t.id) && occursOnDate(t, date)).concat(globalThis.FriendActivity?.forDate('task', dateKey(date)) || []),
-    habits: state.habits.filter(h => !pending('habit', h.id) && habitOccursOnDate(h, date)).concat(globalThis.FriendActivity?.forDate('habit', dateKey(date)) || []),
-    events: state.events.filter(e => !pending('event', e.id) && occursOnDate(e, date)).concat(typeof GoogleCalendar!=='undefined'?GoogleCalendar.forDate(date):[]).concat(globalThis.FriendActivity?.forDate('event', dateKey(date)) || [])
+    tasks: state.tasks.filter(t => !t.groupId && !pending('task', t.id) && occursOnDate(t, date)).concat(globalThis.FriendActivity?.forDate('task', dateKey(date)) || []),
+    habits: state.habits.filter(h => !h.groupId && !pending('habit', h.id) && habitOccursOnDate(h, date)).concat(globalThis.FriendActivity?.forDate('habit', dateKey(date)) || []),
+    events: state.events.filter(e => !e.groupId && !pending('event', e.id) && occursOnDate(e, date)).concat(typeof GoogleCalendar!=='undefined'?GoogleCalendar.forDate(date):[]).concat(globalThis.FriendActivity?.forDate('event', dateKey(date)) || [])
   };
   if(itemsRenderCache)itemsRenderCache.set(key,result);return copy(result);
 }

@@ -223,6 +223,11 @@ function renderGroupView(){
     const b = e.target.closest('[data-gv]');
     if(!b) return;
     if(b.dataset.gv === 'close') closeGroupView();
+    else if(b.dataset.gv === 'add-item' && (g.owner || g.admin)){
+      const rect=b.getBoundingClientRect();
+      closeGroupView();
+      openPopup(b.dataset.kind,{getBoundingClientRect:()=>rect},null,{groupId:g.id});
+    }
     else if(b.dataset.gv === 'more') openGroupThreadMenu(b,g);
     else if(b.dataset.gv === 'splits') { groupSplitDraft=groupSplitDraft?null:{clientId:uid(),title:'',amount:'',members:new Set(g.members.map(m=>GroupSplits.memberId(m))),busy:false};renderGroupView(); }
     else if(b.dataset.gv === 'split-cancel') { groupSplitDraft = null; renderGroupView(); }
@@ -232,6 +237,11 @@ function renderGroupView(){
 }
 
 function groupThreadMarkup(g){
+  const day=state.homeDate||today, key=dateKey(day);
+  const items=state.tasks.filter(item=>item.groupId===g.id&&!isItemPendingDeletion('task',item.id)&&occursOnDate(item,day)).map(item=>taskRow(item,key,'group'));
+  const habits=state.habits.filter(item=>item.groupId===g.id&&!isItemPendingDeletion('habit',item.id)&&habitOccursOnDate(item,day)).map(item=>habitRow(item,day,'group'));
+  const events=state.events.filter(item=>item.groupId===g.id&&!isItemPendingDeletion('event',item.id)&&occursOnDate(item,day)).map(eventCard);
+
   return `<div class="group-dialog group-view" role="dialog" aria-modal="true" aria-labelledby="group-view-title" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}" style="--group-c:${escapeAttr(g.color)}">
     <div class="group-thread-header">
       <button type="button" class="group-thread-back" data-gv="close" aria-label="${escapeAttr(t('groupBack'))}">${ICONS.arrowBack}</button>
@@ -240,11 +250,12 @@ function groupThreadMarkup(g){
     </div>
     <div class="group-dialog-body group-view-body">
       ${groupViewMembers ? `<section class="group-thread-members" aria-label="${escapeAttr(t('groupMembers'))}"><div class="section-title">${t('groupMembers')}</div><div class="group-member-list">${g.members.map(m => groupMemberChip(m)).join('')}</div></section>` : ''}
+      ${[...items,...habits,...events].join('')}
       ${groupSplitsMarkup(g)}
       <div class="group-chat-status" role="status">${escapeHtml(groupChat?.error || '')}</div>
       <div class="group-message-list" id="group-message-list" role="log" aria-label="${escapeAttr(t('friendMessage'))}"></div>
     </div>
-    <div class="group-thread-dock">${groupSplitDraft?groupSplitFormMarkup(g):`<form id="group-message-form" class="group-message-form"><textarea name="message" rows="1" dir="auto" maxlength="1000" required placeholder="${escapeAttr(t('friendMessage'))}" aria-label="${escapeAttr(t('friendMessage'))}" ${groupChat?.busy ? 'readonly' : ''}>${escapeHtml(groupChat?.text || '')}</textarea><button type="submit" class="btn btn-primary" ${groupChat?.busy ? 'disabled' : ''}>${t('friendSend')}</button></form>`}<div class="group-view-actions"><button type="button" class="btn btn-primary" data-gv="splits" aria-pressed="${!!groupSplitDraft}" ${groupSplitDraft?.busy?'disabled':''}>${t('friendDebt')}</button></div></div>
+    <div class="group-thread-dock">${groupSplitDraft?groupSplitFormMarkup(g):`<form id="group-message-form" class="group-message-form"><textarea name="message" rows="1" dir="auto" maxlength="1000" required placeholder="${escapeAttr(t('friendMessage'))}" aria-label="${escapeAttr(t('friendMessage'))}" ${groupChat?.busy ? 'readonly' : ''}>${escapeHtml(groupChat?.text || '')}</textarea><button type="submit" class="btn btn-primary" ${groupChat?.busy ? 'disabled' : ''}>${t('friendSend')}</button></form>`}<div class="group-view-actions">${g.owner||g.admin?['task','habit','event'].map(kind=>`<button type="button" class="btn btn-outline" data-gv="add-item" data-kind="${kind}">${typeLabel(kind)}</button>`).join(''):''}<button type="button" class="btn btn-primary" data-gv="splits" aria-pressed="${!!groupSplitDraft}" ${groupSplitDraft?.busy?'disabled':''}>${t('friendDebt')}</button></div></div>
   </div>`;
 }
 

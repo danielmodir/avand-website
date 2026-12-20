@@ -163,3 +163,7 @@
 .finance-installment-archive summary{cursor:pointer}
 
 .finance-net-capsule .finance-debt-people small{display:block;color:var(--text-muted)}
+
+.finance-installment-summary .finance-installment-value{grid-column:1;grid-row:2;min-width:0}
+.finance-installment-summary .finance-installment-value strong{font:inherit;font-weight:600}
+#finance-entry-photo-preview img,.finance-receipts img{object-fit:cover;width:var(--space-9);height:var(--space-9);border-radius:var(--radius-md)}

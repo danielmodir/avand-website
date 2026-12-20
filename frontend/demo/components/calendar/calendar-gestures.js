@@ -563,7 +563,7 @@ function setCalDensity(density,{animate=true}={}){
   const widget = document.getElementById('home-cal-widget');
   if(!animate) widget?.classList.add('cal-resizing');
   document.getElementById('page-home')?.setAttribute('data-density',density);
-  if(!widget){ render(); return; }
+  if(!widget) return;
   widget.style.removeProperty('--cal-open');
   if(animate) widget.classList.remove('cal-resizing');
   positionHomeCalGrid();

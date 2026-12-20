@@ -358,7 +358,7 @@ const FinanceDesk = (function () {
     const choosing = kind === 'choose';
     const debt = kind === 'debt' || kind === 'receivable';
     const friends=[...new Map([...debtFriends,...state.connections].filter(c=>c.status==='accepted').map(c=>[String(c.id),c])).values()];
-    let requestId=uid();
+    let requestId=uid(), photos=[], reading=false;
     const accounts = data.accounts.filter(a => !a.archived && !(typeof isItemPendingDeletion === 'function' && isItemPendingDeletion('finance-account',a.client_id)));
     state.financeEntryOpen = true;
     const overlay = groupOverlay('finance-entry-overlay', closeEntryDialog);
@@ -368,12 +368,37 @@ const FinanceDesk = (function () {
       ${debt ? `<label class="finance-field">${t('financeDebtPerson')}<select id="finance-entry-person" required><option value="">${t('friendChoosePerson')}</option>${friends.map(c=>`<option value="${escapeAttr(String(c.id))}">${escapeHtml(String(c.username||c.name||'').replace(/^@+/,''))}${c.userId?' · '+escapeHtml(c.userId):''}</option>`).join('')}</select></label>${!friends.length?`<p class="finance-hint">${t('friendAddBeforeDebt')}</p>`:''}<label class="finance-field">${t('financeDebtSubject')}<input id="finance-entry-subject" maxlength="160" required></label><p class="finance-hint">${t('friendDebtNeedsApproval')}</p>` : `<label class="finance-field">${t('financeAccount')}<select id="finance-entry-account" required>${accounts.map(a => `<option value="${escapeAttr(a.client_id)}" ${a.client_id === (accountClientId || selectedAccount) ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}</select></label>`}
       <label class="finance-field">${t('financeAmount')}<input class="finance-money-input" id="finance-entry-amount" inputmode="numeric" required></label>
       ${debt ? `${financeDateField('financeDebtDue','finance-entry-due','',true)}` : `<label class="finance-field">${t('financeNote')}<input id="finance-entry-note" maxlength="2000"></label>`}
+      ${!debt?`<label class="finance-field">${t('financeReceiptPhotos')}<input type="file" id="finance-entry-photos" accept="image/*" multiple></label><div class="photo-add-row" id="finance-entry-photo-preview"></div>`:''}
       <p class="finance-error" role="alert" hidden></p><button type="submit" class="btn btn-primary">${t('add')}</button></form>`}</div>`;
     overlay.querySelector('.popup-close').onclick = closeEntryDialog;
     overlay.querySelectorAll('[data-entry-kind]').forEach(button => { button.onclick = () => openEntryDialog(button.dataset.entryKind); });
     overlay.querySelector('#finance-entry-add-account')?.addEventListener('click', () => { closeEntryDialog(); openAccountDialog(); });
     const form = overlay.querySelector('form');
     if(form)form.addEventListener('input',()=>{requestId=uid();});
+    const photoInput=form?.querySelector('#finance-entry-photos');
+    if(photoInput) photoInput.onchange=async()=>{
+      const files=[...photoInput.files];
+      photoInput.value='';
+      if(!files.length || reading)return;
+      if(files.length+photos.length>3){showToast(t('financeReceiptLimit'));return;}
+      const submit=form.querySelector('[type=submit]');
+      reading=true;submit.disabled=true;
+      const decoded=await Promise.all(files.map(file=>new Promise(resolve=>imageToWebp(file,1280,resolve))));
+      reading=false;submit.disabled=false;
+      if(!form.isConnected)return;
+      if(decoded.some(photo=>!photo)){showToast(t('photoReadFailed'));return;}
+      photos.push(...decoded);
+      const preview=form.querySelector('#finance-entry-photo-preview');
+      preview.replaceChildren(...photos.map((photo,index)=>{
+        const btn=document.createElement('button');
+        btn.type='button';btn.className='btn btn-outline btn-small';
+        btn.setAttribute('aria-label',t('removePhoto')+' '+dig(index+1));
+        const img=document.createElement('img');img.src=photo;img.alt='';
+        btn.append(img,ICONS.close ? document.createTextNode(' ×') : '');
+        btn.onclick=()=>{photos=photos.filter(item=>item!==photo);btn.remove();};
+        return btn;
+      }));
+    };
     if(form) form.onsubmit = async e => {
       e.preventDefault();
       const submit = form.querySelector('[type="submit"]');
@@ -385,7 +410,7 @@ const FinanceDesk = (function () {
         if(debt){
           if(!friends.some(c=>String(c.id)===value('person'))||!amount(value('amount')))throw new Error('validation_error');
           saved=await window.FriendActivity.create({clientId:requestId,friendId:value('person'),kind:'debt',title:value('subject').trim(),amount:amount(value('amount')),date:value('due'),debtDirection:kind==='debt'?'sender':'recipient'});
-        }else saved=await post(kind,value('amount'),value('account'),null,value('note'));
+        }else saved=await post(kind,value('amount'),value('account'),null,value('note'),null,requestId,photos);
       }catch(e){error='financeSaveError';}
       if(overlay.querySelector('form') !== form || !state.financeEntryOpen) return;
       if(saved){ closeEntryDialog(); showToast(t(debt?'friendDebtPending':'financeEntrySaved')); return; }
@@ -694,7 +719,7 @@ const FinanceDesk = (function () {
       note: note, source_id: stableId || '', occurred_at: occurredAt,
     }});
   }
-  async function post(kind, rawAmount, accountClientId, destinationClientId, note, categoryClientId, stableId) {
+  async function post(kind, rawAmount, accountClientId, destinationClientId, note, categoryClientId, stableId, photos=[]) {
     if (!data || owner!==currentOwner() || busy) return;
     const value = amount(rawAmount);
     if (!value) { error = 'invalid_amount'; render(); return; }
@@ -703,6 +728,9 @@ const FinanceDesk = (function () {
     busy = true;
     try {
       addLocalTransaction(kind, value, accountClientId, destinationClientId || null, String(note || '').slice(0, 2000), categoryClientId || null, stableId || null);
+      if(stableId && photos.length){
+        data.transactionPhotos={...data.transactionPhotos,[stableId]:photos.slice(0,3)};
+      }
       error = '';
       await save(); saved = true; render(); await sync(); return true;
     } catch (e) {
@@ -1081,7 +1109,7 @@ const FinanceDesk = (function () {
     }
     if(pref('financeShowInstallmentCapsule')){
       capsules.push(`<div class="finance-debt-capsule"><button type="button" class="finance-installment-summary" data-finance-jump-installments>
-        <span class="finance-debt-label">${t('financeInstallments')}</span><strong dir="auto">${displayMoney(active.reduce((sum,row)=>sum+row.left,0))}</strong>
+        <span class="finance-debt-label">${t('financeInstallments')}</span><div class="finance-balance-line finance-installment-value"><strong dir="auto">${displayMoney(active.reduce((sum,row)=>sum+row.left,0))}</strong></div>
         ${FINANCE_DISCLOSURE_ARROW}</button></div>`);
     }
     return capsules.length?`<div class="finance-debt-capsules finance-desk-capsules" style="--finance-capsules:${capsules.length}">${capsules.join('')}</div>`:'';
@@ -1247,6 +1275,7 @@ const FinanceDesk = (function () {
     overlay.innerHTML=`<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="finance-search-title" dir="${lang()==='fa'?'rtl':'ltr'}">
       <div class="popup-topbar"><span class="popup-topbar-title" id="finance-search-title">${escapeHtml(entry.title)}</span><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div>
       <div class="finance-search-detail"><p dir="auto">${escapeHtml(entry.meta)}</p>${entry.date?`<p>${escapeHtml(formatDateLabel(entry.date))}</p>`:''}
+      ${row && !amountsHidden && data.transactionPhotos?.[row.request_id]?.length ? `<div class="photo-add-row finance-receipts">${data.transactionPhotos[row.request_id].map(photo=>`<img alt="${escapeAttr(t('financeReceiptPhotos'))}" src="${escapeAttr(photo)}">`).join('')}</div>` : ''}
       ${editable?`<div class="finance-detail-actions">
         <button type="button" class="btn btn-primary" data-finance-edit>${t('editBtn')}</button>
         <button type="button" class="btn btn-outline" data-finance-delete>${t('deleteBtn')}</button></div>`

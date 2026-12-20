@@ -63,16 +63,18 @@ document.getElementById('device').addEventListener('click', (e) => {
     applyQuicksetState(el, !habit.completedDates.includes(dk));
     return;
   }
-  if(action === 'item-more'){
-    const eventCard = el.closest('.event-card');
-    if(eventCard) openEventMenu(eventCard, el);
-    else {
-      const row = selectableFrom(el);
-      if(row) {
-        if(isSelected(row.dataset.selectType, row.dataset.selectId)) clearSelection();
-        else selectItem(row, null);
-      }
-    }
+  if(action === 'event-occasion-option'){
+    const item=findItem('event',el.dataset.id),key=el.dataset.option;
+    if(!item||!['countdown','bookmark'].includes(key))return;
+    const saved=state.settings.prefs?.eventOccasionOptions||{}, current=saved[item.id]||{};
+    const value=current[key] ?? (key==='countdown'&&['countdown','birthday'].includes(item.kind));
+    setPref('eventOccasionOptions',{...saved,[item.id]:{...current,[key]:!value}});
+    render();
+    return;
+  }
+  if(action === 'event-expand'){
+    state.eventDetailsId = state.eventDetailsId === el.dataset.id ? null : el.dataset.id;
+    render();
     return;
   }
   if(action === 'delete-event'){
@@ -180,7 +182,9 @@ document.getElementById('device').addEventListener('click', (e) => {
     const item = findItem(el.dataset.type, el.dataset.id);
     if(item?.externalSource==='google'){GoogleCalendar.view(item);return;}
     if(!groupItemEditable(el.dataset.type === 'task' ? (findTaskOrSub(el.dataset.id).parent || item) : item)){ showToast(t('groupNotYours')); return; }
-    openPopup(el.dataset.type, el, item); return;
+    if(el.closest('#group-view-overlay')) closeGroupView();
+    if(item) openPopup(el.dataset.type, el, item);
+    return;
   }
   if(action === 'close-popup'){ closePopup(); return; }
   if(action === 'toggle-desk-full'){ state.deskFull = !state.deskFull; haptic(10); render(); return; }
@@ -314,11 +318,12 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'open-auth'){ openAuth(el.dataset.val || 'login'); return; }
   if(action === 'close-auth'){ closeAuth(); return; }
   if(action === 'auth-tab'){
-    state.authTab = el.dataset.val;
+    if(authBusy) return;
+    setAuthTab(el.dataset.val);
     authErrors = { ...EMPTY_AUTH_ERRORS };
     authNotice = '';
     renderAuth();
-    document.getElementById(state.authTab === 'signup' ? 'auth-username' : 'auth-email')?.focus();
+    focusAuthField();
     return;
   }
   if(action === 'auth-submit'){ submitAuth(); return; }

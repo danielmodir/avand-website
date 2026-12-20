@@ -128,10 +128,6 @@ function checkboxLabel(title, done, skipped){
   return title + ' — ' + t(done ? 'qsDone' : skipped ? 'qsUndone' : 'statusUnrecorded');
 }
 
-function itemMoreButton(){
-  return `<button type="button" class="item-more" data-action="item-more" aria-haspopup="menu" aria-label="${escapeAttr(t('editBtn'))}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`;
-}
-
 function taskRow(task, key, scope='items'){
   if(task.friendActivity) return FriendActivity.row(task, key);
   const subs = (task.subtasks || []).filter(s => !isItemPendingDeletion('subtask', s.id));
@@ -150,7 +146,7 @@ function taskRow(task, key, scope='items'){
         ${groupRowBadge(task, key)}
       </div>
       ${task.pinned && !task.groupId ? `<span class="task-pin" role="img" aria-label="${escapeAttr(t('taskPinned'))}">${taskPushpinIcon()}</span>` : ''}
-      ${subs.length ? checklistToggleHtml('task',task.id,open,revealId) : ''}${itemMoreButton()}
+      ${subs.length ? checklistToggleHtml('task',task.id,open,revealId) : ''}
     </div>
     ${subs.length ? checklistRevealHtml(revealId,open,`<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>`) : ''}
   </div>`;
@@ -179,7 +175,7 @@ function habitRow(h, date, scope='items'){
       <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
       <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${itemStickerHtml(h)}${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</p>
       ${(h.subhabits||[]).length?'':trackerHtml(h, key)}
-      ${hasChildren?checklistToggleHtml('habit',h.id,!!state.expandedHabits?.[h.id],revealId):''}${itemMoreButton()}
+      ${hasChildren?checklistToggleHtml('habit',h.id,!!state.expandedHabits?.[h.id],revealId):''}
     </div>${subhabitsHtml(h,key,revealId)}
   </div>`;
 }
@@ -258,7 +254,7 @@ function deleteEventById(id){
   document.addEventListener('pointerdown', e => {
     cancel();
     const card = e.target.closest('#device .event-card');
-    if(!card || e.button !== 0 || e.target.closest('.item-more')) return;
+    if(!card || e.button !== 0) return;
     press = {card, x:e.clientX, y:e.clientY};
     timer = setTimeout(() => {
       suppress = {card, until:Infinity};
@@ -286,8 +282,20 @@ function eventColor(e){ return e && /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.
 function eventCard(e){
   if(e.friendActivity) return FriendActivity.row(e, e.date || '');
   const time = e.startTime ? itemTimeLabel(e) : (eventTime(e) || '');
-  return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" style="${itemPriorityCss(e,'event')}${eventColor(e)?'--event-color:'+eventColor(e)+';':''}${e.groupId?'--group-c:'+groupById(e.groupId)?.color:''}" data-event-id="${escapeAttr(e.id)}" data-id="${escapeAttr(e.id)}">
-    <button type="button" class="occasion-row occasion-open" data-action="view-item" data-type="event" data-id="${escapeAttr(e.id)}"><span class="occasion-name">${itemStickerHtml(e)}${escapeHtml(e.title)}${e.externalSource==='google'?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}${itemMoreButton()}
+  const expanded = state.eventDetailsId === e.id;
+  const options = state.settings.prefs?.eventOccasionOptions?.[e.id] || {};
+  const external = e.externalSource === 'google';
+  const id = escapeAttr(e.id), editable = !external && groupItemEditable(e);
+  return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" style="${itemPriorityCss(e,'event')}${eventColor(e)?'--event-color:'+eventColor(e)+';':''}${e.groupId?'--group-c:'+groupById(e.groupId)?.color:''}" data-event-id="${id}" data-id="${id}">
+    <button type="button" class="occasion-row occasion-open" data-action="${external?'view-item':'event-expand'}" data-type="event" data-id="${id}" aria-expanded="${expanded}"><span class="occasion-name">${itemStickerHtml(e)}${escapeHtml(e.title)}${external?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
+    ${expanded?`<section class="occasion-details"><p class="occasion-description expanded">${escapeHtml(e.description || t('detailsNoDescription'))}</p>
+      ${e.date?`<p class="occasion-details-date">${escapeHtml(formatDateLabel(e.date))}</p>`:''}
+      ${e.photos?.length?`<div class="photo-add-row">${taskAttachmentsHtml(e.photos)}</div>`:''}
+      <div class="occasion-detail-actions event-detail-actions" dir="rtl">
+      ${editable?`<button type="button" class="btn btn-outline" data-action="edit-item" data-type="event" data-id="${id}">${ICONS.pencilIcon}<span>${t('editBtn')}</span></button>`:''}
+      <button type="button" class="btn btn-outline" data-action="event-occasion-option" data-option="countdown" data-id="${id}" aria-pressed="${options.countdown ?? (e.kind==='countdown'||e.kind==='birthday')}">${ICONS.calendarIcon}<span>${t('occasionCountdownAction')}</span></button>
+      <button type="button" class="btn btn-outline occasion-star-action" data-action="event-occasion-option" data-option="bookmark" data-id="${id}" aria-pressed="${!!options.bookmark}" aria-label="${escapeAttr(t(options.bookmark?'occasionRemoveBookmark':'occasionAddBookmark'))}">${OCCASION_BOOKMARK_ICON}<span>${t('occasionStarAction')}</span></button>
+      ${editable?`<button type="button" class="btn btn-outline event-detail-delete" data-action="delete-event" data-id="${id}" aria-label="${escapeAttr(t('deleteBtn'))}">${ICONS.trash}</button>`:''}</div></section>`:''}
   </article>`;
 }
 
@@ -713,7 +721,7 @@ function attachItemSelection(){
     if(e.target.closest('.row-context-menu')) return;
     const el = selectableFrom(e.target);
     if(!el || !el.classList.contains('is-selected')) clearSelection();
-    if(!el || e.button !== 0 || e.target.closest('.item-more')) return;
+    if(!el || e.button !== 0) return;
     pressedEl = el; startX = e.clientX; startY = e.clientY;
     cancel();
     timer = setTimeout(() => {

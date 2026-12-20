@@ -325,7 +325,8 @@ async function start(){
   GoogleCalendar.takeRedirect();
   GoogleCalendar.check();
   if(window.TOOJIBEE_EXAMPLES){
-    await seedExampleData();
+    try{ await seedExampleData(); }
+    catch(error){ console.error('Toojibee sample data',error); }
     const removed = new Set(removedLocalFriendIds());
     state.connections = state.connections.filter(c => !removed.has(String(c.id)));
     render();

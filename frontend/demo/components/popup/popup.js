@@ -78,7 +78,7 @@ function resetFormDraft(type, existing){
   formWeekdays = new Set(existing ? (existing.recurrence?.weekdays||[]) : []);
 }
 
-function openPopup(type, originEl, existing){
+function openPopup(type, originEl, existing, context = {}){
   if(existing?.externalSource==='google'){GoogleCalendar.view(existing);return;}
   state.popupOpen = true; state.popupType = type; state.navExpanded = false;
   state.editingId = existing ? existing.id : null;
@@ -86,6 +86,8 @@ function openPopup(type, originEl, existing){
   state.editingParentId = (existing && type === 'task') ? (findTaskOrSub(existing.id).parent?.id || null) : null;
   state.popupSubView = null;
   resetFormDraft(type, existing);
+  formDraft.friendTarget = context.friend || null;
+  if(context.groupId) formDraft.groupId=context.groupId;
 
   const popup = document.getElementById('add-popup');
   const overlay = document.getElementById('popup-overlay');
@@ -624,6 +626,14 @@ function renderPopupBody(){
     wireSubviewInteractivity();
     return;
   }
+  if(formDraft.friendTarget){
+    body.innerHTML=`<div class="float-field"><input type="text" id="f-title" maxlength="160" placeholder=" " autocomplete="off" value="${escapeAttr(formDraft.title)}"><label for="f-title">${t('titleLabel')}</label></div>
+      <button type="button" class="btn btn-outline" id="friend-popup-date">${ICONS.calendarIcon}<span>${escapeHtml(formatDateLabel(formDraft.date))}</span></button>`;
+    body.querySelector('#friend-popup-date').onclick=e=>{
+      const trigger=e.currentTarget;
+      openDatePicker({value:formDraft.date,title:t('dateTitle'),onPick:day=>{formDraft.date=day;trigger.querySelector('span').textContent=formatDateLabel(day);}});
+    };
+  }else{
   body.innerHTML = `
     <div class="popup-title-row">
       <div class="float-field" dir="${lang()==='fa'?'rtl':'ltr'}"><input type="text" id="f-title" placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label for="f-title">${t('titleLabel')}</label></div>
@@ -633,7 +643,8 @@ function renderPopupBody(){
     ${formBody(state.popupType)}
     ${state.popupType === 'task' && !state.editingParentId && formDraft.endTime ? `<label class="field-label"><input type="checkbox" id="f-end-alarm" ${formDraft.endAlarm ? 'checked' : ''}> ${t('taskEndAlarm')}</label>` : ''}
   `;
-  wireMainFormInteractivity();
+    wireMainFormInteractivity();
+  }
   // The Save button always sits at the bottom; it only works with a title.
   const titleInput = document.getElementById('f-title');
   const submitBtn = document.getElementById('popup-submit');
@@ -959,6 +970,16 @@ async function submitPopup(){
   if(!title){ showToast(t('titleRequired')); haptic(20); document.getElementById('f-title')?.focus(); return; }
   if(state.popupSubView) return; // finish (or leave) the repeat / reminder page first
   const type = state.popupType;
+  if(formDraft.friendTarget){
+    const draft=formDraft, own=state.profile.userId;
+    draft.savingAssignedTask=true;
+    try{
+      await FriendActivity.create({clientId:draft.friendTarget.clientId,friendId:draft.friendTarget.id,kind:type,title,date:draft.date});
+      if(formDraft===draft&&state.profile.userId===own){closePopup();render();}
+    }catch(error){showToast(t('saveFailed'));}
+    finally{draft.savingAssignedTask=false;}
+    return;
+  }
   const rec = formDraft.recurrence;
   const quiet = formDraft.reminderQuiet;
   if(type === 'habit' && quiet.mode === 'quiet' && (!quiet.start || !quiet.end || quiet.start === quiet.end)){

@@ -1,5 +1,6 @@
 function renderDaySheet(){
   const sheet = document.getElementById('day-sheet');
+  if(!sheet) return;
   /* Mobile no longer has a separate Calendar page to peek from — the
      merged widget's own month grid updates state.homeDate directly (see
      'pick-home-day'), so the day-sheet modal is desktop-only now, for
@@ -22,7 +23,7 @@ function renderDaySheet(){
   document.getElementById('day-sheet-body').innerHTML = `<div class="day-sheet-cals">${escapeHtml(dayAllCalendarsLine(d))}</div>` + ((tasks.length || habits.length || events.length)
     ? renderItemSections(tasks, habits, events, d, 'day-sheet')
     : `<div class="empty-hint">${t('nothingPlanned')}</div>`) + prayerBlockHtml(d); // the day's prayer times (components/workspace)
-  attachSwipeToDelete(document.getElementById('day-sheet-body'));
+  attachSwipeToComplete(document.getElementById('day-sheet-body'));
 }
 
 function attachDaySheetDrag(){

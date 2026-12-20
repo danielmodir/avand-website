@@ -179,3 +179,24 @@
 .dashboard-cycle-wheel .period-wheel-center{padding:0 var(--space-5)}
 .dashboard-cycle-wheel .period-center-main,.dashboard-cycle-wheel .period-center-sub{font-size:var(--font-size-xs);line-height:1.2}
 .dashboard-cycle-wheel .period-arc{cursor:default}
+
+.main-dashboard .dashboard-library{position:relative;inset:auto;z-index:auto;margin-block:var(--space-3);background:var(--bg-soft);color:var(--text);backdrop-filter:none}
+.dashboard-editing>.dashboard-section-heading .dashboard-actions{direction:rtl}
+.dashboard-editing>.dashboard-section-heading .dashboard-actions button{animation:dashboard-control-in .24s ease-out both}
+.dashboard-editing>.dashboard-section-heading .dashboard-actions button:nth-child(2){animation-delay:40ms}
+.dashboard-editing>.dashboard-section-heading .dashboard-actions button:nth-child(3){animation-delay:80ms}
+.dashboard-editing .dashboard-widget{overflow:visible}
+.dashboard-editing .dashboard-widget-header,.dashboard-widget.owner-framed .dashboard-widget-header{position:relative;margin-top:calc(-1 * var(--space-5));margin-bottom:var(--space-2)}
+.dashboard-widget-header .dashboard-widget-title{background:var(--card);padding-inline:var(--space-2);border-radius:var(--radius-full)}
+.dashboard-dragging,.dashboard-resizing,.dashboard-picked{outline:2px solid var(--primary);outline-offset:var(--space-1)}
+.dashboard-dock .dashboard-save{animation:dashboard-save-in .24s cubic-bezier(.22,1,.36,1) both}
+@keyframes dashboard-save-in{from{transform:translateY(calc(-1 * var(--space-4)));opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.dashboard-editing>.dashboard-section-heading .dashboard-actions button,.dashboard-dock .dashboard-save{animation:none}}
+
+.main-dashboard .dashboard-library .dashboard-edit-icon,.main-dashboard .dashboard-library input[type=search]{color:var(--text)}
+.device .main-dashboard,.device .friend-history,.device .group-thread-dock,.device .finance-form{font-size:var(--font-size-sm);line-height:1.55}
+.device .dashboard-section-heading h2,.device .details-title{font-size:var(--font-size-md);line-height:1.4}
+.device .dashboard-widget-title,.device .finance-field,.device .friend-bubble small{font-size:var(--font-size-xs);line-height:1.5}
+.device.dashboard-dock-active #toolbar-pill{visibility:hidden}
+
+.dashboard-grid-moving{outline:1px dashed var(--divider);outline-offset:var(--space-2);border-radius:var(--radius-lg)}
