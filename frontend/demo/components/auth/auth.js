@@ -168,7 +168,8 @@ function renderAuthScreen(){
     `<div class="${errClass(field)}"><input type="${type}" id="${id}" placeholder="${t(key)}" aria-label="${t(key)}" value="${type === 'password' ? '' : escapeAttr(authDraft[field])}" autocomplete="${autocomplete}" ${type !== 'password' ? 'dir="ltr" autocapitalize="off" spellcheck="false"' : ''} ${authErrors[field] ? `aria-invalid="true" aria-describedby="auth-error-${field}"` : ''}>${errMsg(field)}</div>`;
   const general = authErrors.general ? `<div class="auth-alert error" role="alert">${escapeHtml(authErrors.general)}</div>` : '';
   const notice = authNotice ? `<div class="auth-alert ok" role="status">${escapeHtml(authNotice)}</div>` : '';
-  const submit = (labelKey) => `<button class="btn btn-primary auth-submit${tab === 'login' ? ' auth-submit-compact' : ''}" data-action="auth-submit" ${authBusy?'disabled':''}>${authBusy ? t('authSubmitting') : t(labelKey)}</button>`;
+  const compactSubmit = tab === 'login' || tab === 'signup';
+  const submit = (labelKey) => `<button class="btn btn-primary auth-submit${compactSubmit ? ' auth-submit-compact' : ''}" data-action="auth-submit" ${authBusy?'disabled':''}>${authBusy ? t('authSubmitting') : t(labelKey)}</button>`;
 
   let body;
   if(CODE_TABS.includes(tab)){
