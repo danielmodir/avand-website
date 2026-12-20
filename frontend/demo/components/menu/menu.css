@@ -557,3 +557,4 @@
 .friend-history>:is(.item-card,.event-card){flex-shrink:0}
 .connections-page .friend-activity-card{direction:ltr}
 .device.lang-fa .connections-page .friend-activity-card .task-title-wrap{text-align:right}
+.profile-dashboard-divider{border:0;border-block-start:1px solid var(--divider);margin:var(--space-3) 0}

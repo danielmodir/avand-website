@@ -114,6 +114,9 @@
 .desktop-dot{display:grid;place-items:center;width:var(--space-4);height:var(--space-6);padding:0;border:0;border-radius:var(--radius-full);background:transparent;cursor:pointer;}
 #desktop-dots .desktop-dot>span{display:block;width:var(--space-1);height:var(--space-1);border-radius:var(--radius-full);background:var(--text-muted);transition:width .2s ease,background-color .2s ease;}
 #desktop-dots .desktop-dot.active>span{width:var(--space-3);background:var(--primary);}
+.desktop-dot-home{width:var(--space-6);color:var(--text-muted);}
+.desktop-dot-home.active{color:var(--primary);}
+.desktop-dot-home svg{width:var(--space-4);height:var(--space-4);}
 .desktop-dot:focus-visible{outline:2px solid var(--focus-ring);outline-offset:0;}
 @media(max-width:959px){.device #page-home>.desktop-box{flex:1 1 0;min-height:var(--space-7);}}
 .events-scroll{flex-direction:column;align-items:stretch;overflow-x:hidden;gap:var(--space-2);}
@@ -207,7 +210,8 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
   height:var(--space-6);opacity:var(--workspace-chrome,1);
   margin-block-end:calc((var(--workspace-chrome,1) - 1) * var(--space-6));
 }
-.device.profile-desk-active :is(.workspace-header,#page-calendar,#page-home>.home-cal-widget){visibility:hidden}
+.device.profile-desk-active :is(.workspace-caption,#page-calendar,#page-home>.home-cal-widget){visibility:hidden}
+.device.profile-desk-active #page-home>.desktop-box>.workspace-header{opacity:1;margin-block-end:0}
 .device.profile-desk-active #back-today-btn{display:none!important}
 @media(max-width:959px){
   .device #page-home{position:relative}
@@ -219,6 +223,8 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
     position:absolute;inset:var(--workspace-calendar-height,0px) 0 auto;
     margin:0;opacity:clamp(0,calc((var(--workspace-chrome,1) - .45) * 3),1);
   }
+  .device.profile-desk-active #page-home>.desktop-box>.workspace-header{inset-block-start:0}
+  .device.profile-desk-active #page-home .profile-desk{padding-block-start:var(--space-6)}
   .device #page-home>.desktop-box .desktop-pane:not([data-desk=profile]){
     --workspace-top-inset:calc(var(--workspace-calendar-height,0px) + var(--space-6));
     margin-block-start:var(--workspace-top-inset);

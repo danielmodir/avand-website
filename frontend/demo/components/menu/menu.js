@@ -96,6 +96,7 @@ function renderProfilePage(inDesk=false){
       <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="profile-edit" aria-label="${t('editProfile')}">${ICONS.pencilIcon}</button></div>
     </div>
 
+    <hr class="profile-dashboard-divider">
     ${renderProfileDashboard()}
   `;
 }

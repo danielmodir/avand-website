@@ -415,7 +415,7 @@ function renderPeriodPage(headerHtml){
         </div>
         ${dots}
         <div class="period-legend">
-          <span class="period-legend-item"><span class="dot" style="background:var(--period-blood);"></span>${t('legendPeriod')}</span>
+          <span class="period-legend-item"><span class="dot" style="background:${PERIOD_PHASE_COLOR.period};"></span>${t('legendPeriod')}</span>
           <span class="period-legend-item"><span class="dot" style="background:var(--period-pms);"></span>${t('legendPms')}</span>
           <span class="period-legend-item"><span class="dot" style="background:var(--period-fertile);"></span>${t('legendFertile')}</span>
         </div>

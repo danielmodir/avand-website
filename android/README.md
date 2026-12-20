@@ -1,9 +1,6 @@
 # Toojibee for Android
 
-Release 1.5.2 (version code 18) is the existing signed build with embedded
-web assets 2026-12-17.1. Once online, the app checks the primary site's
-`demo/app-files.json` for current web assets. The release certificate
-matches 1.5.1 so the APK can update the existing installation.
+Release 1.5.3 (version code 19) embeds web assets 2026-12-20.11 and the updated launcher icon. Android updates remain signed with the existing release certificate. The app checks the primary site for newer web assets when online.
 
 Release label1.5.1/code17 includes the owner's intervening compact-calendar
 and profile-menu fixes in assets2026-12-15.12.
@@ -44,7 +41,6 @@ app. The native side only adds what a WebView can't do:
 | «انجام شد» / «بعداً یادم بنداز» on reminders; ticks applied while the app is closed (hidden page run as a job) | `PhoneActions.kt` + `applyPhoneActions` in `js/core/android.js` |
 | Home-screen widgets: all 11 Profile widget types, plus the compatible date, month, planning and period providers | `Widgets.kt` + `widgetData` / `widgetDashboardData` in `js/core/android.js` |
 | Encrypt/decrypt the offline finance vault with a non-exportable device key | `FinanceCrypto.kt` + guarded bridge methods in `MainActivity.kt` |
-| Receive future bank SMS as private drafts after opt-in | `BankSms.kt`, `BankSmsParser.kt`, and the finance bridge in `MainActivity.kt` |
 | Smoothness: splash, WebView pre-raster, lighter effects on weak phones (`html[data-lite]`) | `MainActivity.kt`, `css/theme.css`, `index.html` |
 
 Widgets and notification buttons never compute dates or items natively: the
@@ -93,22 +89,7 @@ so app-file updates keep working on older APKs.
 
 ## Bank SMS drafts
 
-Bank SMS capture starts after the user turns it on in Finance and grants Android's
-SMS permission. The APK processes future broadcasts locally. It recognizes
-structured transaction alerts with an amount and a credit or debit indicator.
-The draft keeps the SMS timestamp, amount and unit when stated, last four account
-digits and reported balance when available, and a source fingerprint for duplicate
-delivery. Unrecognized alerts, personal messages, and messages containing a
-one-time code are discarded. The queue is encrypted with Android Keystore and
-accessible from the account that enabled capture. Turning it off clears its local
-draft queue. The user reviews and confirms each draft in Finance before posting.
-
-Run the synthetic parser checks with `gradlew.bat :app:checkBankSmsParser`.
-Before distributing the APK, test permission grant, denial and revocation using
-the intended installer on real phones, and verify recognition with anonymized
-alerts from supported bank senders. Android restricts `RECEIVE_SMS` to grants
-allowed by the installer of record.
-[Android permission reference](https://developer.android.com/reference/android/Manifest.permission#RECEIVE_SMS)
+Android 1.5.3 removes automatic SMS capture, its Android permission and its native bridge. Confirmed transactions remain in Finance. Manual entry remains available.
 
 ## How it fits together
 

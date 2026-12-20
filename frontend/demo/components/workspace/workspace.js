@@ -162,7 +162,7 @@ function renderDesktops(d, data){
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
-      <div class="workspace-header"><div class="workspace-caption" id="desktop-box-title" data-caption-desk="${captionKey}" aria-live="polite">${workspaceCaption(captionKey)}</div><nav class="desktop-dots" id="desktop-dots" aria-label="${t('workspace')}">${panes.map((p,i)=>p.key==='profile'?'':`<button type="button" class="desktop-dot ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-current="${i===state.activeDesktopIndex?'page':'false'}" aria-label="${escapeAttr(t(p.key))}"><span aria-hidden="true"></span></button>`).join('')}</nav></div>
+      <div class="workspace-header"><div class="workspace-caption" id="desktop-box-title" data-caption-desk="${captionKey}" aria-live="polite">${workspaceCaption(captionKey)}</div><nav class="desktop-dots" id="desktop-dots" aria-label="${t('workspace')}">${panes.map((p,i)=>`<button type="button" class="desktop-dot ${i===state.activeDesktopIndex?'active':''}${p.key==='profile'?' desktop-dot-home':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-current="${i===state.activeDesktopIndex?'page':'false'}" aria-label="${escapeAttr(t(p.key==='profile'?'mainDashboardDesktop':p.key))}">${p.key==='profile'?ICONS.homeIcon:'<span aria-hidden="true"></span>'}</button>`).join('')}</nav></div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
           ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}" data-desk="${p.key}">${p.key==='mainDashboardDesktop'?'':MainDashboard.sourceAction(p.key)}${p.html}</div>`).join('')}
@@ -189,7 +189,7 @@ function paintWorkspaceChrome(wrap, position){
   if(window.innerWidth < 960 && progress===0 && state.calDensity!=='compact') setCalDensity('compact',{animate:false});
   device.classList.toggle('workspace-chrome-moving',progress>0 && progress<1);
   [document.querySelector('#page-home > .home-cal-widget'),document.getElementById('page-calendar'),
-    wrap.previousElementSibling].forEach(el => { if(el) el.inert = hidden; });
+    wrap.previousElementSibling?.querySelector('.workspace-caption')].forEach(el => { if(el) el.inert = hidden; });
 }
 
 function positionDesktop(wrap, position, direction){

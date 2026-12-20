@@ -27,7 +27,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Google signup button / assets 2026-12-20.10
+## Latest change — Android 1.5.3 / version code 19 / assets 2026-12-20.11
+
+- Remove automatic bank SMS capture, the `RECEIVE_SMS` permission, the broadcast receiver and the native bridge. Confirmed finance records and manual entry retain their existing paths.
+- Use the existing release signing certificate and include the smaller themed launcher icon with the current web build. Update both download pages and keep prior APK URLs available.
+- Add a home icon for the main dashboard in desktop navigation, a divider below the profile identity and a cycle legend dot that uses the same red as the chart.
+
+## Previous change — Google signup button / assets 2026-12-20.10
 
 - Give the signup view its own localized Google signup button. Show its availability from the backend and refresh that status when the authentication dialog reopens.
 
