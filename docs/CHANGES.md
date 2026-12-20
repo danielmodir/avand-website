@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — GitHub Pages release / assets 2026-12-20.8
+## Latest change — Google signup button / assets 2026-12-20.10
+
+- Give the signup view its own localized Google signup button. Show its availability from the backend and refresh that status when the authentication dialog reopens.
+
+## Previous change — GitHub Pages release / assets 2026-12-20.8
 
 - Trigger the GitHub Pages workflow on the reviewed release branch for the frontend from commit `ee287e4`.
 

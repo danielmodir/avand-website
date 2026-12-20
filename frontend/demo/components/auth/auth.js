@@ -32,7 +32,8 @@ let authResendAt = 0;           // "send again" waits until then (ms)
 let authResendTimer = null;
 const AUTH_RESEND_WAIT = 60000;
 const CODE_TABS = ['forgot-code', 'verify-code'];
-let authProviders = null;       // { google: bool } from the server, fetched once
+let authProviders = null;
+let authProvidersRequest = null;
 
 const MIN_PASSWORD = 8;         // same rule as the API's validators
 
@@ -43,8 +44,14 @@ function openAuth(tab, reason){
   authErrors = { ...EMPTY_AUTH_ERRORS };
   authNotice = '';
   state.navExpanded = false;
-  if(authProviders === null && Cloud.isConfigured()){
-    Cloud.authProviders().then(p => { authProviders = p; renderAuth(); }).catch(() => { authProviders = { google:false }; });
+  if(Cloud.isConfigured() && !authProvidersRequest){
+    authProvidersRequest = Cloud.authProviders()
+      .then(providers => { authProviders = { google: providers?.google === true }; })
+      .catch(() => { authProviders = { google:false }; })
+      .finally(() => {
+        authProvidersRequest = null;
+        if(state.authOpen) renderAuth();
+      });
   }
   render();
   setTimeout(focusAuthField, 80);
@@ -207,8 +214,13 @@ function renderAuthScreen(){
       <div class="auth-form">${input('auth-password', 'password', 'newPassword', 'password', 'new-password')}${submit('setNewPassword')}</div>`;
   } else {
     const isLogin = tab === 'login';
-    const google = authProviders?.google ? `
-      <button type="button" class="auth-google" data-action="auth-google" ${authBusy?'disabled':''}>${GOOGLE_G_ICON}${t('continueWithGoogle')}</button>
+    const googleReady = authProviders?.google === true;
+    const googleStatus = !googleReady && !isLogin
+      ? `<p class="auth-google-status" id="auth-google-status" role="status">${t(authProviders ? 'errGoogleSignupDisabled' : 'authSubmitting')}</p>`
+      : '';
+    const google = googleReady || (!isLogin && Cloud.isConfigured()) ? `
+      <button type="button" class="auth-google" data-action="auth-google" ${authBusy || !googleReady ? 'disabled' : ''} ${googleStatus ? 'aria-describedby="auth-google-status"' : ''}>${GOOGLE_G_ICON}${t(isLogin ? 'continueWithGoogle' : 'signUpWithGoogle')}</button>
+      ${googleStatus}
       <div class="auth-divider">${t('authOr')}</div>` : '';
     body = `
       <div class="auth-title">${t('welcomeTitle')}</div>
