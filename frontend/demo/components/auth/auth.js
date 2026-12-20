@@ -9,14 +9,16 @@
    go to verify-code first: the code signs in (the owner's request,
    2026-10-25). Everything talks to the real API through Cloud.*; nothing
    here is simulated. */
-const EMPTY_AUTH_DRAFT = { identifier:'', username:'', email:'', password:'', passwordConfirm:'' };
-const EMPTY_AUTH_ERRORS = { identifier:'', username:'', email:'', password:'', passwordConfirm:'', code:'', general:'' };
+/* Sign-up asks for a username (not a real name), email, password, gender
+   and date of birth — all required. The API checks the same rules. */
+const EMPTY_AUTH_DRAFT = { username:'', email:'', password:'', gender:'', dob:'' };
+const EMPTY_AUTH_ERRORS = { username:'', email:'', password:'', gender:'', dob:'', code:'', general:'' };
 let authDraft = { ...EMPTY_AUTH_DRAFT };
 
 let authErrors = { ...EMPTY_AUTH_ERRORS };
 
 const USERNAME_RE = /^[a-z0-9_.]{3,30}$/;   // same as the Django model / PHP API
-const AUTH_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_SIGNUP_AGE = 9;
 
 let authBusy = false;
 window.addEventListener('pageshow', event => {
@@ -37,7 +39,7 @@ let authProviders = null;       // { google: bool } from the server, fetched onc
 const MIN_PASSWORD = 8;         // same rule as the API's validators
 
 function openAuth(tab, reason){
-  setAuthTab(tab || state.authTab || 'login');
+  state.authTab = tab || state.authTab || 'login';
   state.authOpen = true;
   state.authReason = reason || null;
   authErrors = { ...EMPTY_AUTH_ERRORS };
@@ -47,30 +49,12 @@ function openAuth(tab, reason){
     Cloud.authProviders().then(p => { authProviders = p; renderAuth(); }).catch(() => { authProviders = { google:false }; });
   }
   render();
-  setTimeout(focusAuthField, 80);
-}
-
-function setAuthTab(tab){
-  if(tab !== state.authTab){
-    authDraft.password = '';
-    authDraft.passwordConfirm = '';
-  }
-  if(tab === 'forgot' && AUTH_EMAIL_RE.test(authDraft.identifier.trim())){
-    authDraft.email = authDraft.identifier.trim();
-  }
-  state.authTab = tab;
-}
-
-function focusAuthField(){
-  const firstField = { signup:'auth-username', login:'auth-identifier', forgot:'auth-email', reset:'auth-password' };
-  document.getElementById(firstField[state.authTab] || 'auth-code')?.focus();
+  setTimeout(() => document.getElementById(state.authTab === 'signup' ? 'auth-username' : 'auth-email')?.focus(), 80);
 }
 
 function closeAuth(){
   if(authBusy) return;
   state.authOpen = false;
-  authDraft.password = '';
-  authDraft.passwordConfirm = '';
   authResetToken = null;
   if(['reset', 'forgot', 'forgot-code', 'verify-code'].includes(state.authTab)) state.authTab = 'login';
   render();
@@ -120,16 +104,11 @@ function validateAuth(){
   }
   if(tab === 'signup'){
     if(!USERNAME_RE.test(d.username.trim().toLowerCase())) errs.username = t('usernameInvalid');
-    if(!d.passwordConfirm) errs.passwordConfirm = t('passwordConfirmRequired');
-    else if(d.passwordConfirm !== d.password) errs.passwordConfirm = t('passwordMismatch');
+    if(!d.gender) errs.gender = t('genderRequired');
+    if(!d.dob) errs.dob = t('dobRequired');
+    else if(d.dob > dateYearsAgo(MIN_SIGNUP_AGE)) errs.dob = t('dobTooYoung');
   }
-  if(tab === 'signup' || tab === 'forgot'){
-    if(!AUTH_EMAIL_RE.test(d.email.trim())) errs.email = t('emailInvalid');
-  }
-  if(tab === 'login'){
-    const identifier = d.identifier.trim();
-    if(!AUTH_EMAIL_RE.test(identifier) && !USERNAME_RE.test(identifier.toLowerCase())) errs.identifier = t('loginIdentifierInvalid');
-  }
+  if(tab !== 'reset' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) errs.email = t('emailInvalid');
   if(tab === 'login'){ if(d.password.length < MIN_PASSWORD) errs.password = t('passwordTooShort'); }
   else if(tab !== 'forgot') errs.password = passwordProblem(d.password);
   authErrors = errs;
@@ -163,12 +142,12 @@ function authErrorMessage(err){
 function renderAuthScreen(){
   const tab = state.authTab;
   const errClass = f => authErrors[f] ? 'field has-error' : 'field';
-  const errMsg = f => authErrors[f] ? `<div class="auth-field-error" id="auth-error-${f}">${authErrors[f]}</div>` : '';
+  const errMsg = f => authErrors[f] ? `<div class="auth-field-error">${authErrors[f]}</div>` : '';
   const input = (id, type, key, field, autocomplete) =>
-    `<div class="${errClass(field)}"><input type="${type}" id="${id}" placeholder="${t(key)}" aria-label="${t(key)}" value="${type === 'password' ? '' : escapeAttr(authDraft[field])}" autocomplete="${autocomplete}" ${type !== 'password' ? 'dir="ltr" autocapitalize="off" spellcheck="false"' : ''} ${authErrors[field] ? `aria-invalid="true" aria-describedby="auth-error-${field}"` : ''}>${errMsg(field)}</div>`;
+    `<div class="${errClass(field)}"><input type="${type}" id="${id}" placeholder="${t(key)}" value="${escapeAttr(authDraft[field])}" autocomplete="${autocomplete}" ${type === 'email' || field === 'username' ? 'dir="ltr" autocapitalize="off" spellcheck="false"' : ''}>${errMsg(field)}</div>`;
   const general = authErrors.general ? `<div class="auth-alert error" role="alert">${escapeHtml(authErrors.general)}</div>` : '';
   const notice = authNotice ? `<div class="auth-alert ok" role="status">${escapeHtml(authNotice)}</div>` : '';
-  const submit = (labelKey) => `<button class="btn btn-primary auth-submit${tab === 'login' ? ' auth-submit-compact' : ''}" data-action="auth-submit" ${authBusy?'disabled':''}>${authBusy ? t('authSubmitting') : t(labelKey)}</button>`;
+  const submit = (labelKey) => `<button class="btn btn-primary auth-submit" data-action="auth-submit" ${authBusy?'disabled':''}>${authBusy ? t('authSubmitting') : t(labelKey)}</button>`;
 
   let body;
   if(CODE_TABS.includes(tab)){
@@ -218,10 +197,18 @@ function renderAuthScreen(){
       </div>
       ${google}${general}${notice}
       <div class="auth-form">
-        ${isLogin ? input('auth-identifier', 'text', 'loginIdentifier', 'identifier', 'username')
-          : input('auth-username', 'text', 'username', 'username', 'username') + input('auth-email', 'email', 'email', 'email', 'email')}
+        ${!isLogin ? input('auth-username', 'text', 'username', 'username', 'username') : ''}
+        ${input('auth-email', 'email', 'email', 'email', 'email')}
         ${input('auth-password', 'password', 'password', 'password', isLogin ? 'current-password' : 'new-password')}
-        ${!isLogin ? input('auth-password-confirm', 'password', 'passwordConfirm', 'passwordConfirm', 'new-password') : ''}
+        ${!isLogin ? `
+          <div class="${errClass('gender')}">
+            <div class="auth-choice" role="radiogroup" aria-label="${t('gender')}">
+              ${['female','male'].map(g => `<button type="button" role="radio" aria-checked="${authDraft.gender===g}" class="${authDraft.gender===g?'active':''}" data-gender="${g}">${t(g)}</button>`).join('')}
+            </div>${errMsg('gender')}
+          </div>
+          <div class="${errClass('dob')}">
+            <button type="button" class="date-field-btn ${authDraft.dob?'':'empty'}" id="auth-dob">${authDraft.dob ? formatDateLabel(authDraft.dob) : t('dateOfBirth')}${ICONS.calendarIcon}</button>${errMsg('dob')}
+          </div>` : ''}
         ${submit(isLogin ? 'logInBtn' : 'createAccountBtn')}
       </div>
       ${isLogin ? `<button type="button" class="auth-link" data-action="auth-tab" data-val="forgot">${t('forgotPassword')}</button>` : ''}
@@ -239,8 +226,8 @@ function renderAuthScreen(){
    password the three rules (passwordProblem) ticked off while typing,
    instead of only failing after "Create account". Added to the field once
    it's on the page (renderAuth keeps the same field while the HTML stays). */
-function enhancePasswordField(id, showRules){
-  const inp = document.getElementById(id);
+function enhancePasswordField(){
+  const inp = document.getElementById('auth-password');
   if(!inp || inp.dataset.enhanced) return;
   inp.dataset.enhanced = '1';
   const field = inp.closest('.field');
@@ -257,7 +244,7 @@ function enhancePasswordField(id, showRules){
   paintEye();
   eye.addEventListener('click', () => { inp.type = inp.type === 'password' ? 'text' : 'password'; paintEye(); inp.focus(); });
   inp.after(eye);
-  if(!showRules) return;
+  if(state.authTab !== 'signup' && state.authTab !== 'reset') return;
   const rules = document.createElement('ul');
   rules.className = 'pw-rules';
   rules.setAttribute('aria-live', 'polite');
@@ -275,19 +262,9 @@ function enhancePasswordField(id, showRules){
 }
 
 function wireAuthInteractivity(){
-  const bind = (id, field) => {
-    const input = document.getElementById(id);
-    if(!input) return;
-    input.value = authDraft[field];
-    input.addEventListener('input', () => { authDraft[field] = input.value; });
-  };
-  bind('auth-identifier', 'identifier');
-  bind('auth-username', 'username');
-  bind('auth-email', 'email');
-  bind('auth-password', 'password');
-  bind('auth-password-confirm', 'passwordConfirm');
-  enhancePasswordField('auth-password', state.authTab === 'signup' || state.authTab === 'reset');
-  enhancePasswordField('auth-password-confirm', false);
+  const bind = (id, field) => document.getElementById(id)?.addEventListener('input', e => { authDraft[field] = e.target.value; });
+  bind('auth-username', 'username'); bind('auth-email', 'email'); bind('auth-password', 'password');
+  enhancePasswordField();
   const code = document.getElementById('auth-code');
   code?.addEventListener('input', () => {
     const clean = cleanCode(code.value);
@@ -296,6 +273,13 @@ function wireAuthInteractivity(){
     // All six typed (or pasted): confirm without another tap.
     if(clean.length === 6 && !authBusy) submitAuth();
   });
+  document.querySelectorAll('#auth-screen [data-gender]').forEach(b => b.addEventListener('click', () => {
+    authDraft.gender = b.dataset.gender; authErrors.gender = ''; renderAuth();
+  }));
+  document.getElementById('auth-dob')?.addEventListener('click', () => openDatePicker({
+    title: t('dateOfBirth'), value: authDraft.dob, max: dateYearsAgo(MIN_SIGNUP_AGE), min: dateYearsAgo(110),
+    onPick: v => { authDraft.dob = v; authErrors.dob = ''; renderAuth(); },
+  }));
   document.querySelectorAll('#auth-screen input').forEach(inp => inp.addEventListener('keydown', e => {
     if(e.key === 'Enter') document.querySelector('#auth-screen [data-action="auth-submit"]')?.click();
   }));
@@ -348,16 +332,15 @@ async function submitAuth(){
       authNotice = t('passwordChanged');
     } else {
       if(tab === 'login'){
-        const identifier = authDraft.identifier.trim().toLowerCase();
-        try{ await Cloud.signIn(identifier, password); }
+        try{ await Cloud.signIn(email, password); }
         catch(err){
           // Email not confirmed yet: the server just sent a code.
-          if(err && err.code === 'email_not_verified'){ goVerifyCode(err.body?.email || identifier); return; }
+          if(err && err.code === 'email_not_verified'){ goVerifyCode(err.body?.email || email); return; }
           throw err;
         }
         await enterSignedIn();
       } else {
-        const r = await Cloud.signUp({ email, password, username: authDraft.username.trim().toLowerCase() });
+        const r = await Cloud.signUp({ email, password, username: authDraft.username.trim().toLowerCase(), gender: authDraft.gender, dob: authDraft.dob });
         if(r && r.verify_required){ goVerifyCode(r.email || email); return; }
         await enterSignedIn();
       }
@@ -365,9 +348,9 @@ async function submitAuth(){
   }catch(err){
     // Field rules the server rejected (PHP: fields, Django: detail).
     const fields = err && (err.body?.fields || err.body?.detail);
-    const fieldMsg = tab === 'login' ? { username:'loginIdentifierInvalid', email:'loginIdentifierInvalid' } : { username:'usernameInvalid', email:'emailInvalid' };
+    const fieldMsg = { username:'usernameInvalid', gender:'genderRequired', birth_date:'dobTooYoung' };
     const hits = fields && typeof fields === 'object' ? Object.keys(fieldMsg).filter(k => fields[k]) : [];
-    if(hits.length && err.code !== 'weak_password') hits.forEach(k => { authErrors[tab === 'login' ? 'identifier' : k] = t(fieldMsg[k]); });
+    if(hits.length && err.code !== 'weak_password') hits.forEach(k => { authErrors[k === 'birth_date' ? 'dob' : k] = t(fieldMsg[k]); });
     else authErrors.general = authErrorMessage(err);
   }finally{
     authBusy = false;
@@ -378,7 +361,8 @@ async function submitAuth(){
 /* The code to confirm `email` is on its way: ask for it. */
 function goVerifyCode(email){
   authCodeEmail = email; authCode = '';
-  setAuthTab('verify-code');
+  authDraft.password = '';
+  state.authTab = 'verify-code';
   authNotice = t('verifyCodeSent');
   startResendWait();
   setTimeout(() => document.getElementById('auth-code')?.focus(), 80);

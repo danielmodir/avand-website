@@ -121,17 +121,15 @@
   // f: { email, password, username, gender, dob } — all required (auth.js).
   // Same as api.js: { verify_required, email }, then verifyEmailCode().
   async function signUp(f) {
-    var r = await request('POST', '/auth/register', { email: f.email, password: f.password, username: f.username }, { auth: false });
+    var r = await request('POST', '/auth/register', { email: f.email, password: f.password, username: f.username, gender: f.gender, birth_date: f.dob }, { auth: false });
     if (r && r.access_token) storeSession(r);
     return r;
   }
   async function verifyEmailCode(email, code) {
     storeSession(await request('POST', '/auth/email/code', { email: email, code: code }, { auth: false }));
   }
-  async function signIn(identifier, password) {
-    var credentials = identifier.includes('@') ? { email: identifier } : { username: identifier };
-    credentials.password = password;
-    storeSession(await request('POST', '/auth/login', credentials, { auth: false }));
+  async function signIn(email, password) {
+    storeSession(await request('POST', '/auth/login', { email: email, password: password }, { auth: false }));
   }
   async function signOut() {
     var leaving = loadSession();

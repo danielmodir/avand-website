@@ -8,7 +8,7 @@
 .auth-card{
   position:relative; width:420px; max-width:100%; max-height:calc(100dvh - 40px); overflow-y:auto;
   scrollbar-width:none; /* still scrolls on short screens, just no visible bar */
-  background:var(--card); border:1px solid var(--border); border-radius:var(--radius-xl); box-shadow:var(--shadow);
+  background:var(--card); border:1px solid var(--border); border-radius:24px; box-shadow:var(--shadow);
   padding:34px 28px 22px; display:flex; flex-direction:column;
   transform:translateY(0) scale(1); transition:transform .28s cubic-bezier(.22,1,.36,1);
 }
@@ -25,7 +25,7 @@
 .auth-hint{ font-size:11.5px; color:var(--text-muted); margin:-4px 2px 6px; }
 /* Password: the show/hide eye inside the field, and the rules ticked off while typing. */
 .pw-field{ position:relative; }
-.auth-form .pw-field input{ padding-inline-end:48px; }
+.pw-field input{ padding-inline-end:48px; }
 .pw-eye{ position:absolute; inset-inline-end:4px; top:0; width:44px; height:44px; border:none; background:transparent; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; }
 .pw-eye svg{ width:20px; height:20px; }
 .pw-rules{ list-style:none; margin:-4px 2px 8px; padding:0; display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--text-muted); }
@@ -35,11 +35,11 @@
 .auth-link{ align-self:center; margin-top:14px; border:none; background:none; color:var(--primary-text); font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; padding:4px; }
 .auth-link:hover{ text-decoration:underline; }
 .device.lang-fa .auth-card{ text-align:right; }
-/* Keep Persian placeholders on the right in otherwise LTR identity fields. */
-.auth-card[dir="rtl"] .auth-form input[dir="ltr"]:not(.auth-code-input):placeholder-shown{ direction:rtl; }
+/* The email field is LTR; while empty, keep its Persian placeholder on the right. */
+.device.lang-fa .auth-form input[type="email"]:placeholder-shown{ direction:rtl; }
 @media (max-width:600px){
   .auth-screen{ align-items:flex-end; padding:0; }
-  .auth-card{ width:100%; max-height:92dvh; border-radius:var(--radius-xl) var(--radius-xl) 0 0; padding:30px 22px calc(22px + env(safe-area-inset-bottom)); }
+  .auth-card{ width:100%; max-height:92dvh; border-radius:26px 26px 0 0; padding:30px 22px calc(22px + env(safe-area-inset-bottom)); }
   .auth-screen.hidden .auth-card{ transform:translateY(100%); }
 }/* ===== boot screen: skeleton while session is checked, error on failure ===== */
 .boot-screen{
@@ -56,21 +56,24 @@
 .auth-logo img{ width:100%; height:100%; display:block; }
 .auth-title{ text-align:center; font-size:20px; font-weight:800; }
 .auth-sub{ text-align:center; font-size:13px; color:var(--text-muted); margin-top:4px; margin-bottom:26px; }
-.auth-tabs{ display:flex; gap:6px; background:var(--bg-soft); padding:4px; border-radius:var(--radius-full); margin-bottom:22px; }
-.auth-tabs button{ flex:1; border:none; background:transparent; padding:11px; border-radius:var(--radius-full); font-size:13px; font-weight:700; color:var(--text-muted); cursor:pointer; font-family:inherit; }
+.auth-tabs{ display:flex; gap:6px; background:var(--bg-soft); padding:4px; border-radius:14px; margin-bottom:22px; }
+.auth-tabs button{ flex:1; border:none; background:transparent; padding:11px; border-radius:11px; font-size:13px; font-weight:700; color:var(--text-muted); cursor:pointer; font-family:inherit; }
 .auth-tabs button.active{ background:var(--card); color:var(--primary-text); }
 .auth-form .field{ margin-bottom:12px; }
-.auth-form input{ width:100%; border:2px solid transparent; background:var(--bg-soft); border-radius:var(--radius-full); padding:14px 16px; font-size:14px; color:var(--text); font-family:inherit; transition:border-color .2s ease, box-shadow .2s ease; }
+.auth-form input{ width:100%; border:2px solid transparent; background:var(--bg-soft); border-radius:14px; padding:14px 16px; font-size:14px; color:var(--text); font-family:inherit; transition:border-color .2s ease, box-shadow .2s ease; }
 .auth-form input::placeholder{ color:var(--text-muted); }
 .auth-form input:focus{ outline:none; border-color:var(--primary); box-shadow:0 0 0 5px var(--primary-soft); }
 .auth-form .field.has-error input{ border-color:var(--danger); }
 .auth-form .field.has-error input:focus{ box-shadow:0 0 0 5px var(--danger-soft); }
+.auth-choice{ display:flex; gap:6px; background:var(--bg-soft); padding:4px; border-radius:14px; border:2px solid transparent; }
+.auth-choice button{ flex:1; border:none; background:transparent; padding:10px; border-radius:11px; font-size:13.5px; font-weight:700; color:var(--text-muted); cursor:pointer; font-family:inherit; }
+.auth-choice button.active{ background:var(--primary); color:var(--on-primary); }
+.auth-form .field.has-error .auth-choice{ border-color:var(--danger); }
 .auth-field-error{ color:var(--danger); font-size:12px; margin-top:6px; }
-.auth-submit{ width:100%; margin-top:10px; padding:15px; border-radius:var(--radius-full); font-size:14px; }
-.auth-submit.auth-submit-compact{ display:block; width:fit-content; min-height:44px; margin-inline:auto; padding:8px 26px; }
+.auth-submit{ width:100%; margin-top:10px; padding:15px; border-radius:14px; font-size:14px; }
 .auth-google{
   width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
-  background:var(--google-btn-bg); color:var(--google-btn-text); border:1px solid var(--border); border-radius:var(--radius-full);
+  background:var(--google-btn-bg); color:var(--google-btn-text); border:1px solid var(--border); border-radius:14px;
   padding:13px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer;
   transition:background .2s ease, box-shadow .2s ease;
 }
