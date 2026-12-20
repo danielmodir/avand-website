@@ -25,9 +25,22 @@
 .auth-hint{ font-size:11.5px; color:var(--text-muted); margin:-4px 2px 6px; }
 /* Password: the show/hide eye inside the field, and the rules ticked off while typing. */
 .pw-field{ position:relative; }
-.auth-form .field.pw-field input{ padding-inline-end:48px; }
-.pw-eye{ position:absolute; inset-inline-end:4px; top:0; width:44px; height:44px; border:none; background:transparent; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.auth-form .field .pw-field input{ padding-inline-end:var(--space-7); }
+.pw-eye{
+  position:absolute; inset-inline-end:var(--space-1); top:50%; transform:translateY(-50%);
+  width:44px; height:44px; border:none; border-radius:var(--radius-full); background:transparent;
+  color:var(--text-muted); cursor:pointer; display:grid; place-items:center;
+  transition:opacity .18s ease, transform .18s ease;
+}
+.pw-field input:placeholder-shown + .pw-eye{ visibility:hidden; opacity:0; transform:translateY(-50%) scale(.8); }
+.pw-field input::-ms-reveal{ display:none; }
 .pw-eye svg{ width:20px; height:20px; }
+.pw-eye svg g{ transform-origin:center; transition:opacity .18s ease, transform .18s ease; }
+.pw-eye-open,.pw-eye[aria-pressed="true"] .pw-eye-closed{ opacity:0; transform:scaleY(.5); }
+.pw-eye[aria-pressed="true"] .pw-eye-open{ opacity:1; transform:scaleY(1); }
+@media (prefers-reduced-motion:reduce){
+  .pw-eye,.pw-eye svg g{ transition:none; }
+}
 .pw-rules{ list-style:none; margin:-4px 2px 8px; padding:0; display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--text-muted); }
 .pw-rules li.ok{ color:var(--text); font-weight:700; }
 /* Under the code field's heading: where the email may have gone. */
@@ -66,8 +79,8 @@
 #auth-screen .auth-form .field input:focus{ outline:none; border-color:var(--primary); box-shadow:none; }
 .auth-field-error{ color:var(--danger); font-size:12px; margin-top:6px; }
 .auth-submit{ width:100%; margin-top:10px; padding:15px; border-radius:var(--radius-full); font-size:14px; }
-.auth-submit.auth-submit-compact{ display:block; width:calc(var(--space-9) + var(--space-4)); max-width:100%; min-height:44px; margin-inline:auto; padding:var(--space-1); white-space:nowrap; }
-.auth-card[dir="rtl"] .auth-submit-compact{ width:calc(var(--space-8) + var(--space-4)); }
+.auth-submit.auth-submit-compact{ display:block; width:33.333%; min-width:calc(var(--space-9) + var(--space-4)); max-width:100%; min-height:44px; margin-inline:auto; padding:var(--space-1); white-space:nowrap; }
+.auth-card[dir="rtl"] .auth-submit-compact{ min-width:0; }
 .auth-google{
   width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
   background:var(--google-btn-bg); color:var(--google-btn-text); border:1px solid var(--border); border-radius:var(--radius-full);
