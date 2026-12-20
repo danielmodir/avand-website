@@ -33,9 +33,9 @@ function tj_valid_username(string $u): bool {
     return (bool)preg_match('/^[a-z0-9_.]{3,30}$/', $u);
 }
 
-function tj_valid_birth_date(string $d): bool {
+function tj_valid_birth_date(string $d, int $minimumAge = TJ_MIN_AGE): bool {
     if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $d, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) return false;
-    $latest = gmdate('Y-m-d', strtotime('-' . TJ_MIN_AGE . ' years'));
+    $latest = gmdate('Y-m-d', strtotime('-' . $minimumAge . ' years'));
     return $d <= $latest && (int)$m[1] >= (int)gmdate('Y') - 120;
 }
 
@@ -150,8 +150,8 @@ function tj_register(): void {
     $errors = [];
     if (!tj_valid_email($email)) $errors['email'] = ['Enter a valid email address.'];
     if (!tj_valid_username($username)) $errors['username'] = ['invalid'];
-    if (!in_array($gender, ['female', 'male'], true)) $errors['gender'] = ['required'];
-    if (!tj_valid_birth_date($birth)) $errors['birth_date'] = ['invalid'];
+    if ($gender !== '' && !in_array($gender, ['female', 'male'], true)) $errors['gender'] = ['invalid'];
+    if ($birth !== '' && !tj_valid_birth_date($birth, 0)) $errors['birth_date'] = ['invalid'];
     $problems = tj_password_problems($password);
     if ($problems) tj_fail(400, 'weak_password', ['reasons' => $problems] + ($errors ? ['fields' => $errors] : []));
     if ($errors) tj_fail(400, 'validation_error', ['fields' => $errors]);
@@ -165,7 +165,7 @@ function tj_register(): void {
     if ($q->fetch()) tj_fail(409, 'username_taken');
 
     $db->prepare('INSERT INTO tj_users (email, password_hash, first_name, last_name, username, gender, birth_date, public_id, display_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        ->execute([$email, password_hash($password, PASSWORD_DEFAULT), tj_str($b, 'first_name', 60), tj_str($b, 'last_name', 60), $username, $gender, $birth,
+        ->execute([$email, password_hash($password, PASSWORD_DEFAULT), tj_str($b, 'first_name', 60), tj_str($b, 'last_name', 60), $username, $gender ?: null, $birth ?: null,
                    tj_new_public_id(), tj_new_display_id($db), tj_now(), tj_now()]);
     $userId = (int)$db->lastInsertId();
 
@@ -244,17 +244,24 @@ function tj_email_code_resend(): void {
 
 function tj_login(): void {
     $b = tj_body();
-    $email = strtolower(tj_str($b, 'email', 254));
+    $email = strtolower(tj_str($b, 'email', 255));
+    $username = strtolower(tj_str($b, 'username', 31));
     $password = is_string($b['password'] ?? null) ? $b['password'] : '';
-    // Per address and per IP, so one account can't be guessed at and one
-    // client can't sweep many accounts.
-    tj_throttle('login_email', $email, 10, 900);
     tj_throttle('login_ip', tj_client_ip(), 30, 900);
+    if ($email !== '' ? ($username !== '' || !tj_valid_email($email)) : !tj_valid_username($username)) {
+        $field = $email !== '' ? 'email' : 'username';
+        tj_fail(400, 'validation_error', ['fields' => [$field => ['invalid']]]);
+    }
 
-    $q = tj_db()->prepare('SELECT * FROM tj_users WHERE email = ?');
-    $q->execute([$email]);
+    $identifier = $email ?: $username;
+    $q = tj_db()->prepare($email !== ''
+        ? 'SELECT * FROM tj_users WHERE email = ?'
+        : 'SELECT * FROM tj_users WHERE username = ?');
+    $q->execute([$identifier]);
     $user = $q->fetch();
-    // Same answer (and similar time) whether or not the address exists.
+    // Both sign-in options share the same per-account limit.
+    tj_throttle('login_email', $user ? strtolower($user['email']) : $identifier, 10, 900);
+    // Same answer (and similar time) for an unknown account or wrong password.
     $hash = $user ? $user['password_hash'] : tj_dummy_hash();
     if (!password_verify($password, $hash) || !$user) tj_fail(401, 'invalid_credentials');
     if ($user['status'] !== 'active') tj_fail(403, 'account_suspended');

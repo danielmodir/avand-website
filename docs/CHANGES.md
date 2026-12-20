@@ -27,7 +27,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change - workspace reliability, event cards and widget editing / assets 2026-12-18.29
+## Latest change — sign-in and signup forms / assets 2026-12-20.1
+
+- Style authentication controls as capsules and center the compact sign-in button. The app accepts either a username or an email address for password sign-in.
+- Signup asks for username, email, password and password confirmation. Confirmation is checked in the form. Gender and birth date are optional in both registration APIs, with no minimum age check on registration.
+- PHP and Django support the original email sign-in payload and the new username payload. Both keep email verification available for existing and new accounts. The schema already supports unset profile details.
+
+## Previous change - workspace reliability, event cards and widget editing / assets 2026-12-18.29
 
 - Correct the desktop day sheet's stale swipe binding, retry transient static component loads and defer calendar geometry writes out of ResizeObserver delivery.
 - Remove item overflow buttons and expand personal events in their cards. Event edit and undoable delete are in the inline actions.

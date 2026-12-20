@@ -20,17 +20,16 @@ class SessionMetaSerializer(serializers.Serializer):
     device_name = serializers.CharField(max_length=100, required=False, allow_blank=True)
 
 
-MIN_SIGNUP_AGE = 9
+USERNAME_PATTERN = r"^[A-Za-z0-9_.]{3,30}$"
 
 
 class RegisterSerializer(SessionMetaSerializer):
-    """Sign-up asks for a username (not a real name), gender and birth
-    date; all required. Same rules as the app's form and the PHP API."""
+    """Create an account with an email, password and username."""
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(max_length=128, trim_whitespace=False)
-    username = serializers.RegexField(r"^[A-Za-z0-9_.]{3,30}$", max_length=30)
-    gender = serializers.ChoiceField(choices=Profile.Gender.choices)
-    birth_date = serializers.DateField()
+    username = serializers.RegexField(USERNAME_PATTERN, max_length=30)
+    gender = serializers.ChoiceField(choices=Profile.Gender.choices, required=False, allow_null=True)
+    birth_date = serializers.DateField(required=False, allow_null=True)
     first_name = serializers.CharField(max_length=60, required=False, allow_blank=True)
     last_name = serializers.CharField(max_length=60, required=False, allow_blank=True)
     consents = ConsentSerializer(many=True, required=False)
@@ -40,20 +39,20 @@ class RegisterSerializer(SessionMetaSerializer):
 
     def validate_birth_date(self, value):
         today = date.today()
-        try:
-            latest = today.replace(year=today.year - MIN_SIGNUP_AGE)
-        except ValueError:  # 29 Feb
-            latest = today.replace(year=today.year - MIN_SIGNUP_AGE, day=28)
-        if value > latest:
-            raise serializers.ValidationError("too_young")
-        if value.year < today.year - 120:
+        if value is not None and (value > today or value.year < today.year - 120):
             raise serializers.ValidationError("invalid_date")
         return value
 
 
 class LoginSerializer(SessionMetaSerializer):
-    email = serializers.EmailField(max_length=254)
+    email = serializers.EmailField(max_length=254, required=False)
+    username = serializers.RegexField(USERNAME_PATTERN, max_length=30, required=False)
     password = serializers.CharField(max_length=128, trim_whitespace=False)
+
+    def validate(self, attrs):
+        if ("email" in attrs) == ("username" in attrs):
+            raise serializers.ValidationError({"username": "Provide either a username or an email address."})
+        return attrs
 
 
 class GoogleLoginSerializer(SessionMetaSerializer):

@@ -70,21 +70,17 @@ class AuthFlowTests(ApiTestCase):
         self.assertEqual(weak.status_code, 400)
         self.assertEqual(weak.json()["error"], "weak_password")
 
-    def test_signup_requires_username_gender_and_an_age_of_nine(self):
-        from datetime import date
-
+    def test_signup_requires_username_and_leaves_profile_details_optional(self):
+        registration = {"email": "c@example.com", "password": PASSWORD, "username": "sara_95"}
         def attempt(**over):
-            body = {"email": "c@example.com", "password": PASSWORD, "username": "sara_95", "gender": "female", "birth_date": "1995-05-20", **over}
-            return APIClient().post("/api/v1/auth/register", body, format="json")
+            return APIClient().post("/api/v1/auth/register", {**registration, **over}, format="json")
 
-        for missing in ("username", "gender", "birth_date"):
-            body = {"email": "c@example.com", "password": PASSWORD, "username": "sara_95", "gender": "female", "birth_date": "1995-05-20"}
-            del body[missing]
-            self.assertEqual(APIClient().post("/api/v1/auth/register", body, format="json").status_code, 400, missing)
+        missing_username = {"email": registration["email"], "password": PASSWORD}
+        self.assertEqual(APIClient().post("/api/v1/auth/register", missing_username, format="json").status_code, 400)
         self.assertEqual(attempt(username="sara 95").status_code, 400)
         self.assertEqual(attempt(username="سارا").status_code, 400)
         self.assertEqual(attempt(gender="other").status_code, 400)
-        self.assertEqual(attempt(birth_date=date.today().replace(year=date.today().year - 8).isoformat()).status_code, 400)
+        self.assertEqual(attempt(birth_date="2100-01-01").status_code, 400)
         letters_only = attempt(password="abcdefghij")
         self.assertEqual(letters_only.json()["error"], "weak_password")
         ok = attempt(username="Sara_95")
@@ -94,7 +90,7 @@ class AuthFlowTests(ApiTestCase):
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access_token']}")
         profile = client.get("/api/v1/me").json()["profile"]
-        self.assertEqual((profile["username"], profile["gender"], profile["birth_date"]), ("sara_95", "female", "1995-05-20"))
+        self.assertEqual((profile["username"], profile["gender"], profile["birth_date"]), ("sara_95", None, None))
         taken = attempt(email="d@example.com", username="SARA_95")
         self.assertEqual((taken.status_code, taken.json()["error"]), (409, "username_taken"))
 
@@ -193,6 +189,9 @@ class AuthFlowTests(ApiTestCase):
         # Not confirmed: signing in sends no session (the code was just sent, not again within a minute).
         login = APIClient().post("/api/v1/auth/login", {"email": "new@example.com", "password": PASSWORD}, format="json")
         self.assertEqual((login.status_code, login.json()["error"]), (403, "email_not_verified"))
+        by_username = APIClient().post("/api/v1/auth/login", {"username": "NEW_ONE", "password": PASSWORD}, format="json")
+        self.assertEqual(by_username.status_code, 403)
+        self.assertEqual(by_username.json()["email"], "new@example.com")
         self.assertEqual(EmailOutbox.objects.filter(template="verify_email").count(), 1)
         code = EmailOutbox.objects.get(template="verify_email").payload["code"]
         wrong = APIClient().post("/api/v1/auth/email/code", {"email": "new@example.com", "code": "000000" if code != "000000" else "111111"}, format="json")
@@ -202,6 +201,9 @@ class AuthFlowTests(ApiTestCase):
         self.assertIn("access_token", ok.json())
         login = APIClient().post("/api/v1/auth/login", {"email": "new@example.com", "password": PASSWORD}, format="json")
         self.assertEqual(login.status_code, 200)
+        by_username = APIClient().post("/api/v1/auth/login", {"username": "NEW_ONE", "password": PASSWORD}, format="json")
+        self.assertEqual(by_username.status_code, 200)
+        self.assertIn("access_token", by_username.json())
         # Resending never reveals whether an address exists.
         self.assertEqual(APIClient().post("/api/v1/auth/email/code/resend", {"email": "ghost@example.com"}, format="json").status_code, 204)
 

@@ -318,11 +318,12 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'open-auth'){ openAuth(el.dataset.val || 'login'); return; }
   if(action === 'close-auth'){ closeAuth(); return; }
   if(action === 'auth-tab'){
-    state.authTab = el.dataset.val;
+    if(authBusy) return;
+    setAuthTab(el.dataset.val);
     authErrors = { ...EMPTY_AUTH_ERRORS };
     authNotice = '';
     renderAuth();
-    document.getElementById(state.authTab === 'signup' ? 'auth-username' : 'auth-email')?.focus();
+    focusAuthField();
     return;
   }
   if(action === 'auth-submit'){ submitAuth(); return; }

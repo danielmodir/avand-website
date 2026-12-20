@@ -32,7 +32,7 @@ class RegisterView(PublicView):
         v = data.validated_data
         user = accounts.register(
             request, v["email"], v["password"], v.get("first_name", ""), v.get("last_name", ""), v.get("consents"),
-            username=v["username"], gender=v["gender"], birth_date=v["birth_date"],
+            username=v["username"], gender=v.get("gender"), birth_date=v.get("birth_date"),
         )
         # No session yet: the code from the email comes first (EmailCodeView).
         return Response({"verify_required": True, "email": user.email}, status=status.HTTP_201_CREATED)
@@ -44,8 +44,9 @@ class LoginView(PublicView):
     def post(self, request):
         data = s.LoginSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        user = accounts.authenticate_password(request, data.validated_data["email"], data.validated_data["password"])
-        return Response(accounts.start_session(user, request, data.validated_data))
+        v = data.validated_data
+        user = accounts.authenticate_password(request, v.get("email") or v["username"], v["password"])
+        return Response(accounts.start_session(user, request, v))
 
 
 class GoogleLoginView(PublicView):

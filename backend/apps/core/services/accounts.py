@@ -229,13 +229,15 @@ def verify_email_code(request, email, code):
     return user
 
 
-def authenticate_password(request, email, password):
-    email = (email or "").strip().lower()
-    user = User.objects.filter(email=email).first()
-    # Hash something even for unknown emails so timing doesn't reveal them.
+def authenticate_password(request, identifier, password):
+    identifier = identifier.strip().lower()
+    is_email = "@" in identifier
+    lookup = {"email": identifier} if is_email else {"profile__username": identifier}
+    user = User.objects.filter(**lookup).first()
+    # Hash something even for unknown accounts.
     valid = user.check_password(password) if user else User().check_password(password)
     if not user or not valid or not user.has_usable_password():
-        log_event(request, AuthEvent.Event.LOGIN, False, user, email)
+        log_event(request, AuthEvent.Event.LOGIN, False, user, identifier if is_email else None)
         raise ApiError("invalid_credentials", 401)
     if user.status == User.Status.SUSPENDED:
         log_event(request, AuthEvent.Event.LOGIN, False, user)
@@ -245,7 +247,7 @@ def authenticate_password(request, email, password):
     # goes out and the app asks for it.
     if user.email_verified_at is None:
         send_verify_code(user)
-        raise ApiError("email_not_verified", 403)
+        raise ApiError("email_not_verified", 403, extra={"email": user.email})
     log_event(request, AuthEvent.Event.LOGIN, True, user)
     return user
 
