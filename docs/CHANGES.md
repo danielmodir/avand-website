@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — workspace gestures, launcher icons and social controls / assets 2026-12-20.8
+## Latest change — GitHub Pages release / assets 2026-12-20.8
+
+- Trigger the GitHub Pages workflow on the reviewed release branch for the frontend from commit `ee287e4`.
+
+## Previous change — workspace gestures, launcher icons and social controls / assets 2026-12-20.8
 
 - Fix workspace calendar pulls and native text selection on app controls. Ship smaller mask-safe PWA art and adaptive Android launcher resources for light/dark and supported system tinting.
 - Resize widgets from the grabbed edge, keep the current scroll position across edits, and reuse the toolbar position for the save action. Confirm restores and animate the bin lid on drop.
