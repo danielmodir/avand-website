@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — group planning restored / assets 2026-12-20.3
+## Latest change — authentication field focus / assets 2026-12-20.4
+
+- Highlight the existing field border on focus in the authentication form. Keep validation messages visible below invalid fields.
+
+## Previous change — group planning restored / assets 2026-12-20.3
 
 - Restore the Group Planning desk, its management and default-desk settings, its profile shortcut and sharing.
 - Restore ordinary and supergroup creation, shared or individual completion, task assignment in connected supergroups, habit challenges and dated group items in search.
