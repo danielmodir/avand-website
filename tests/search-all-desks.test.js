@@ -26,7 +26,7 @@ test('all local planning types, subtasks, groups and accepted friends are search
   assert.equal(rows.some(r=>r.id==='blocked'),false);
   const grouped=rows.find(r=>r.id==='legacy');
   assert.equal(grouped.groupId,'g');
-  assert.equal(c.searchWorkspaceLabel(grouped),'groupsDesktop');
+  assert.equal(c.searchWorkspaceLabel(grouped),'friendGroups');
   let opened; c.openGroupView=id=>{opened=id;};
   c.goToSearchResult(grouped);
   assert.equal(opened,'g');

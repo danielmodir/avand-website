@@ -353,13 +353,13 @@ const FinanceDesk = (function () {
     if(clearing) update('');
     else openDatePicker({title:trigger.dataset.dateLabel,value:input.value,onPick:update});
   });
-  function openEntryDialog(kind, accountClientId){
-    if(!data || owner !== currentOwner() || !['choose','debt','receivable','income','expense'].includes(kind)) return;
+  function openEntryDialog(kind, accountClientId, friendId){
+    if(state.guest || (!friendId && (!data || owner !== currentOwner())) || !['choose','debt','receivable','income','expense'].includes(kind)) return;
     const choosing = kind === 'choose';
     const debt = kind === 'debt' || kind === 'receivable';
-    const friends=[...new Map([...debtFriends,...state.connections].filter(c=>c.status==='accepted').map(c=>[String(c.id),c])).values()];
+    const friends=[...new Map([...debtFriends,...state.connections].filter(c=>c.status==='accepted'&&(!friendId||String(c.id)===friendId)).map(c=>[String(c.id),c])).values()];
     let requestId=uid(), photos=[], reading=false;
-    const accounts = data.accounts.filter(a => !a.archived && !(typeof isItemPendingDeletion === 'function' && isItemPendingDeletion('finance-account',a.client_id)));
+    const accounts = (data?.accounts || []).filter(a => !a.archived && !(typeof isItemPendingDeletion === 'function' && isItemPendingDeletion('finance-account',a.client_id)));
     state.financeEntryOpen = true;
     const overlay = groupOverlay('finance-entry-overlay', closeEntryDialog);
     overlay.innerHTML = `<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="finance-entry-title" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">
@@ -371,7 +371,12 @@ const FinanceDesk = (function () {
       ${!debt?`<label class="finance-field">${t('financeReceiptPhotos')}<input type="file" id="finance-entry-photos" accept="image/*" multiple></label><div class="photo-add-row" id="finance-entry-photo-preview"></div>`:''}
       <p class="finance-error" role="alert" hidden></p><button type="submit" class="btn btn-primary">${t('add')}</button></form>`}</div>`;
     overlay.querySelector('.popup-close').onclick = closeEntryDialog;
-    overlay.querySelectorAll('[data-entry-kind]').forEach(button => { button.onclick = () => openEntryDialog(button.dataset.entryKind); });
+    if(friendId){
+      overlay.querySelectorAll('[data-entry-kind="income"],[data-entry-kind="expense"]').forEach(button=>button.remove());
+      const peerField=overlay.querySelector('#finance-entry-person');
+      if(peerField)peerField.value=friendId;
+    }
+    overlay.querySelectorAll('[data-entry-kind]').forEach(button => { button.onclick = () => openEntryDialog(button.dataset.entryKind,null,friendId); });
     overlay.querySelector('#finance-entry-add-account')?.addEventListener('click', () => { closeEntryDialog(); openAccountDialog(); });
     const form = overlay.querySelector('form');
     if(form)form.addEventListener('input',()=>{requestId=uid();});
@@ -932,7 +937,7 @@ const FinanceDesk = (function () {
         <small>${t('financeInstallmentRemaining')} ${displayMoney(left)}</small>
         <div class="installment-actions">
           <button type="button" class="btn btn-outline btn-small" data-installment-pay="${id}" data-index="${next.index}">${t('financeInstallmentPay')}</button>
-          <button type="button" class="btn btn-outline btn-small" data-installment-reminder="${id}" aria-label="${escapeAttr(t('reminder')+' '+reminderLabel)}">${ICONS.bellIcon}${reminder ? reminderLabel : ''}</button>
+          <button type="button" class="btn btn-outline btn-small installment-reminder" data-installment-reminder="${id}" aria-pressed="${!!reminder}" aria-label="${escapeAttr(reminder ? t('reminder')+' '+reminderLabel : t('reminder'))}">${reminder?.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon}</button>
         </div>
         <small class="installment-due">${t('financeInstallmentNextDue')} · ${escapeHtml(formatDateLabel(next.due_date))}</small>
       </article>`;
@@ -1172,7 +1177,7 @@ const FinanceDesk = (function () {
       <div class="finance-wallet"><div class="finance-summary"><div class="finance-summary-copy"><span>${escapeHtml(selected ? selected.name : t('financeWallet'))}</span><div class="finance-balance-line"><strong dir="auto">${displayMoney(selected ? selected.balance_toman : balance)}</strong><button type="button" class="finance-amount-toggle" data-action="finance-toggle-amounts" aria-pressed="${amountsHidden}" aria-label="${t(amountsHidden ? 'financeShowAmounts' : 'financeHideAmounts')}">${amountsHidden ? ICONS.eyeOff : ICONS.eye}</button></div>${pref('financeShowCombinedSavings') ? `<small class="finance-total-with-savings">${t('financeTotalWithSavings')} · ${displayMoney(total)}</small>` : ''}</div>
         <button type="button" class="finance-accounts-toggle" data-action="finance-toggle-accounts" aria-label="${t('financeAccounts')}" aria-expanded="${accountsExpanded}" aria-controls="finance-accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div id="finance-accounts" class="finance-accounts-panel" style="height:${accountsExpanded ? 'auto' : '0px'}" aria-hidden="${!accountsExpanded}" ${accountsExpanded ? '' : 'inert'}><div class="finance-account-rows">
-      ${accounts.map(a => `<div class="finance-account-child finance-account-row"><button type="button" class="finance-account" data-action="finance-top-up" data-id="${escapeAttr(a.client_id)}"><span>${escapeHtml(a.name)}</span><small>${t('financeKind'+a.kind)}</small><b dir="auto">${displayMoney(a.balance_toman)}</b></button><button type="button" class="finance-account-more" data-action="finance-account-menu" data-id="${escapeAttr(a.client_id)}" aria-label="${t('financeAccountActions')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`).join('')}
+      ${accounts.map(a => `<div class="finance-account-child finance-account-row"><button type="button" class="finance-account" data-action="finance-top-up" data-id="${escapeAttr(a.client_id)}"><span>${escapeHtml(a.name)}</span><small>${t('financeKind'+a.kind)}</small><b dir="auto">${displayMoney(a.balance_toman)}</b></button><button type="button" class="finance-account-more" data-action="finance-account-menu" data-id="${escapeAttr(a.client_id)}" aria-label="${t('financeAccountActions')}">${ICONS.moreVertical}</button></div>`).join('')}
       <div class="finance-account-child finance-account-add-row"><button type="button" class="finance-account-add" data-action="finance-open-account" aria-label="${t('financeAddAccount')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
       </div></div></div>
       ${renderFinanceCapsules(plans.active)}
@@ -1337,7 +1342,7 @@ const FinanceDesk = (function () {
   window.addEventListener('online', () => { if (data) sync(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && data) sync(); });
   window.toojibeeFinanceSmsChanged = function () { if (data) render(); };
-  return { renderDesk: renderDesk, unlock: unlock, lock: lock, createAccount: createAccount, createCategory: createCategory, createBudget: createBudget,
+  return { renderDesk: renderDesk, openFriendDebt: id=>openEntryDialog('choose',null,String(id)), unlock: unlock, lock: lock, createAccount: createAccount, createCategory: createCategory, createBudget: createBudget,
     searchEntries,openSearchResult,dashboardSnapshot,dashboardAccounts,friendSnapshot,
     createInstallmentPlan:body=>changeInstallment('installment',body),
     toggleAccounts, toggleAmounts, selectAccount, openAccountDialog, closeAccountDialog, newEntry, chooseEntry, closeEntryDialog, closeEntryMenu,

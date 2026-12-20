@@ -8,10 +8,8 @@ const ROOT = path.join(__dirname, '..');
 const ICONS = path.join(ROOT, 'frontend/assets/icons');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const {mark, box} = require('./make-logo.js');
-// The foreground artwork uses the same drawing, scaled inside the Android
-// adaptive icon safe zone; its background comes from Android resources.
-const foregroundSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432"><svg x="65" y="65" width="302" height="302" viewBox="${box}">${mark('#EB7D00','#2E2910')}</svg></svg>`;
+const {launcherSvg} = require('./make-logo.js');
+const launcherOnly = process.argv.includes('--launcher-only');
 
 async function main() {
   const port = 9444, profile = fs.mkdtempSync(path.join(os.tmpdir(), 'tj-logo-'));
@@ -41,6 +39,22 @@ async function main() {
       await sleep(140);
       return Buffer.from((await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:true})).data,'base64');
     }
+    for (const size of [192, 512]) {
+      fs.writeFileSync(path.join(ICONS,`launcher-${size}.png`),await render(launcherSvg('light'),size,size));
+    }
+    fs.writeFileSync(path.join(ICONS,'launcher-mono.svg'),launcherSvg('light',{transparent:true,monochrome:true})+'\n');
+    const androidRes=path.join(ROOT,'android/app/src/main/res');
+    for(const mode of ['light','dark']){
+      fs.writeFileSync(path.join(ICONS,`launcher-${mode}-180.png`),await render(launcherSvg(mode),180,180));
+      const mipmap = path.join(androidRes, mode==='light'?'mipmap-xxxhdpi':'mipmap-night-xxxhdpi');
+      fs.mkdirSync(mipmap,{recursive:true});
+      fs.writeFileSync(path.join(mipmap,'ic_launcher.png'),await render(launcherSvg(mode),192,192));
+      // 56dp artwork in the 108dp adaptive layer reserves room for launcher masking.
+      const foreground={size:432,artworkSize:224,transparent:true};
+      fs.writeFileSync(path.join(mipmap,'ic_launcher_foreground.png'),await render(launcherSvg(mode,foreground),432,432));
+      if(mode==='light')fs.writeFileSync(path.join(mipmap,'ic_launcher_mono.png'),await render(launcherSvg(mode,{...foreground,monochrome:true}),432,432));
+    }
+    if(launcherOnly){ ws.close(); return; }
     const outputs = [
       ['favicon.svg','favicon-48.png',48,48],
       ['favicon.svg','apple-touch-icon.png',180,180],
@@ -64,9 +78,6 @@ async function main() {
       directory.writeUInt32LE(png.length,n+8);directory.writeUInt32LE(offset,n+12);offset+=png.length;
     });
     fs.writeFileSync(path.join(ROOT,'frontend/favicon.ico'),Buffer.concat([directory,...icoImages]));
-    const androidRes=path.join(ROOT,'android/app/src/main/res/mipmap-xxxhdpi');
-    fs.writeFileSync(path.join(androidRes,'ic_launcher.png'),fs.readFileSync(path.join(ICONS,'icon-192.png')));
-    fs.writeFileSync(path.join(androidRes,'ic_launcher_foreground.png'),await render(foregroundSvg,432,432));
     ws.close();
     console.log('favicon.ico and Android launcher PNGs');
   } finally {

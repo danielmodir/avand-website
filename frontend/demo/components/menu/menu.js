@@ -5,7 +5,7 @@ const MENU_PARENT = {
   // Monthly-cycle settings live with the desks in Management (its gear), not in Settings.
   'settings-period': 'admin',
   'settings-planning': 'admin', 'settings-occasions': 'admin',
-  'settings-habits':'admin', 'settings-finance':'admin', 'settings-groups':'admin'
+  'settings-habits':'admin', 'settings-finance':'admin'
 };
 
 function initials(name){
@@ -51,7 +51,6 @@ function renderMenu(){
   if(sub === 'settings-planning') return renderPlanningSettings();
   if(sub === 'settings-habits') return subHeader(t('habitsDesktop') + ' · ' + t('settings')) + renderDeskSettings('habits');
   if(sub === 'settings-finance') return subHeader(t('financeDesktop') + ' · ' + t('settings')) + renderDeskSettings('finance');
-  if(sub === 'settings-groups') return subHeader(t('groupsDesktop') + ' · ' + t('settings')) + renderDeskSettings('groups');
   if(sub === 'settings-occasions') return renderOccasionsSettings();
   /* No button opens the menu panel with no data-sub anymore (the
      hamburger entry point is gone — Profile/Store/Management each have
@@ -509,7 +508,7 @@ function renderFriendsPage(){
   const groups=friendTab==='groups';
   const tabs=['people','groups'].map(key=>`<button type="button" data-friend-tab="${key}" aria-pressed="${friendTab===key}">${t(key==='people'?'friendPeople':'friendGroups')}</button>`).join('');
   return `${subHeader(t('connections'))}<div class="friends-view ${friendSelectionState().size?'is-selecting':''}" data-groups="${groups}"><div class="friends-selection-toolbar"><span class="friends-selection-count" role="status">${t('friendsSelectedCount').replace('{n}',dig(friendSelectionState().size))}</span><button type="button" class="friends-selection-remove link-btn" data-friends-remove>${t('remove')}</button><button type="button" class="friends-selection-clear" aria-label="${t('cancelSelection')}">${ICONS.close}</button></div><div class="friends-nav" ${friendSelection.size?'inert aria-hidden="true"':''}>${tabs}</div><div class="friends-window"><div class="friends-track"><section ${groups?'inert':''}><div class="friends-list">${friendListHtml(false)}</div></section><section ${groups?'':'inert'}>${renderGroupsPane()}</section></div></div>
-    <button type="button" class="friends-fab" data-friends-compose aria-label="${t(friendSelection.size||groups?'friendCreateGroup':'connect')}"><span class="friends-fab-people">${ICONS.peopleIcon}</span><span class="friends-fab-label">${t('friendCreateGroup')}</span><span class="friends-fab-plus" aria-hidden="true">${ICONS.plus||GROUP_PLUS}</span></button></div>`;
+    <button type="button" class="friends-fab" data-friends-compose aria-label="${t(friendSelection.size||groups?'friendCreateGroup':'connect')}"><span class="friends-fab-people">${ICONS.plus||GROUP_PLUS}</span><span class="friends-fab-label">${t('friendCreateGroup')}</span><span class="friends-fab-plus" aria-hidden="true">${ICONS.plus||GROUP_PLUS}</span></button></div>`;
 }
 
 function friendHistory(peer,kinds){
@@ -541,22 +540,17 @@ function renderFriendThread(){
   const draft = friendThread;
   const peer = state.connections.find(c => String(c.id) === draft.friendId && c.status === 'accepted');
   if(!peer) return subHeader(t('connections'));
-  const actions = ['message','task','habit','event','debt'];
+  const actions = ['task','habit','event','debt'];
   const buttons = actions.map(kind => `<button type="button" class="btn btn-primary" data-compose-kind="${kind}" aria-pressed="${draft.kind===kind}">${t(FRIEND_KIND_LABEL[kind])}</button>`).join('');
   const username = String(peer.username || peer.name || '').replace(/^@+/, '');
   return `<div class="friend-thread-header">
     ${subHeader(escapeHtml(username))}
     <button type="button" class="friend-thread-more" id="friend-thread-more" aria-label="${t('friendManage')}" aria-haspopup="true" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      ${ICONS.moreVertical}
     </button>
   </div>
-    <div class="friend-history" aria-live="polite">${friendFinanceCapsules(peer)}<section class="friend-shared-card"><h3>${t('friendSharedWork')}</h3><div class="friend-shared-items">${FriendActivity.list().filter(row=>String(row.friendId)===String(peer.id)&&['task','habit','event'].includes(row.kind)).map(row=>FriendActivity.row({...row,activityId:row.id},dateKey(state.homeDate||today))).join('')}</div></section>${friendHistory(peer,['message','debt'])}</div>
-    <div class="friend-dock"><div class="friend-tabs">${buttons}</div>
-    ${draft.kind ? `<form class="friend-form" id="friend-compose">
-      <label>${t(draft.kind === 'message' ? 'friendMessage' : 'friendTitle')}<textarea required name="title" maxlength="${draft.kind === 'message' ? 280 : 160}" dir="auto">${escapeHtml(draft.title)}</textarea></label>
-      ${draft.kind === 'debt' ? `<label>${t('financeAmount')} (${t('financeToman')})<input class="finance-money-input" inputmode="numeric" name="amount" required value="${escapeAttr(draft.amount)}"></label><label>${t('friendDebtDebtor')}<select name="debtDirection"><option value="recipient" ${draft.debtDirection!=='sender'?'selected':''}>${escapeHtml(peer.name)}</option><option value="sender" ${draft.debtDirection==='sender'?'selected':''}>${t('friendYou')}</option></select></label><p class="finance-hint">${t('friendDebtNeedsApproval')}</p>` : ''}
-      <button type="submit" class="btn btn-primary" ${draft.busy ? 'disabled' : ''}>${t('friendSend')}</button>
-    </form>` : ''}</div>`;
+    <div class="friend-history" aria-live="polite">${friendFinanceCapsules(peer)}${FriendActivity.list().filter(row=>String(row.friendId)===String(peer.id)&&['task','habit','event'].includes(row.kind)).map(row=>FriendActivity.row({...row,activityId:row.id},dateKey(state.homeDate||today))).join('')}${friendHistory(peer,['debt'])}</div>
+    <div class="friend-dock"><div class="friend-tabs">${buttons}</div></div>`;
 }
 
 function wireFriendsUI(){
@@ -570,8 +564,7 @@ function wireFriendsUI(){
   const groupForm = panel.querySelector('#friend-group-create');
   if(groupForm){
     const draft = friendGroupDraft;
-    groupForm.querySelector('#friend-group-type').onchange = e => { draft.groupType = e.target.value; draft.clientId = null; };
-    groupForm.querySelector('#friend-group-name').oninput = e => { draft.name = e.target.value; draft.clientId = null; };
+       groupForm.querySelector('#friend-group-name').oninput = e => { draft.name = e.target.value; draft.clientId = null; };
     groupForm.querySelectorAll('[data-group-friend]').forEach(input => input.onchange = () => {
       draft.clientId = null;
       if(input.checked) draft.selected.add(input.dataset.groupFriend);
@@ -590,10 +583,10 @@ function wireFriendsUI(){
       try{
         if(REAL_LOGIN_DISABLED){
           const previous = state.groups;
-          state.groups = [...previous, {id:'local-group-' + uid(),name,color,owner:true,admin:true,supergroup:draft.groupType==='supergroup',token:'',members:[{id:state.profile.userId,name:state.profile.name || t('friendYou'),me:true,admin:true},...members.map(c => ({id:String(c.id),name:c.username || c.name,me:false,admin:false}))]}];
+          state.groups = [...previous, {id:'local-group-' + uid(),name,color,owner:true,admin:true,supergroup:false,token:'',members:[{id:state.profile.userId,name:state.profile.name || t('friendYou'),me:true,admin:true},...members.map(c => ({id:String(c.id),name:c.username || c.name,me:false,admin:false}))]}];
           if(!saveLocalData()){ state.groups = previous; throw new Error(t('saveFailed')); }
         }else{
-          const response=await Cloud.createGroup({clientId:draft.clientId||(draft.clientId=uid()),name,color,members:members.map(c => String(c.id)),admins:[],group_type:draft.groupType||'ordinary'});
+          const response=await Cloud.createGroup({clientId:draft.clientId||(draft.clientId=uid()),name,color,members:members.map(c => String(c.id)),admins:[],group_type:'ordinary'});
           if(String(state.profile.userId||'')!==creatingOwner)return;
           if(!response?.groups)throw new Error(t('saveFailed'));
           applyGroupsPayload(response);
@@ -713,27 +706,8 @@ function wireFriendsUI(){
       openPopup(btn.dataset.composeKind,btn,null,{friend:{id:friendThread.friendId,clientId:uid()}});
       return;
     }
-    friendThread.kind = friendThread.kind === btn.dataset.composeKind ? null : btn.dataset.composeKind;
-    friendThread.title = ''; friendThread.amount = ''; friendThread.clientId = uid(); render();
+    if(btn.dataset.composeKind==='debt') FinanceDesk.openFriendDebt(friendThread.friendId);
   });
-  const form = panel.querySelector('#friend-compose');
-  if(!form) return;
-  const draft = friendThread;
-  form.oninput = e => { if(['title','amount','date','debtDirection'].includes(e.target.name)) { draft.clientId = uid(); draft[e.target.name] = e.target.value; } };
-  if(form.elements.kind) form.elements.kind.onchange = e => { draft.clientId = uid(); draft.kind = e.target.value; render(); };
-  form.onsubmit = async e => {
-    e.preventDefault();
-    if(draft.busy || !draft.title.trim()) return;
-    draft.busy = true;
-    form.querySelector('[type=submit]').disabled = true;
-    try{
-      await window.FriendActivity.create({clientId:draft.clientId, friendId:draft.friendId, kind:draft.kind, title:draft.title.trim(),
-        date:['task','habit','event'].includes(draft.kind) ? draft.date : '', amount:draft.kind === 'debt' ? FinanceDesk.amount(draft.amount) : null, ...(draft.kind === 'debt' ? {debtDirection:draft.debtDirection || 'recipient'} : {})});
-      draft.kind = null; draft.title = ''; draft.amount = '';
-    }catch(error){ showToast(t('saveFailed')); }
-    finally{ draft.busy = false; if(friendThread === draft) render(); }
-  };
-
 }
 
 document.addEventListener('friend-activities-changed', () => {
@@ -753,8 +727,6 @@ function renderAddFriendPage(){
     return `${subHeader(t('friendCreateGroup'))}${tabs}<form id="friend-group-create" class="friend-group-create">
       <label class="field-label" for="friend-group-name">${t('groupName')}</label>
       <input class="dt-num" id="friend-group-name" value="${escapeAttr(draft.name)}" maxlength="60" autocomplete="off">
-      <label class="field-label" for="friend-group-type">${t('groupType')}</label>
-      <select class="settings-select" id="friend-group-type"><option value="ordinary">${t('ordinaryGroup')}</option><option value="supergroup" ${draft.groupType==='supergroup'?'selected':''}>${t('supergroup')}</option></select>
       <div class="friend-group-people">${friends.map(peer => {
         const name = String(peer.username || peer.name || '').replace(/^@+/, '');
         return `<label class="friend-group-person"><span class="menu-avatar" aria-hidden="true">${escapeHtml(initials(name))}</span><span class="friend-person-info"><b dir="auto">${escapeHtml(name)}</b><small dir="ltr">${escapeHtml(peer.userId || '')}</small></span><input type="checkbox" data-group-friend="${escapeAttr(String(peer.id))}" aria-label="${escapeAttr(name)}" ${draft.selected.has(String(peer.id)) ? 'checked' : ''} ${draft.busy ? 'disabled' : ''}></label>`;
@@ -884,14 +856,6 @@ function renderAdminPanel(){
       <div class="desktop-manage-desc">${t('universityDesktopSub')}</div>
 <div class="switch ${pref('universityDeskEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="universityDeskEnabled"><div class="knob"></div></div>
     </div>` : ''}
-    ${!state.guest && (REAL_LOGIN_DISABLED || groupsAvailable()) ? `
-      <div class="desktop-manage-card">
-        <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-groups" aria-label="${escapeAttr(t('groupsDesktop') + ' · ' + t('settings'))}">${ICONS.gearIcon}</button>
-        <div class="desktop-manage-title">${t('groupsDesktop')}</div>
-        <div class="desktop-manage-desc">${t('groupsDesktopSub')}</div>
-        <button type="button" class="switch ${pref('groupsEnabled')?'on':''}" data-action="toggle-desk-enabled" data-key="groupsEnabled" role="switch" aria-label="${escapeAttr(t('groupsDesktop'))}" aria-checked="${pref('groupsEnabled')}"><span class="knob"></span></button>
-      </div>
-    ` : ''}
     ${(state.profile.gender === 'female' && periodAgeOk()) || periodViews().length ? `
       <div class="desktop-manage-card">
         <button type="button" class="desktop-manage-gear" data-action="open-desktop-settings" data-sub="settings-period" aria-label="${t('settings')}">${ICONS.gearIcon}</button>
@@ -1032,7 +996,7 @@ function renderGeneralSettings(){
   return `
     ${subHeader(t('generalSettings'))}
     ${personalizationSettingsHtml()}
-    <div class="settings-row"><div><label class="lbl" for="dashboard-default-desk">${t('dashDefaultDesk')}</label><div class="sub">${t('dashDefaultHint')}</div></div><select class="settings-select" id="dashboard-default-desk"><option value="profile" ${['profile','dashboard'].includes(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))?'selected':''}>${escapeHtml(t('profile'))}</option>${deskKeys().filter(key=>key!=='profile').map(key=>{const value=({occasionsDesktop:'occasions',habitsDesktop:'habits',financeDesktop:'finance',periodDesktop:'period',groupsDesktop:'groups',universityDesktop:'university'})[key]||key;return `<option value="${value}" ${(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))===value?'selected':''}>${escapeHtml(t(key))}</option>`;}).join('')}</select></div>
+    <div class="settings-row"><div><label class="lbl" for="dashboard-default-desk">${t('dashDefaultDesk')}</label><div class="sub">${t('dashDefaultHint')}</div></div><select class="settings-select" id="dashboard-default-desk"><option value="profile" ${['profile','dashboard'].includes(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))?'selected':''}>${escapeHtml(t('profile'))}</option>${deskKeys().filter(key=>key!=='profile').map(key=>{const value=({occasionsDesktop:'occasions',habitsDesktop:'habits',financeDesktop:'finance',periodDesktop:'period',universityDesktop:'university'})[key]||key;return `<option value="${value}" ${(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))===value?'selected':''}>${escapeHtml(t(key))}</option>`;}).join('')}</select></div>
     <div class="settings-row">
       <div><div class="lbl">${t('language')}</div><div class="sub">${t('languageSub')}</div></div>
       <div class="toggle-pair" style="width:120px;">
@@ -1417,6 +1381,12 @@ function updateNav(){
   noteSignedInForLanding();
 
   const fab = document.getElementById('fab-add');
+  const friendsFab=document.querySelector('#page-menu .friends-fab');
+  if(friendsFab){
+    const anchor=fab.getBoundingClientRect();
+    friendsFab.style.setProperty('--friends-fab-right',(window.innerWidth-anchor.right)+'px');
+    friendsFab.style.setProperty('--friends-fab-bottom',(window.innerHeight-anchor.bottom)+'px');
+  }
   fab.setAttribute('aria-label', t('workspace'));
   fab.setAttribute('aria-expanded', String(state.navExpanded));
   fab.setAttribute('aria-controls', 'fab-menu');

@@ -45,7 +45,6 @@ function shareCardContent(kind, id){
       const snap=FinanceDesk.dashboardSnapshot({});if(['restricted','error'].includes(snap.status))return null;
       return {big:snap.masked?'••••':dig(Number(snap.value||0).toLocaleString('en-US')),title:t(id),lines:[t('financeToman'),dayLabel(d)]};
     }
-    if(id==='groupsDesktop')return {big:dig((state.groups||[]).length),title:t(id),lines:(state.groups||[]).slice(0,7).map(group=>group.name)};
     if(id==='periodDesktop'){const p=state.period;return {big:displayDayNum(d),title:t(id),lines:[dayLabel(d)].concat(!p.discreet&&p.enabled?(p.log||[]).slice(-2).map(row=>formatDateLabel(row.s)+(row.e?' – '+formatDateLabel(row.e):' – …')):[])};}
     return {big:displayDayNum(d),title:t(id),lines:[dayLabel(d)]};
   }

@@ -18,7 +18,7 @@ function mark(ink, dash) {
     // the curves where the bar meets the stem (outside) and the inside corner
     `<path d="M318 474 L357 474 L357 520 Q357 474 318 474 Z" fill="${ink}"/>`,
     `<path d="M507 474 L552 474 Q507 474 507 518 Z" fill="${ink}"/>`,
-    `<path d="M432 528 V760 Q432 830 520 895 L640 975 Q690 1005 740 975 L860 895 Q926 830 926 760 V468" fill="none" stroke="${dash}" stroke-width="15" stroke-linecap="round" stroke-dasharray="74 52"/>`,
+    dash ? `<path d="M432 528 V760 Q432 830 520 895 L640 975 Q690 1005 740 975 L860 895 Q926 830 926 760 V468" fill="none" stroke="${dash}" stroke-width="15" stroke-linecap="round" stroke-dasharray="74 52"/>` : '',
   ].join('');
 }
 // Transparent rounded-road mark; preserve every existing theme filename.
@@ -31,6 +31,16 @@ function badge(circle, ink, dash, scale, note) {
 }
 
 const site = { forest:'#2C5745', cream:'#EBE3A7', orange:'#EB7D00', olive:'#2E2910' };
+const launcherColors = {
+  light: {ink:site.olive, road:site.orange, background:site.cream},
+  dark: {ink:site.cream, road:site.orange, background:site.olive},
+};
+function launcherSvg(mode, {size=512, artworkSize=size*0.55, transparent=false, monochrome=false}={}){
+  const {ink, road, background} = launcherColors[mode];
+  const inset = (size-artworkSize)/2;
+  const content = mark(ink, monochrome ? null : road);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">${transparent?'':`<rect width="${size}" height="${size}" fill="${background}"/>`}<svg x="${inset}" y="${inset}" width="${artworkSize}" height="${artworkSize}" viewBox="${MARK_VIEWBOX_FULL}">${content}</svg></svg>`;
+}
 const files = {
   'logo.svg': badge(site.forest, site.olive, site.orange, 0.56, 'Original brand badge.'),
   'favicon.svg': badge(site.forest, site.olive, site.orange, 0.56, 'Original brand badge.'),
@@ -49,7 +59,9 @@ for (const palette of globalThis.AppThemes.palettes) {
   }
 }
 files['logo-navy.svg'] = files['logo-sustainable-tangerine-light-banner.svg'];
-fs.mkdirSync(out, { recursive:true });
-for (const [name, svg] of Object.entries(files)) fs.writeFileSync(path.join(out, name), svg);
-console.log(`wrote ${Object.keys(files).length} SVGs`);
-module.exports = { mark, box: MARK_VIEWBOX_FULL };
+if(require.main===module){
+  fs.mkdirSync(out, { recursive:true });
+  for (const [name, svg] of Object.entries(files)) fs.writeFileSync(path.join(out, name), svg);
+  console.log(`wrote ${Object.keys(files).length} SVGs`);
+}
+module.exports = { mark, box: MARK_VIEWBOX_FULL, launcherSvg };

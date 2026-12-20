@@ -57,12 +57,12 @@ test('all available desks have reachable settings gears with Management as paren
   Object.assign(c.state,{profile:{gender:'male'},store:[],menuPanelOpen:true});
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/demo/components/menu/menu.js'),'utf8'),c);
   const admin=c.renderAdminPanel();
-  for(const kind of ['calendar','occasions','planning','habits','finance','groups']){
+  for(const kind of ['calendar','occasions','planning','habits','finance']){
     assert.match(admin,new RegExp('data-sub="settings-'+kind+'"'));
     assert.equal(vm.runInContext(`MENU_PARENT['settings-${kind}']`,c),'admin');
   }
-  assert.doesNotMatch(admin,/settings-university/);
-  for(const [kind,key] of [['planning','planningShowCompleted'],['habits','habitsShowReport'],['finance','financeShowCombinedSavings'],['groups','groupsSortByName']]){
+  assert.doesNotMatch(admin,/settings-university|settings-groups/);
+  for(const [kind,key] of [['planning','planningShowCompleted'],['habits','habitsShowReport'],['finance','financeShowCombinedSavings']]){
     c.state.menuSubView='settings-'+kind;
     assert.match(c.renderMenu(),new RegExp('data-key="'+key+'"'));
   }
@@ -72,10 +72,9 @@ test('desk order is fixed while unavailable or disabled desks remain hidden',()=
   const c=fixture({mainDesk:'finance'});
   Object.assign(c,{groupsAvailable:()=>true,REAL_LOGIN_DISABLED:false,periodViews:()=>[{}]}); c.state.guest=false;
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/demo/components/workspace/workspace.js'),'utf8'),c);
-  assert.deepEqual(Array.from(c.deskKeys()),['profile','occasionsDesktop','planning','habitsDesktop','financeDesktop','groupsDesktop','periodDesktop']);
+  assert.deepEqual(Array.from(c.deskKeys()),['profile','occasionsDesktop','planning','habitsDesktop','financeDesktop','periodDesktop']);
   c.state.settings.prefs.occasionsEnabled=false;
   c.state.settings.prefs.habitsDeskEnabled=false;
-  c.state.settings.prefs.groupsEnabled=false;
   assert.deepEqual(Array.from(c.deskKeys()),['profile','planning','financeDesktop','periodDesktop']);
   c.state.settings.prefs.mainDashboardDeskEnabled=false;
   assert.deepEqual(Array.from(c.deskKeys()),['profile','planning','financeDesktop','periodDesktop']);

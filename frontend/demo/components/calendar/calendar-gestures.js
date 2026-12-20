@@ -405,6 +405,7 @@ function homeCalMetrics(){
   if(!clip || !grid || !grid.children.length) return null;
   const rowGap = parseFloat(getComputedStyle(grid).rowGap) || 0;
   const rowH = grid.children[0].getBoundingClientRect().height;
+  if(rowH <= 0) return null;
   const total = Math.ceil(grid.children.length / 7);
   const key = dateKey(state.homeDate);
   let rowIndex = 0;
@@ -413,6 +414,10 @@ function homeCalMetrics(){
   }
   const heightFor = rows => rows * rowH + Math.max(0, rows - 1) * rowGap;
   return { clip, grid, widget:clip.closest('.home-cal-widget'), rowGap, rowH, total, rowIndex, heightFor };
+}
+
+function beginHomeCalResize(metrics){
+  metrics.widget.classList.add('cal-resizing');
 }
 
 // Draws the grid at any (fractional) number of visible rows — the window
@@ -469,7 +474,7 @@ function attachHomeCalDrag(){
     if(!drawFrame) drawFrame = requestAnimationFrame(() => {
       drawFrame = 0;
       if(!m || pendingRows == null) return;
-      if(!m.widget.classList.contains('cal-resizing')) m.widget.classList.add('cal-resizing');
+      beginHomeCalResize(m);
       drawHomeCalAt(m, pendingRows);
     });
   }

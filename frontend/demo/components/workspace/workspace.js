@@ -99,7 +99,6 @@ function deskKeys(){
   if(!state.guest && pref('habitsDeskEnabled')) keys.push('habitsDesktop');
   if(!state.guest && pref('financeDeskEnabled')) keys.push('financeDesktop');
   if(UNIVERSITY_DESK_AVAILABLE && !state.guest && pref('universityDeskEnabled') && typeof UniversityDesk !== 'undefined') keys.push('universityDesktop');
-  if(!state.guest && pref('groupsEnabled') && (REAL_LOGIN_DISABLED || groupsAvailable())) keys.push('groupsDesktop');
   if(pref('periodDeskEnabled') && periodViews().length) keys.push('periodDesktop');
   return keys;
 }
@@ -140,7 +139,6 @@ function renderDesktops(d, data){
     if(key === 'habitsDesktop') return { key, html: (pref('habitsShowReport') ? renderHabitSummary(d) : '') + renderDeskAddButton('habit') + renderHabitDesk(d, habits) };
     if(key === 'financeDesktop') return { key, html: FinanceDesk.renderDesk() };
     if(key === 'universityDesktop') return { key, html: UniversityDesk.renderDesk() };
-    if(key === 'groupsDesktop') return { key, html: renderGroupDesk() };
     return { key, html: renderPeriodPage('') + renderArticleStrip('app_period') };
   });
   /* Every desktop switched off: on a phone the app becomes a full-screen
@@ -409,6 +407,9 @@ function initHomeScrollExpand(){
      events don't bubble, hence the capture listener for the panes. */
   const paneOf = target => target && target.closest ? target.closest('.desktop-pane') : null;
   const scrolledFrom = target => (paneOf(target)?.scrollTop || 0) + el.scrollTop;
+  const canResizeCalendar = () => window.innerWidth < 960 && !state.deskFull &&
+    !pullSurface.classList.contains('profile-desk-active') && !state.monthDropdownOpen &&
+    !state.yearDropdownOpen && !state.daySheetOpen && !el.querySelector('.home-cal-full');
   el.addEventListener('scroll', (e) => {
     if(pullDragging || e.target?.dataset?.desk === 'profile') return;
     const t = e.target;
@@ -419,12 +420,12 @@ function initHomeScrollExpand(){
   }, { passive: true, capture: true });
 
   pullSurface.addEventListener('wheel', (e) => {
-    if(!e.target.closest('#page-home, .app-banner') || e.target.closest('.home-cal-widget, .profile-desk')) return;
+    if(!canResizeCalendar() || !e.target.closest('#page-home, .app-banner') || e.target.closest('.home-cal-widget, .profile-desk')) return;
     // Horizontal scroll here no longer changes the day at all (removed
     // per explicit request — it was firing on any left/right scroll
     // over the page, which read as a bug, not a gesture).
     if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    if(scrolledFrom(e.target) <= 1 && !state.monthDropdownOpen && !state.yearDropdownOpen && !state.daySheetOpen){
+    if(scrolledFrom(e.target) <= 1){
       const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
       if(feedHomeCalendarWheel(dy) && e.cancelable) e.preventDefault();
     }
@@ -435,7 +436,7 @@ function initHomeScrollExpand(){
   let pullStartY = null, pullStartX = null;
   let pullMetrics = null, pullRows = 1, pullStartRows = 1;
   pullSurface.addEventListener('touchstart', e => {
-    if(e.touches.length !== 1 || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget, .profile-desk, .dashboard-editing')){
+    if(e.touches.length !== 1 || !canResizeCalendar() || !e.target.closest('#page-home, .app-banner') || e.target.closest('input, textarea, select, .home-cal-widget, .profile-desk, .dashboard-editing')){
       pullStartY = null; return;
     }
     pullStartY = e.touches[0].clientY;
@@ -451,8 +452,7 @@ function initHomeScrollExpand(){
       pullStartY = touch.clientY; pullStartX = touch.clientX; return;
     }
     if(!pullDragging && ((dy < 0 && state.calDensity === 'compact') || (dy > 0 && state.calDensity === 'full'))) return;
-    if(Math.abs(dy) < 3 || document.querySelector('.home-cal-full')) return;
-    if(e.cancelable) e.preventDefault();
+    if(Math.abs(dy) < 3 || !canResizeCalendar()) return;
     if(!pullMetrics){
       pullMetrics = homeCalMetrics();
       if(!pullMetrics) return;
@@ -460,6 +460,7 @@ function initHomeScrollExpand(){
       beginHomeCalResize(pullMetrics);
       pullDragging = true;
     }
+    if(e.cancelable) e.preventDefault();
     pullRows = Math.max(1, Math.min(pullMetrics.total, pullStartRows + dy * .7 / (pullMetrics.rowH + pullMetrics.rowGap)));
     drawHomeCalAt(pullMetrics, pullRows);
   }, { passive:false });
@@ -488,11 +489,11 @@ function initHomeScrollExpand(){
     mouseStartY = null; mouseMetrics = null; pullDragging = false;
   };
   pullSurface.addEventListener('pointerdown', e => {
-    if(window.innerWidth >= 960 || e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest('#page-home, .app-banner') || e.target.closest('button, a, input, textarea, select, .home-cal-widget, .profile-desk') || scrolledFrom(e.target) > 1 || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
+    if(!canResizeCalendar() || e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest('#page-home, .app-banner') || e.target.closest('button, a, input, textarea, select, .home-cal-widget, .profile-desk, .dashboard-editing') || scrolledFrom(e.target) > 1) return;
     mouseStartY = e.clientY; mouseStartX = e.clientX;
   }, {passive:true});
   pullSurface.addEventListener('pointermove', e => {
-    if(e.pointerType !== 'mouse' || mouseStartY === null) return;
+    if(e.pointerType !== 'mouse' || mouseStartY === null || !canResizeCalendar()) return;
     const dy = e.clientY - mouseStartY;
     if(Math.abs(e.clientX-mouseStartX) > Math.abs(dy) || Math.abs(dy)<8) return;
     if(!mouseMetrics){

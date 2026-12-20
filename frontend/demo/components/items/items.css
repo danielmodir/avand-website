@@ -96,14 +96,12 @@
 .swipe-wrap.is-selected{ overflow:visible; z-index:6; }
 .swipe-wrap.is-selected .swipe-delete-bg{ visibility:hidden; }
 .swipe-wrap .item-card.is-selected{
-  scale:1.035; z-index:2;
-  box-shadow:0 0 0 2px var(--select-ring), 0 0 26px 2px var(--select-glow), var(--select-lift);
-  transition:scale .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease;
+  z-index:2; border-color:var(--select-ring);
+  box-shadow:inset 0 0 var(--space-5) var(--select-glow);
+  transition:border-color .2s ease, box-shadow .2s ease;
 }
-.subtask-children .subtask-row.is-selected{ outline:2px solid var(--select-ring); outline-offset:-2px; border-radius:var(--radius-sm); }
-@media (prefers-reduced-motion:reduce){
-  .swipe-wrap .item-card.is-selected{ scale:1; }
-}/* event cards */
+.subtask-children .subtask-row.is-selected{background:var(--primary-soft)}
+/* event cards */
 .events-scroll{ display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
 .events-scroll::-webkit-scrollbar{ display:none; }
 .event-card{ position:relative; flex:0 0 auto; width:96px; height:116px; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:12px 12px 10px 12px; display:flex; flex-direction:column; justify-content:flex-end; cursor:pointer; }

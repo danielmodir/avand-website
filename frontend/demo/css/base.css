@@ -58,6 +58,25 @@ body{
   width:100%; height:100vh; height:100svh; height:100dvh; background:var(--bg);
   position:relative; overflow:hidden; border-radius:0; box-shadow:none;
   display:flex; flex-direction:column;
+  -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none;
+}
+.device input, .device textarea, .device [contenteditable="true"], .device [contenteditable="plaintext-only"]{
+  -webkit-user-select:text; user-select:text;
+  -webkit-touch-callout:default;
+}
+@media(prefers-reduced-motion:no-preference){
+  button :is(.reminder-bell,.reminder-hands){transform-box:view-box}
+  button .reminder-bell{transform-origin:12px 4px}
+  button .reminder-hands{transform-origin:12px 12px}
+  button:is(:hover,:focus-visible,:active) .reminder-bell,
+  .reminder-delivery button[aria-pressed=true] .reminder-bell,
+  .installment-reminder[aria-pressed=true] .reminder-bell{animation:reminder-bell-ring .55s ease-out}
+  button:is(:hover,:focus-visible,:active) .reminder-hands,
+  .reminder-delivery button[aria-pressed=true] .reminder-hands,
+  .installment-reminder[aria-pressed=true] .reminder-hands{animation:reminder-clock-turn .55s ease-in-out}
+  @keyframes reminder-bell-ring{0%,100%{transform:rotate(0)}20%{transform:rotate(17deg)}44%{transform:rotate(-14deg)}65%{transform:rotate(9deg)}83%{transform:rotate(-5deg)}}
+  @keyframes reminder-clock-turn{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 }
 .hidden{ display:none !important; }
 :root[data-theme="light"] .theme-toggle-btn .icon-sun{ opacity:0; transform:translate(-50%,-50%) rotate(90deg) scale(.4); }

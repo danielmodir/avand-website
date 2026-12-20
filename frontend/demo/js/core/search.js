@@ -69,7 +69,7 @@ function searchFind(q){
     (state.groups || []).forEach(g => add({kind:'group',id:g.id,title:g.name}));
     (state.connections || []).filter(c => c.status === 'accepted').forEach(c =>
       add({kind:'friend',id:c.id,title:c.name || c.username || '',meta:c.username ? '@' + c.username : ''}));
-    if(typeof FriendActivity!=='undefined')FriendActivity.list().forEach(item=>{
+    if(typeof FriendActivity!=='undefined')FriendActivity.list().filter(item=>item.kind!=='message').forEach(item=>{
       const peer=(state.connections||[]).find(c=>String(c.id)===String(item.friendId)&&c.status==='accepted');
       if(peer)add({kind:'friend-activity',id:item.id,friendId:String(item.friendId),activityKind:item.kind,title:item.title,meta:peer.name||peer.username||'',date:item.date||null});
     });
@@ -136,7 +136,7 @@ function searchTypeLabel(row){
 }
 function searchWorkspaceLabel(row){
   if(row.kind==='friend'||row.kind==='friend-activity')return t('connections');
-  if(row.groupId)return t('groupsDesktop');
+  if(row.groupId)return t('friendGroups');
   if(row.kind==='group')return t('friendGroups');
   if(row.source==='university')return t('universityDesktop');
   if(row.source==='finance'||['account','transaction','debt','budget','saving','installment'].includes(row.kind))return t('financeDesktop');
@@ -167,7 +167,7 @@ function goToSearchResult(key, kind){
   closeSearch();
   state.homeDate = d; state.selectedDate = d; state.calCursor = new Date(d);
   state.calFull = false; state.deskFull = false; state.menuPanelOpen = false;
-  const index = row.groupId ? deskKeys().indexOf('groupsDesktop') : row.kind === 'workspace' ? deskKeys().indexOf(row.deskKey) : row.source==='university'?deskKeys().indexOf('universityDesktop'):searchDeskIndex(row.kind);
+  const index = row.groupId ? -1 : row.kind === 'workspace' ? deskKeys().indexOf(row.deskKey) : row.source==='university'?deskKeys().indexOf('universityDesktop'):searchDeskIndex(row.kind);
   if(index >= 0) state.activeDesktopIndex = index;
   haptic(10);
   render();

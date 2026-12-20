@@ -25,6 +25,7 @@ test('group owners and admins can add work from the thread and members keep the 
   assert.match(html,/data-gv="more"/);
   assert.match(html,/data-gv="close"/);
   assert.equal((html.match(/data-gv="add-item"/g)||[]).length,3);
+  assert.doesNotMatch(html,/group-message-form|group-message-list/);
   assert.doesNotMatch(c.groupThreadMarkup(group({owner:false,admin:false})),/data-gv="add-item"/);
 });
 

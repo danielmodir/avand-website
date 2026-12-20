@@ -27,7 +27,14 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — wider authentication buttons / assets 2026-12-20.7
+## Latest change — workspace gestures, launcher icons and social controls / assets 2026-12-20.8
+
+- Fix workspace calendar pulls and native text selection on app controls. Ship smaller mask-safe PWA art and adaptive Android launcher resources for light/dark and supported system tinting.
+- Resize widgets from the grabbed edge, keep the current scroll position across edits, and reuse the toolbar position for the save action. Confirm restores and animate the bin lid on drop.
+- Keep friend and group work and balances in their pages and pause messaging UI. Remove the dedicated group workspace and use the standard finance dialog treatment for direct and group splits.
+- Use a circular installment reminder control with delivery-specific motion. Apply the same bell and clock motion to reminder buttons and preserve reduced-motion support.
+
+## Previous change — wider authentication buttons / assets 2026-12-20.7
 
 - Size the Sign in and Create account buttons to one third of the form width, with a minimum width for the English label.
 

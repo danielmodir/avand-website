@@ -44,7 +44,7 @@ function openLayers(){
 
 function closeLayer(layer){
   if(layer==='friend-selection'){friendSelection.clear();syncFriendsSelectionUI();return;}
-  if(layer==='group-split-form'){if(groupSplitDraft?.busy)return;groupSplitDraft=null;renderGroupView();return;}
+  if(layer==='group-split-form') return closeGroupSplitDialog();
 
   if(layer==='group-view') return closeGroupView();
   if(layer==='group-dialog') return closeGroupDialog();

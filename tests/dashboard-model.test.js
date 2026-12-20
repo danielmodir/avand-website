@@ -137,3 +137,14 @@ test('new circular widgets default to squares and ordinary widgets to two column
  let doc=model.place(model.defaults(['W08']),'W08','mobile',0,0,'L',2);
  assert.equal(model.layout(model.normalize(doc),'mobile',2)[0].size,'L','saved user size is retained');
 });
+
+test('resizing the start or top edge holds the opposite edge in place',()=>{
+  const id='W08',scope='desktop',cols=6;
+  const doc=model.place(model.defaults([id]),id,scope,2,2,'L',cols);
+  const narrow=model.resize(doc,id,scope,'S',cols,'start');
+  assert.equal(model.layout(narrow,scope,cols)[0].x,3);
+  const short=model.resize(doc,id,scope,'M',cols,'top');
+  assert.equal(model.layout(short,scope,cols)[0].y,3);
+  const tall=model.resize(short,id,scope,'L',cols,'top');
+  assert.equal(model.layout(tall,scope,cols)[0].y,2);
+});

@@ -117,9 +117,14 @@ window.FriendActivity = (() => {
   }
   function peer(r) { return state.connections.find(c => String(c.id) === String(r.friendId))?.name || r.friendName || t('connections'); }
   function row(r, day) {
+    const title=escapeHtml(r.title);
+    if(r.kind==='event'){
+      const date=r.date?escapeHtml(formatDateLabel(r.date)):'';
+      return `<details class="event-card occasion-card user-event-card"><summary class="occasion-row occasion-open"><span class="occasion-name">${title}</span></summary><div class="occasion-details"><p class="occasion-details-date">${date}</p><p class="occasion-description">${escapeHtml(peer(r))}</p></div></details>`;
+    }
     const done = r.kind === 'habit' ? (r.completedDates || []).includes(day) : r.done;
-    const toggle = r.kind === 'event' ? '' : `<button type="button" class="checkbox ${done ? 'checked' : ''}" data-desk-friend-tick="${escapeAttr(r.activityId)}" data-day="${escapeAttr(day)}" aria-pressed="${!!done}" aria-label="${escapeAttr(r.title)}">${done ? ICONS.check : ''}</button>`;
-    return `<div class="item-card">${toggle}<div><p class="item-title">${escapeHtml(r.title)}</p><small>${escapeHtml(peer(r))}</small></div></div>`;
+    const toggle = `<button type="button" class="checkbox ${r.kind==='habit'?'square':''} ${done ? 'checked' : ''}" data-desk-friend-tick="${escapeAttr(r.activityId)}" data-day="${escapeAttr(day)}" aria-pressed="${!!done}" aria-label="${escapeAttr(r.title)}">${done ? ICONS.check : ''}</button>`;
+    return `<div class="item-card task-row friend-activity-card ${done?'done':''}">${toggle}<div class="task-title-wrap"><p class="item-title">${title}</p><small>${escapeHtml(peer(r))}</small></div></div>`;
   }
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-desk-friend-tick]');

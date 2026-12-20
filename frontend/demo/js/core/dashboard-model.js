@@ -138,9 +138,15 @@ const DashboardModel = (() => {
     const delta={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[direction];
     return row && delta ? place(input,id,device,Math.max(0,row.x+delta[0]),Math.max(0,row.y+delta[1]),row.size,columns) : normalize(input);
   }
-  function resize(input,id,device,size,columns) {
-    const row=layout(input,device,columns).find(item=>item.id===id);
-    return row ? place(input,id,device,row.x,row.y,size,columns) : normalize(input);
+  function resize(input,id,device,size,columns,edge) {
+    const doc=normalize(input);
+    const row=layout(doc,device,columns).find(item=>item.id===id);
+    if(!row)return doc;
+    const widget=doc.widgets.find(item=>item.id===id);
+    const [width,height]=dimensions[sizeFor(widget.type,size||row.size)];
+    const x=edge==='start'?row.x+row.w-width:row.x;
+    const y=edge==='top'?row.y+row.h-height:row.y;
+    return place(doc,id,device,x,y,size,columns);
   }
   function reset(input,device) {
     const doc=normalize(input);

@@ -49,10 +49,6 @@ function showFriendGroups(){
   state.menuSubView = 'friends';
 }
 
-function renderGroupDesk(){
-  return `<div class="planning-actions"><button type="button" class="btn btn-primary" data-action="group-new">${GROUP_PLUS}<span>${t('groupNew')}</span></button></div>`+renderGroupsPane();
-}
-
 function renderGroupsPane(){
   if(!state.groups.length){
     return `<div class="groups-empty">
@@ -83,103 +79,19 @@ let groupViewId = null;
 let groupViewMembers = false;
 let groupViewOpener = null;
 let groupSplitDraft = null;
-let groupChat = null;
-let groupChatPoll = null;
-
-function groupChatKey(id){ return `toojibee-group-messages:${state.profile.userId}:${id}`; }
-function readGroupChat(id){
-  try{
-    const rows = JSON.parse(localStorage.getItem(groupChatKey(id)) || '[]');
-    return Array.isArray(rows) ? rows : [];
-  }catch(error){ return []; }
-}
-
-function paintGroupMessages(chat){
-  if(groupChat !== chat) return;
-  const list = document.querySelector('#group-message-list');
-  if(!list) return;
-  const body = list.closest('.group-view-body');
-  const atEnd = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
-  list.innerHTML = chat.rows.map(row => `<article class="friend-bubble ${row.mine ? 'outgoing' : ''}"><small>${escapeHtml(row.mine ? t('friendYou') : row.name)}</small><div dir="auto">${escapeHtml(row.text)}</div></article>`).join('');
-  if(atEnd) body.scrollTop = body.scrollHeight;
-}
-
-async function refreshGroupMessages(chat){
-  if(groupChat !== chat || chat.owner !== state.profile.userId || chat.loading || chat.busy || document.hidden) return;
-  if(REAL_LOGIN_DISABLED){ chat.rows = readGroupChat(chat.id); paintGroupMessages(chat); return; }
-  chat.loading = true;
-  try{
-    const rows = await Cloud.groupMessages(chat.id);
-    if(groupChat === chat && !chat.busy && Array.isArray(rows)){
-      chat.rows = rows;
-      chat.error = '';
-      paintGroupMessages(chat);
-    }
-  }catch(error){
-    if(!chat.rows.length) chat.error = t('dashState_error');
-  }finally{
-    chat.loading = false;
-    const status = groupChat === chat && document.querySelector('.group-chat-status');
-    if(status) status.textContent = chat.error;
-  }
-}
-
-function bindGroupMessageForm(el,chat){
-  const form = el.querySelector('#group-message-form');
-  if(!form || !chat) return;
-  const input = form.elements.message;
-  const submit = form.querySelector('[type=submit]');
-  input.oninput = () => { chat.text = input.value; chat.clientId = uid(); };
-  form.onsubmit = async e => {
-    e.preventDefault();
-    const text = chat.text.trim();
-    if(!text || chat.busy) return;
-    chat.busy = true;
-    submit.disabled = true;
-    input.readOnly = true;
-    try{
-      let row;
-      if(REAL_LOGIN_DISABLED){
-        row = {id:chat.clientId, text, mine:true, createdAt:new Date().toISOString()};
-        localStorage.setItem(groupChatKey(chat.id), JSON.stringify([...readGroupChat(chat.id), row].slice(-100)));
-      } else {
-        row = await Cloud.sendGroupMessage(chat.id, {text, clientId:chat.clientId});
-      }
-      if(groupChat !== chat) return;
-      chat.text = '';
-      chat.clientId = uid();
-      chat.rows = [...chat.rows.filter(message => message.id !== row.id), row].slice(-100);
-      paintGroupMessages(chat);
-      const visibleInput = el.querySelector('#group-message-form textarea');
-      if(visibleInput) visibleInput.value = '';
-      el.querySelector('.group-view-body').scrollTop = el.querySelector('.group-view-body').scrollHeight;
-    } catch(error){ showToast(t('saveFailed')); }
-    finally{
-      chat.busy = false;
-      if(groupChat === chat){
-        const visibleForm = el.querySelector('#group-message-form');
-        if(visibleForm){ visibleForm.elements.message.readOnly = false; visibleForm.querySelector('[type=submit]').disabled = false; }
-        refreshGroupMessages(chat);
-      }
-    }
-  };
-}
+let groupViewOwner = null;
 
 function openGroupView(id){
   if(!groupById(id)) return;
   groupViewOpener = document.activeElement;
   groupViewId = id;
-  groupChat = {id, owner:state.profile.userId, rows:[], text:'', clientId:uid(), busy:false, error:''};
-  const chat = groupChat;
-  clearInterval(groupChatPoll);
-  groupChatPoll = setInterval(() => refreshGroupMessages(chat), 15000);
+  groupViewOwner = state.profile.userId;
   groupViewMembers = false;
   groupSplitDraft = null;
   document.getElementById('device').classList.add('group-thread-open');
   const el = groupOverlay('group-view-overlay', closeGroupView);
   placeGroupThread();
   renderGroupView();
-  refreshGroupMessages(chat);
   requestAnimationFrame(() => { el.classList.add('show'); el.querySelector('[data-gv="close"]')?.focus(); });
   if(typeof queueBackSync === 'function') queueBackSync();
   if(typeof GroupSplits !== 'undefined') GroupSplits.refresh(id).catch(() => {});
@@ -187,9 +99,8 @@ function openGroupView(id){
 function closeGroupView(){
   const previousId = groupViewId;
   groupViewId = null;
-  groupChat = null;
-  clearInterval(groupChatPoll);
-  groupSplitDraft = null;
+  groupViewOwner = null;
+  closeGroupSplitDialog();
   document.getElementById('device').classList.remove('group-thread-open');
   if(typeof closeTjMenu === 'function') closeTjMenu();
   dropGroupOverlay('group-view-overlay', () => !groupViewId);
@@ -208,8 +119,8 @@ window.addEventListener('resize',placeGroupThread);
 /* render() calls this: the open page follows ticks, edits and new items. */
 function refreshGroupView(){
   if(!groupViewId) return;
-  if(groupChat?.owner !== state.profile.userId || !groupById(groupViewId)){ closeGroupView(); return; }
-  if(!groupSplitDraft && !document.activeElement?.closest('#group-message-form')) renderGroupView();
+  if(groupViewOwner !== state.profile.userId || !groupById(groupViewId)){ closeGroupView(); return; }
+  if(!groupSplitDraft) renderGroupView();
 }
 
 function renderGroupView(){
@@ -220,7 +131,6 @@ function renderGroupView(){
   const scroll = el.querySelector('.group-view-body')?.scrollTop || 0;
   const active = el.contains(document.activeElement) ? document.activeElement?.dataset.gv : null;
   el.innerHTML = groupThreadMarkup(g);
-  paintGroupMessages(groupChat);
   el.querySelector('.group-view-body').scrollTop = scroll;
   if(active) el.querySelector(`[data-gv="${active}"]`)?.focus({preventScroll:true});
   el.querySelector('.group-dialog').addEventListener('click', e => {
@@ -228,17 +138,13 @@ function renderGroupView(){
     if(!b) return;
     if(b.dataset.gv === 'close') closeGroupView();
     else if(b.dataset.gv === 'add-item' && (g.owner || g.admin)){
-      const rect=b.getBoundingClientRect();
-      closeGroupView();
-      openPopup(b.dataset.kind,{getBoundingClientRect:()=>rect},null,{groupId:g.id});
+      openPopup(b.dataset.kind,b,null,{groupId:g.id});
     }
     else if(b.dataset.gv === 'more') openGroupThreadMenu(b,g);
-    else if(b.dataset.gv === 'splits') { groupSplitDraft=groupSplitDraft?null:{clientId:uid(),title:'',amount:'',members:new Set(g.members.map(m=>GroupSplits.memberId(m))),busy:false};renderGroupView(); }
-    else if(b.dataset.gv === 'split-cancel') { groupSplitDraft = null; renderGroupView(); }
+    else if(b.dataset.gv === 'splits') openGroupSplitDialog(g);
   });
   attachSwipeToComplete(el);
   bindGroupSplitForm(el,g);
-  bindGroupMessageForm(el,groupChat);
 }
 
 function groupThreadMarkup(g){
@@ -251,7 +157,7 @@ function groupThreadMarkup(g){
     <div class="group-thread-header">
       <button type="button" class="group-thread-back" data-gv="close" aria-label="${escapeAttr(t('groupBack'))}">${ICONS.arrowBack}</button>
       <span class="group-person-avatar" aria-hidden="true">${groupPhoto(g.photo)}</span><span class="group-thread-name" id="group-view-title">${escapeHtml(g.name)}</span>
-      <button type="button" class="group-thread-more" data-gv="more" aria-label="${escapeAttr(t('groupManage'))}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+      <button type="button" class="group-thread-more" data-gv="more" aria-label="${escapeAttr(t('groupManage'))}" aria-haspopup="menu" aria-expanded="false">${ICONS.moreVertical}</button>
     </div>
     <div class="group-dialog-body group-view-body">
       ${groupViewMembers ? `<section class="group-thread-members" aria-label="${escapeAttr(t('groupMembers'))}"><div class="section-title">${t('groupMembers')}</div><div class="group-member-list">${g.members.map(m => groupMemberChip(m)).join('')}</div></section>` : ''}
@@ -260,21 +166,37 @@ function groupThreadMarkup(g){
       ${habits.length?`<div class="section-title">${t('habits')}</div>${habits.join('')}`:''}
       ${events.length?`<div class="section-title">${t('events')}</div>${events.join('')}`:''}
       ${groupSplitsMarkup(g)}
-      <div class="group-chat-status" role="status">${escapeHtml(groupChat?.error || '')}</div>
-      <div class="group-message-list" id="group-message-list" role="log" aria-label="${escapeAttr(t('friendMessage'))}"></div>
     </div>
-    <div class="group-thread-dock">${groupSplitDraft?groupSplitFormMarkup(g):`<form id="group-message-form" class="group-message-form"><textarea name="message" rows="1" dir="auto" maxlength="1000" required placeholder="${escapeAttr(t('friendMessage'))}" aria-label="${escapeAttr(t('friendMessage'))}" ${groupChat?.busy ? 'readonly' : ''}>${escapeHtml(groupChat?.text || '')}</textarea><button type="submit" class="btn btn-primary" ${groupChat?.busy ? 'disabled' : ''}>${t('friendSend')}</button></form>`}<div class="group-view-actions">${g.owner||g.admin?['task','habit','event'].map(kind=>`<button type="button" class="btn btn-outline" data-gv="add-item" data-kind="${kind}">${typeLabel(kind)}</button>`).join(''):''}<button type="button" class="btn btn-primary" data-gv="splits" aria-pressed="${!!groupSplitDraft}" ${groupSplitDraft?.busy?'disabled':''}>${t('friendDebt')}</button></div></div>
+    <div class="group-thread-dock"><div class="group-view-actions">${g.owner||g.admin?['task','habit','event'].map(kind=>`<button type="button" class="btn btn-outline" data-gv="add-item" data-kind="${kind}">${typeLabel(kind)}</button>`).join(''):''}<button type="button" class="btn btn-primary" data-gv="splits" aria-pressed="${!!groupSplitDraft}" ${groupSplitDraft?.busy?'disabled':''}>${t('friendDebt')}</button></div></div>
   </div>`;
+}
+
+function openGroupSplitDialog(g){
+  if(groupSplitDraft) return;
+  groupSplitDraft={clientId:uid(),title:'',amount:'',members:new Set(g.members.map(m=>GroupSplits.memberId(m))),busy:false};
+  const overlay=groupOverlay('group-split-overlay',closeGroupSplitDialog);
+  overlay.innerHTML=`<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="group-split-title" dir="${lang()==='fa'?'rtl':'ltr'}"><div class="popup-topbar"><b id="group-split-title">${t('friendDebt')}</b><button type="button" class="popup-close" aria-label="${escapeAttr(t('closeBtn'))}">${ICONS.close}</button></div>${groupSplitFormMarkup(g)}</div>`;
+  overlay.querySelector('.popup-close').onclick=closeGroupSplitDialog;
+  bindGroupSplitForm(overlay,g);
+  requestAnimationFrame(()=>{overlay.classList.add('show');overlay.querySelector('.popup-close').focus();});
+  queueBackSync();
+}
+
+function closeGroupSplitDialog(){
+  groupSplitDraft=null;
+  dropGroupOverlay('group-split-overlay',()=>!groupSplitDraft);
+  document.querySelector('#group-view-overlay [data-gv="splits"]')?.focus({preventScroll:true});
+  queueBackSync();
 }
 
 function groupSplitFormMarkup(g){
   const d=groupSplitDraft;
-  return `<form class="group-split-form" id="group-split-form">
+  return `<form class="group-split-form finance-form" id="group-split-form">
       <label class="finance-field">${t('groupSplitTitle')}<input name="title" required maxlength="160" value="${escapeAttr(d.title)}"></label>
       <label class="finance-field">${t('financeAmount')}<input class="finance-money-input" name="amount" inputmode="numeric" required value="${escapeAttr(d.amount)}"></label>
       <fieldset><legend>${t('groupSplitMembers')}</legend>${g.members.map(m => `<label class="group-split-pick"><input type="checkbox" name="member" value="${escapeAttr(GroupSplits.memberId(m))}" ${d.members.has(GroupSplits.memberId(m)) ? 'checked' : ''} ${m.me ? 'disabled' : ''}>${escapeHtml(String(m.name||'').replace(/^@+/,''))}${m.me ? ` · ${t('groupSplitPayer')}` : ''}</label>`).join('')}</fieldset>
       <p class="profile-hint">${t('groupSplitHint')}</p>
-      <div class="group-split-buttons"><button type="submit" class="btn btn-primary" ${d.busy ? 'disabled' : ''}>${t('groupSplitSend')}</button><button type="button" class="btn btn-outline" data-gv="split-cancel" ${d.busy ? 'disabled' : ''}>${t('groupCancel')}</button></div>
+      <button type="submit" class="btn btn-primary" ${d.busy ? 'disabled' : ''}>${t('groupSplitSend')}</button>
     </form>`;
 }
 function groupSplitsMarkup(g){
@@ -301,13 +223,15 @@ function bindGroupSplitForm(el,g){
     const amount = FinanceDesk.amount(form.elements.amount.value);
     try { GroupSplits.equalShares(amount,[...d.members]); }
     catch(_) { showToast(t('groupSplitInvalid')); return; }
-    d.busy = true; renderGroupView();
+    d.busy = true;
+    const submit=form.querySelector('[type=submit]');
+    submit.disabled=true;
     try {
       const saved = await GroupSplits.create(g.id,{clientId:d.clientId,title:d.title,amount,members:[...d.members]});
-      if(!saved) return;
-      if(groupViewId === g.id && groupSplitDraft === d) { groupSplitDraft = null; renderGroupView(); }
+      if(!saved) throw Error('saveFailed');
+      if(groupViewId === g.id && groupSplitDraft === d) { closeGroupSplitDialog(); renderGroupView(); }
       showToast(t('groupSplitSent'));
-    } catch(_) { d.busy = false; if(groupViewId === g.id) renderGroupView(); showToast(t('saveFailed')); }
+    } catch(_) { d.busy = false; submit.disabled=false; showToast(t('saveFailed')); }
   });
   el.querySelectorAll('[data-split-decision]').forEach(button => button.addEventListener('click',async () => {
     const controls = button.closest('.group-split-buttons').querySelectorAll('button'); controls.forEach(b => b.disabled = true);
@@ -470,7 +394,7 @@ function appConfirm(text, okLabel, danger){
     });
     document.addEventListener('keydown', keys, true);
     document.getElementById('device').appendChild(el);
-    el.querySelector('[data-ok="1"]').focus();
+    el.querySelector('[data-ok="1"]').focus({preventScroll:true});
   });
 }
 
@@ -729,12 +653,13 @@ document.addEventListener('keydown', e => {
   if(e.key === 'Escape'){
     e.preventDefault(); e.stopImmediatePropagation();
     if(groupDraft) closeGroupDialog();
+    else if(groupSplitDraft) closeGroupSplitDialog();
     else if(state.popupOpen){ closePopup(); document.querySelector('#group-view-overlay [data-gv="splits"]')?.focus(); }
     else closeGroupView();
     return;
   }
   if(e.key !== 'Tab' || state.popupOpen) return;
-  const layer = document.getElementById(groupDraft ? 'group-dialog-overlay' : 'group-view-overlay');
+  const layer = document.getElementById(groupDraft ? 'group-dialog-overlay' : groupSplitDraft ? 'group-split-overlay' : 'group-view-overlay');
   const controls = Array.from(layer?.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]') || []).filter(node => node.offsetParent !== null);
   const first = controls[0], last = controls[controls.length - 1];
   if(!first) return;
