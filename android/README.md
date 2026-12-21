@@ -1,6 +1,6 @@
 # Toojibee for Android
 
-Release 1.5.3 (version code 19) embeds web assets 2026-12-20.11 and the updated launcher icon. Android updates remain signed with the existing release certificate. The app checks the primary site for newer web assets when online.
+Release 1.5.4 (version code 20) embeds web assets 2026-12-21.2 and updates native alarm controls. Android updates remain signed with the existing release certificate. The app checks the primary site for newer web assets when online.
 
 Release label1.5.1/code17 includes the owner's intervening compact-calendar
 and profile-menu fixes in assets2026-12-15.12.

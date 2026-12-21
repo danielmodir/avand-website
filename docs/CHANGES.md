@@ -27,7 +27,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Shared items, occasions, installments and alarms / assets 2026-12-21.2
+## Latest change — Android 1.5.4 / version code 20 / assets 2026-12-21.2
+
+- Package the reviewed workspace and alarm changes in a release APK signed with the existing Android certificate. Update both download pages and retain the prior APK.
+- Ship the changed web files and Android update manifest in a frontend-only package for the primary site.
+
+## Previous change — Shared items, occasions, installments and alarms / assets 2026-12-21.2
 
 - Remove the main dashboard dot. Reopen the occasions desk when enabled and keep the bundled occasions usable if Hijri month-start data is unavailable. Use a round, icon-only bookmark button.
 - Use the task checklist reveal and connected capsule styling for subhabits. Give shared tasks, habits and events independent collapsible workspace sections with source names. Friend and group menus store a per-account, per-device visibility preference without modifying shared records.
