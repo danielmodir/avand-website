@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Android 1.5.4 / version code 20 / assets 2026-12-21.2
+## Latest change — Habit checklist corners / assets 2026-12-21.3
+
+- Keep the standard habit card corner radius with a closed or expanded subhabit checklist. Preserve the connected surface and the existing reveal animation.
+
+## Previous change — Android 1.5.4 / version code 20 / assets 2026-12-21.2
 
 - Package the reviewed workspace and alarm changes in a release APK signed with the existing Android certificate. Update both download pages and retain the prior APK.
 - Ship the changed web files and Android update manifest in a frontend-only package for the primary site.

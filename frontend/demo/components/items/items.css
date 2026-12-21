@@ -71,7 +71,8 @@
 .subtask-toggle:hover{ color:var(--primary-text); }
 .subtask-toggle.open svg{ transform:rotate(180deg); }
 .swipe-wrap.task-checklist-capsule.subs-open{ z-index:1; }
-.swipe-wrap.task-checklist-capsule{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius-xl); }
+.swipe-wrap.task-checklist-capsule{ background:var(--card); border:1px solid var(--border); }
+.swipe-wrap.task-wrap.task-checklist-capsule{ border-radius:var(--radius-xl); }
 .task-checklist-capsule > .item-card{ border:0; border-radius:inherit; }
 .subtask-children{ display:flex; flex-direction:column; }
 .subtask-row{
