@@ -27,7 +27,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Google account linking and login progress / assets 2026-12-21.6
+## Latest change — Compact widget library controls and Pages release
+
+- Prepare the reviewed four-column frontend from `6b4d02a` with smaller widget-library controls from `7a277c9`. Reduce the visible button to 40 px and keep its 48 px hit area.
+- The Pages workflow can select an ancestor commit when dispatched from the approved release branch. The frontend and PHP releases remain separate.
+
+## Previous change — Google account linking and login progress / assets 2026-12-21.6
 
 - PHP and Django link an existing verified email only for verified Gmail or hosted Google identities without a conflicting Google subject. Keep the original account and password. Other existing addresses still require password sign-in.
 - PHP reuses public signing certificates in the private data directory up to the provider lifetime or one hour, refreshing on unknown signing keys. No user tokens are cached. Test with backend-php/tests/google-login.php and GoogleRedirectFlowTests.
