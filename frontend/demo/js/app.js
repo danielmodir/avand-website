@@ -137,7 +137,7 @@ function welcomeChain(){
   if(!document.getElementById('bday-overlay')) setTimeout(() => { maybeShowNotice().catch(() => false); }, 400);
 }
 
-async function boot(){
+async function boot(redirectResult){
   if(REAL_LOGIN_DISABLED){
     // No backend (the live site today): this device's own saved data, no
     // sample person or sample tasks.
@@ -158,8 +158,10 @@ async function boot(){
     welcomeChain();
     return;
   }
-  try{ await Cloud.consumeOAuthRedirect(); }  // back from Google: #login_code -> tokens
-  catch(err){ enterGuestMode(); openAuth('login'); authErrors.general = authErrorMessage(err); }
+  if(redirectResult){
+    const failure = await redirectResult;
+    if(failure){ enterGuestMode(); openAuth('login'); authErrors.general = authErrorMessage(failure); }
+  }
   state.booting = Cloud.hasSession();
   state.bootError = null;
   sessionJustExpired = false;
@@ -303,6 +305,15 @@ async function start(){
   try{ const l = localStorage.getItem('toojibee-lang'); if(l === 'fa' || l === 'en') state.settings.language = l; }catch(e){}
   applyAppearance();
   initCrashScreen();
+  // Exchange the short-lived code while partials load. Defer error UI until the DOM exists.
+  let redirectResult;
+  if(!REAL_LOGIN_DISABLED){
+    if(/[#&]login_(code|error)=/.test(location.hash)){
+      redirectResult = Cloud.consumeOAuthRedirect().then(() => null, err => err);
+    }else if(!Cloud.hasSession()){
+      refreshAuthProviders();
+    }
+  }
   try{
     await loadComponents();
   }catch(err){
@@ -321,7 +332,7 @@ async function start(){
   attachMenuSwipeClose();
   attachAuthPopupDismiss();
   initConnectionWatch();
-  await boot();
+  await boot(redirectResult);
   GoogleCalendar.takeRedirect();
   GoogleCalendar.check();
   if(window.TOOJIBEE_EXAMPLES){

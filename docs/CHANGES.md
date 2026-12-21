@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Android 1.5.3 / version code 19 / assets 2026-12-20.11
+## Latest change — Google sign-in startup / assets 2026-12-21.1
+
+- Start the one-time exchange alongside component loading. Guests prefetch provider availability once and reuse positive results for one minute. Failed or disabled checks retry on reopening the dialog. No credentials or session checks are cached by this change.
+
+## Previous change — Android 1.5.3 / version code 19 / assets 2026-12-20.11
 
 - Remove automatic bank SMS capture, the `RECEIVE_SMS` permission, the broadcast receiver and the native bridge. Confirmed finance records and manual entry retain their existing paths.
 - Use the existing release signing certificate and include the smaller themed launcher icon with the current web build. Update both download pages and keep prior APK URLs available.

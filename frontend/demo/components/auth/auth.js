@@ -37,6 +37,23 @@ let authProvidersRequest = null;
 
 const MIN_PASSWORD = 8;         // same rule as the API's validators
 
+let googleReadyUntil = 0;
+function refreshAuthProviders(){
+  if(Date.now() < googleReadyUntil) return;
+  if(Cloud.isConfigured() && !authProvidersRequest){
+    authProvidersRequest = Cloud.authProviders()
+      .then(providers => {
+        authProviders = { google: providers?.google === true };
+        googleReadyUntil = authProviders.google ? Date.now() + 60000 : 0;
+      })
+      .catch(() => { authProviders = { google:false }; })
+      .finally(() => {
+        authProvidersRequest = null;
+        if(state.authOpen) renderAuth();
+      });
+  }
+}
+
 function openAuth(tab, reason){
   setAuthTab(tab || state.authTab || 'login');
   state.authOpen = true;
@@ -44,15 +61,7 @@ function openAuth(tab, reason){
   authErrors = { ...EMPTY_AUTH_ERRORS };
   authNotice = '';
   state.navExpanded = false;
-  if(Cloud.isConfigured() && !authProvidersRequest){
-    authProvidersRequest = Cloud.authProviders()
-      .then(providers => { authProviders = { google: providers?.google === true }; })
-      .catch(() => { authProviders = { google:false }; })
-      .finally(() => {
-        authProvidersRequest = null;
-        if(state.authOpen) renderAuth();
-      });
-  }
+  refreshAuthProviders();
   render();
   setTimeout(focusAuthField, 80);
 }
