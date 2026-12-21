@@ -871,12 +871,13 @@ const FinanceDesk = (function () {
             }
           } else if(op.type==='installment'){
             await guarded(()=>Cloud.financeCreateInstallment(op.body));
-          } else if(op.type==='installmentArchive'){
+          } else if(op.type==='installmentArchive'||op.type==='installmentUpdate'){
             await guarded(()=>Cloud.financeUpdateInstallment(op.body));
           } else if(op.type==='installmentPay'){
             const account=accountByClient(op.body.account_client_id);
             if(!Number.isInteger(account?.id))throw Error('financeAccountPending');
-            await guarded(()=>Cloud.financePayInstallment({client_id:op.body.client_id,index:op.body.index,account_id:account.id}));
+            const {account_client_id,...payment}=op.body;
+            await guarded(()=>Cloud.financePayInstallment({...payment,account_id:account.id}));
           } else throw new Error('invalid_finance_data');
           if (!active()) return;
           data.pending.shift();
@@ -915,7 +916,7 @@ const FinanceDesk = (function () {
   function installmentGroups(){
     const active=[],archive=[];
     for(const plan of data.installmentPlans){
-      if(isItemPendingDeletion('finance-installment',plan.client_id)) continue;
+      if(plan.hidden || isItemPendingDeletion('finance-installment',plan.client_id)) continue;
       const summary=installmentSummary(plan);
       (plan.archived||!summary.next?archive:active).push(summary);
     }
@@ -948,6 +949,7 @@ const FinanceDesk = (function () {
         <div class="installment-actions">
           <button type="button" class="btn btn-outline btn-small" data-installment-pay="${id}" data-index="${next.index}">${t('financeInstallmentPay')}</button>
           <button type="button" class="btn btn-outline btn-small installment-reminder" data-installment-reminder="${id}" aria-pressed="${!!reminder}" aria-label="${escapeAttr(reminder ? t('reminder')+' '+reminderLabel : t('reminder'))}">${reminder?.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon}</button>
+          <button type="button" class="btn btn-outline btn-small installment-reminder" data-installment-edit="${id}" aria-label="${escapeAttr(t('editBtn'))}">${ICONS.pencilIcon}</button>
         </div>
         <small class="installment-due">${t('financeInstallmentNextDue')} · ${escapeHtml(formatDateLabel(next.due_date))}</small>
       </article>`;
@@ -960,7 +962,7 @@ const FinanceDesk = (function () {
       </div>
       ${cards?`<div class="finance-installment-grid${active.length>2?' is-scrollable':''}"${active.length>2?` tabindex="0" role="region" aria-label="${escapeAttr(t('financeInstallments'))}"`:''}>${cards}</div>`:`<p class="finance-hint">${t('financeNoInstallments')}</p>`}
       ${archive.length?`<details class="finance-installment-archive"><summary>${t('financeInstallmentArchiveTitle')} · ${dig(archive.length)}</summary>
-        <ul>${archive.map(({plan})=>`<li>${escapeHtml(plan.name)}</li>`).join('')}</ul></details>`:''}
+        <ul>${archive.map(({plan,paid})=>`<li><span>${escapeHtml(plan.name)}</span><button type="button" class="btn btn-outline btn-small" data-installment-edit="${escapeAttr(plan.client_id)}" aria-label="${escapeAttr(t('editBtn'))}">${ICONS.pencilIcon}</button>${paid===plan.count?`<button type="button" class="btn btn-outline btn-small" data-installment-delete="${escapeAttr(plan.client_id)}" aria-label="${escapeAttr(t('deleteBtn'))}">${ICONS.trash}</button>`:''}</li>`).join('')}</ul></details>`:''}
     </section>`;
   }
   async function changeInstallment(action,body){
@@ -972,9 +974,24 @@ const FinanceDesk = (function () {
         FinanceInstallments.schedule(body.total_toman,body.count,body.first_due_date);
         if(!body.name.trim()||body.name.length>100)throw Error('validation_error');
         data.installmentPlans.push({...body,archived:false,revision:0});
-      }else if(action==='installmentArchive'){
-        const plan=data.installmentPlans.find(p=>p.client_id===body.client_id);if(!plan)throw Error('not_found');
-        plan.archived=body.archived;plan.revision++;
+      }else if(action==='installmentArchive'||action==='installmentUpdate'){
+        const plan=data.installmentPlans.find(p=>p.client_id===body.client_id);
+        if(!plan || plan.revision!==body.revision)throw Error('request_conflict');
+        const {paid}=installmentSummary(plan);
+        if('hidden' in body){
+          if(paid!==plan.count)throw Error('request_conflict');
+          plan.hidden=body.hidden;
+        }else if('archived' in body) plan.archived=body.archived;
+        else{
+          if(!body.name?.trim()||body.name.length>100)throw Error('validation_error');
+          if('total_toman' in body){
+            if(paid)throw Error('request_conflict');
+            FinanceInstallments.schedule(body.total_toman,body.count,body.first_due_date);
+            Object.assign(plan,{total_toman:body.total_toman,count:body.count,first_due_date:body.first_due_date});
+          }
+          plan.name=body.name;
+        }
+        plan.revision++;
       }else{
         const plan=data.installmentPlans.find(p=>p.client_id===body.client_id);
         if(!plan)return false;
@@ -984,6 +1001,7 @@ const FinanceDesk = (function () {
         const row=FinanceInstallments.schedule(plan.total_toman,plan.count,plan.first_due_date)[body.index];
         if(!row||!accountByClient(body.account_client_id)||accountByClient(body.account_client_id).archived)throw Error('validation_error');
         addLocalTransaction('expense',row.amount_toman,body.account_client_id,null,'[Installment payment] '+plan.name,null,'installment:'+body.client_id+':'+body.index,new Date().toISOString(),false);
+        body={...body,expected_amount_toman:row.amount_toman,expected_due_date:row.due_date};
         data.installmentPayments.push({...body});
         if(!installmentSummary(plan).next){ plan.archived=true; plan.revision++; }
       }
@@ -1080,7 +1098,55 @@ const FinanceDesk = (function () {
     overlay.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeEntryDialog();}if(e.key==='Tab'){const fields=[...overlay.querySelectorAll('button:not(:disabled):not([hidden]),input:not([type=hidden]),select')],first=fields[0],last=fields[fields.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};
     requestAnimationFrame(()=>{overlay.classList.add('show');overlay.querySelector('input,select')?.focus();});syncBackSteps();
   }
-  document.addEventListener('click',e=>{const reminder=e.target.closest('[data-installment-reminder]');if(reminder){openInstallmentReminder(reminder.dataset.installmentReminder);return;}const pay=e.target.closest('[data-installment-pay]'),archive=e.target.closest('[data-installment-archive]');if(pay)openInstallmentDialog(pay.dataset.installmentPay,pay.dataset.index);if(archive){const plan=data?.installmentPlans.find(p=>p.client_id===archive.dataset.installmentArchive);if(plan)queueUndoDeletion('finance-installment',plan.client_id,plan.name,()=>changeInstallment('installmentArchive',{client_id:plan.client_id,archived:true,revision:plan.revision}));}});
+  function editInstallment(clientId){
+    const plan=data?.installmentPlans.find(row=>row.client_id===clientId&&!row.hidden);
+    if(!plan||owner!==currentOwner())return;
+    const revision=plan.revision, canSchedule=installmentSummary(plan).paid===0;
+    state.financeEntryOpen=true;
+    const overlay=groupOverlay('finance-entry-overlay',closeEntryDialog);
+    overlay.innerHTML=`<div class="group-dialog finance-account-dialog" role="dialog" aria-modal="true" aria-labelledby="installment-edit-title" dir="${lang()==='fa'?'rtl':'ltr'}">
+      <div class="popup-topbar"><b id="installment-edit-title">${t('financeInstallmentEdit')}</b><button type="button" class="popup-close" aria-label="${t('closeBtn')}">${ICONS.close}</button></div>
+      <form class="finance-form"><label class="finance-field">${t('financeName')}<input name="name" maxlength="100" required value="${escapeAttr(plan.name)}"></label>
+      ${canSchedule?`<label class="finance-field">${t('financeInstallmentTotal')}<input name="total" class="finance-money-input" inputmode="numeric" required value="${escapeAttr(String(plan.total_toman))}"></label>
+        <label class="finance-field">${t('financeInstallmentCount')}<input type="number" name="count" min="1" max="360" required value="${plan.count}"></label>
+        ${financeDateField('financeInstallmentFirstDue','finance-installment-edit-first',plan.first_due_date)}`:`<p class="finance-hint">${t('financeInstallmentScheduleLocked')}</p>`}
+      <p class="finance-error" role="alert" hidden></p><button type="submit" class="btn btn-primary">${t('saveChanges')}</button></form></div>`;
+    overlay.querySelector('.popup-close').onclick=closeEntryDialog;
+    overlay.querySelector('form').onsubmit=async e=>{
+      e.preventDefault();
+      const form=e.currentTarget, button=form.querySelector('[type=submit]');
+      if(button.disabled)return;
+      button.disabled=true;
+      const fields=new FormData(form), changes={client_id:clientId,revision,name:fields.get('name').trim()};
+      if(canSchedule)Object.assign(changes,{total_toman:amount(fields.get('total')),count:Number(fields.get('count')),first_due_date:fields.get('finance-installment-edit-first')});
+      if(await changeInstallment('installmentUpdate',changes)){
+        if(form.isConnected)closeEntryDialog();
+        return;
+      }
+      button.disabled=false;
+      const alert=form.querySelector('[role=alert]');
+      alert.textContent=financeErrorMessage();alert.hidden=false;
+    };
+    overlay.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeEntryDialog();}};
+    requestAnimationFrame(()=>{overlay.classList.add('show');overlay.querySelector('input')?.focus();});
+    syncBackSteps();
+  }
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-installment-reminder],[data-installment-pay],[data-installment-edit],[data-installment-delete]');
+    if(!button)return;
+    const {installmentReminder,installmentPay,installmentEdit,installmentDelete,index}=button.dataset;
+    if(installmentReminder)openInstallmentReminder(installmentReminder);
+    if(installmentPay)openInstallmentDialog(installmentPay,index);
+    if(installmentEdit)editInstallment(installmentEdit);
+    if(installmentDelete){
+      const plan=data?.installmentPlans.find(row=>row.client_id===installmentDelete&&!row.hidden);
+      if(!plan || installmentSummary(plan).paid!==plan.count)return;
+      const body={client_id:plan.client_id,revision:plan.revision,hidden:true};
+      queueUndoDeletion('finance-installment',plan.client_id,plan.name,async()=>{
+        if(!await changeInstallment('installmentUpdate',body))showToast(financeErrorMessage());
+      });
+    }
+  });
   function visibleDeskDebts(){
     const seen=new Set();
     return ledgerDebts().filter(row=>{

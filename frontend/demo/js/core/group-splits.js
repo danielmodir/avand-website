@@ -1,5 +1,4 @@
-/* Group proposals are social records. Only explicit recipient acceptance adds
-   an agreed debt; creating a bill never records an account transaction. */
+/* Group splits add bilateral obligations. Old pending shares still have a decision. */
 window.GroupSplits = (() => {
   let account = null, records = [], generation = 0, revision = 0;
   const pending = new Map();
@@ -22,8 +21,7 @@ window.GroupSplits = (() => {
     else if(typeof refreshGroupView === 'function') refreshGroupView();
   }
   function publish(row) {
-    // Mirror pending proposals, never a forged acceptance, for another local
-    // account to review when that account actually opens the demo.
+    // Mirror the same split so both local accounts read their own side.
     const ids = [...new Set(row.shares.map(s => s.recipientId))];
     const backups = [];
     try {
@@ -65,13 +63,16 @@ window.GroupSplits = (() => {
         if(old.title !== title || old.amount !== body.amount || JSON.stringify(old.shares.map(s => s.recipientId)) !== JSON.stringify(parts.map(s => s.recipientId))) throw new Error('idempotency_conflict');
         return old;
       }
+      if(!groupCanAdd(g))throw new Error('not_admin');
       if(list(gid).length >= 500) throw new Error('too_many_items');
       row = {id:clientId,clientId,groupId:gid,senderId:id,title,amount:body.amount,createdAt:new Date().toISOString(),shares:parts.map(p => ({...p,
-        id:uid(),name:g.members.find(m => memberId(m) === p.recipientId)?.name || p.recipientId,status:p.recipientId === id ? 'payer' : 'pending'}))};
+        id:uid(),name:g.members.find(m => memberId(m) === p.recipientId)?.name || p.recipientId,status:p.recipientId === id ? 'payer' : 'accepted'}))};
     } else row = await Cloud.createGroupSplit(gid,{clientId,title,amount:body.amount,members:body.members});
     if(owner() !== id || version !== generation || !isMe(groupById(gid), payerId)) return;
     if(local()) publish(row); else records = [row,...records.filter(r => r.id !== row.id)];
-    revision++; changed(); return row;
+    revision++; changed();
+    if(!local() && typeof FinanceDesk!=='undefined') await FinanceDesk.sync();
+    return row;
   }
   async function decide(gid, shareId, decision) {
     const id = select(), version = generation, g = group(gid);

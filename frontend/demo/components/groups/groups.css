@@ -78,6 +78,8 @@
 .group-role input{ width:11px; height:11px; margin:0; accent-color:var(--primary); cursor:pointer; }
 .group-friend-name{ flex:1; font-weight:600; font-size:14px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .group-friend-sub{ font-size:11px; color:var(--text-muted); }
+.group-friend [data-group-member-role]{min-width:0;max-width:40%;flex:none}
+@media(max-width:480px){.group-friend{flex-wrap:wrap}.group-friend-sub{flex-basis:100%;order:1}}
 .group-member-list{ display:flex; flex-wrap:wrap; gap:6px; }
 .group-member{ font-size:12.5px; padding:4px 10px; border-radius:999px; background:var(--bg-soft); }
 .group-member.owner{ font-weight:700; }

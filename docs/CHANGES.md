@@ -27,7 +27,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Google sign-in round trips
+## Latest change — Installment actions, group roles and widget dimensions / assets 2026-12-21.7
+
+- The widget editor emphasizes the drag hint and snaps to the requested dimensions on a four-column grid. Old layouts normalize to each widget's allowed dimensions, including when a widget has no content.
+- Task and habit details expose completion and removal. An unpaid installment plan can be rescheduled, any visible plan can be renamed, and a fully paid plan can be removed from the archive with Undo. Removing a plan preserves its ledger payments. Deployment needs PHP schema 45 or the Django finance migration 0012.
+- Owners assign admins, editors who manage their own items, and readers who can tick items. New group splits create both sides of each share at once. Existing pending shares keep their original decision flow.
+
+## Previous change — Google sign-in round trips
 
 - Allow Google to reuse a signed-in account when eligible instead of forcing the chooser on each login. PHP and Django retain the existing scopes, consent, PKCE, state and nonce checks. PHP-only host patch, no schema or asset change.
 

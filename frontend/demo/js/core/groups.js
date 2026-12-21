@@ -8,12 +8,10 @@ function groupsAvailable(){ return !!Cloud.supportsGroups && !REAL_LOGIN_DISABLE
 function groupById(id){ return state.groups.find(g => g.id === id) || null; }
 function groupColorOf(item){ const g = item && item.groupId ? groupById(item.groupId) : null; return g ? g.color : null; }
 
-/* Only the one who made a group item, or the group's owner, edits or deletes it. */
 function groupItemEditable(item){
   if(!item || !item.groupId) return true;
   const g = groupById(item.groupId);
-  if(item.groupProgress) return groupCanAdd(g);
-  return !!g && (item.groupMine || g.owner);
+  return !!g && (g.owner || g.admin || (g.role==='editor' && item.groupMine));
 }
 
 /* The colors a group may not use: the ones tasks, habits and events have now. */
@@ -30,7 +28,7 @@ function groupColorChoices(){
 function applyGroupsPayload(p, fromCache){
   state.groups = (p && p.groups || []).map(g => ({
     id: String(g.id), name: g.name || '', photo:g.photo || '', color: g.color || ITEM_COLOR_CHOICES[0], owner: !!g.owner,
-    admin: !!g.admin, supergroup: g.group_type === 'supergroup', token: g.token || '', members: g.members || [],
+    admin: !!g.admin, role: g.role || (g.owner?'owner':g.admin?'admin':'member'), supergroup: g.group_type === 'supergroup', token: g.token || '', members: g.members || [],
   }));
   ['tasks', 'habits', 'events'].forEach(k => { state[k] = state[k].filter(x => !x.groupId); });
   (p && p.items || []).forEach(it => {

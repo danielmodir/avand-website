@@ -209,6 +209,7 @@ class InstallmentPlan(models.Model):
     count = models.PositiveIntegerField()
     first_due_date = models.DateField()
     archived = models.BooleanField(default=False)
+    hidden = models.BooleanField(default=False)
     revision = models.PositiveIntegerField(default=0)
 
     class Meta:

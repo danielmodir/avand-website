@@ -8,7 +8,7 @@ function fixture(cloud={}) {
   const storage = new Map(), g = {id:'group',members:[{id:'alice',name:'Alice',me:true},{id:'bob',name:'Bob'},{id:'carol',name:'Carol'}]};
   const ctx = {window:{addEventListener(){}},state:{profile:{userId:'alice'},groups:[g]},
     Cloud:{isConfigured:()=>false,...cloud},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
-    groupById:id=>id===g.id?g:null,document:{addEventListener(){},dispatchEvent(){}},Event,setInterval(){},uid:()=> 'split-'+(++serial)};
+    groupById:id=>id===g.id?g:null,groupCanAdd:()=>!g.reader,document:{addEventListener(){},dispatchEvent(){}},Event,setInterval(){},uid:()=> 'split-'+(++serial)};
   vm.runInNewContext(source,ctx);
   const switchTo = id => {ctx.state.profile.userId=id;g.members.forEach(m=>m.me=m.id===id);};
   return {api:ctx.window.GroupSplits,ctx,g,storage,switchTo};
@@ -20,7 +20,7 @@ test('equal split includes payer, distributes exact remainder and retries do not
   assert.deepEqual(Array.from(row.shares,s=>s.amount),[34,33,33]);
   assert.equal(row.shares.reduce((n,s)=>n+s.amount,0),100);
   assert.equal(row.shares[0].status,'payer');
-  assert.equal(api.localFinanceRows().length,0);
+  assert.equal(api.localFinanceRows().length,2);
   assert.equal((await api.create('group',bill)).id,row.id);
   assert.equal(api.list().length,1);
   await assert.rejects(api.create('group',{...bill,amount:101}),/idempotency_conflict/);
@@ -28,20 +28,21 @@ test('equal split includes payer, distributes exact remainder and retries do not
     await assert.rejects(api.create('group',{...bill,clientId:'other',amount,members}));
 });
 
-test('only recipient approval creates their opposite obligations; rejection and retries are immutable',async()=>{
-  const {api,switchTo}=fixture();const row=await api.create('group',bill);
-  const bob=row.shares.find(s=>s.recipientId==='bob'),carol=row.shares.find(s=>s.recipientId==='carol');
-  await assert.rejects(api.decide('group',bob.id,'accept'),/forbidden/);
-  switchTo('carol');await assert.rejects(api.decide('group',bob.id,'accept'),/forbidden/);
-  await api.decide('group',carol.id,'reject');assert.equal(api.localFinanceRows().length,0);
-  switchTo('bob');assert.equal(api.list()[0].shares.find(s=>s.id===bob.id).status,'pending');
-  await api.decide('group',bob.id,'accept');await api.decide('group',bob.id,'accept');
-  assert.equal(api.localFinanceRows().length,1);
-  assert.equal(api.localFinanceRows()[0].kind,'debt');assert.equal(api.localFinanceRows()[0].friend_id,'alice');
+test('new splits show each obligation without a decision and readers cannot create',async()=>{
+  const {api,g,switchTo}=fixture();
+  const row=await api.create('group',bill);
+  const bob=row.shares.find(s=>s.recipientId==='bob');
+  assert.equal(bob.status,'accepted');
+  const receivable=api.localFinanceRows().find(r=>r.friend_id==='bob');
+  assert.equal(receivable.kind,'receivable');
+  assert.equal(receivable.client_id,'peer-'+bob.id);
+  switchTo('bob');g.reader=true;
+  const [debt]=api.localFinanceRows();
+  assert.equal(debt.kind,'debt');
+  assert.equal(debt.friend_id,'alice');
+  assert.equal(debt.principal_toman,bob.amount);
   await assert.rejects(api.decide('group',bob.id,'reject'),/decision_conflict/);
-  switchTo('alice');const agreed=api.localFinanceRows();assert.equal(agreed.length,1);
-  assert.equal(agreed[0].kind,'receivable');assert.equal(agreed[0].friend_id,'bob');
-  assert.equal(agreed[0].client_id,'peer-'+bob.id);assert.equal(agreed[0].principal_toman,33);
+  await assert.rejects(api.create('group',{...bill,clientId:'reader'}),/not_admin|forbidden/);
   switchTo('stranger');assert.equal(api.list().length,0);
 });
 
@@ -49,7 +50,7 @@ test('missing membership and departed recipients cannot decide',async()=>{
   const {api,g,switchTo}=fixture();const row=await api.create('group',bill);
   const bob=row.shares.find(s=>s.recipientId==='bob');switchTo('bob');g.members=g.members.filter(m=>m.id!=='bob');
   await assert.rejects(api.decide('group',bob.id,'accept'),/not_found/);
-  assert.equal(api.localFinanceRows().length,0);
+  assert.equal(api.localFinanceRows().length,1);
 });
 
 test('stale online refresh cannot overwrite a just-created proposal or a switched account',async()=>{

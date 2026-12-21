@@ -1,10 +1,10 @@
-"""Equal group bills. A proposal never changes balances; each recipient decides."""
+"""Equal group bills with immediate bilateral obligations and legacy decisions."""
 from django.db import DatabaseError, transaction
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from apps.common.exceptions import ApiError
-from .groups import _mine
+from .groups import _mine, may_add
 from .models import AcceptedDebt, GroupMember, GroupSplit, GroupSplitShare
 from .views import _people
 
@@ -38,7 +38,7 @@ class Feed(APIView):
         if len(members) != len(data["members"]) or user not in members or data["amount"] < len(members):
             raise ApiError("validation_error", 400)
         with transaction.atomic(using="social"):
-            group, _ = _mine(user, group_id, lock=True)
+            group, role = _mine(user, group_id, lock=True)
             # Serialize all creators, not only a creator's own membership row.
             from .models import Group
             Group.objects.select_for_update().get(pk=group.pk)
@@ -47,20 +47,35 @@ class Feed(APIView):
                 if existing.title != data["title"] or existing.amount != data["amount"] or set(
                         existing.shares.values_list("recipient", flat=True)) != set(members):
                     raise ApiError("idempotency_conflict", 409)
-                return Response(present(existing, user))
-            if group.splits.count() >= 500:
-                raise ApiError("too_many_items", 400)
-            active = set(GroupMember.objects.filter(group=group, user_id__in=members).values_list("user_id", flat=True))
-            people = _people(members)
-            if active != set(members) or any(str(m) not in people for m in members):
-                raise ApiError("not_found", 404)
-            split = GroupSplit.objects.create(group=group, sender=user, client_id=data["clientId"],
-                                             title=data["title"], amount=data["amount"])
-            base, remainder = divmod(data["amount"], len(members))
-            for index, member in enumerate(members):
-                GroupSplitShare.objects.create(split=split, recipient=member, name=people[str(member)]["name"][:100],
-                    amount=base + (index < remainder), status="payer" if member == user else "pending")
-        return Response(present(split, user), status=201)
+                split = existing
+            else:
+                if not may_add(group, user, role):
+                    raise ApiError("not_admin", 403)
+                if group.splits.count() >= 500:
+                    raise ApiError("too_many_items", 400)
+                active = set(GroupMember.objects.filter(group=group, user_id__in=members).values_list("user_id", flat=True))
+                people = _people(members)
+                if active != set(members) or any(str(m) not in people for m in members):
+                    raise ApiError("not_found", 404)
+                split = GroupSplit.objects.create(group=group, sender=user, client_id=data["clientId"],
+                                                 title=data["title"], amount=data["amount"])
+                base, remainder = divmod(data["amount"], len(members))
+                for index, member in enumerate(members):
+                    share = GroupSplitShare.objects.create(split=split, recipient=member, name=people[str(member)]["name"][:100],
+                        amount=base + (index < remainder), status="payer" if member == user else "accepted")
+                    if member != user:
+                        AcceptedDebt.objects.create(pk=share.pk, sender=user, recipient=member,
+                            sender_name=people[str(user)]["name"][:100], recipient_name=share.name,
+                            subject=split.title, amount=share.amount, due_date=None, direction="recipient")
+        # A retry replays the durable obligations without duplicating a balance.
+        from apps.finance.peer_debts import materialize
+        try:
+            ids = list(split.shares.filter(status="accepted").values_list("pk", flat=True))
+            for record in AcceptedDebt.objects.filter(pk__in=ids):
+                materialize(record)
+        except DatabaseError:
+            raise ApiError("debt_delivery_pending", 503)
+        return Response(present(split, user), status=200 if existing else 201)
 
 
 class Decision(APIView):

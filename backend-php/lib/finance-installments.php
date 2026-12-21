@@ -12,7 +12,7 @@ function tj_installment_schedule(int $total,int $count,string $first): array {
     return $rows;
 }
 function tj_installment_plan(array $row): array {
-    return ['client_id'=>$row['client_id'],'name'=>$row['name'],'total_toman'=>(int)$row['total_toman'],'count'=>(int)$row['installment_count'],'first_due_date'=>$row['first_due_date'],'archived'=>(bool)$row['archived'],'revision'=>(int)$row['revision']];
+    return ['client_id'=>$row['client_id'],'name'=>$row['name'],'total_toman'=>(int)$row['total_toman'],'count'=>(int)$row['installment_count'],'first_due_date'=>$row['first_due_date'],'archived'=>(bool)$row['archived'],'hidden'=>(bool)$row['hidden'],'revision'=>(int)$row['revision']];
 }
 function tj_installment_list(): void {
     $uid=(int)tj_require_user()['id'];$db=tj_db();
@@ -34,22 +34,52 @@ function tj_installment_create(): void {
 }
 function tj_installment_update(): void {
     $uid=(int)tj_require_user()['id'];$b=tj_body();$db=tj_db();$client=tj_finance_text($b['client_id']??null,80,true);
-    if(!is_bool($b['archived']??null)||!is_int($b['revision']??null)||$b['revision']<0)tj_fail(400,'validation_error');
+    if(!is_int($b['revision']??null)||$b['revision']<0)tj_fail(400,'validation_error');
+    $values=[];$scheduleChanged=false;
+    if(array_key_exists('hidden',$b)||array_key_exists('archived',$b)){
+        $field=array_key_exists('hidden',$b)?'hidden':'archived';
+        if(!is_bool($b[$field]))tj_fail(400,'validation_error');
+        $values[$field]=(int)$b[$field];
+    }else{
+        $values['name']=tj_finance_text($b['name']??null,100,true);
+        $scheduleChanged=count(array_intersect(['total_toman','count','first_due_date'],array_keys($b)))>0;
+        if($scheduleChanged){
+            if(!is_int($b['total_toman']??null)||!is_int($b['count']??null)||!is_string($b['first_due_date']??null))tj_fail(400,'validation_error');
+            tj_installment_schedule($b['total_toman'],$b['count'],$b['first_due_date']);
+            $values+=['total_toman'=>$b['total_toman'],'installment_count'=>$b['count'],'first_due_date'=>$b['first_due_date']];
+        }
+    }
     tj_tx_begin($db);tj_finance_lock_user($db,$uid);$q=$db->prepare('SELECT * FROM tj_finance_installments WHERE user_id=? AND client_id=?');$q->execute([$uid,$client]);$row=$q->fetch();
     if(!$row){tj_tx_rollback($db);tj_fail(404,'not_found');}
-    if((int)$row['revision']===$b['revision']+1&&(bool)$row['archived']===$b['archived']){tj_tx_commit($db);tj_json(tj_installment_plan($row));}
+    $matches=true;
+    foreach($values as $key=>$value)if((is_int($value)?(int)$row[$key]:$row[$key])!==$value)$matches=false;
+    if((int)$row['revision']===$b['revision']+1&&$matches){tj_tx_commit($db);tj_json(tj_installment_plan($row));}
     if((int)$row['revision']!==$b['revision']){tj_tx_rollback($db);tj_fail(409,'request_conflict');}
-    $db->prepare('UPDATE tj_finance_installments SET archived=?,revision=revision+1 WHERE id=?')->execute([(int)$b['archived'],$row['id']]);$row['archived']=$b['archived'];$row['revision']++;tj_tx_commit($db);tj_json(tj_installment_plan($row));
+    if($scheduleChanged || array_key_exists('hidden',$values)){
+        $q=$db->prepare('SELECT COUNT(*) FROM tj_finance_installment_payments WHERE plan_id=?');$q->execute([$row['id']]);
+        $paid=(int)$q->fetchColumn();
+        if(($scheduleChanged&&$paid>0)||(array_key_exists('hidden',$values)&&$paid!==(int)$row['installment_count'])){
+            tj_tx_rollback($db);tj_fail(409,'request_conflict');
+        }
+    }
+    $fields=implode(',',array_map(fn($key)=>$key.'=?',array_keys($values)));
+    $db->prepare("UPDATE tj_finance_installments SET $fields,revision=revision+1 WHERE id=?")->execute([...array_values($values),$row['id']]);
+    $row=array_replace($row,$values);$row['revision']++;tj_tx_commit($db);tj_json(tj_installment_plan($row));
 }
 function tj_installment_pay(): void {
     $uid=(int)tj_require_user()['id'];$b=tj_body();$db=tj_db();$client=tj_finance_text($b['client_id']??null,80,true);$account=tj_finance_id($b['account_id']??null);$index=$b['index']??null;
     tj_tx_begin($db);tj_finance_lock_user($db,$uid);$q=$db->prepare('SELECT * FROM tj_finance_installments WHERE user_id=? AND client_id=?');$q->execute([$uid,$client]);$plan=$q->fetch();
     if(!$plan){tj_tx_rollback($db);tj_fail(404,'not_found');}
     if(!is_int($index)||$index<0||$index>=(int)$plan['installment_count']){tj_tx_rollback($db);tj_fail(400,'validation_error');}
+    $row=tj_installment_schedule((int)$plan['total_toman'],(int)$plan['installment_count'],$plan['first_due_date'])[$index];
+    if((array_key_exists('expected_amount_toman',$b)&&$b['expected_amount_toman']!==$row['amount_toman'])
+        ||(array_key_exists('expected_due_date',$b)&&$b['expected_due_date']!==$row['due_date'])){
+        tj_tx_rollback($db);tj_fail(409,'request_conflict');
+    }
     $q=$db->prepare('SELECT * FROM tj_finance_installment_payments WHERE plan_id=? AND installment_index=?');$q->execute([$plan['id'],$index]);$old=$q->fetch();
     if($old){if((int)$old['account_id']!==$account){tj_tx_rollback($db);tj_fail(409,'request_conflict');}tj_tx_commit($db);tj_json(['client_id'=>$client,'index'=>$index,'account_id'=>$account]);}
     if($plan['archived']){tj_tx_rollback($db);tj_fail(409,'request_conflict');}
-    $row=tj_installment_schedule((int)$plan['total_toman'],(int)$plan['installment_count'],$plan['first_due_date'])[$index];$stable='installment-'.$plan['id'].'-'.$index;
+    $stable='installment-'.$plan['id'].'-'.$index;
     [$tx,$created]=tj_finance_post($db,$uid,$stable,'expense',$row['amount_toman'],$account,null,null,'[Installment payment] '.$plan['name'],'installment:'.$client.':'.$index,null);
     $db->prepare('INSERT INTO tj_finance_installment_payments(plan_id,installment_index,account_id,transaction_id) VALUES(?,?,?,?)')->execute([$plan['id'],$index,$account,$tx]);
     $q=$db->prepare('SELECT COUNT(*) FROM tj_finance_installment_payments WHERE plan_id=?');

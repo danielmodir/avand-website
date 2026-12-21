@@ -127,6 +127,27 @@ class GroupTests(ApiTestCase):
         url2 = url[:-1] + "4"
         self.assertEqual(self.neda.put(url2, {"kind": "task", "data": {}}, format="json").status_code, 403)
 
+    def test_editor_manages_own_items_and_reader_only_marks(self):
+        gid, _ = self.create()
+        group = f"/api/v1/groups/{gid}"
+        root = group + "/items/"
+        owner_item, editor_item = root + "from-owner", root + "from-editor"
+        item = {"kind": "task", "data": {"title": "Shared item"}}
+        self.assertEqual(self.sara.put(owner_item, item, format="json").status_code, 200)
+        self.assertEqual(self.sara.patch(group, {"editors": [self.ids[self.ali]]}, format="json").status_code, 200)
+        self.assertEqual(self.ali.get("/api/v1/groups").json()["groups"][0]["role"], "editor")
+        self.assertEqual(self.ali.put(owner_item, item, format="json").status_code, 403)
+        self.assertEqual(self.ali.delete(owner_item).status_code, 403)
+        self.assertEqual(self.ali.put(editor_item, item, format="json").status_code, 200)
+        self.assertEqual(self.ali.put(editor_item, {**item, "data": {"title": "Edited"}}, format="json").status_code, 200)
+        self.assertEqual(self.ali.delete(editor_item).status_code, 200)
+        self.assertEqual(self.sara.patch(group, {"editors": []}, format="json").status_code, 200)
+        self.assertEqual(self.ali.put(editor_item, item, format="json").status_code, 403)
+        self.assertEqual(self.ali.put(owner_item + "/marks", {"key": "once", "status": "done"}, format="json").status_code, 200)
+        self.assertEqual(self.sara.patch(group, {"admins": [self.ids[self.ali]]}, format="json").status_code, 200)
+        self.assertEqual(self.ali.put(owner_item, item, format="json").status_code, 200)
+        self.assertEqual(self.ali.delete(owner_item).status_code, 200)
+
     def test_outsiders_see_nothing(self):
         gid, _ = self.create()
         self.assertEqual(self.neda.patch(f"/api/v1/groups/{gid}", {"color": "#E5484D"}, format="json").status_code, 404)

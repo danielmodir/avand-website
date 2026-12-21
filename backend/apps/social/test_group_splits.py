@@ -28,14 +28,16 @@ class GroupSplitTests(ApiTestCase):
     def decide(self, client, share, decision='accept'):
         return client.patch(self.url + '/shares/' + share['id'], {'decision': decision}, format='json')
 
-    def test_exact_split_pending_and_ordinary_member_creation(self):
+    def test_exact_split_records_debts_and_requires_a_writable_role(self):
+        self.assertEqual(self.member.post(self.url, self.body, format="json").status_code, 403)
+        GroupMember.objects.filter(group=self.group, user_id=self.member_id).update(role="editor")
         bill = self.create(self.member)
         self.assertEqual(sum(s['amount'] for s in bill['shares']), 100)
         ordered = sorted(bill['shares'], key=lambda s: s['recipientId'])
         self.assertEqual([s['amount'] for s in ordered], [34, 33, 33])
         self.assertEqual([s['status'] for s in bill['shares']].count('payer'), 1)
-        self.assertEqual([s['status'] for s in bill['shares']].count('pending'), 2)
-        self.assertFalse(Debt.objects.exists())
+        self.assertEqual([s['status'] for s in bill['shares']].count('accepted'), 2)
+        self.assertEqual(Debt.objects.count(), 4)
         self.assertFalse(MoneyTransaction.objects.exists())
         self.assertFalse(LedgerEntry.objects.exists())
         self.assertEqual(self.create(self.member)['id'], bill['id'])
@@ -43,7 +45,7 @@ class GroupSplitTests(ApiTestCase):
         bad = {**self.body, 'amount': 101}
         self.assertEqual(self.member.post(self.url, bad, format='json').status_code, 409)
 
-    def test_only_recipient_accepts_and_retries_do_not_duplicate_debts(self):
+    def test_immediate_shares_cannot_be_cancelled_by_a_decision_or_duplicated(self):
         bill = self.create()
         share = next(s for s in bill['shares'] if s['recipientId'] == self.member_id)
         rejected = next(s for s in bill['shares'] if s['recipientId'] == self.other_id)
@@ -51,21 +53,21 @@ class GroupSplitTests(ApiTestCase):
         self.assertEqual(self.decide(self.other, share).status_code, 404)
         self.assertEqual(self.decide(self.member, share).status_code, 200)
         self.assertEqual(self.decide(self.member, share).status_code, 200)
-        self.assertEqual(Debt.objects.count(), 2)
+        self.assertEqual(Debt.objects.count(), 4)
         self.assertEqual(Debt.objects.get(user_id=self.member_id).kind, 'debt')
-        self.assertEqual(Debt.objects.get(user_id=self.payer_id).kind, 'receivable')
+        self.assertEqual(Debt.objects.filter(user_id=self.payer_id).first().kind, 'receivable')
         self.assertEqual(Debt.objects.get(user_id=self.member_id).principal_toman, share['amount'])
         self.assertEqual(self.decide(self.member, share, 'reject').status_code, 409)
-        self.assertEqual(self.decide(self.other, rejected, 'reject').status_code, 200)
-        self.assertEqual(self.decide(self.other, rejected, 'reject').status_code, 200)
-        self.assertEqual(self.decide(self.other, rejected).status_code, 409)
-        self.assertEqual(Debt.objects.count(), 2)
+        self.assertEqual(self.decide(self.other, rejected, 'reject').status_code, 409)
+        self.assertEqual(self.decide(self.other, rejected, 'reject').status_code, 409)
+        self.assertEqual(self.decide(self.other, rejected).status_code, 200)
+        self.assertEqual(Debt.objects.count(), 4)
         self.assertFalse(LedgerEntry.objects.exists())
         self.assertFalse(MoneyTransaction.objects.exists())
         # Agreed obligations survive group deletion; the outbox is independent.
         self.group.delete()
-        self.assertEqual(AcceptedDebt.objects.count(), 1)
-        self.assertEqual(Debt.objects.count(), 2)
+        self.assertEqual(AcceptedDebt.objects.count(), 2)
+        self.assertEqual(Debt.objects.count(), 4)
 
     def test_membership_validation_and_pending_share_cannot_be_decided_after_leave(self):
         bill = self.create()
@@ -78,16 +80,14 @@ class GroupSplitTests(ApiTestCase):
                                 ([self.other_id, self.member_id], 100),
                                 ([self.payer_id, self.other_id], 1)):
             self.assertEqual(self.payer.post(self.url, {**self.body, 'members':members, 'amount':amount}, format='json').status_code, 400)
-        self.assertFalse(Debt.objects.exists())
+        self.assertEqual(Debt.objects.count(), 4)
 
-    def test_delivery_failure_keeps_approval_and_finance_read_repairs_it(self):
-        bill = self.create()
-        share = next(s for s in bill['shares'] if s['recipientId'] == self.member_id)
+    def test_delivery_failure_preserves_split_and_finance_read_repairs_it(self):
         with patch('apps.finance.peer_debts.materialize', side_effect=DatabaseError('temporary')):
-            self.assertEqual(self.decide(self.member, share).status_code, 503)
-        self.assertEqual(AcceptedDebt.objects.count(), 1)
+            self.assertEqual(self.payer.post(self.url, self.body, format='json').status_code, 503)
+        self.assertEqual(AcceptedDebt.objects.count(), 2)
         self.assertFalse(Debt.objects.exists())
         self.assertEqual(self.member.get('/api/v1/finance/debts').status_code, 200)
         self.assertEqual(Debt.objects.count(), 2)
-        self.assertEqual(self.decide(self.member, share).status_code, 200)
-        self.assertEqual(Debt.objects.count(), 2)
+        self.assertEqual(self.payer.post(self.url, self.body, format='json').status_code, 200)
+        self.assertEqual(Debt.objects.count(), 4)

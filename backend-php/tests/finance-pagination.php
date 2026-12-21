@@ -56,12 +56,20 @@ $db->exec("ALTER TABLE tj_finance_transactions ADD COLUMN payload_hash TEXT NOT 
 $db->exec("ALTER TABLE tj_finance_transactions ADD COLUMN created_at TEXT NOT NULL DEFAULT ''");
 $db->exec('CREATE TABLE tj_finance_installments(
     id INTEGER PRIMARY KEY, user_id INT, client_id TEXT, name TEXT, total_toman INT,
-    installment_count INT, first_due_date TEXT, archived INT, revision INT)');
+    installment_count INT, first_due_date TEXT, archived INT, revision INT, hidden INT DEFAULT 0)');
 $db->exec('CREATE TABLE tj_finance_installment_payments(
     plan_id INT, installment_index INT, account_id INT, transaction_id INT,
     PRIMARY KEY (plan_id,installment_index))');
-$db->exec("INSERT INTO tj_finance_installments VALUES(1,17,'plan','Plan',4,1,'2027-01-31',0,0)");
+$db->exec("INSERT INTO tj_finance_installments(id,user_id,client_id,name,total_toman,installment_count,first_due_date,archived,revision) VALUES(1,17,'plan','Plan',4,1,'2027-01-31',0,0)");
 require __DIR__.'/../lib/finance-installments.php';
+$GLOBALS['correction'] = ['client_id'=>'plan','revision'=>0,'name'=>'Edited','total_toman'=>4,'count'=>1,'first_due_date'=>'2027-02-01'];
+for($i=0;$i<2;$i++){
+    try { tj_installment_update(); throw new RuntimeException('no edit response'); }
+    catch (ReadResult $result) { check($result->body['revision']===1 && $result->body['name']==='Edited', 'incorrect edit'); }
+}
+$GLOBALS['correction'] = ['client_id'=>'plan','index'=>0,'account_id'=>1,'expected_due_date'=>'2027-01-31'];
+try { tj_installment_pay(); throw new RuntimeException('old schedule was charged'); }
+catch (RuntimeException $error) { check($error->getMessage()==='409:request_conflict', 'wrong stale payment error'); }
 $GLOBALS['correction'] = ['client_id'=>'plan','index'=>0,'account_id'=>1];
 for($i=0;$i<2;$i++){
     try { tj_installment_pay(); throw new RuntimeException('no payment response'); }
@@ -70,4 +78,8 @@ for($i=0;$i<2;$i++){
 check((int)$db->query('SELECT archived FROM tj_finance_installments WHERE id=1')->fetchColumn()===1, 'completed plan was not archived');
 check((int)$db->query('SELECT COUNT(*) FROM tj_finance_installment_payments')->fetchColumn()===1, 'payment repeated');
 check(read_state([])['wallet_balance_toman']===15, 'payment balance incorrect');
-echo "PASS PHP final installment archival and retry safety\n";
+$GLOBALS['correction'] = ['client_id'=>'plan','revision'=>2,'hidden'=>true];
+try { tj_installment_update(); throw new RuntimeException('no archive removal response'); }
+catch (ReadResult $result) { check($result->body['hidden']===true, 'paid plan remains visible'); }
+check(read_state([])['wallet_balance_toman']===15, 'removing plan changed balance');
+echo "PASS PHP installment editing, stale payment protection, archive removal and retry safety\n";

@@ -175,7 +175,7 @@ function itemDetailsHtml(type, item, day){
     ${subs ? `<div class="section-title">${t('subtasksLabel')}</div><ul class="details-subtasks">${subs}</ul>` : ''}`;
 }
 
-function openItemDetails(type, id, originEl){
+function openItemDetails(type, id, originEl, occurrence){
   const item = findItem(type, id);
   if(!item) return;
   if(item.externalSource==='google'){GoogleCalendar.view(item);return;}
@@ -183,14 +183,25 @@ function openItemDetails(type, id, originEl){
   state.editingId = null; state.editingParentId = null; state.popupSubView = null;
   const popup = document.getElementById('add-popup');
   const overlay = document.getElementById('popup-overlay');
+  const day = occurrence || originEl?.closest('.swipe-wrap')?.querySelector('[data-date]')?.dataset.date || dateKey(state.homeDate || today);
+  const parent = type === 'task' ? findTaskOrSub(id).parent : null;
+  const editable = groupItemEditable(parent || item);
+  const canComplete = ['task','habit'].includes(type) && !(parent || item).groupProgress;
+  const completed = type === 'habit' ? (item.completedDates || []).includes(day) : parent ? item.done : taskStatusOn(item,day) === 'done';
+  const skipped = type === 'habit' ? (item.skippedDates || []).includes(day) : parent ? item.skipped : taskStatusOn(item,day) === 'not_done';
+  const detailsAttrs = `data-type="${type}" data-id="${escapeAttr(id)}" data-date="${escapeAttr(day)}"`;
   popup.classList.remove('in-subview');
   popup.innerHTML = `
     <div class="popup-topbar">
       <span class="popup-topbar-title">${typeLabel(type)}</span>
       <button type="button" class="popup-close" data-action="close-popup" aria-label="${t('closeBtn')}">${ICONS.close}</button>
     </div>
-    <div class="popup-body item-details" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">${itemDetailsHtml(type, item, originEl?.closest('.swipe-wrap')?.querySelector('[data-date]')?.dataset.date)}</div>
-    ${groupItemEditable(type === 'task' ? (findTaskOrSub(id).parent || item) : item) ? `<div class="pop-submit-bar"><button class="pop-submit" data-action="edit-item" data-type="${type}" data-id="${escapeAttr(id)}">${ICONS.pencilIcon}<span>${t('editBtn')}</span></button></div>` : ''}`;
+    <div class="popup-body item-details" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">
+      ${itemDetailsHtml(type,item,day)}
+      ${item.groupProgress ? groupProgressControl(item) : ''}
+      ${canComplete ? `<div class="details-status-actions"><button type="button" class="btn btn-outline" data-action="detail-item-status" ${detailsAttrs} data-status="done" aria-pressed="${!!completed}">${ICONS.check}<span>${t('qsDone')}</span></button><button type="button" class="btn btn-outline" data-action="detail-item-status" ${detailsAttrs} data-status="not_done" aria-pressed="${!!skipped}">${ICONS.close}<span>${t('qsUndone')}</span></button></div>` : ''}
+    </div>
+    ${editable ? `<div class="pop-submit-bar details-edit-actions"><button class="pop-submit" data-action="edit-item" ${detailsAttrs}>${ICONS.pencilIcon}<span>${t('editBtn')}</span></button>${type!=='event'?`<button type="button" class="btn btn-outline" data-action="detail-item-delete" ${detailsAttrs}>${ICONS.trash}<span>${t('deleteBtn')}</span></button>`:''}</div>` : ''}`;
   if(originEl){
     const dev = document.getElementById('device').getBoundingClientRect(), o = originEl.getBoundingClientRect();
     popup.style.transformOrigin = `${o.left + o.width / 2 - dev.left}px ${o.top + o.height / 2 - dev.top}px`;
@@ -198,6 +209,23 @@ function openItemDetails(type, id, originEl){
   render();
   overlay.classList.add('show');
   requestAnimationFrame(() => { if(state.popupOpen) popup.classList.add('show'); });
+}
+
+function updateItemDetailsStatus(button){
+  const {type,id,date,status} = button.dataset;
+  const parent = type==='task' ? findTaskOrSub(id).parent : null;
+  const control = document.createElement('span');
+  Object.assign(control.dataset,{
+    action:parent?'toggle-subtask':type==='habit'?'toggle-habit':'toggle-task',
+    id,date,
+    ...(parent?{taskId:parent.id,subId:id}:{})
+  });
+  const popup = button.closest('#add-popup'), scroll = popup?.querySelector('.item-details')?.scrollTop || 0;
+  applyQuicksetState(control,status==='done',status==='not_done');
+  openItemDetails(type,id,null,date);
+  const body = popup?.querySelector('.item-details');
+  if(body) body.scrollTop=scroll;
+  popup?.querySelector(`[data-action="detail-item-status"][data-status="${status}"]`)?.focus({preventScroll:true});
 }
 
 function closePopup(){

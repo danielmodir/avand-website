@@ -50,7 +50,8 @@ test('events expand recurring occurrences and respect source visibility and grou
 });
 test('task cards use timed source order and pin order, at most three',()=>{
   const c=fixture();c.state.tasks=['a','b','c','d'].map(id=>({id,title:id,date:'2026-12-10'}));c.state.tasks[1].pinned=true;c.state.tasks[2].startTime='12:00';
-  assert.deepEqual(Array.from(c.api.get('W05',{},'large').rows,r=>r.id),['c','b','a']);
+  assert.deepEqual(Array.from(c.api.get('W05',{},'L').rows,r=>r.id),['c','b','a']);
+  assert.deepEqual(Array.from(c.api.get('W05',{},'X').rows,r=>r.id),['c','b','a','d']);
 });
 test('task reports include all recurring occurrences, exclude deleted and stale group membership',()=>{
   const c=fixture();c.state.tasks=[{id:'daily',recurrence:{mode:'interval'},statusByDate:{'2026-12-10':'done'}},{id:'once',date:'2026-12-10',done:true,subtasks:[{id:'sub',done:true}]},{id:'deleted',date:'2026-12-10'},{id:'secret',date:'2026-12-10',groupId:'gone'}];

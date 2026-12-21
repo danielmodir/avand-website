@@ -2,8 +2,8 @@
 const GROUP_PLUS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"/></svg>';
 const GROUP_EXIT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h9v2H5v14h9v2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm11.6 4.4L21.2 12l-4.6 4.6-1.4-1.4 2.2-2.2H9v-2h8.4l-2.2-2.2 1.4-1.4z"/></svg>';
 
-/* The owner and admins add a group's tasks, habits and events. */
-function groupCanAdd(g){ return !!g && (g.owner || g.admin); }
+function groupCanAdd(g){ return !!g && (g.owner || g.admin || g.role==='editor'); }
+const GROUP_ROLE_LABELS={owner:'groupOwnerBadge',admin:'groupAdmin',editor:'groupEditor',member:'groupReader'};
 
 /* Inline colors for a group item's row: its tick and border in the
    group's color (the color this person picked for it). */
@@ -64,7 +64,7 @@ function groupPhoto(photo){
 }
 
 function groupTile(g){
-  const role = g.owner ? t('groupOwnerBadge') : g.admin ? t('groupAdmin') : '';
+  const role = t(GROUP_ROLE_LABELS[g.role] || (g.owner ? 'groupOwnerBadge' : g.admin ? 'groupAdmin' : 'groupReader'));
   const meta = [g.supergroup ? t('supergroup') : '',pref('groupsShowMemberCount') ? t('groupMembersN').replace('{n}',dig(g.members.length || 1)) : '',role].filter(Boolean).join(' · ');
   return `<button type="button" class="group-person" style="--group-c:${escapeAttr(g.color)}" data-select-type="group" data-select-id="${escapeAttr(g.id)}"
       data-action="group-view" data-id="${escapeAttr(g.id)}">
@@ -137,11 +137,11 @@ function renderGroupView(){
     const b = e.target.closest('[data-gv]');
     if(!b) return;
     if(b.dataset.gv === 'close') closeGroupView();
-    else if(b.dataset.gv === 'add-item' && (g.owner || g.admin)){
+    else if(b.dataset.gv === 'add-item' && groupCanAdd(g)){
       openPopup(b.dataset.kind,b,null,{groupId:g.id});
     }
     else if(b.dataset.gv === 'more') openGroupThreadMenu(b,g);
-    else if(b.dataset.gv === 'splits') openGroupSplitDialog(g);
+    else if(b.dataset.gv === 'splits' && groupCanAdd(g)) openGroupSplitDialog(g);
   });
   attachSwipeToComplete(el);
   bindGroupSplitForm(el,g);
@@ -167,7 +167,7 @@ function groupThreadMarkup(g){
       ${events.length?`<div class="section-title">${t('events')}</div>${events.join('')}`:''}
       ${groupSplitsMarkup(g)}
     </div>
-    <div class="group-thread-dock"><div class="group-view-actions">${g.owner||g.admin?['task','habit','event'].map(kind=>`<button type="button" class="btn btn-outline" data-gv="add-item" data-kind="${kind}">${typeLabel(kind)}</button>`).join(''):''}<button type="button" class="btn btn-primary" data-gv="splits" aria-pressed="${!!groupSplitDraft}" ${groupSplitDraft?.busy?'disabled':''}>${t('friendDebt')}</button></div></div>
+    ${groupCanAdd(g)?`<div class="group-thread-dock"><div class="group-view-actions">${['task','habit','event'].map(kind=>`<button type="button" class="btn btn-outline" data-gv="add-item" data-kind="${kind}">${typeLabel(kind)}</button>`).join('')}<button type="button" class="btn btn-primary" data-gv="splits" aria-pressed="${!!groupSplitDraft}" ${groupSplitDraft?.busy?'disabled':''}>${t('friendDebt')}</button></div></div>`:''}
   </div>`;
 }
 
@@ -195,7 +195,7 @@ function groupSplitFormMarkup(g){
       <label class="finance-field">${t('groupSplitTitle')}<input name="title" required maxlength="160" value="${escapeAttr(d.title)}"></label>
       <label class="finance-field">${t('financeAmount')}<input class="finance-money-input" name="amount" inputmode="numeric" required value="${escapeAttr(d.amount)}"></label>
       <fieldset><legend>${t('groupSplitMembers')}</legend>${g.members.map(m => `<label class="group-split-pick"><input type="checkbox" name="member" value="${escapeAttr(GroupSplits.memberId(m))}" ${d.members.has(GroupSplits.memberId(m)) ? 'checked' : ''} ${m.me ? 'disabled' : ''}>${escapeHtml(String(m.name||'').replace(/^@+/,''))}${m.me ? ` · ${t('groupSplitPayer')}` : ''}</label>`).join('')}</fieldset>
-      <p class="profile-hint">${t('groupSplitHint')}</p>
+      <p class="profile-hint">${t('groupSplitImmediateHint')}</p>
       <button type="submit" class="btn btn-primary" ${d.busy ? 'disabled' : ''}>${t('groupSplitSend')}</button>
     </form>`;
 }
@@ -296,8 +296,8 @@ document.addEventListener('change', async e => {
 });
 
 function groupMemberChip(m){
-  const role = m.owner ? t('groupOwnerBadge') : m.admin ? t('groupAdmin') : '';
-  return `<span class="group-member ${m.owner || m.admin ? 'lead' : ''}">${escapeHtml(m.name)}${role ? ` · ${role}` : ''}</span>`;
+  const role = m.owner?'owner':m.admin?'admin':m.role||'member';
+  return `<span class="group-member ${role==='member'?'':'lead'}">${escapeHtml(m.name)} · ${t(GROUP_ROLE_LABELS[role])}</span>`;
 }
 
 function showMiniMenu(anchor, entries){
@@ -432,6 +432,7 @@ function openGroupDialog(id){
     color: g ? g.color : (choices[0] || ITEM_COLOR_CHOICES[0]),
     members: new Set(g ? g.members.filter(m => !m.me).map(m => String(m.id)) : []),
     admins: new Set(g ? g.members.filter(m => !m.me && m.admin).map(m => String(m.id)) : []),
+    editors: new Set(g ? g.members.filter(m => !m.me && m.role==='editor').map(m => String(m.id)) : []),
     friendsOpen: false, busy: false,
   };
   const el = groupOverlay('group-dialog-overlay', closeGroupDialog);
@@ -458,8 +459,9 @@ function groupFriendsList(){
 }
 function groupPickedLabel(){
   const picked = groupFriendsList().filter(f => groupDraft.members.has(f.id));
-  return picked.length ? picked.map(f => f.name + (groupDraft.admins.has(f.id) ? ` (${t('groupAdmin')})` : '')).join(lang() === 'fa' ? '، ' : ', ') : t('groupPickFriends');
+  return picked.length ? picked.map(f => f.name + ` (${t(GROUP_ROLE_LABELS[groupDraftRole(groupDraft,f.id)])})`).join(lang() === 'fa' ? '، ' : ', ') : t('groupPickFriends');
 }
+function groupDraftRole(d,id){return d.admins.has(id)?'admin':d.editors.has(id)?'editor':'member';}
 
 function renderGroupDialog(){
   const el = document.getElementById('group-dialog-overlay');
@@ -492,10 +494,10 @@ function renderGroupDialog(){
           <div class="group-friend">
             <span class="group-friend-name">${escapeHtml(f.name)}</span>
             ${f.sub ? `<span class="group-friend-sub" dir="ltr">${escapeHtml(f.sub)}</span>` : ''}
-            <label class="group-role"><input type="checkbox" data-role="admin" data-friend="${escapeAttr(f.id)}" ${d.admins.has(f.id) ? 'checked' : ''}><span>${t('groupAdmin')}</span></label>
             <label class="group-role"><input type="checkbox" data-role="member" data-friend="${escapeAttr(f.id)}" ${d.members.has(f.id) ? 'checked' : ''}><span>${t('groupMember')}</span></label>
+            <select class="settings-select group-role-select" data-group-member-role="${escapeAttr(f.id)}" aria-label="${escapeAttr(t('groupRole')+' · '+f.name)}" ${d.members.has(f.id)?'':'disabled'}>${['member','editor','admin'].map(role=>`<option value="${role}" ${groupDraftRole(d,f.id)===role?'selected':''}>${t(GROUP_ROLE_LABELS[role])}</option>`).join('')}</select>
           </div>`).join('') : `<div class="empty-hint">${t('groupNoFriends')}</div>`}</div>
-          <div class="profile-hint">${t('groupRolesHint')}</div>` : ''}`
+          <div class="profile-hint">${t('groupRolesScopedHint')}</div>` : ''}`
         : `<div class="group-member-list">${(g ? g.members : []).map(m => groupMemberChip(m)).join('')}</div>`}
       <div class="field-label">${t('groupColor')}</div>
       <div class="color-swatches" role="radiogroup" aria-label="${escapeAttr(t('groupColor'))}">
@@ -525,14 +527,21 @@ function wireGroupDialog(el){
   const d = groupDraft;
   el.querySelector('#group-type')?.addEventListener('change',e=>{d.groupType=e.target.value;renderGroupDialog();});
   document.getElementById('group-name')?.addEventListener('input', e => { d.name = e.target.value; });
-  // An admin is a member too; someone who isn't a member isn't an admin.
   el.querySelectorAll('[data-role]').forEach(cb => cb.addEventListener('change', () => {
     const id = cb.dataset.friend;
-    if(cb.dataset.role === 'admin'){
-      if(cb.checked){ d.admins.add(id); d.members.add(id); } else d.admins.delete(id);
-    } else if(cb.checked) d.members.add(id);
-    else { d.members.delete(id); d.admins.delete(id); }
-    el.querySelectorAll(`[data-friend="${CSS.escape(id)}"]`).forEach(x => { x.checked = x.dataset.role === 'admin' ? d.admins.has(id) : d.members.has(id); });
+    const select=el.querySelector(`[data-group-member-role="${CSS.escape(id)}"]`);
+    if(cb.checked) d.members.add(id);
+    else { d.members.delete(id); d.admins.delete(id); d.editors.delete(id); select.value='member'; }
+    select.disabled=!cb.checked;
+    const s = el.querySelector('.group-friends-toggle span');
+    if(s) s.textContent = groupPickedLabel();
+  }));
+  el.querySelectorAll('[data-group-member-role]').forEach(select=>select.addEventListener('change',()=>{
+    const id=select.dataset.groupMemberRole;
+    if(!d.members.has(id))return;
+    d.admins.delete(id);d.editors.delete(id);
+    if(select.value==='admin')d.admins.add(id);
+    if(select.value==='editor')d.editors.add(id);
     const s = el.querySelector('.group-friends-toggle span');
     if(s) s.textContent = groupPickedLabel();
   }));
@@ -575,7 +584,7 @@ function saveGroupDialog(){
   if(d.owner && !name){ showToast(t('groupNameRequired')); document.getElementById('group-name')?.focus(); return; }
   if(groupBlockedColors().includes(d.color.toUpperCase())){ showToast(t('groupColorTaken')); return; }
   d.busy = true; renderGroupDialog();
-  const members = [...d.members], admins = [...d.admins].filter(id => d.members.has(id));
+  const members = [...d.members], admins = [...d.admins].filter(id => d.members.has(id)), editors = [...d.editors].filter(id => d.members.has(id));
   if(REAL_LOGIN_DISABLED){
     const previous = state.groups;
     const g = groupById(d.id) || {id:'local-group-'+uid(),owner:true,admin:true,token:'',supergroup:d.groupType==='supergroup',
@@ -583,7 +592,7 @@ function saveGroupDialog(){
     const existing = new Map(g.members.map(m => [String(m.id),m]));
     const edited = d.owner ? {name, photo:d.photo, members:[
       ...g.members.filter(m => m.me),
-      ...groupFriendsList().filter(f => d.members.has(f.id)).map(f => ({...existing.get(f.id), id:f.id, name:f.name, me:false, admin:d.admins.has(f.id)})),
+      ...groupFriendsList().filter(f => d.members.has(f.id)).map(f => ({...existing.get(f.id), id:f.id, name:f.name, me:false, admin:d.admins.has(f.id),role:groupDraftRole(d,f.id)})),
     ]} : {};
     const saved={...g,...edited,color:d.color};
     state.groups=d.id?previous.map(group=>group.id===d.id?saved:group):[...previous,saved];
@@ -600,8 +609,8 @@ function saveGroupDialog(){
     return;
   }
   const call = !d.id
-    ? () => Cloud.createGroup({ name, color: d.color, members, admins, group_type: d.groupType })
-    : d.owner ? () => Cloud.updateGroup(d.id, { name, photo:d.photo, color: d.color, members, admins })
+    ? () => Cloud.createGroup({ name, color: d.color, members, admins, editors, group_type: d.groupType })
+    : d.owner ? () => Cloud.updateGroup(d.id, { name, photo:d.photo, color: d.color, members, admins, editors })
     : () => Cloud.updateGroup(d.id, { color: d.color });
   groupCall(call, t(d.id ? 'groupSaved' : 'groupCreated')).then(() => {
     if(!d.id) showFriendGroups();

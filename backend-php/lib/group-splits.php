@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Membership grants proposing a bill, never deciding another person's share.
+// New group splits record both sides immediately; old pending shares keep their own decision flow.
 function tj_group_split_row(array $row, int $viewer): array {
     $q = tj_db()->prepare('SELECT s.*,u.public_id FROM tj_group_split_shares s JOIN tj_users u ON u.id=s.recipient_id WHERE s.split_id=? ORDER BY u.public_id');
     $q->execute([$row['id']]);
@@ -40,6 +40,7 @@ function tj_group_split_create(string $gid): void {
             $row['group_public']=$gid;$old=tj_group_split_row($row,(int)$me['id']);
             if($row['title']!==$title||(int)$row['amount']!==$b['amount']||array_column($old['shares'],'recipientId')!==$members){tj_tx_rollback($db);tj_fail(409,'idempotency_conflict');}
         }else{
+            if(!tj_group_can_add($g,$me)){tj_tx_rollback($db);tj_fail(403,'not_admin');}
             $q=$db->prepare('SELECT COUNT(*) FROM tj_group_splits WHERE group_id=?');$q->execute([$g['id']]);
             if((int)$q->fetchColumn()>=500){tj_tx_rollback($db);tj_fail(400,'too_many_items');}
             $q=$db->prepare("SELECT u.id,u.public_id,u.username,u.display_id FROM tj_group_members m JOIN tj_users u ON u.id=m.user_id WHERE m.group_id=? AND u.status='active'");$q->execute([$g['id']]);
@@ -50,7 +51,11 @@ function tj_group_split_create(string $gid): void {
                 ->execute([$row['id'],$g['id'],$me['id'],$b['clientId'],$title,$b['amount'],$row['created_at']]);
             $base=intdiv($b['amount'],count($members));$remainder=$b['amount']%count($members);
             $insert=$db->prepare('INSERT INTO tj_group_split_shares(id,split_id,recipient_id,name,amount,status) VALUES(?,?,?,?,?,?)');
-            foreach($members as $i=>$id){$u=$people[$id];$insert->execute([tj_new_public_id(),$row['id'],$u['id'],$u['username']?'@'.$u['username']:'TJ-'.$u['display_id'],$base+($i<$remainder?1:0),$id===$me['public_id']?'payer':'pending']);}
+            foreach($members as $i=>$id){
+                $u=$people[$id];$shareId=tj_new_public_id();$amount=$base+($i<$remainder?1:0);$payer=$id===$me['public_id'];
+                $insert->execute([$shareId,$row['id'],$u['id'],$u['username']?'@'.$u['username']:'TJ-'.$u['display_id'],$amount,$payer?'payer':'accepted']);
+                if(!$payer)tj_finance_accept_friend_debt($db,['id'=>$shareId,'sender_id'=>$me['id'],'title'=>$title,'amount'=>$amount,'activity_date'=>null,'debt_direction'=>'recipient'],(int)$u['id']);
+            }
         }
         tj_tx_commit($db);
     }catch(Throwable $e){tj_tx_rollback($db);throw $e;}

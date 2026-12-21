@@ -64,7 +64,7 @@ const DashboardData = (function(){
     rows.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
     return result(rows.slice(0,size==='large'?8:3),{total:rows.length,range:mode});
   }
-  function tasks(){
+  function tasks(size){
     let rows=deskPlanningTasks(rowsOn('task',today).filter(task=>typeof UniversityDesk==='undefined'||UniversityDesk.visibleInPlanning('task',task.id)),today);
     // Match the source timeline, then its pinned/not-complete untimed section.
     if(typeof planningTimeline==='function'){
@@ -72,7 +72,7 @@ const DashboardData = (function(){
       const untimed=timeline.tasks.slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||Number(taskStatusOn(a,dateKey(today))==='done')-Number(taskStatusOn(b,dateKey(today))==='done'));
       rows=timeline.timed.map(r=>r.item).concat(untimed);
     }
-    return result(rows.slice(0,3).map(item=>({...view(item,'task',today),done:taskStatusOn(item,dateKey(today))==='done',pinned:!!item.pinned})),{total:rows.length});
+    return result(rows.slice(0,size==='large'?8:3).map(item=>({...view(item,'task',today),done:taskStatusOn(item,dateKey(today))==='done',pinned:!!item.pinned})),{total:rows.length});
   }
   function taskReport(settings){
     const bounds=range(settings),seen=new Set();let done=0,total=0,progress=0;
@@ -96,9 +96,9 @@ const DashboardData = (function(){
     eachDay(bounds.start,bounds.end,day=>{if(dateKey(day)<=dateKey(today)&&habitOccursOnDate(h,day)&&!(h.completedDates||[]).includes(dateKey(day)))partial+=activityFraction(h,day);});
     return {value:engine.done+partial,target:engine.target,percent:Math.round(cap((engine.done+partial)/engine.target)*100),period:goal.period,required:engine.required};
   }
-  function habits(){
+  function habits(size){
     const rows=deskHabitItems(rowsOn('habit',today),today);
-    return result(rows.slice(0,3).map(h=>{
+    return result(rows.slice(0,size==='large'?8:3).map(h=>{
       const progress=goalProgress(h,today),tracker=typeof habitTracker==='function'?habitTracker(h):null;
       const snapshot={...view(h,'habit',today),...progress,done:(h.completedDates||[]).includes(dateKey(today))};
       if(tracker){
@@ -134,13 +134,13 @@ const DashboardData = (function(){
     return {status:'ready',day,cycleDay:day,cycleLength:length,percent:Math.round(day/length*100),phase,phaseLabelKey,phaseLabel:t(phaseLabelKey),segments:periodCycleSegments(pd).segments.map(s=>({...s})),daysUntilNext:length-day+1,estimated:true};
   }
   function get(type,settings,size){
-    settings=settings||{};size=({S:'small',M:'medium',L:'large'})[size]||String(size||'medium').toLowerCase();const source=sources[type];
+    settings=settings||{};size=({S:'small',M:'medium',L:'medium',W:'medium',H:'large',X:'large'})[size]||String(size||'medium').toLowerCase();const source=sources[type];
     if(!source)return {status:'error'};
     if(['W12','W13'].includes(type))return {status:'empty',source};
     if(pref(flags[source])===false)return {status:'disabled',source};
     if(state.guest&&source!=='occasionsDesktop')return {status:'restricted',source};
     try{
-      const providers={W01:important,W02:()=>countdowns(size),W03:()=>stars(size),W04:()=>events(settings,size),W05:tasks,W06:()=>taskReport(settings),W07:habits,W08:()=>habitReport(settings),W09:()=>FinanceDesk.dashboardSnapshot(settings),W10:()=>FinanceDesk.dashboardSnapshot({...settings,debts:true}),W11:()=>cycle(settings)};
+      const providers={W01:important,W02:()=>countdowns(size),W03:()=>stars(size),W04:()=>events(settings,size),W05:()=>tasks(size),W06:()=>taskReport(settings),W07:()=>habits(size),W08:()=>habitReport(settings),W09:()=>FinanceDesk.dashboardSnapshot(settings),W10:()=>FinanceDesk.dashboardSnapshot({...settings,debts:true}),W11:()=>cycle(settings)};
       return {...providers[type](),source};
     }catch(e){return {status:'error',source};}
   }

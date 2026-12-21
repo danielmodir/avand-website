@@ -4,26 +4,26 @@
 const DashboardModel = (() => {
   const columns = 4;
   const devices = ['shared', 'mobile', 'tablet', 'desktop'];
-  const dimensions = Object.freeze({ S:[1,1], M:[2,1], W:[4,1], L:[2,2] });
+  const dimensions = Object.freeze({ W:[4,1], L:[2,2], H:[4,2], X:[4,4] });
   const specs = [
-    ['W01','occasions','occasionsDesktop','SMWL'],
-    ['W02','occasions','occasionsDesktop','SMWL'],
-    ['W03','occasions','occasionsDesktop','SMWL'],
-    ['W04','occasions','occasionsDesktop','SMWL'],
-    ['W05','tasks','planning','SMWL'],
-    ['W06','tasks','planning','SML'],
-    ['W07','habits','habitsDesktop','SMWL'],
-    ['W08','habits','habitsDesktop','SML'],
+    ['W01','occasions','occasionsDesktop','L'],
+    ['W02','occasions','occasionsDesktop','L'],
+    ['W03','occasions','occasionsDesktop','L'],
+    ['W04','occasions','occasionsDesktop','LX'],
+    ['W05','tasks','planning','LX'],
+    ['W06','tasks','planning','L'],
+    ['W07','habits','habitsDesktop','LX'],
+    ['W08','habits','habitsDesktop','LH'],
     ['W09','finance','financeDesktop','W'],
     ['W10','finance','financeDesktop','W'],
-    ['W11','period','periodDesktop','SL'],
-    ['W12','finance','financeDesktop','SM'],
-    ['W13','occasions','occasionsDesktop','S']
+    ['W11','period','periodDesktop','L'],
+    ['W12','finance','financeDesktop','LH'],
+    ['W13','occasions','occasionsDesktop','LH']
   ];
   const registry = Object.freeze(specs.map(row => Object.freeze({
     type:row[0], category:row[1], desk:row[2], titleKey:'dash'+row[0],
     descriptionKey:'dashDesc'+row[0], sizes:Object.freeze(row[3].split('')),
-    defaultSize:({W06:'S',W08:'S',W09:'W',W10:'W',W11:'L',W13:'S'})[row[0]] || 'M',
+    defaultSize:row[3][0],
     sensitive:['W09','W10','W11'].includes(row[0])
   })));
   const lookup = type => registry.find(row => row.type===type);

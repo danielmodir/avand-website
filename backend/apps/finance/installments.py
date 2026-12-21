@@ -42,7 +42,7 @@ def fields(body):
 def plan_dict(row):
     return {"client_id": row.client_id, "name": row.name, "total_toman": row.total_toman,
             "count": row.count, "first_due_date": row.first_due_date.isoformat(),
-            "archived": row.archived, "revision": row.revision}
+            "archived": row.archived, "hidden": row.hidden, "revision": row.revision}
 
 
 def payment_dict(row):
@@ -86,15 +86,21 @@ class InstallmentUpdateView(APIView):
         revision = body.get("revision")
         if type(revision) is not int or revision < 0:
             raise ApiError("validation_error")
-        values = {"archived": body["archived"]} if "archived" in body else fields(body)
-        if "archived" in values and type(values["archived"]) is not bool:
-            raise ApiError("validation_error")
+        schedule_changed = bool({"total_toman", "count", "first_due_date"} & body.keys())
+        option = next((name for name in ("hidden", "archived") if name in body), None)
+        if option:
+            if type(body[option]) is not bool:
+                raise ApiError("validation_error")
+            values = {option: body[option]}
+            schedule_changed = False
+        else:
+            values = fields(body) if schedule_changed else {"name": _text(body.get("name"), limit=100, required=True)}
         with transaction.atomic(using=DB):
             lock_owner(uid)
             row = find(uid, body)
             if row.revision == revision + 1 and all(getattr(row, key) == value for key, value in values.items()):
                 return Response(plan_dict(row))
-            if row.revision != revision or ("archived" not in values and row.payments.exists()):
+            if row.revision != revision or (schedule_changed and row.payments.exists()) or (option == "hidden" and row.payments.count() != row.count):
                 raise ApiError("request_conflict", 409)
             for key, value in values.items():
                 setattr(row, key, value)
@@ -112,6 +118,10 @@ class InstallmentPayView(APIView):
             row = find(uid, body)
             if type(index) is not int or not 0 <= index < row.count:
                 raise ApiError("validation_error")
+            occurrence = schedule(row.total_toman, row.count, row.first_due_date)[index]
+            for expected, field in (("expected_amount_toman", "amount_toman"), ("expected_due_date", "due_date")):
+                if expected in body and (type(body[expected]) is not type(occurrence[field]) or body[expected] != occurrence[field]):
+                    raise ApiError("request_conflict", 409)
             previous = InstallmentPayment.objects.using(DB).filter(plan=row, index=index).select_related("plan", "transaction").first()
             if previous:
                 result = payment_dict(previous)
@@ -120,7 +130,6 @@ class InstallmentPayView(APIView):
                 return Response(result)
             if row.archived:
                 raise ApiError("request_conflict", 409)
-            occurrence = schedule(row.total_toman, row.count, row.first_due_date)[index]
             # Stable per-plan/index key also protects retries after a connection loss.
             stable = f"installment-{row.id}-{index}"
             try:

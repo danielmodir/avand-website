@@ -762,6 +762,10 @@ function tj_migrate(PDO $db): void {
         $db->exec('CREATE INDEX tj_group_message_feed ON tj_group_messages(group_id,id)');
         $db->exec('INSERT INTO tj_schema (version) VALUES (44)');
     }
+    if ($v < 45) {
+        $db->exec('ALTER TABLE tj_finance_installments ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0');
+        $db->exec('INSERT INTO tj_schema (version) VALUES (45)');
+    }
 
 
 

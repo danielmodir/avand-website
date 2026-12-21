@@ -29,11 +29,13 @@ foreach ($invalid as $value) {
     catch (RuntimeException $error) { if ($error->getMessage() === '400:validation_error') continue; throw $error; }
     throw new RuntimeException('Invalid dashboard accepted');
 }
-foreach (range(1,13) as $n) foreach ([[1,1],[2,1],[2,2],[4,1]] as $size) {
+foreach (range(1,13) as $n) foreach ([[1,1],[2,1],[2,2],[4,1],[4,2],[4,4]] as $size) {
     $d = dashboard_fixture(); $kind = sprintf('W%02d',$n); $d['widgets'][0]['type'] = $kind;
     $d['layouts']['shared'][0]['w'] = $size[0]; $d['layouts']['shared'][0]['h'] = $size[1];
-    $expected = ($size[0] !== 1 || in_array($kind,['W01','W02','W03','W04','W05','W06','W07','W08','W09','W11','W12','W13'],true)) && ($size[1] !== 2 || !in_array($kind,['W09','W12','W13'],true)) && ($kind !== 'W13' || $size === [1,1]);
+    $expected = ($size[0] !== 1 || in_array($kind,['W01','W02','W03','W04','W05','W06','W07','W08','W09','W11','W12','W13'],true)) && ($size[1] !== 2 || $kind !== 'W09') && ($kind !== 'W13' || $size !== [2,1]);
     if ($size === [4,1]) $expected = in_array($kind,['W01','W02','W03','W04','W05','W07','W09','W10'],true);
+    if ($size === [4,2]) $expected = in_array($kind,['W08','W12','W13'],true);
+    if ($size === [4,4]) $expected = in_array($kind,['W04','W05','W07'],true);
     $accepted = true;
     try { validate_dashboard($d); } catch (RuntimeException $error) { $accepted = false; }
     if ($accepted !== $expected) throw new RuntimeException('Registry size mismatch');

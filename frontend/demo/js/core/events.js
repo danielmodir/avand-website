@@ -90,6 +90,13 @@ document.getElementById('device').addEventListener('click', (e) => {
 
   if(action === 'open-popup'){ openPopup(el.dataset.type, el, null); return; }
   if(action === 'view-item'){ openItemDetails(el.dataset.type, el.dataset.id, el); return; } // tap: details first (popup.js)
+  if(action === 'detail-item-status'){ updateItemDetailsStatus(el); return; }
+  if(action === 'detail-item-delete'){
+    const {type,id}=el.dataset;
+    closePopup();
+    requestItemDeletion(type==='task' && findTaskOrSub(id).parent ? 'subtask' : type,id);
+    return;
+  }
   if(action === 'finance-unlock'){
     FinanceDesk.unlock(document.getElementById('finance-passphrase')?.value || ''); return;
   }

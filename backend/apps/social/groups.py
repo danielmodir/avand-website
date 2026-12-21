@@ -88,13 +88,19 @@ def _mine(me, group_id, lock=False):
     return member.group, member
 
 
-def _set_admins(group, ids):
-    """These members are admins, the others (and never the owner) not."""
-    if not isinstance(ids, list):
-        raise ApiError("validation_error", extra={"fields": {"admins": ["invalid"]}})
-    keep = {str(i) for i in ids if isinstance(i, str)} - {str(group.owner_user_id)}
-    for m in group.members.all():
-        role = "admin" if str(m.user_id) in keep else "member"
+def _role_ids(values):
+    if not isinstance(values, list) or len(values) > MEMBERS_MAX or any(not isinstance(value, str) for value in values):
+        raise ApiError("validation_error")
+    return set(values)
+
+
+def _set_roles(group, admins, editors):
+    submitted = {role: ids for role, ids in (("admin", admins), ("editor", editors)) if ids is not None}
+    if (admins or set()) & (editors or set()):
+        raise ApiError("validation_error")
+    for m in group.members.exclude(user_id=group.owner_user_id):
+        role = next((role for role, ids in submitted.items() if str(m.user_id) in ids),
+                    "member" if m.role in submitted else m.role)
         if m.role != role:
             m.role = role
             m.save(update_fields=["role"])
@@ -123,8 +129,10 @@ def payload(me):
         out.append({
             "id": str(g.id), "name": g.name, "photo": g.photo, "color": m.color, "owner": str(g.owner_user_id) == str(me), "admin": m.role == "admin",
             "token": g.invite_token, "group_type": "supergroup" if g.supergroup else "ordinary",
+            "role": "owner" if str(g.owner_user_id) == str(me) else m.role,
             "members": [{**people[str(x.user_id)], "status": "member", "owner": str(x.user_id) == str(g.owner_user_id),
-                         "admin": x.role == "admin", "me": str(x.user_id) == str(me)}
+                         "admin": x.role == "admin", "role": "owner" if x.user_id == g.owner_user_id else x.role,
+                         "me": str(x.user_id) == str(me)}
                         for x in members if x.group_id == gid and str(x.user_id) in people],
         })
     by_item = {}
@@ -156,10 +164,15 @@ class GroupListView(APIView):
         client_id = request.data.get("clientId")
         if client_id is not None and (not isinstance(client_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", client_id)):
             raise ApiError("validation_error")
-        members, admins = request.data.get("members", []), request.data.get("admins", [])
-        if not isinstance(members, list) or not isinstance(admins, list) or any(not isinstance(x, str) for x in members + admins):
+        members = sorted(_role_ids(request.data.get("members", [])))
+        admins = _role_ids(request.data.get("admins", []))
+        editors = _role_ids(request.data.get("editors", []))
+        if admins & editors:
             raise ApiError("validation_error")
-        fingerprint = hashlib.sha256(json.dumps([name, color, group_type, sorted(set(members)), sorted(set(admins))], separators=(",", ":")).encode()).hexdigest()
+        identity = [name, color, group_type, members, sorted(admins)]
+        if editors:
+            identity.append(sorted(editors))
+        fingerprint = hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()
         with transaction.atomic(using=DB):
             previous = Group.objects.filter(owner_user_id=me, creation_client_id=client_id).first() if client_id else None
             if previous:
@@ -184,8 +197,7 @@ class GroupListView(APIView):
             for f in friends:
                 if _groups_count(f) < GROUPS_MAX:
                     _add_member(group, f, color)
-            if "admins" in request.data:
-                _set_admins(group, admins)
+            _set_roles(group, admins, editors)
         return Response({**payload(me), "created": str(group.id)}, status=201)
 
 
@@ -193,10 +205,12 @@ class GroupDetailView(APIView):
     @transaction.atomic(using=DB)
     def patch(self, request, group_id):
         me = request.user.id
-        group, member = _mine(me, group_id)
+        group, member = _mine(me, group_id, lock=True)
         data = request.data
-        if any(key in data for key in ("name", "members", "admins", "photo")) and str(group.owner_user_id) != str(me):
+        if any(key in data for key in ("name", "members", "admins", "editors", "photo")) and str(group.owner_user_id) != str(me):
             raise ApiError("not_owner", 403)
+        admins = _role_ids(data["admins"]) if "admins" in data else None
+        editors = _role_ids(data["editors"]) if "editors" in data else None
         if "photo" in data:
             photo = data["photo"]
             if not isinstance(photo, str) or len(photo) > 180000 or (
@@ -208,7 +222,7 @@ class GroupDetailView(APIView):
         if "color" in data:
             member.color = _color(data["color"])
             member.save(update_fields=["color"])
-        if "name" in data or "members" in data or "admins" in data:
+        if "name" in data or "members" in data or admins is not None or editors is not None:
             if str(group.owner_user_id) != str(me):
                 raise ApiError("not_owner", 403)
             if "name" in data:
@@ -229,8 +243,7 @@ class GroupDetailView(APIView):
                     for f in add:
                         if _groups_count(f) < GROUPS_MAX:
                             _add_member(group, f, member.color)
-            if "admins" in data:
-                _set_admins(group, data["admins"])
+            _set_roles(group, admins, editors)
         return Response(payload(me))
 
     def delete(self, request, group_id):
@@ -295,10 +308,13 @@ def _workflow(group, kind):
     return group.supergroup and kind == GroupItem.Kind.TASK
 
 
+def may_add(group, me, member):
+    return str(group.owner_user_id) == str(me) or member.role in ("admin", "editor")
+
+
 def _may_edit(group, item, me, member):
-    if _workflow(group, item.kind):
-        return str(group.owner_user_id) == str(me) or member.role == "admin"
-    return str(item.created_by) == str(me) or str(group.owner_user_id) == str(me)
+    return (str(group.owner_user_id) == str(me) or member.role == "admin"
+            or (member.role == "editor" and str(item.created_by) == str(me)))
 
 
 class GroupItemView(APIView):
@@ -320,7 +336,9 @@ class GroupItemView(APIView):
         workflow = _workflow(group, kind)
         if "progress" in request.data or ("assignee" in request.data and not workflow):
             raise ApiError("validation_error")
-        if workflow and str(group.owner_user_id) != str(me) and member.role != "admin":
+        if row and not _may_edit(group, row, me, member):
+            raise ApiError("not_yours", 403)
+        if not row and not may_add(group, me, member):
             raise ApiError("not_admin", 403)
         assignee = None
         set_assignee = workflow and ("assignee" in request.data or not row)
@@ -330,8 +348,6 @@ class GroupItemView(APIView):
             if not assignee:
                 raise ApiError("invalid_assignee")
         if row:
-            if not _may_edit(group, row, me, member):
-                raise ApiError("not_yours", 403)
             if row.kind != kind:
                 raise ApiError("validation_error", extra={"fields": {"kind": ["invalid"]}})
             row.data, row.done_mode = data, mode
@@ -341,8 +357,6 @@ class GroupItemView(APIView):
                 fields.append("assignee")
             row.save(update_fields=fields)
         else:
-            if str(group.owner_user_id) != str(me) and member.role != "admin":
-                raise ApiError("not_admin", 403)
             if GroupItem.objects.filter(item_id=item_id).exists():
                 raise ApiError("id_taken", 409)
             if group.items.count() >= ITEMS_MAX:
@@ -350,9 +364,10 @@ class GroupItemView(APIView):
             GroupItem.objects.create(group=group, item_id=item_id, kind=kind, data=data, done_mode=mode, created_by=me, assignee=assignee)
         return Response({"ok": True})
 
+    @transaction.atomic(using=DB)
     def delete(self, request, group_id, item_id):
         me = request.user.id
-        group, member = _mine(me, group_id)
+        group, member = _mine(me, group_id, lock=True)
         row = _item(group, item_id)
         if row:
             if not _may_edit(group, row, me, member):

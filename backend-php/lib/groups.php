@@ -32,19 +32,34 @@ function tj_group_mine(array $me, string $publicId, bool $lock = false): array {
 }
 
 function tj_group_is_owner(array $g, array $me): bool { return (int)$g['owner_id'] === (int)$me['id']; }
-/* Adds tasks, habits and events: the owner and the admins. */
-function tj_group_can_add(array $g, array $me): bool { return tj_group_is_owner($g, $me) || ($g['my_role'] ?? '') === 'admin'; }
+function tj_group_can_manage_items(array $g, array $me): bool { return tj_group_is_owner($g, $me) || ($g['my_role'] ?? '') === 'admin'; }
+function tj_group_can_add(array $g, array $me): bool { return tj_group_can_manage_items($g,$me) || ($g['my_role'] ?? '') === 'editor'; }
+function tj_group_can_edit(array $g, array $me, array $item): bool {
+    return tj_group_can_manage_items($g,$me) || (($g['my_role'] ?? '') === 'editor' && (int)$item['created_by'] === (int)$me['id']);
+}
 
-/* {admins: [public ids]}: these members are admins, the others not. */
-function tj_group_set_admins(int $groupId, $ids): void {
-    if (!is_array($ids)) tj_fail(400, 'validation_error', ['fields' => ['admins' => ['invalid']]]);
-    $ids = array_values(array_filter($ids, 'is_string'));
+function tj_group_role_ids($ids): array {
+    if (!is_array($ids) || count($ids)>TJ_GROUP_MEMBERS_MAX) tj_fail(400, 'validation_error');
+    foreach($ids as $id) if(!is_string($id)) tj_fail(400,'validation_error');
+    $ids=array_values(array_unique($ids));sort($ids,SORT_STRING);return $ids;
+}
+function tj_group_set_roles(int $groupId, ?array $admins, ?array $editors): void {
+    if(array_intersect($admins??[],$editors??[]))tj_fail(400,'validation_error');
     $db = tj_db();
-    $db->prepare("UPDATE tj_group_members SET role = 'member' WHERE group_id = ?")->execute([$groupId]);
-    if (!$ids) return;
-    $in = implode(',', array_fill(0, count($ids), '?'));
-    $db->prepare("UPDATE tj_group_members SET role = 'admin' WHERE group_id = ? AND user_id IN (SELECT id FROM tj_users WHERE public_id IN ($in))
-                   AND user_id <> (SELECT owner_id FROM tj_groups WHERE id = ?)")->execute(array_merge([$groupId], $ids, [$groupId]));
+    $rules=[];$args=[];$reset=[];
+    foreach(['admin'=>$admins,'editor'=>$editors] as $role=>$ids){
+        if($ids===null)continue;
+        $reset[]=$role;
+        if(!$ids)continue;
+        $in=implode(',',array_fill(0,count($ids),'?'));
+        $rules[]="WHEN user_id IN (SELECT id FROM tj_users WHERE public_id IN ($in)) THEN ?";
+        array_push($args,...array_merge($ids,[$role]));
+    }
+    if(!$reset)return;
+    $in=implode(',',array_fill(0,count($reset),'?'));
+    $cases=implode(' ',$rules);
+    $db->prepare("UPDATE tj_group_members SET role=CASE $cases WHEN role IN ($in) THEN 'member' ELSE role END
+        WHERE group_id=? AND user_id<>(SELECT owner_id FROM tj_groups WHERE id=?)")->execute(array_merge($args,$reset,[$groupId,$groupId]));
 }
 
 function tj_group_count_for(int $userId): int {
@@ -95,7 +110,7 @@ function tj_groups_payload(array $me): array {
         $groups[(int)$g['id']] = [
             'id' => $g['public_id'], 'name' => $g['name'], 'photo' => $g['photo'] ?? '', 'color' => $g['my_color'],
             'group_type' => $g['supergroup'] ? 'supergroup' : 'ordinary',
-            'owner' => $owner, 'admin' => $g['my_role'] === 'admin', 'token' => $g['invite_token'], 'members' => [],
+            'owner' => $owner, 'admin' => $g['my_role'] === 'admin', 'role' => $owner?'owner':$g['my_role'], 'token' => $g['invite_token'], 'members' => [],
         ];
     }
     if (!$groups) return ['groups' => [], 'items' => []];
@@ -107,8 +122,9 @@ function tj_groups_payload(array $me): array {
     $ownerQ = $db->query("SELECT id, owner_id FROM tj_groups WHERE id IN ($in)");
     foreach ($ownerQ->fetchAll() as $r) $owners[(int)$r['id']] = (int)$r['owner_id'];
     foreach ($mq->fetchAll() as $m) {
+        $owner=(int)$m['id'] === $owners[(int)$m['group_id']];
         $groups[(int)$m['group_id']]['members'][] = tj_social_card($m, 'member') + [
-            'owner' => (int)$m['id'] === $owners[(int)$m['group_id']], 'admin' => $m['role'] === 'admin', 'me' => (int)$m['id'] === $uid,
+            'owner' => $owner, 'admin' => $m['role'] === 'admin', 'role' => $owner?'owner':$m['role'], 'me' => (int)$m['id'] === $uid,
         ];
     }
     $items = [];
@@ -154,12 +170,13 @@ function tj_group_create(): void {
     if (!in_array($groupType, ['ordinary', 'supergroup'], true)) tj_fail(400, 'validation_error');
     $clientId = $b['clientId'] ?? null;
     if ($clientId !== null && (!is_string($clientId) || !preg_match('/^[A-Za-z0-9_-]{1,80}$/D', $clientId))) tj_fail(400, 'validation_error');
-    $members = $b['members'] ?? []; $admins = $b['admins'] ?? [];
-    if (!is_array($members) || !is_array($admins)) tj_fail(400, 'validation_error');
-    foreach (array_merge($members,$admins) as $id) if (!is_string($id)) tj_fail(400, 'validation_error');
-    $canonicalMembers=array_values(array_unique($members));sort($canonicalMembers,SORT_STRING);
-    $canonicalAdmins=array_values(array_unique($admins));sort($canonicalAdmins,SORT_STRING);
-    $fingerprint=hash('sha256',json_encode([$name,$color,$groupType,$canonicalMembers,$canonicalAdmins],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
+    $members=tj_group_role_ids($b['members']??[]);
+    $admins=tj_group_role_ids($b['admins']??[]);
+    $editors=tj_group_role_ids($b['editors']??[]);
+    if(array_intersect($admins,$editors))tj_fail(400,'validation_error');
+    $identity=[$name,$color,$groupType,$members,$admins];
+    if($editors)$identity[]=$editors;
+    $fingerprint=hash('sha256',json_encode($identity,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
     $db = tj_db();
     tj_tx_begin($db);
     try {
@@ -186,7 +203,7 @@ function tj_group_create(): void {
         tj_group_add_member($gid, (int)$me['id'], $color);
         // Friends start with the same color; each can change their own.
         foreach ($friends as $f) if (tj_group_count_for($f) < TJ_GROUPS_MAX) tj_group_add_member($gid, $f, $color);
-        if (array_key_exists('admins', $b)) tj_group_set_admins($gid, $b['admins']);
+        tj_group_set_roles($gid,$admins,$editors);
         tj_tx_commit($db);
     } catch (Throwable $e) {
         tj_tx_rollback($db);
@@ -201,8 +218,11 @@ function tj_group_update(string $publicId): void {
     $g = tj_group_mine($me, $publicId);
     $b = tj_body();
     $db = tj_db();
-    $profileFields = array_intersect(['name', 'members', 'admins', 'photo'], array_keys($b));
+    $profileFields = array_intersect(['name', 'members', 'admins', 'editors', 'photo'], array_keys($b));
     if ($profileFields && !tj_group_is_owner($g, $me)) tj_fail(403, 'not_owner');
+    $admins=array_key_exists('admins',$b)?tj_group_role_ids($b['admins']):null;
+    $editors=array_key_exists('editors',$b)?tj_group_role_ids($b['editors']):null;
+    if(array_intersect($admins??[],$editors??[]))tj_fail(400,'validation_error');
     if (array_key_exists('photo', $b)) {
         $photo = $b['photo'];
         if (!is_string($photo) || strlen($photo) > 180000 || ($photo !== '' && !preg_match('~^data:image/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$~D', $photo))) {
@@ -214,7 +234,7 @@ function tj_group_update(string $publicId): void {
         if (!$color) tj_fail(400, 'validation_error', ['fields' => ['color' => ['invalid']]]);
         $db->prepare('UPDATE tj_group_members SET color = ? WHERE group_id = ? AND user_id = ?')->execute([$color, $g['id'], $me['id']]);
     }
-    if (array_key_exists('name', $b) || array_key_exists('members', $b) || array_key_exists('admins', $b)) {
+    if (array_key_exists('name', $b) || array_key_exists('members', $b) || $admins!==null || $editors!==null) {
         if (!tj_group_is_owner($g, $me)) tj_fail(403, 'not_owner');
         if (array_key_exists('name', $b)) {
             $name = tj_str($b, 'name', 60);
@@ -251,7 +271,7 @@ function tj_group_update(string $publicId): void {
                 throw $e;
             }
         }
-        if (array_key_exists('admins', $b)) tj_group_set_admins((int)$g['id'], $b['admins']);
+        tj_group_set_roles((int)$g['id'],$admins,$editors);
     }
     if (isset($photo)) {
         $db->prepare('UPDATE tj_groups SET photo = ?, updated_at = ? WHERE id = ?')->execute([$photo, tj_now(), $g['id']]);
@@ -364,7 +384,7 @@ function tj_group_item_put(string $publicId, string $itemId): void {
     $row = tj_group_item($g, $itemId);
     $workflow = $g['supergroup'] && $kind === 'task';
     if (array_key_exists('progress', $b) || (!$workflow && array_key_exists('assignee', $b))) tj_fail(400, 'validation_error');
-    if ($workflow && !tj_group_can_add($g, $me)) tj_fail(403, 'not_admin');
+    if ($row ? !tj_group_can_edit($g,$me,$row) : !tj_group_can_add($g,$me)) tj_fail(403,$row?'not_yours':'not_admin');
     $setAssignee = $workflow && (!$row || array_key_exists('assignee', $b));
     if ($setAssignee) {
         $pid = $b['assignee'] ?? null;
@@ -376,11 +396,9 @@ function tj_group_item_put(string $publicId, string $itemId): void {
         if (!$assignee) tj_fail(400, 'invalid_assignee');
     }
     if ($row) {
-        if (!$workflow && (int)$row['created_by'] !== (int)$me['id'] && !tj_group_is_owner($g, $me)) tj_fail(403, 'not_yours');
         if ($row['kind'] !== $kind) tj_fail(400, 'validation_error', ['fields' => ['kind' => ['invalid']]]);
         $db->prepare('UPDATE tj_group_items SET data = ?, done_mode = ?, updated_at = ? WHERE id = ?')->execute([$json, $mode, tj_now(), $row['id']]);
     } else {
-        if (!tj_group_can_add($g, $me)) tj_fail(403, 'not_admin');
         $other = $db->prepare('SELECT 1 FROM tj_group_items WHERE item_id = ?');
         $other->execute([$itemId]);
         if ($other->fetch()) tj_fail(409, 'id_taken');
@@ -401,15 +419,16 @@ function tj_group_item_put(string $publicId, string $itemId): void {
 /* DELETE /groups/<id>/items/<item id> — the one who made it, or the owner. */
 function tj_group_item_delete(string $publicId, string $itemId): void {
     $me = tj_require_user();
-    $g = tj_group_mine($me, $publicId);
-    $row = tj_group_item($g, tj_group_item_id($itemId));
-    if (!$row) tj_json(['ok' => true]);
-    if ($g['supergroup'] && $row['kind'] === 'task') {
-        if (!tj_group_can_add($g, $me)) tj_fail(403, 'not_admin');
-    } elseif ((int)$row['created_by'] !== (int)$me['id'] && !tj_group_is_owner($g, $me)) tj_fail(403, 'not_yours');
     $db = tj_db();
-    $db->prepare('DELETE FROM tj_group_marks WHERE item_id = ?')->execute([$row['id']]);
-    $db->prepare('DELETE FROM tj_group_items WHERE id = ?')->execute([$row['id']]);
+    tj_tx_begin($db);
+    $g = tj_group_mine($me, $publicId,true);
+    $row = tj_group_item($g, tj_group_item_id($itemId));
+    if ($row) {
+        if(!tj_group_can_edit($g,$me,$row))tj_fail(403,'not_yours');
+        $db->prepare('DELETE FROM tj_group_marks WHERE item_id = ?')->execute([$row['id']]);
+        $db->prepare('DELETE FROM tj_group_items WHERE id = ?')->execute([$row['id']]);
+    }
+    tj_tx_commit($db);
     tj_json(['ok' => true]);
 }
 

@@ -59,13 +59,18 @@ def validate_main_dashboard(value):
             if not isinstance(rid, str) or rid not in ids or rid in seen:
                 fail()
             seen.add(rid)
-            if any(type(row[k]) is not int for k in ("x", "y", "w", "h")) or not 0 <= row["x"] < columns or not 0 <= row["y"] <= 1000 or (row["w"], row["h"]) not in ((1, 1), (2, 1), (2, 2), (4, 1)) or row["x"] + row["w"] > columns:
+            if any(type(row[k]) is not int for k in ("x", "y", "w", "h")) or not 0 <= row["x"] < columns or not 0 <= row["y"] <= 1000 or row["x"] + row["w"] > columns:
                 fail()
-            if row["w"] == 4 and (row["x"] != 0 or widget_types[rid] not in {"W01", "W02", "W03", "W04", "W05", "W07", "W09", "W10"}):
-                fail()
-            if widget_types[rid] == "W13" and (row["w"], row["h"]) != (1, 1):
-                fail()
-            if (row["w"], row["h"]) == (1, 1) and widget_types[rid] not in {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W11", "W12", "W13"} or (row["w"], row["h"]) == (2, 2) and widget_types[rid] in {"W09", "W12", "W13"}:
+            width, height = row["w"], row["h"]
+            kind = widget_types[rid]
+            wide = {1: {"W01", "W02", "W03", "W04", "W05", "W07", "W09", "W10"},
+                    2: {"W08", "W12", "W13"}, 4: {"W04", "W05", "W07"}}
+            if width == 4:
+                if row["x"] != 0 or kind not in wide.get(height, ()):
+                    fail()
+            elif ((width, height) not in ((1, 1), (2, 1), (2, 2))
+                    or (width == 1 and kind == "W10") or (height == 2 and kind == "W09")
+                    or (kind == "W13" and (width, height) == (2, 1))):
                 fail()
     return value
 
