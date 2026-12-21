@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Compact widget library controls and Pages release
+## Latest change — Google sign-in round trips
+
+- Allow Google to reuse a signed-in account when eligible instead of forcing the chooser on each login. PHP and Django retain the existing scopes, consent, PKCE, state and nonce checks. PHP-only host patch, no schema or asset change.
+
+## Previous change — Compact widget library controls and Pages release
 
 - Prepare the reviewed four-column frontend from `6b4d02a` with smaller widget-library controls from `7a277c9`. Reduce the visible button to 40 px and keep its 48 px hit area.
 - The Pages workflow can select an ancestor commit when dispatched from the approved release branch. The frontend and PHP releases remain separate.

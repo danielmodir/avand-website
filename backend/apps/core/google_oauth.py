@@ -45,7 +45,7 @@ def start(request):
     params = {
         "client_id": settings.GOOGLE_WEB_CLIENT_ID, "redirect_uri": settings.GOOGLE_REDIRECT_URI,
         "response_type": "code", "scope": "openid email profile", "state": state,
-        "nonce": nonce, "prompt": "select_account", "code_challenge": pkce, "code_challenge_method": "S256",
+        "nonce": nonce, "code_challenge": pkce, "code_challenge_method": "S256",
     }
     response = HttpResponseRedirect(f"{AUTHORIZE_URL}?{urlencode(params)}")
     response.set_signed_cookie(COOKIE, "|".join([state, nonce, verifier, challenge]), salt=STATE_SALT,

@@ -40,7 +40,7 @@ function tj_google_start(): void {
     tj_google_cookie($data . '|' . $mac, $expires);
     tj_google_redirect('https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
         'client_id' => $cfg['google_client_id'], 'redirect_uri' => $cfg['google_redirect_uri'],
-        'response_type' => 'code', 'scope' => 'openid email profile', 'prompt' => 'select_account',
+        'response_type' => 'code', 'scope' => 'openid email profile',
         'state' => $state, 'nonce' => hash('sha256', $verifier),
         'code_challenge_method' => 'S256', 'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='),
     ]));
