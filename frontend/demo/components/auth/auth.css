@@ -89,6 +89,23 @@
   transition:background .2s ease, box-shadow .2s ease;
 }
 .auth-google:not(:disabled):hover{ box-shadow:0 2px 10px rgba(0,0,0,0.18); }
+.auth-card button.auth-loading:disabled{
+  --auth-size:44px;
+  position:relative; width:var(--auth-size); height:var(--auth-size); min-width:0;
+  margin-inline:auto; padding:0; border-radius:var(--radius-full); opacity:1;
+  cursor:progress; animation:auth-collapse .2s ease-out;
+}
+.auth-card button.auth-google.auth-loading{ --auth-size:52px; }
+.auth-loading::after{
+  content:""; position:absolute; inset:var(--space-1); border-radius:inherit;
+  border:3px solid currentColor; border-inline-end-color:transparent;
+  animation:auth-rotate .75s linear infinite;
+}
+@keyframes auth-collapse{ from{ width:33.333%; } }
+@keyframes auth-rotate{ to{ transform:rotate(1turn); } }
+@media (prefers-reduced-motion:reduce){
+  .auth-card button.auth-loading:disabled, .auth-loading::after{ animation:none; }
+}
 .auth-google svg{ width:18px; height:18px; flex:0 0 auto; }
 .auth-google-status{ margin:var(--space-1) 0 0; color:var(--text-muted); font-size:12px; text-align:center; }
 .auth-divider{ display:flex; align-items:center; gap:12px; margin:18px 0; color:var(--text-muted); font-size:12px; }

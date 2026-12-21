@@ -27,7 +27,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Four-column widgets and monthly installments / assets 2026-12-21.5
+## Latest change — Google account linking and login progress / assets 2026-12-21.6
+
+- PHP and Django link an existing verified email only for verified Gmail or hosted Google identities without a conflicting Google subject. Keep the original account and password. Other existing addresses still require password sign-in.
+- PHP reuses public signing certificates in the private data directory up to the provider lifetime or one hour, refreshing on unknown signing keys. No user tokens are cached. Test with backend-php/tests/google-login.php and GoogleRedirectFlowTests.
+- Login and signup show an accessible circular progress indicator on the selected action, including Google. Reduced motion keeps a static ring. No schema change.
+
+## Previous change — Four-column widgets and monthly installments / assets 2026-12-21.5
 
 - Use four grid columns on every display with square unit cells. Wallet and net balance span one row by four columns, while new cycle widgets start at two by two. Keep supported saved sizes and clamp legacy positions to the new grid without dropping widgets.
 - Keep each widget’s grid footprint when its data is empty. Center summary widgets within their cells and use compact text styles for narrow cards. Validate full-width placements in both backend preferences APIs.

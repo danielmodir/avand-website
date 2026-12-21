@@ -18,7 +18,7 @@ let authErrors = { ...EMPTY_AUTH_ERRORS };
 const USERNAME_RE = /^[a-z0-9_.]{3,30}$/;   // same as the Django model / PHP API
 const AUTH_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-let authBusy = false;
+let authBusy = false; // false, true for form submission, or 'google' during navigation
 window.addEventListener('pageshow', event => {
   // Returning from Google's page via iOS/browser Back can restore this page
   // from BFCache with the old redirect button still disabled.
@@ -185,7 +185,10 @@ function renderAuthScreen(){
   const general = authErrors.general ? `<div class="auth-alert error" role="alert">${escapeHtml(authErrors.general)}</div>` : '';
   const notice = authNotice ? `<div class="auth-alert ok" role="status">${escapeHtml(authNotice)}</div>` : '';
   const compactSubmit = tab === 'login' || tab === 'signup';
-  const submit = (labelKey) => `<button class="btn btn-primary auth-submit${compactSubmit ? ' auth-submit-compact' : ''}" data-action="auth-submit" ${authBusy?'disabled':''}>${authBusy ? t('authSubmitting') : t(labelKey)}</button>`;
+  const loading = authBusy === true && compactSubmit;
+  const googleLoading = authBusy === 'google';
+  const busyAttrs = 'aria-busy="true" aria-label="' + escapeAttr(t('authSubmitting')) + '"';
+  const submit = (labelKey) => `<button class="btn btn-primary auth-submit${compactSubmit ? ' auth-submit-compact' : ''}${loading ? ' auth-loading' : ''}" data-action="auth-submit" ${authBusy?'disabled':''} ${loading ? busyAttrs : ''}>${loading ? '' : authBusy === true ? t('authSubmitting') : t(labelKey)}</button>`;
 
   let body;
   if(CODE_TABS.includes(tab)){
@@ -228,7 +231,7 @@ function renderAuthScreen(){
       ? `<p class="auth-google-status" id="auth-google-status" role="status">${t(authProviders ? 'errGoogleSignupDisabled' : 'authSubmitting')}</p>`
       : '';
     const google = googleReady || (!isLogin && Cloud.isConfigured()) ? `
-      <button type="button" class="auth-google" data-action="auth-google" ${authBusy || !googleReady ? 'disabled' : ''} ${googleStatus ? 'aria-describedby="auth-google-status"' : ''}>${GOOGLE_G_ICON}${t(isLogin ? 'continueWithGoogle' : 'signUpWithGoogle')}</button>
+      <button type="button" class="auth-google${googleLoading ? ' auth-loading' : ''}" ${googleLoading ? busyAttrs : ''} data-action="auth-google"  ${authBusy || !googleReady ? 'disabled' : ''} ${googleStatus ? 'aria-describedby="auth-google-status"' : ''}>${googleLoading ? '' : GOOGLE_G_ICON + t(isLogin ? 'continueWithGoogle' : 'signUpWithGoogle')}</button>
       ${googleStatus}
       <div class="auth-divider">${t('authOr')}</div>` : '';
     body = `

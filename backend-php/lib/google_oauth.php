@@ -46,10 +46,20 @@ function tj_google_start(): void {
     ]));
 }
 
-function tj_google_json(string $url, ?array $post = null): array {
+function tj_google_json(string $url, ?array $post = null, ?array &$headers = null): array {
     $curl = curl_init($url);
     curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS]);
     if ($post !== null) curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($post));
+    if ($headers !== null) {
+        curl_setopt($curl, CURLOPT_HEADERFUNCTION, static function ($handle, $line) use (&$headers) {
+            if (stripos($line, 'HTTP/') === 0) $headers = [];
+            if (strpos($line, ':') !== false) {
+                [$name, $value] = explode(':', $line, 2);
+                $headers[strtolower(trim($name))] = trim($value);
+            }
+            return strlen($line);
+        });
+    }
     $body = curl_exec($curl);
     $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
     curl_close($curl);
@@ -58,15 +68,39 @@ function tj_google_json(string $url, ?array $post = null): array {
     return $data;
 }
 
-function tj_google_claims(string $jwt, array $certs, string $audience, string $nonce): array {
+// Only cache public signing certificates. A new key ID forces a refresh.
+function tj_google_certs(string $kid): array {
+    $file = tj_data_dir() . '/google-signing-certs.json';
+    $cache = json_decode((string)@file_get_contents($file), true);
+    if (($cache['until'] ?? 0) > time() && is_string($cache['keys'][$kid] ?? null)) {
+        return $cache['keys'];
+    }
+    $headers = [];
+    $keys = tj_google_json('https://www.googleapis.com/oauth2/v1/certs', null, $headers);
+    $control = $headers['cache-control'] ?? '';
+    if (!preg_match('/no-store|no-cache/i', $control)
+        && preg_match('/(?:^|,)\s*max-age=(\d+)/i', $control, $match)) {
+        $ttl = min(3600, (int)$match[1] - (int)($headers['age'] ?? 0));
+        if ($ttl > 0 && isset($keys[$kid])) {
+            $tmp = $file . '.' . bin2hex(random_bytes(8));
+            $data = json_encode(['until' => time() + $ttl, 'keys' => $keys]);
+            if (@file_put_contents($tmp, $data) !== strlen($data) || !@rename($tmp, $file)) @unlink($tmp);
+        }
+    }
+    return $keys;
+}
+
+function tj_google_claims(string $jwt, string $audience, string $nonce): array {
     $parts = explode('.', $jwt);
     if (count($parts) !== 3) throw new DomainException('invalid_google_code');
     $decode = function ($value) { return base64_decode(strtr($value, '-_', '+/'), true); };
     $header = json_decode((string)$decode($parts[0]), true);
     $claims = json_decode((string)$decode($parts[1]), true);
     $kid = $header['kid'] ?? null;
+    if (($header['alg'] ?? '') !== 'RS256' || !is_string($kid) || $kid === '') throw new DomainException('invalid_google_code');
+    $certs = tj_google_certs($kid);
     $sig = $decode($parts[2]);
-    if (($header['alg'] ?? '') !== 'RS256' || !is_string($kid) || !isset($certs[$kid]) || !$sig ||
+    if (!isset($certs[$kid]) || !$sig ||
         openssl_verify($parts[0] . '.' . $parts[1], $sig, $certs[$kid], OPENSSL_ALGO_SHA256) !== 1 ||
         !in_array($claims['iss'] ?? '', ['accounts.google.com', 'https://accounts.google.com'], true) ||
         ($claims['aud'] ?? null) !== $audience || ($claims['azp'] ?? $audience) !== $audience ||
@@ -86,13 +120,22 @@ function tj_google_user(PDO $db, array $claims): int {
     }
     $email = strtolower(tj_str($claims, 'email', 255));
     if (($claims['email_verified'] ?? false) !== true || !tj_valid_email($email)) throw new DomainException('google_email_unverified');
-    $q = $db->prepare('SELECT id FROM tj_users WHERE email=?');
+    $q = $db->prepare('SELECT u.id,u.email,u.status,u.email_verified_at,a.subject_hash
+        FROM tj_users u LEFT JOIN tj_google_accounts a ON a.user_id=u.id WHERE u.email=?');
     $q->execute([$email]);
-    if ($q->fetch()) throw new DomainException('google_account_exists');
-    $db->prepare('INSERT INTO tj_users (email,password_hash,first_name,last_name,public_id,display_id,email_verified_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)')
-       ->execute([$email, '!', tj_str($claims, 'given_name', 60), tj_str($claims, 'family_name', 60),
-                  tj_new_public_id(), tj_new_display_id($db), tj_now(), tj_now(), tj_now()]);
-    $uid = (int)$db->lastInsertId();
+    if ($existing = $q->fetch()) {
+        if ($existing['status'] !== 'active') throw new DomainException('account_suspended');
+        // Third-party Google emails can change hands after Google's initial verification.
+        $hosted = substr($email, -10) === '@gmail.com' || tj_str($claims, 'hd', 255) !== '';
+        if (!$hosted || !$existing['email_verified_at'] || strtolower($existing['email']) !== $email
+            || $existing['subject_hash'] !== null) throw new DomainException('google_account_exists');
+        $uid = (int)$existing['id'];
+    } else {
+        $db->prepare('INSERT INTO tj_users (email,password_hash,first_name,last_name,public_id,display_id,email_verified_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)')
+           ->execute([$email, '!', tj_str($claims, 'given_name', 60), tj_str($claims, 'family_name', 60),
+                      tj_new_public_id(), tj_new_display_id($db), tj_now(), tj_now(), tj_now()]);
+        $uid = (int)$db->lastInsertId();
+    }
     $db->prepare('INSERT INTO tj_google_accounts (user_id,subject_hash) VALUES (?,?)')->execute([$uid, $subject]);
     return $uid;
 }
@@ -113,8 +156,7 @@ function tj_google_callback(): void {
         $tokens = tj_google_json('https://oauth2.googleapis.com/token', ['client_id' => $cfg['google_client_id'],
             'client_secret' => $cfg['google_client_secret'], 'redirect_uri' => $cfg['google_redirect_uri'],
             'code' => $_GET['code'], 'grant_type' => 'authorization_code', 'code_verifier' => $verifier]);
-        $certs = tj_google_json('https://www.googleapis.com/oauth2/v1/certs');
-        $claims = tj_google_claims($tokens['id_token'] ?? '', $certs, $cfg['google_client_id'], hash('sha256', $verifier));
+        $claims = tj_google_claims($tokens['id_token'] ?? '', $cfg['google_client_id'], hash('sha256', $verifier));
         $db = tj_db();
         tj_tx_begin($db);
         try {

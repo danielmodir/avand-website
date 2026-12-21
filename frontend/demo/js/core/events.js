@@ -339,7 +339,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'start-tour'){ startTour(el.dataset.tourId); return; }
   if(action === 'auth-google'){
     if(authBusy)return;
-    authBusy=true;renderAuth();
+    authBusy='google';renderAuth();
     Promise.resolve().then(() => Cloud.signInWithGoogle()).catch(() => {
       authBusy=false;
       authErrors.general = t('errGoogleDisabled');

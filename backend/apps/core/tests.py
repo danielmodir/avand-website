@@ -346,6 +346,27 @@ class AdminDeviceTests(ApiTestCase):
                    GOOGLE_REDIRECT_URI="https://api.example/api/v1/auth/google/callback",
                    CORS_ALLOWED_ORIGINS=["http://localhost:8080"])
 class GoogleRedirectFlowTests(ApiTestCase):
+    def test_existing_email_link(self):
+        from django.test import RequestFactory
+        from apps.common.exceptions import ApiError
+        from apps.core.services.accounts import google_sign_in
+        request = RequestFactory().get("/")
+        for email, extra in [("owner@gmail.com", {}), ("work@example.org", {"hd": "example.org"})]:
+            user = User.objects.create_user(email, PASSWORD, email_verified_at=timezone.now())
+            claims = {"sub": email, "email": email.upper(), "email_verified": True, **extra}
+            with self.assertRaises(ApiError):
+                google_sign_in(request, {**claims, "email_verified": False})
+            if extra:
+                with self.assertRaises(ApiError):
+                    google_sign_in(request, {**claims, "hd": ""})
+            self.assertEqual(google_sign_in(request, claims).pk, user.pk)
+            self.assertEqual(google_sign_in(request, claims).pk, user.pk)
+            with self.assertRaises(ApiError):
+                google_sign_in(request, {**claims, "sub": "different"})
+            user.refresh_from_db()
+            self.assertTrue(user.check_password(PASSWORD))
+        self.assertEqual(User.objects.count(), 2)
+
     def test_start_callback_exchange(self):
         client = APIClient()
         verifier = "a" * 64

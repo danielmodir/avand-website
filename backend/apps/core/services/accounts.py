@@ -266,11 +266,15 @@ def google_sign_in(request, claims):
     else:
         if not email or claims.get("email_verified") is not True:
             raise ApiError("google_email_unverified", 400)
-        user = User.objects.filter(email=email).first()
+        user = User.objects.select_for_update().filter(email=email).first()
         if user is not None:
-            raise ApiError("google_account_exists", 409)
-        user = User.objects.create_user(email, None, email_verified_at=timezone.now())
-        provision_user(user, claims.get("given_name", "")[:60], claims.get("family_name", "")[:60])
+            hosted = email.endswith("@gmail.com") or (isinstance(claims.get("hd"), str) and claims["hd"].strip())
+            if (not hosted or not user.email_verified_at or user.email.lower() != email
+                    or OAuthAccount.objects.filter(user=user, provider="google").exists()):
+                raise ApiError("google_account_exists", 409)
+        else:
+            user = User.objects.create_user(email, None, email_verified_at=timezone.now())
+            provision_user(user, claims.get("given_name", "")[:60], claims.get("family_name", "")[:60])
         OAuthAccount.objects.create(user=user, provider="google", provider_user_id=subject, provider_email=email, last_used_at=timezone.now())
     if user.status == User.Status.SUSPENDED:
         raise ApiError("account_suspended", 403)
