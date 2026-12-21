@@ -137,6 +137,8 @@ $appFiles = @(
   'assets/icons/logo-midnight-luxe-light-banner.svg', 'assets/icons/logo-midnight-luxe-dark-banner.svg'
 )
 $appFiles += @($earlyJs | ForEach-Object { 'demo/' + $_ })
+$appFiles += @(Get-ChildItem (Join-Path $stage 'assets/img/widget-previews') -File -Filter '*.webp' |
+  ForEach-Object { 'assets/img/widget-previews/' + $_.Name })
 $hashes = [ordered]@{}
 foreach ($f in $appFiles) {
   $p = Join-Path $stage ($f -replace '/', '\')

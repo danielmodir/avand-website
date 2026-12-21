@@ -13,14 +13,14 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/Top/.cache/cod
  await page.locator('[data-dash="recommended"]').click();
  assert.equal(await page.locator('.dashboard-widget').count(),4);
  await page.locator('[data-dash="edit"]').click();await page.locator('[data-dash="library"]').click();
- assert.equal(await page.locator('.dashboard-library-card').count(),11);
+ assert.equal(await page.locator('.dashboard-library-card').count(),await page.evaluate(()=>DashboardModel.registry.length));
  await page.locator('[data-dash-search]').fill('W06');
  // Search is localized names/descriptions rather than internal IDs.
  assert.equal(await page.locator('.dashboard-library-card').count(),0);
  await page.locator('[data-dash-search]').fill('');
- await page.locator('[data-dash="add"][data-type="W06"]').click();
+ await page.locator('[data-dash="toggle-library-widget"][data-type="W06"]').click();
  assert.equal(await page.locator('.dashboard-widget').count(),5);
- assert.equal(await page.locator('[data-dash="add"][data-type="W06"]').isDisabled(),true);
+ assert.equal(await page.locator('[data-dash="toggle-library-widget"][data-type="W06"]').getAttribute('aria-pressed'),'true');
  await page.locator('[data-dash="close-library"]').click();
  const report=page.locator('[data-widget-id="W06"]');await report.focus();await report.press('Space');await report.press('Shift+ArrowUp');await report.press('ArrowDown');await report.press('Space');
  await page.locator('[data-dash="save"]').click();

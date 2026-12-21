@@ -468,6 +468,19 @@ function renderBootError(){
 function renderBootScreen(){
   const el = document.getElementById('boot-screen');
   if(!el) return;
-  el.innerHTML = state.bootError ? renderBootError() : renderBootSkeleton();
-  el.classList.toggle('hidden', !(state.booting || state.bootError));
+  const visible = !!(state.booting || state.bootError);
+  el.classList.toggle('hidden', !visible);
+  el.inert = !visible;
+  el.setAttribute('aria-hidden', String(!visible));
+  if(!visible){ updateRenderedContent(el, ''); return; }
+  updateRenderedContent(el, state.bootError ? renderBootError() : renderBootSkeleton());
+  if(state.bootError){
+    el.removeAttribute('role');
+    el.removeAttribute('aria-label');
+    el.removeAttribute('aria-busy');
+  }else{
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-label', t('dashState_loading'));
+    el.setAttribute('aria-busy', 'true');
+  }
 }

@@ -345,10 +345,10 @@ function syncCalFull(){
     root.id = 'cal-full-root';
     document.getElementById('device').appendChild(root);
   }
-  root.innerHTML = renderCalFull();
+  const changed = updateRenderedContent(root, renderCalFull());
   root.classList.toggle('cf-enter', opening);
   document.getElementById('device').classList.add('cal-full-open');
-  attachCalFullGestures(root);
+  if(changed) attachCalFullGestures(root);
 }
 
 function stepCalFull(dir){

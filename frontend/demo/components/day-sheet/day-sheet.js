@@ -20,10 +20,11 @@ function renderDaySheet(){
   sheet.querySelector('[data-action="close-day-sheet"]').setAttribute('aria-label', t('close'));
   // Empty sections are hidden, so a free day said nothing at all.
   // The day in every enabled calendar (Hijri from the official month table, components/workspace).
-  document.getElementById('day-sheet-body').innerHTML = `<div class="day-sheet-cals">${escapeHtml(dayAllCalendarsLine(d))}</div>` + ((tasks.length || habits.length || events.length)
+  const body = document.getElementById('day-sheet-body');
+  const html = `<div class="day-sheet-cals">${escapeHtml(dayAllCalendarsLine(d))}</div>` + ((tasks.length || habits.length || events.length)
     ? renderItemSections(tasks, habits, events, d, 'day-sheet')
     : `<div class="empty-hint">${t('nothingPlanned')}</div>`) + prayerBlockHtml(d); // the day's prayer times (components/workspace)
-  attachSwipeToComplete(document.getElementById('day-sheet-body'));
+  if(updateRenderedContent(body, html)) attachSwipeToComplete(body);
 }
 
 function attachDaySheetDrag(){

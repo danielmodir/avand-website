@@ -108,9 +108,9 @@ Cloud.onSessionExpired = () => {
 // Private photos arrive after loadAll(), once fetched with the user's token.
 Cloud.onPhotoLoaded = (itemId, url) => {
   const { item } = findTaskOrSub(itemId);
-  if(item){ item.photos = [...(item.photos || []), url]; render(); }
+  if(item){ item.photos = [...(item.photos || []), url]; scheduleRender(); }
 };
-Cloud.onAvatarLoaded = url => { state.profile.photo = url; render(); };
+Cloud.onAvatarLoaded = url => { state.profile.photo = url; scheduleRender(); };
 
 /* No backend configured (js/config.js apiBase empty, as on GitHub Pages)
    = local demo: no sign-in at all, the placeholder profile and sample data
@@ -292,7 +292,7 @@ function loadSiteContent(){
     applyBanner();
   }).catch(() => { /* offline: keep the plain banner */ });
   if(Cloud.featuredArticles){
-    Cloud.featuredArticles().then(a => { SITE_ARTICLES = a || {}; render(); }).catch(() => {});
+    Cloud.featuredArticles().then(a => { SITE_ARTICLES = a || {}; scheduleRender(); }).catch(() => {});
   }
 }
 
@@ -348,26 +348,24 @@ async function start(){
   hideSplash();
 }
 
-/* The inline splash in index.html (styled there, before any CSS). */
-const SPLASH_MIN_MS = 450; // long enough to read as a deliberate intro, not a flicker
-const splashShownAt = performance.now();
-
 function hideSplash(){
   const el = document.getElementById('app-splash');
   if(!el) return;
-  const wait = Math.max(0, SPLASH_MIN_MS - (performance.now() - splashShownAt));
-  setTimeout(() => {
-    el.classList.add('done');
-    setTimeout(() => el.remove(), 450);
-  }, wait);
+  el.classList.add('done');
+  el.inert = true;
+  el.setAttribute('aria-hidden', 'true');
+  setTimeout(() => el.remove(), 180);
 }
 
 function showSplashError(kind){
   const el = document.getElementById('app-splash');
   if(!el) return;
   el.setAttribute('dir', lang() === 'fa' ? 'rtl' : 'ltr');
+  el.classList.add('splash-error');
   el.innerHTML = renderErrorScreen(kind, `<button type="button" class="btn btn-primary" onclick="location.reload()">${t('reloadBtn')}</button>`);
   el.removeAttribute('role');
+  el.removeAttribute('aria-label');
+  el.removeAttribute('aria-busy');
 }
 
 start();

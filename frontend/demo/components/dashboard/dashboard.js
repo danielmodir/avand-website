@@ -1,7 +1,7 @@
 /* Profile widgets own display preferences only. Existing storage/API names remain compatible. */
 const MainDashboard = (() => {
   let draftFrames = null;
-  let draft = null, owner = null, library = false, libraryShownAt = 0, category = 'all', query = '', scope = 'shared', base = null;
+  let draft = null, owner = null, library = false, category = 'all', query = '', scope = 'shared', base = null;
   let drag = null, hold = null, keyboard = null, undo = null, undoTimer = null, undoDeadline = 0, suppressClick = 0, lastDevice = '', lastColumns = null, refreshTimer = null, defaultOwner = null;
   const schedule = callback => typeof requestAnimationFrame==='function' ? requestAnimationFrame(callback) : 0;
   const devices = ['shared','mobile','tablet','desktop'];
@@ -18,6 +18,10 @@ const MainDashboard = (() => {
   const esc = value => escapeHtml(String(value == null ? '' : value));
   const attr = value => escapeAttr(String(value == null ? '' : value));
   const reg = type => DashboardModel.registry.find(w => w.type === type);
+  const controlIcon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+  const addIcon = controlIcon('M12 5v14M5 12h14');
+  const closeIcon = controlIcon('m6 6 12 12M18 6 6 18');
+  const resetIcon = controlIcon('M4 10a8 8 0 1 1 1 7M4 4v6h6');
   function account(){
     if(owner === user()) return;
     document.querySelectorAll('.dashboard-delete-ghost').forEach(el=>el.remove());
@@ -46,6 +50,7 @@ const MainDashboard = (() => {
   function rerender(focus){
     const scrollPanel=()=>document.querySelector('.main-dashboard')?.closest('.desktop-pane')||document.getElementById('page-menu');
     const scrollTop=scrollPanel()?.scrollTop||0;
+    const libraryWasOpen=!!document.querySelector('.dashboard-library');
     const home=document.getElementById('page-home'),homeScroll=home?.scrollTop||0;
     if(!focus){
       const active=document.activeElement;
@@ -61,6 +66,9 @@ const MainDashboard = (() => {
     if(panel)panel.scrollTop=scrollTop;
     if(home)home.scrollTop=homeScroll;
     if(focus) document.querySelector(focus)?.focus({preventScroll:true});
+    if(library&&!libraryWasOpen&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+      document.querySelector('.dashboard-library')?.animate?.([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+    }
     if(panel&&scrollTop&&panel.scrollTop!==scrollTop){
       requestAnimationFrame(()=>{if(panel.isConnected&&!panel.scrollTop)panel.scrollTop=scrollTop;});
     }
@@ -104,13 +112,13 @@ const MainDashboard = (() => {
     let next = mode === 'recommended' ? DashboardModel.defaults(['W01','W05','W07','W04'].filter(type=>available(reg(type)))) : DashboardModel.empty();
     next.onboardingCompleted=true;
     persist(next);
-    if(mode === 'choose'){begin();library=true;libraryShownAt=Date.now();}
+    if(mode === 'choose'){begin();library=true;}
     rerender();
   }
   function openLibrary(desk){
     account();
     if(!draft) begin();
-    draft.onboardingCompleted=true;library=true;libraryShownAt=Date.now();query='';
+    draft.onboardingCompleted=true;library=true;query='';
     category=DashboardModel.registry.find(w=>w.desk===desk)?.category || 'all';
     state.menuPanelOpen=!pref('profileAsDesk');state.menuSubView=pref('profileAsDesk')?null:'profile';state.activeDesktopIndex=0;state.navExpanded=false;
     rerender('[data-dash="close-library"]');
@@ -191,13 +199,10 @@ const MainDashboard = (() => {
   function renderLibrary(current){
     const selected=new Set(current.widgets.map(w=>w.type));
     const rows=DashboardModel.registry.filter(w=>(category==='all'||w.category===category)&&(!query||(t(w.titleKey)+' '+t(w.descriptionKey)).toLocaleLowerCase().includes(query.toLocaleLowerCase())));
-    return `<section class="dashboard-library" style="animation-delay:-${Math.min(240,Date.now()-libraryShownAt)}ms" aria-label="${attr(t('dashLibrary'))}"><div class="dashboard-section-heading"><label class="dashboard-search"><span class="dashboard-sr-only">${esc(t('dashSearch'))}</span><input type="search" data-dash-search placeholder="${attr(t('dashSearch'))}" value="${attr(query)}" autocomplete="off"></label><button type="button" class="dashboard-edit-icon" data-dash="close-library" aria-label="${attr(t('dashClose'))}">${ICONS.close||'×'}</button></div><div class="dashboard-library-grid">${rows.map(w=>{
-      const added=selected.has(w.type),can=available(w),existing=current.widgets.find(item=>item.type===w.type);
-      // Reuse live, privacy-filtered source renderers. Preview controls stay inert and IDs unique.
-      const template=document.createElement('template');
-      template.innerHTML=content(existing||{id:'preview-'+w.type,type:w.type,settings:{hidden:true}},w.defaultSize);
-      template.content.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-      return `<article class="dashboard-library-card"><div class="dashboard-preview dashboard-widget-capsule" data-widget-type="${w.type}" data-widget-size="${w.defaultSize}" inert aria-hidden="true">${template.innerHTML}</div><h4>${esc(t(w.titleKey))}</h4><button type="button" class="btn btn-outline btn-small" data-dash="add" data-type="${w.type}" ${added||!can?'disabled':''}>${esc(t(added?'dashAdded':can?'dashAdd':'dashSourceDisabled'))}</button></article>`;
+    return `<section class="dashboard-library" aria-label="${attr(t('dashLibrary'))}"><div class="dashboard-section-heading"><label class="dashboard-search"><span class="dashboard-sr-only">${esc(t('dashSearch'))}</span><input type="search" data-dash-search placeholder="${attr(t('dashSearch'))}" value="${attr(query)}" autocomplete="off"></label><button type="button" class="dashboard-edit-icon" data-dash="close-library" aria-label="${attr(t('dashClose'))}">${closeIcon}</button></div><div class="dashboard-library-grid">${rows.map(w=>{
+      const added=selected.has(w.type),can=available(w),title=t(w.titleKey);
+      const label=t(added?'dashRemove':can?'dashAddWidget':'dashSourceDisabled')+' · '+title;
+      return `<article class="dashboard-library-card"><img class="dashboard-library-image" src="../assets/img/widget-previews/${w.type.toLowerCase()}.webp" width="176" height="112" loading="lazy" decoding="async" alt=""><h4>${esc(title)}</h4><button type="button" class="dashboard-library-toggle" data-dash="toggle-library-widget" data-type="${w.type}" aria-pressed="${added}" aria-label="${attr(label)}" ${added||can?'':'disabled'}>${addIcon}</button></article>`;
     }).join('')}</div>${rows.length?'':`<p class="dashboard-state">${esc(t('dashNoResults'))}</p>`}</section>`;
   }
   function undoControl(){
@@ -211,7 +216,7 @@ const MainDashboard = (() => {
     lastColumns=cols;
     const placements=DashboardModel.layout(current,layoutScope,cols).sort((a,b)=>a.y-b.y||a.x-b.x);
     schedule(mountDock);
-    return `<section class="main-dashboard ${editing?'dashboard-editing':''} ${pref('widgetFrames')?'owner-widget-frames':''}" dir="${lang()==='fa'?'rtl':'ltr'}" data-dashboard-owner="${attr(user())}"><header class="dashboard-section-heading"><div><h2>${esc(t('mainDashboardDesktop'))}</h2>${editing?`<p class="dashboard-muted">${esc(t('dashLauncherHint'))}</p>`:''}</div><div class="dashboard-actions">${editing?`<button type="button" class="dashboard-edit-icon" data-dash="cancel" aria-label="${attr(t('dashCancel'))}">${ICONS.close}</button><button type="button" class="dashboard-edit-icon" data-dash="library" aria-label="${attr(t('dashAddWidget'))}">${ICONS.plus||'+'}</button><button type="button" class="dashboard-edit-icon" data-dash="reset-draft" aria-label="${attr(t('dashReset'))}">${ICONS.repeatIcon}</button>`:shareAction()+button('edit','dashEdit')}</div></header>${!navigator.onLine?`<p role="status" class="dashboard-muted">${esc(t('dashOffline'))}</p>`:''}${editing?`<label class="dashboard-muted"><input type="checkbox" data-dash="frames" ${draftFrames?'checked':''}> ${esc(t('prefWidgetFrames'))}</label><p id="dashboard-keyboard-hint" class="dashboard-sr-only">${esc(t('dashKeyboardHint'))}</p>`:''}${library?renderLibrary(current):''}<div class="dashboard-grid" style="--dashboard-columns:${cols}" aria-label="${attr(t('mainDashboardDesktop'))}">${placements.map(pos=>{
+    return `<section class="main-dashboard ${editing?'dashboard-editing':''} ${pref('widgetFrames')?'owner-widget-frames':''}" dir="${lang()==='fa'?'rtl':'ltr'}" data-dashboard-owner="${attr(user())}"><header class="dashboard-section-heading"><div><h2>${esc(t('mainDashboardDesktop'))}</h2>${editing?`<p class="dashboard-muted">${esc(t('dashLauncherHint'))}</p>`:''}</div><div class="dashboard-actions">${editing?`<button type="button" class="dashboard-edit-icon" data-dash="cancel" aria-label="${attr(t('dashCancel'))}">${closeIcon}</button><button type="button" class="dashboard-edit-icon" data-dash="library" aria-label="${attr(t('dashAddWidget'))}">${addIcon}</button><button type="button" class="dashboard-edit-icon" data-dash="reset-draft" aria-label="${attr(t('dashReset'))}">${resetIcon}</button>`:shareAction()+button('edit','dashEdit')}</div></header>${!navigator.onLine?`<p role="status" class="dashboard-muted">${esc(t('dashOffline'))}</p>`:''}${editing?`<label class="dashboard-muted dashboard-frame-option"><input type="checkbox" data-dash="frames" ${draftFrames?'checked':''}> ${esc(t('prefWidgetFrames'))}</label><p id="dashboard-keyboard-hint" class="dashboard-sr-only">${esc(t('dashKeyboardHint'))}</p>`:''}${library?renderLibrary(current):''}<div class="dashboard-grid" style="--dashboard-columns:${cols}" aria-label="${attr(t('mainDashboardDesktop'))}">${placements.map(pos=>{
       const w=current.widgets.find(w=>w.id===pos.id);if(!w)return '';const def=reg(w.type),size=pos.size||(pos.h===2?'L':pos.w===1?'S':'M'),collapsed=!editing&&pref('widgetSourceTitles')&&!pref('widgetFrames')&&w.settings.collapsed;
       return `<article class="dashboard-widget ${['W09','W10','W12','W13'].includes(w.type)?'dashboard-widget-capsule':''} ${(editing?draftFrames:pref('widgetFrames'))?'owner-framed':''} ${collapsed?'owner-collapsed':''}" data-widget-type="${w.type}" data-widget-size="${size}" data-widget-id="${attr(w.id)}" aria-label="${attr(t(def.titleKey))}" ${editing?'tabindex="0" aria-describedby="dashboard-keyboard-hint"':''} style="grid-column:${pos.x+1} / span ${pos.w};grid-row:${pos.y+1} / span ${pos.h}">${editing||pref('widgetFrames')&&!['W09','W10','W12','W13'].includes(w.type)?`<header class="dashboard-widget-header"><span class="dashboard-widget-title">${esc(t(def.titleKey))}</span></header>`:pref('widgetSourceTitles')&&!pref('widgetFrames')?`<header class="dashboard-widget-source"><button type="button" data-dash="collapse" data-id="${attr(w.id)}" aria-expanded="${!w.settings.collapsed}">${esc(t(def.desk))}${ICONS.chevronDown}</button></header>`:''}<div class="dashboard-widget-body" ${editing?'inert':''} ${collapsed?'hidden':''}>${content(w,size)}</div>${editing?['left','right','top','bottom'].map(edge=>`<span class="dashboard-resize dashboard-resize-${edge}" data-dash-edge="${edge}" aria-hidden="true"></span>`).join(''):''}</article>`;
     }).join('')}</div>${!current.widgets.length?`<div class="dashboard-state"><p>${esc(t('dashEmptyDashboard'))}</p>${editing?'':button('edit','dashAddWidget')}</div>`:''}<p class="dashboard-announcement" role="status" aria-live="polite"></p>${editing?`<div class="dashboard-dock" data-dashboard-owner="${attr(user())}" dir="${lang()==='fa'?'rtl':'ltr'}"><button type="button" class="dashboard-save" data-dash="save">${esc(t('dashSave'))}</button><div class="dashboard-delete" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dashboard-bin-lid" d="M3 6h18M9 6V3h6v3"/><path d="m5 7 1.5 14h11L19 7M10 10v7m4-7v7"/></svg><span class="dashboard-sr-only">${esc(t('dashDeleteDrop'))}</span></div>${undo?undoControl():''}</div>`:''}</section>`;
@@ -273,7 +278,7 @@ const MainDashboard = (() => {
     if(action==='open-row'&&w){const placement=DashboardModel.layout(doc(),device(),viewColumns(device())).find(p=>p.id===id);const data=DashboardData.get(w.type,w.settings,placement?.size||'M');const row=data.rows?.[Number(el.dataset.row)];if(row)DashboardData.open(w.type,row);return;}
     if(['mask','reveal'].includes(action)&&w){const next=doc();next.widgets=next.widgets.map(item=>item.id===id?{...item,settings:{...item.settings,hidden:action==='mask'}}:item);persist(next);rerender();return;}
     if(!draft)return;
-    if(action==='library'){library=!library;libraryShownAt=Date.now();rerender(library?'[data-dash="close-library"]':'[data-dash="library"]');return;}
+    if(action==='library'){library=!library;rerender(library?'[data-dash="close-library"]':'[data-dash="library"]');return;}
     if(action==='reset-draft'){
       const current=draft;
       if(await appConfirm(t('dashRestoreConfirm'),t('dashReset')) && draft===current && owner===user()){
@@ -283,7 +288,22 @@ const MainDashboard = (() => {
     }
     if(action==='close-library'){library=false;rerender('[data-dash="library"]');return;}
     if(action==='category'){category=el.dataset.category;rerender();return;}
-    if(action==='add'&&reg(type)&&available(reg(type))){change(DashboardModel.add(draft,type));return;}
+    if(action==='toggle-library-widget'){
+      const existing=draft.widgets.find(item=>item.type===type);
+      const animate=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const paint=button=>({backgroundColor:getComputedStyle(button).backgroundColor,color:getComputedStyle(button).color});
+      const previousPaint=animate?paint(el):null;
+      if(existing) removeWidget(existing.id);
+      else if(reg(type)&&available(reg(type))) change(DashboardModel.add(draft,type));
+      const toggle=document.querySelector(`[data-dash="toggle-library-widget"][data-type="${CSS.escape(type)}"]`);
+      toggle?.focus({preventScroll:true});
+      if(toggle&&animate){
+        const timing={duration:200,easing:'ease-out'};
+        toggle.animate?.([previousPaint,paint(toggle)],timing);
+        toggle.querySelector('svg')?.animate?.([{transform:`rotate(${existing?45:0}deg)`},{transform:`rotate(${existing?0:45}deg)`}],timing);
+      }
+      return;
+    }
     if(action==='remove'){removeWidget(id);return;}
     if(action==='undo'&&undo){const previous=undo;undo=null;clearTimeout(undoTimer);change(previous);return;}
     if(action==='move'){const dir=lang()==='fa'?({left:'right',right:'left'}[el.dataset.dir]||el.dataset.dir):el.dataset.dir;change(DashboardModel.move(draft,id,scope,dir,editingColumns()));return;}

@@ -12,7 +12,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/Top/.cache/cod
  assert.equal(await page.locator('#page-home .main-dashboard').count(),0);
  assert.equal(await page.locator('#page-menu .main-dashboard').count(),1);
  await page.locator('[data-dash="recommended"]').click();assert.equal(await page.locator('.dashboard-widget').count(),4);
- await page.locator('[data-dash="edit"]').click();await page.locator('[data-dash="library"]').click();assert.equal(await page.locator('.dashboard-library-card').count(),11);await page.locator('[data-dash="add"][data-type="W06"]').click();await page.locator('[data-dash="save"]').click();assert.equal(await page.locator('.dashboard-widget').count(),5);
+ await page.locator('[data-dash="edit"]').click();await page.locator('[data-dash="library"]').click();assert.equal(await page.locator('.dashboard-library-card').count(),await page.evaluate(()=>DashboardModel.registry.length));await page.locator('[data-dash="toggle-library-widget"][data-type="W06"]').click();await page.locator('[data-dash="save"]').click();assert.equal(await page.locator('.dashboard-widget').count(),5);
  await page.reload();await page.waitForFunction(()=>typeof MainDashboard!=='undefined'&&!document.querySelector('#app-splash'));assert.equal(await page.evaluate(()=>state.settings.prefs.mainDashboard.widgets.length),5);
  let combinations=0;for(const width of [360,1280]){await page.setViewportSize({width,height:900});for(const language of ['fa','en'])for(const mode of ['light','dark']){
   await page.evaluate(({language,mode})=>{endQuickStart();state.menuPanelOpen=true;state.menuSubView='profile';state.settings.language=language;state.settings.theme=mode;applyAppearance();render();},{language,mode});

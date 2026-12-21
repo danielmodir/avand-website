@@ -130,7 +130,7 @@ function renderGroupView(){
   if(!g){ closeGroupView(); return; }
   const scroll = el.querySelector('.group-view-body')?.scrollTop || 0;
   const active = el.contains(document.activeElement) ? document.activeElement?.dataset.gv : null;
-  el.innerHTML = groupThreadMarkup(g);
+  if(!updateRenderedContent(el, groupThreadMarkup(g))) return;
   el.querySelector('.group-view-body').scrollTop = scroll;
   if(active) el.querySelector(`[data-gv="${active}"]`)?.focus({preventScroll:true});
   el.querySelector('.group-dialog').addEventListener('click', e => {

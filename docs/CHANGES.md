@@ -27,7 +27,14 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Habit checklist corners / assets 2026-12-21.3
+## Latest change — Stable scrolling, startup skeleton and widget editor / assets 2026-12-21.4
+
+- Compare render templates instead of rebuilding pages after gesture and style changes. Update changed workspace panes independently where the shell is unchanged, and restore vertical scroll and the widget shelf’s horizontal scroll on content updates.
+- Show a localized, reduced-motion-aware page skeleton from the first paint. Reuse mounted content when calendar overlays, sheets, and group pages have no logical change.
+- Enlarge the profile avatar, move the edit control to the name and place theme and settings actions on the right. Make editor controls unframed and leave space above widget cards for the frame option.
+- Give each library entry a lightweight WebP preview and a circular plus/remove toggle. Include the previews in the Android offline files manifest.
+
+## Previous change — Habit checklist corners / assets 2026-12-21.3
 
 - Keep the standard habit card corner radius with a closed or expanded subhabit checklist. Preserve the connected surface and the existing reveal animation.
 

@@ -19,9 +19,9 @@ await page.locator('[data-widget-id=W01]').focus();await page.keyboard.press('De
 const before=await page.locator('.dashboard-undo circle').evaluate(el=>parseFloat(getComputedStyle(el).strokeDashoffset));await page.waitForTimeout(500);const after=await page.locator('.dashboard-undo circle').evaluate(el=>parseFloat(getComputedStyle(el).strokeDashoffset));assert.ok(after>before);await page.locator('[data-dash=undo]').click();assert.equal(await page.locator('[data-widget-id=W01]').count(),1);
 await page.locator('[data-dash=library]').click();await page.waitForTimeout(280);
 const plus=await page.locator('[data-dash=library]').boundingBox(),shelf=await page.locator('.dashboard-library').boundingBox();assert.ok(shelf.y>=plus.y+plus.height);
-assert.equal(await page.locator('.dashboard-library-card').count(),11);assert.ok(await page.locator('.dashboard-preview .habit-summary-donut').count());assert.equal(await page.locator('.dashboard-preview [id]').count(),0);
+assert.equal(await page.locator('.dashboard-library-card').count(),await page.evaluate(()=>DashboardModel.registry.length));assert.equal(await page.locator('.dashboard-library-image').count(),await page.evaluate(()=>DashboardModel.registry.length));
 const strip=page.locator('.dashboard-library-grid');assert.ok(await strip.evaluate(el=>el.scrollWidth>el.clientWidth));
-await page.locator('[data-dash-search]').fill('not-a-widget');assert.equal(await page.locator('.dashboard-library-card').count(),0);await page.locator('[data-dash-search]').fill('');assert.equal(await page.locator('.dashboard-library-card').count(),11);
+await page.locator('[data-dash-search]').fill('not-a-widget');assert.equal(await page.locator('.dashboard-library-card').count(),0);await page.locator('[data-dash-search]').fill('');assert.equal(await page.locator('.dashboard-library-card').count(),await page.evaluate(()=>DashboardModel.registry.length));
 await page.waitForTimeout(280);await page.screenshot({path:'C:/Users/Top/.codex/visualizations/2026/12/01/01a231f5-1554-78d2-80f1-52cebd73f949/widget-shelf.png'});
 await page.locator('[data-dash=close-library]').click();await page.locator('[data-dash=cancel]').click();
 for(const width of [360,1280])for(const language of ['fa','en'])for(const theme of ['light','dark']){
