@@ -4,7 +4,6 @@
 const GOOGLE_G_ICON = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.4 0 6.4 1.17 8.8 3.46l6.55-6.55C35.1 2.68 29.9.5 24 .5 14.86.5 7 5.73 3.2 13.4l7.65 5.94C12.7 13.5 17.9 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.15-3.15-.42-4.64H24v9.03h12.6c-.55 2.9-2.2 5.35-4.68 7l7.4 5.75C43.85 37.4 46.5 31.5 46.5 24.5z"/><path fill="#FBBC05" d="M10.85 19.34a14.5 14.5 0 0 0 0 9.32l-7.65 5.94a24 24 0 0 1 0-21.2z"/><path fill="#34A853" d="M24 47.5c6.48 0 11.9-2.13 15.87-5.8l-7.4-5.75c-2.06 1.4-4.7 2.2-8.47 2.2-6.1 0-11.3-4-13.15-9.4l-7.65 5.94C7 42.27 14.86 47.5 24 47.5z"/><path fill="none" d="M.5.5h47v47H.5z"/></svg>';
 
 const ICONS = {
-  homeIcon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   pencilOutlineIcon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/></svg>',
   shareOutlineIcon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.7 7.6-4.4m-7.6 7 7.6 4.4"/></svg>',
 

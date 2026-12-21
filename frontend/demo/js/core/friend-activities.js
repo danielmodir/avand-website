@@ -4,6 +4,25 @@ window.FriendActivity = (() => {
   const owner = () => state.guest ? '' : String(state.profile.userId || 'demo');
   const local = () => !Cloud.isConfigured();
   const storageKey = id => 'toojibee-friend-demo:' + id;
+  const visibilityByOwner = new Map();
+  function hiddenSources(){
+    const id = owner();
+    if(!visibilityByOwner.has(id)){
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem('toojibee-shared-hidden:' + id)); } catch (_) {}
+      visibilityByOwner.set(id, new Set(Array.isArray(saved) ? saved : []));
+    }
+    return visibilityByOwner.get(id);
+  }
+  function hidden(kind, id){ return hiddenSources().has(kind + ':' + id); }
+  function visibilityLabel(kind, id){ return t(hidden(kind,id) ? 'sharedShowOnDesk' : 'sharedHideOnDesk'); }
+  function toggleHidden(kind, id){
+    if(!owner()) return;
+    const sources = hiddenSources(), key = kind + ':' + id;
+    if(!sources.delete(key)) sources.add(key);
+    try { localStorage.setItem('toojibee-shared-hidden:' + owner(), JSON.stringify([...sources])); } catch (_) {}
+    render();
+  }
   function selectAccount() {
     const id = owner();
     if (account !== id) {
@@ -87,9 +106,13 @@ window.FriendActivity = (() => {
         row={...body,id:body.clientId,outgoing:true,done:false,debtStatus:'pending',debtDirection:body.debtDirection||'recipient',
           senderId:id,recipientId:String(friend.id),senderName:state.profile.username||state.profile.name||id,recipientName:friend.username||friend.name||friend.id,friendName:friend.username||friend.name||friend.id,createdAt:new Date().toISOString()};
       }else{
-      row = existing ? { ...existing, done: body.done } : { ...body, id: body.clientId, outgoing: true, done: false, completedDates: [], createdAt: new Date().toISOString() };
+      const friend = !existing && state.connections.find(c=>String(c.id)===String(body.friendId) && c.status==='accepted');
+      row = existing ? { ...existing, done: body.done } : { ...body, id: body.clientId, outgoing: true, done: false,
+        ...(friend ? {senderId:id,recipientId:String(friend.id),senderName:state.profile.username||state.profile.name||id,
+          recipientName:friend.username||friend.name||friend.id,friendName:friend.username||friend.name||friend.id} : {}),
+        completedDates: [], createdAt: new Date().toISOString() };
       if (existing?.kind === 'habit') {
-        const days = new Set(existing.completedDates), key = body.date || dateKey(today);
+        const days = new Set(existing.completedDates || []), key = body.date || dateKey(today);
         if (body.done) days.add(key); else days.delete(key);
         row.completedDates = [...days];
       }
@@ -116,15 +139,16 @@ window.FriendActivity = (() => {
     }).map(r => ({ ...r, ...(kind==='habit'?{startDate:r.date||r.createdAt.slice(0,10),recurrence:{mode:'interval',interval:1,weekdays:[]},goal:{period:'daily',target:1}}:{}),friendActivity: true, id: 'friend-' + r.id, activityId: r.id, pinned: false }));
   }
   function peer(r) { return state.connections.find(c => String(c.id) === String(r.friendId))?.name || r.friendName || t('connections'); }
-  function row(r, day) {
+  function row(r, day, showSource = true) {
     const title=escapeHtml(r.title);
+    const source=showSource ? `<span class="group-tag">${escapeHtml(peer(r))}</span>` : '';
     if(r.kind==='event'){
       const date=r.date?escapeHtml(formatDateLabel(r.date)):'';
-      return `<details class="event-card occasion-card user-event-card"><summary class="occasion-row occasion-open"><span class="occasion-name">${title}</span></summary><div class="occasion-details"><p class="occasion-details-date">${date}</p><p class="occasion-description">${escapeHtml(peer(r))}</p></div></details>`;
+      return `<details class="event-card occasion-card user-event-card friend-activity-card"><summary class="occasion-row occasion-open"><span class="occasion-name">${title}${source}</span></summary><div class="occasion-details"><p class="occasion-description expanded">${t('detailsNoDescription')}</p>${date?`<p class="occasion-details-date">${date}</p>`:''}</div></details>`;
     }
     const done = r.kind === 'habit' ? (r.completedDates || []).includes(day) : r.done;
     const toggle = `<button type="button" class="checkbox ${r.kind==='habit'?'square':''} ${done ? 'checked' : ''}" data-desk-friend-tick="${escapeAttr(r.activityId)}" data-day="${escapeAttr(day)}" aria-pressed="${!!done}" aria-label="${escapeAttr(r.title)}">${done ? ICONS.check : ''}</button>`;
-    return `<div class="item-card task-row friend-activity-card ${done?'done':''}">${toggle}<div class="task-title-wrap"><p class="item-title">${title}</p><small>${escapeHtml(peer(r))}</small></div></div>`;
+    return `<div class="item-card ${r.kind==='task'?'task-row':''} friend-activity-card ${done?'done':''}">${toggle}<p class="item-title">${title}${source}</p></div>`;
   }
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-desk-friend-tick]');
@@ -141,5 +165,5 @@ window.FriendActivity = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   window.addEventListener('online', refresh);
   setInterval(() => { if (!document.hidden) refresh(); }, 60000);
-  return { list, create, update, refresh, forDate, row, peer, localFinanceRows };
+  return { list, create, update, refresh, forDate, row, peer, localFinanceRows, hidden, visibilityLabel, toggleHidden };
 })();

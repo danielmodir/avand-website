@@ -19,7 +19,7 @@ function renderOccasionDetails(item,d){
   return `<section class="occasion-details"><p class="occasion-description ${more?'expanded':''}" id="occasion-description">${escapeHtml(text)}</p>
     <button type="button" class="occasion-more" data-action="occasion-more" data-key="${escapeAttr(item.key)}" aria-expanded="${more}" aria-controls="occasion-description">${t(more?'occasionLess':'occasionMore')}</button>
     ${more?`<p class="occasion-details-date">${escapeHtml(dayLabel(d))} · ${t(item.is_holiday?'holidayWord':'occasionNotHoliday')}</p><div class="occasion-sources">${(entry?.sources || []).filter(source=>/^https:\/\//.test(source.url)).map(source=>`<a href="${escapeAttr(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a>`).join('')}</div>`:''}
-    <div class="occasion-detail-actions"><button type="button" class="btn ${reminder?'btn-primary':'btn-outline'}" data-action="occasion-toggle-reminder" data-key="${escapeAttr(item.key)}" aria-haspopup="dialog">${reminder?.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon}<span dir="ltr">${reminder?escapeHtml(dig(reminder.time)):t('occasionReminderAction')}</span></button><button type="button" class="btn btn-outline" aria-label="${escapeAttr(t('occasionEnableCountdown'))}" data-action="occasion-toggle-countdown" data-key="${escapeAttr(item.key)}" aria-pressed="${counting}">${ICONS.calendarIcon}<span>${t('occasionCountdownAction')}</span></button><button type="button" class="btn btn-outline occasion-star-action" data-action="occasion-toggle-star" data-key="${escapeAttr(item.key)}" aria-pressed="${starred}" aria-label="${escapeAttr(t(starred?'occasionRemoveBookmark':'occasionAddBookmark'))}" title="${escapeAttr(t(starred?'occasionRemoveBookmark':'occasionAddBookmark'))}">${OCCASION_BOOKMARK_ICON}<span>${t('occasionStarAction')}</span></button></div>
+    <div class="occasion-detail-actions"><button type="button" class="btn ${reminder?'btn-primary':'btn-outline'}" data-action="occasion-toggle-reminder" data-key="${escapeAttr(item.key)}" aria-haspopup="dialog">${reminder?.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon}<span dir="ltr">${reminder?escapeHtml(dig(reminder.time)):t('occasionReminderAction')}</span></button><button type="button" class="btn btn-outline" aria-label="${escapeAttr(t('occasionEnableCountdown'))}" data-action="occasion-toggle-countdown" data-key="${escapeAttr(item.key)}" aria-pressed="${counting}">${ICONS.calendarIcon}<span>${t('occasionCountdownAction')}</span></button><button type="button" class="btn btn-outline occasion-star-action" data-action="occasion-toggle-star" data-key="${escapeAttr(item.key)}" aria-pressed="${starred}" aria-label="${escapeAttr(t(starred?'occasionRemoveBookmark':'occasionAddBookmark'))}" title="${escapeAttr(t(starred?'occasionRemoveBookmark':'occasionAddBookmark'))}">${OCCASION_BOOKMARK_ICON}</button></div>
     </section>`;
 }
 function occasionDetailAction(action,key){
@@ -163,7 +163,9 @@ function occasionCountdownLimit(){
 function visibleCountdownEntries(){
   const own=occasionCountdownRows().map(row=>({...row,kind:'occasion'}));
   const options=state.settings.prefs?.eventOccasionOptions || {};
-  const events=(state.events||[]).filter(e=>(options[e.id]?.countdown ?? !!e.kind) && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion('event',e.id))).map(e=>({
+  const events=(state.events||[]).filter(e=>(options[e.id]?.countdown ?? !!e.kind)
+    && (!e.groupId || !globalThis.FriendActivity?.hidden('group',e.groupId))
+    && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion('event',e.id))).map(e=>({
     kind:'event',id:e.id,title:e.title,days:e.kind ? eventDaysLeft(e) : e.date ? daysBetween(today,parseDateKey(e.date)) : null,
   })).filter(row=>row.days!=null && row.days>=0 && row.days<=7);
   return [...own,...events].sort((a,b)=>a.days-b.days || a.title.localeCompare(b.title)).slice(0,occasionCountdownLimit());

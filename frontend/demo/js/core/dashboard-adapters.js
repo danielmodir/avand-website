@@ -6,16 +6,20 @@ const DashboardData = (function(){
   const cap=n=>Math.max(0,Math.min(1,Number(n)||0));
   function allowed(item,kind){
     return item && !item.deleted && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion(kind,item.id)) &&
-      (!item.groupId || (state.groups||[]).some(g=>String(g.id)===String(item.groupId)));
+      (!item.friendActivity || !globalThis.FriendActivity?.hidden('friend',item.friendId)) &&
+      (!item.groupId || ((state.groups||[]).some(g=>String(g.id)===String(item.groupId)) && !globalThis.FriendActivity?.hidden('group',item.groupId)));
   }
   function rowsOn(kind,d){
     const seen=new Set();
-    return (itemsForDate(d)[kind+'s']||[]).filter(item=>{const key=String(item.id);if(!allowed(item,kind)||seen.has(key))return false;seen.add(key);return true;});
+    const items=itemsForDate(d)[kind+'s']||[];
+    const visible=typeof sharedWorkspaceItems==='function' ? items.filter(item=>!item.friendActivity).concat(sharedWorkspaceItems(kind,d,items)) : items;
+    return visible.filter(item=>{const key=String(item.id);if(!allowed(item,kind)||seen.has(key))return false;seen.add(key);return true;});
   }
   function view(item,kind,d){
     const key=dateKey(d);
+    const source=item.friendActivity ? globalThis.FriendActivity?.peer(item) : (state.groups||[]).find(group=>group.id===item.groupId)?.name;
     return {id:item.id,kind,title:String(item.title||''),date:key,time:item.startTime||'',endTime:item.endTime||'',allDay:!item.startTime,color:item.color||'',recurring:!!item.recurrence?.mode,
-      meta:[key,item.startTime||''].filter(Boolean).join(' · ')};
+      source,friendId:item.friendActivity?item.friendId:null,meta:[key,item.startTime||''].filter(Boolean).join(' · ')};
   }
   function range(settings){
     const period=['daily','weekly','monthly'].includes(settings.period)?settings.period:'daily';
@@ -146,8 +150,12 @@ const DashboardData = (function(){
     if(row){
       const kind=row.kind;
       if(['event','task','habit'].includes(kind)){
+        if(row.friendId){
+          if(globalThis.FriendActivity?.hidden('friend',row.friendId))return false;
+          goToSearchResult({kind:'friend-activity',friendId:row.friendId,date:row.date});return true;
+        }
         const item=(kind==='event'&&typeof calendarEventRows==='function'?calendarEventRows():(state[kind+'s']||[])).find(i=>String(i.id)===String(row.id));if(!allowed(item,kind))return false;
-        goToSearchResult({id:item.id,kind,date:row.date});return true;
+        goToSearchResult({id:item.id,kind,date:row.date,groupId:item.groupId});return true;
       }
       if(kind==='occasion'){
         const d=parseDateKey(row.date),item=(visibleOccasionsForDate(d)||[]).find(o=>o.key===row.id);if(!item)return false;

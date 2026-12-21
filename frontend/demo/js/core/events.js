@@ -304,6 +304,12 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'set-cal-mode'){ state.calMode = el.dataset.mode; state.daySheetOpen = false; render(); return; }
   if(action === 'toggle-section'){
     const key = el.dataset.section;
+    if(['sharedTasks','sharedHabits','sharedEvents','sharedOccasionEvents'].includes(key)){
+      state.sectionCollapsed[key] = !state.sectionCollapsed[key];
+      render();
+      document.querySelector(`[data-action="toggle-section"][data-section="${key}"]`)?.focus({preventScroll:true});
+      return;
+    }
     if(pref('collapsibleSections')){toggleItemSectionWithMotion(key,el);return;}
     if(window.innerWidth < 960||pref('collapsibleSections')) state.sectionCollapsed[key] = !state.sectionCollapsed[key];
     else state.sectionExpanded[key] = !state.sectionExpanded[key];
@@ -436,8 +442,11 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'toggle-occasions-enabled'){
-    setPref('occasionsEnabled', !pref('occasionsEnabled'));
-    state.activeDesktopIndex = 0;
+    const active = deskKeys()[state.activeDesktopIndex];
+    const enabled = !pref('occasionsEnabled');
+    setPref('occasionsEnabled', enabled);
+    state.activeDesktopIndex = Math.max(0, deskKeys().indexOf(enabled ? 'occasionsDesktop' : active));
+    if(enabled) loadOccasionsData();
     render();
     return;
   }

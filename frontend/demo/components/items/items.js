@@ -169,7 +169,7 @@ function habitRow(h, date, scope='items'){
   const hasChildren = !h.groupId && (h.subhabits||[]).length > 0;
   const revealId = checklistRevealId('habit',h.id,key,scope);
   const skipped = !checked && (h.skippedDates||[]).includes(key);
-  return `<div class="swipe-wrap ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h, itemPriorityCss(h,'habit'))}>
+  return `<div class="swipe-wrap ${hasChildren?'task-checklist-capsule':''} ${hasChildren&&state.expandedHabits?.[h.id]?'subs-open':''} ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h, itemPriorityCss(h,'habit'))}>
     <div class="swipe-delete-bg swipe-bg-done" aria-hidden="true"></div>
     <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" data-select-type="habit" data-select-id="${h.id}">
       <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
@@ -287,7 +287,7 @@ function eventCard(e){
   const external = e.externalSource === 'google';
   const id = escapeAttr(e.id), editable = !external && groupItemEditable(e);
   return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" style="${itemPriorityCss(e,'event')}${eventColor(e)?'--event-color:'+eventColor(e)+';':''}${e.groupId?'--group-c:'+groupById(e.groupId)?.color:''}" data-event-id="${id}" data-id="${id}">
-    <button type="button" class="occasion-row occasion-open" data-action="${external?'view-item':'event-expand'}" data-type="event" data-id="${id}" aria-expanded="${expanded}"><span class="occasion-name">${itemStickerHtml(e)}${escapeHtml(e.title)}${external?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
+    <button type="button" class="occasion-row occasion-open" data-action="${external?'view-item':'event-expand'}" data-type="event" data-id="${id}" aria-expanded="${expanded}"><span class="occasion-name">${itemStickerHtml(e)}${escapeHtml(e.title)}${groupRowBadge(e)}${external?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
     ${expanded?`<section class="occasion-details"><p class="occasion-description expanded">${escapeHtml(e.description || t('detailsNoDescription'))}</p>
       ${e.date?`<p class="occasion-details-date">${escapeHtml(formatDateLabel(e.date))}</p>`:''}
       ${e.photos?.length?`<div class="photo-add-row">${taskAttachmentsHtml(e.photos)}</div>`:''}

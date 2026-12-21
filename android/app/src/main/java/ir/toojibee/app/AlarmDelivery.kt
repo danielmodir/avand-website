@@ -10,8 +10,10 @@ import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.*
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.*
@@ -25,6 +27,7 @@ object AlarmDelivery {
     const val DISMISS = "ir.toojibee.app.ALARM_DISMISS"
     const val SNOOZE = "ir.toojibee.app.ALARM_SNOOZE"
     const val TIMEOUT = 120_000L
+    private const val SNOOZE_DELAY = 10 * 60_000L
     private fun prefs(c: Context) = c.getSharedPreferences("alarm_delivery", Context.MODE_PRIVATE)
     fun owner(c: Context) = prefs(c).getString("owner", "") ?: ""
     fun context(c: Context): JSONObject = try { JSONObject(prefs(c).getString("context", "{}")!!) } catch (_: Exception) { JSONObject() }
@@ -50,17 +53,40 @@ object AlarmDelivery {
         return c.createConfigurationContext(conf)
     }
 
-    fun matches(c: Context, intent: Intent): Boolean {
+    fun matches(c: Context, intent: Intent, allowExpired: Boolean = false): Boolean {
         val a = active(c) ?: return false
         return intent.getStringExtra("slot") == a.optString("slot") && intent.getStringExtra("owner") == owner(c) &&
-            System.currentTimeMillis() - a.optLong("started") < TIMEOUT
+            intent.getLongExtra("started", 0) == a.optLong("started") &&
+            (allowExpired || System.currentTimeMillis() - a.optLong("started") < TIMEOUT)
     }
-    fun intent(c: Context, cls: Class<*>, action: String? = null): Intent = Intent(c, cls).setAction(action)
-        .putExtra("slot", active(c)?.optString("slot")).putExtra("owner", owner(c))
+    fun intent(c: Context, cls: Class<*>, action: String? = null): Intent {
+        val alarm = active(c)
+        val started = alarm?.optLong("started") ?: 0L
+        val slot = alarm?.optString("slot")
+        return Intent(c, cls).setAction(action)
+            .setData(Uri.Builder().scheme("toojibee-alarm").appendPath(started.toString()).appendPath(slot ?: "").build())
+            .putExtra("slot", slot).putExtra("owner", owner(c)).putExtra("started", started)
+    }
+
+    fun stopForVolume(c: Context, event: KeyEvent): Boolean {
+        if (event.keyCode !in listOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)) return false
+        val alarm = active(c) ?: return false
+        if (System.currentTimeMillis() - alarm.optLong("started") >= TIMEOUT) return false
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) stop(c)
+        return event.action == KeyEvent.ACTION_DOWN
+    }
+
+    fun showControls(activity: MainActivity) {
+        val screen = intent(activity, AlarmActivity::class.java)
+        if (matches(activity, screen) && AlarmActivity.current?.get()?.isFinishing != false) {
+            try { activity.startActivity(screen) } catch (_: Exception) {}
+        }
+    }
 
     fun start(c: Context, r: JSONObject) {
         val nm = c.getSystemService(NotificationManager::class.java)
-        if (!nm.areNotificationsEnabled()) return
+        if (!nm.areNotificationsEnabled() ||
+            (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE)) return
         r.put("started", System.currentTimeMillis())
         prefs(c).edit().putString("active", r.toString()).commit()
         try {
@@ -73,7 +99,7 @@ object AlarmDelivery {
         }
         // Only a visible Activity may launch directly; background delivery uses FSI.
         if (Reminders.appOnScreen) MainActivity.current?.get()?.let { app ->
-            app.runOnUiThread { try { app.startActivity(intent(c, AlarmActivity::class.java)) } catch (_: Exception) {} }
+            app.runOnUiThread { showControls(app) }
         }
     }
 
@@ -90,6 +116,7 @@ object AlarmDelivery {
         }
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val screen = PendingIntent.getActivity(c, NOTICE, intent(c, AlarmActivity::class.java), flags)
+        val dismiss = PendingIntent.getBroadcast(c, DISMISS.hashCode(), intent(c, AlarmActionReceiver::class.java, DISMISS), flags)
         @Suppress("DEPRECATION")
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, channelId) else Notification.Builder(c).setPriority(Notification.PRIORITY_MAX)
         if (fallback && Build.VERSION.SDK_INT < 26) {
@@ -98,8 +125,9 @@ object AlarmDelivery {
         }
         b.setSmallIcon(R.drawable.ic_notify).setContentTitle(w.getString(R.string.app_name))
             .setContentText(w.getString(R.string.alarm_private)).setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setCategory(Notification.CATEGORY_ALARM).setOngoing(true).setContentIntent(screen)
-        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(TIMEOUT)
+            .setCategory(Notification.CATEGORY_ALARM).setOngoing(true).setContentIntent(screen).setDeleteIntent(dismiss)
+        if (Build.VERSION.SDK_INT >= 26 && fallback) b.setTimeoutAfter(TIMEOUT)
+        if (Build.VERSION.SDK_INT >= 31 && !fallback) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         if (Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()) b.setFullScreenIntent(screen, true)
         for ((action, label) in listOf(DISMISS to R.string.alarm_dismiss, SNOOZE to R.string.alarm_snooze)) {
             @Suppress("DEPRECATION")
@@ -114,9 +142,11 @@ object AlarmDelivery {
         c.getSystemService(NotificationManager::class.java).cancel(NOTICE)
         AlarmActivity.current?.get()?.let { activity -> activity.runOnUiThread { activity.finish() } }
     }
-    @Synchronized fun snooze(c: Context) {
+    @Synchronized fun snooze(c: Context, automatic: Boolean = false) {
         val r = active(c) ?: return
-        val at = System.currentTimeMillis() + 10 * 60_000L
+        if (automatic && (r.optBoolean("autoSnoozed") || r.optString("slot").contains("|snooze|"))) { stop(c); return }
+        val at = System.currentTimeMillis() + SNOOZE_DELAY
+        if (automatic) r.put("autoSnoozed", true)
         r.put("at", at).put("slot", r.optString("slot") + "|snooze|" + at).put("delivery", "alarm")
         val list = snoozes(c)
         val out = JSONArray()
@@ -141,7 +171,7 @@ object AlarmDelivery {
 
 class AlarmActionReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
-        if (!AlarmDelivery.matches(c, intent)) return
+        if (!AlarmDelivery.matches(c, intent, allowExpired = intent.action == AlarmDelivery.DISMISS)) return
         when (intent.action) {
             AlarmDelivery.DISMISS -> AlarmDelivery.stop(c)
             AlarmDelivery.SNOOZE -> AlarmDelivery.snooze(c)
@@ -154,7 +184,20 @@ class AlarmSoundService : Service() {
     private var player: MediaPlayer? = null
     private var wake: PowerManager.WakeLock? = null
     private val ui = Handler(Looper.getMainLooper())
-    private val timeout = Runnable { AlarmDelivery.stop(this) }
+    private var playing: Intent? = null
+    private val timeout = Runnable {
+        playing?.let { if (AlarmDelivery.matches(this, it, allowExpired = true)) AlarmDelivery.snooze(this, automatic = true) }
+    }
+    private val noticeWatch = object : Runnable {
+        override fun run() {
+            val alarm = playing ?: return
+            if (!AlarmDelivery.matches(this@AlarmSoundService, alarm, allowExpired = true)) return
+            val manager = getSystemService(NotificationManager::class.java)
+            if (!manager.areNotificationsEnabled() || manager.activeNotifications.none { it.id == AlarmDelivery.NOTICE }) {
+                AlarmDelivery.stop(this@AlarmSoundService)
+            } else ui.postDelayed(this, 2000L)
+        }
+    }
     override fun onBind(intent: Intent?) = null
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent == null || !AlarmDelivery.matches(this, intent)) { stopSelf(); return START_NOT_STICKY }
@@ -162,6 +205,7 @@ class AlarmSoundService : Service() {
             val notification = AlarmDelivery.notification(this)
             if (Build.VERSION.SDK_INT >= 29) startForeground(AlarmDelivery.NOTICE, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
             else startForeground(AlarmDelivery.NOTICE, notification)
+            playing = intent
             player?.release()
             val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             if (RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM) != null) {
@@ -176,11 +220,12 @@ class AlarmSoundService : Service() {
             wake?.let { if (it.isHeld) it.release() }
             wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "toojibee:alarm").apply { acquire(AlarmDelivery.TIMEOUT) }
             ui.removeCallbacks(timeout); ui.postDelayed(timeout, AlarmDelivery.TIMEOUT)
+            ui.removeCallbacks(noticeWatch); ui.postDelayed(noticeWatch, 3000L)
         } catch (_: Exception) { AlarmDelivery.stop(this) }
         return START_NOT_STICKY
     }
     override fun onDestroy() {
-        ui.removeCallbacks(timeout); player?.release(); player = null
+        ui.removeCallbacks(timeout); ui.removeCallbacks(noticeWatch); player?.release(); player = null
         wake?.let { if (it.isHeld) it.release() }; wake = null
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
@@ -226,7 +271,7 @@ class AlarmActivity : Activity() {
         }
         val logo = ImageView(this).apply { setImageResource(R.mipmap.ic_launcher_foreground); contentDescription = w.getString(R.string.app_name) }
         halo.addView(logo, FrameLayout.LayoutParams(px(124), px(124), Gravity.CENTER))
-        val active = AlarmDelivery.active(this)!!
+        val active = AlarmDelivery.active(this) ?: run { finish(); return }
         // The user opted into an alarm screen; notification-shade text stays generic.
         // When app lock is enabled, the alarm screen also hides private item details.
         val locked = getSharedPreferences("app", 0).getBoolean("appLock", false)
@@ -251,5 +296,7 @@ class AlarmActivity : Activity() {
         ui.removeCallbacks(expired); ui.postDelayed(expired, (AlarmDelivery.TIMEOUT - (System.currentTimeMillis() - active.optLong("started"))).coerceAtLeast(1))
     }
     @Deprecated("Deprecated in Java") override fun onBackPressed() { AlarmDelivery.stop(this) }
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        AlarmDelivery.stopForVolume(this, event) || super.dispatchKeyEvent(event)
     override fun onDestroy() { animators.forEach { it.cancel() }; ui.removeCallbacks(expired); if (current?.get() === this) current = null; super.onDestroy() }
 }

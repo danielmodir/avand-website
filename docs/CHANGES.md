@@ -27,7 +27,14 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Google sign-in startup / assets 2026-12-21.1
+## Latest change — Shared items, occasions, installments and alarms / assets 2026-12-21.2
+
+- Remove the main dashboard dot. Reopen the occasions desk when enabled and keep the bundled occasions usable if Hijri month-start data is unavailable. Use a round, icon-only bookmark button.
+- Use the task checklist reveal and connected capsule styling for subhabits. Give shared tasks, habits and events independent collapsible workspace sections with source names. Friend and group menus store a per-account, per-device visibility preference without modifying shared records.
+- Give the installment capsule the same dimensions and amount style as net balance, without a chevron. Show two cards at a time in a horizontal strip when there are more and center the larger reminder glyph.
+- End native alarm playback when its notification is dismissed, open the active alarm controls when the app returns to the foreground, and dismiss from the app's foreground with a volume key. After two minutes without action, snooze once for the existing ten-minute interval. Apply the same automatic snooze rule to the foreground web alarm.
+
+## Previous change — Google sign-in startup / assets 2026-12-21.1
 
 - Start the one-time exchange alongside component loading. Guests prefetch provider availability once and reuse positive results for one minute. Failed or disabled checks retry on reopening the dialog. No credentials or session checks are cached by this change.
 

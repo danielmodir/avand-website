@@ -19,6 +19,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.KeyEvent
 import android.webkit.JavascriptInterface
 import android.webkit.GeolocationPermissions
 import android.webkit.RenderProcessGoneDetail
@@ -36,6 +37,9 @@ import org.json.JSONObject
  * (frontend/demo/js/core/android.js), for what a WebView can't do itself.
  */
 class MainActivity : Activity() {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        AlarmDelivery.stopForVolume(this, event) || super.dispatchKeyEvent(event)
+
     companion object {
         const val ACTION_REMINDER = "ir.toojibee.app.REMINDER"
         private const val REQ_FILE = 1
@@ -161,6 +165,7 @@ class MainActivity : Activity() {
         }
         leftAt = 0
         WebFiles.checkForUpdate()
+        AlarmDelivery.showControls(this)
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {

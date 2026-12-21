@@ -76,7 +76,7 @@ function applyPersonalization(){
 }
 function decorateMoneyUnits(root){
  const unit=t(pref('financeInRial')?'financeRial':'financeToman');
- root.querySelectorAll('.finance-balance-line strong,.finance-debt-capsule summary strong,.finance-account b,.dashboard-wallet-accounts b,.finance-debt-people b').forEach(el=>{
+ root.querySelectorAll('.finance-balance-line strong,.finance-debt-capsule :is(summary,.finance-installment-summary) strong,.finance-account b,.dashboard-wallet-accounts b,.finance-debt-people b').forEach(el=>{
   if(el.querySelector('.finance-money-unit'))return;
   const value=el.textContent;if(!value.endsWith(' '+unit))return;
   el.textContent=value.slice(0,-unit.length);const label=document.createElement('small');label.className='finance-money-unit';label.textContent=unit;el.appendChild(label);

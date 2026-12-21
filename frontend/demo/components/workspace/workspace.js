@@ -15,14 +15,16 @@ function renderOccasionsPane(d, events){
       return `<article class="occasion-card ${open?'expanded':''}" data-occasion-card="${escapeAttr(it.key)}"><button type="button" class="occasion-row occasion-open ${it.is_holiday?'holiday':''}" data-action="occasion-open" data-key="${escapeAttr(it.key)}" aria-expanded="${open}">${it.is_holiday?`<span class="occasion-holiday-dot"></span>`:''}<span class="occasion-name">${escapeHtml(it.event_name)}${open?`<small class="occasion-calendar-source">${escapeHtml(t('occasionCategory'+occasionCategory(it)))} · ${escapeHtml(t(it.calendar))}</small>`:''}</span></button>${open ? renderOccasionDetails(it,d) : ''}</article>`;
     }).join('') : '';
   })();
-  const dayEvents = pref('occasionsShowEvents') ? (events || []).filter(e => eventVisibleIn(e, 'occasions')) : [];
+  const showEvents = pref('occasionsShowEvents');
+  const dayEvents = showEvents ? (events || []).filter(e => !e.friendActivity && eventVisibleIn(e, 'occasions')) : [];
+  const sharedEvents = showEvents ? sharedWorkspaceItems('event', d, events).filter(e => eventVisibleIn(e, 'occasions')) : [];
   const eventsHtml = dayEvents.length ? `
     <div class="section-title">${t('events')} <span class="count">${dig(dayEvents.length)}</span></div>
     <div class="events-scroll">${sortEvents(dayEvents).map(e=>eventCard(e)).join('')}</div>
   ` : '';
   const share = '';
-  if(!occasionsHtml && !eventsHtml) return `<div class="empty-hint occasion-empty">${t('noOccasionsToday')}</div>` + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
-  return occasionsHtml + eventsHtml + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
+  if(!occasionsHtml && !eventsHtml && !sharedEvents.length) return `<div class="empty-hint occasion-empty">${t('noOccasionsToday')}</div>` + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
+  return occasionsHtml + eventsHtml + sharedWorkspaceEvents('sharedOccasionEvents', sharedEvents) + renderOccasionCountdowns() + prayerBlockHtml(d) + share;
 }
 
 /* The day's prayer times (js/core/prayer.js) for the chosen city; on today
@@ -112,6 +114,24 @@ function renderHabitDesk(d, todayHabits){
     ${todayHabits.map(h => habitRow(h, d, 'home-habits')).join('')}
   </section>`;
 }
+function sharedWorkspaceItems(kind, day, entries = []){
+  if(state.guest || typeof FriendActivity === 'undefined') return [];
+  const friends = entries.filter(row => row.friendActivity && !FriendActivity.hidden('friend', row.friendId));
+  const occurs = kind === 'habit' ? habitOccursOnDate : occursOnDate;
+  const groups = (state[kind + 's'] || []).filter(row => row.groupId && groupById(row.groupId)
+    && !isItemPendingDeletion(kind, row.id) && !FriendActivity.hidden('group', row.groupId) && occurs(row, day));
+  return friends.concat(groups);
+}
+function sharedWorkspaceSection(key, rows, card){
+  if(!rows.length) return '';
+  const open = !state.sectionCollapsed[key];
+  return `<section class="shared-workspace-section"><div class="section-title">${t(key === 'sharedOccasionEvents' ? 'sharedEvents' : key)} <span class="count">${dig(rows.length)}</span>
+    <button type="button" class="section-toggle ${open?'open':''}" data-action="toggle-section" data-section="${key}" aria-expanded="${open}" aria-label="${escapeAttr(t(key === 'sharedOccasionEvents' ? 'sharedEvents' : key))}">${ICONS.chevronDown}</button></div>
+    ${open ? `<div class="shared-workspace-items">${rows.map(card).join('')}</div>` : ''}</section>`;
+}
+function sharedWorkspaceEvents(key, rows){
+  return rows.length ? sharedWorkspaceSection(key, sortEvents(rows), eventCard) : '';
+}
 const UNIVERSITY_DESK_AVAILABLE = false;
 
 function renderDeskAddButton(type){
@@ -125,18 +145,24 @@ function renderDesktops(d, data){
     if(key==='profile') return {key,html:'<div class="profile-desk">'+renderProfilePage(true)+'</div>'};
     if(key === 'occasionsDesktop') return { key, html: renderDeskAddButton('event') + renderOccasionsPane(d, events) };
     if(key === 'planning'){
-      const shownEvents = events.filter(e => eventVisibleIn(e, 'planning')
+      const shownEvents = events.filter(e => !e.friendActivity && eventVisibleIn(e, 'planning')
         && (typeof UniversityDesk === 'undefined' || UniversityDesk.visibleInPlanning('event', e.id)));
-      const shownTasks = tasks.filter(task => typeof UniversityDesk === 'undefined'
-        || UniversityDesk.visibleInPlanning('task', task.id));
+      const shownTasks = tasks.filter(task => !task.friendActivity && (typeof UniversityDesk === 'undefined'
+        || UniversityDesk.visibleInPlanning('task', task.id)));
+      const sharedTasks = sharedWorkspaceItems('task', d, tasks);
+      const sharedEvents = sharedWorkspaceItems('event', d, events).filter(e => eventVisibleIn(e, 'planning'));
       return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
       ${renderDeskAddButton('task')}
-      ${!state.tasks?.length&&!shownTasks.length&&!shownEvents.length?`<p class="workspace-empty-hint">${t('firstTaskHint')}</p>`:''}
+      ${!state.tasks?.length&&!shownTasks.length&&!shownEvents.length&&!sharedTasks.length&&!sharedEvents.length?`<p class="workspace-empty-hint">${t('firstTaskHint')}</p>`:''}
       ${renderItemSections(deskPlanningTasks(shownTasks,d), [], shownEvents, d, 'home-planning')}
+      ${sharedWorkspaceSection('sharedTasks', sharedTasks, task => taskRow(task, dateKey(d), 'shared-planning'))}
+      ${sharedWorkspaceEvents('sharedEvents', sharedEvents)}
     ` };
     }
-    if(key === 'habitsDesktop') return { key, html: (pref('habitsShowReport') ? renderHabitSummary(d) : '') + renderDeskAddButton('habit') + renderHabitDesk(d, habits) };
+    if(key === 'habitsDesktop') return { key, html: (pref('habitsShowReport') ? renderHabitSummary(d) : '') + renderDeskAddButton('habit')
+      + renderHabitDesk(d, habits.filter(h => !h.friendActivity))
+      + sharedWorkspaceSection('sharedHabits', sharedWorkspaceItems('habit', d, habits), h => habitRow(h, d, 'shared-habits')) };
     if(key === 'financeDesktop') return { key, html: FinanceDesk.renderDesk() };
     if(key === 'universityDesktop') return { key, html: UniversityDesk.renderDesk() };
     return { key, html: renderPeriodPage('') + renderArticleStrip('app_period') };
@@ -162,7 +188,7 @@ function renderDesktops(d, data){
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
-      <div class="workspace-header"><div class="workspace-caption" id="desktop-box-title" data-caption-desk="${captionKey}" aria-live="polite">${workspaceCaption(captionKey)}</div><nav class="desktop-dots" id="desktop-dots" aria-label="${t('workspace')}">${panes.map((p,i)=>`<button type="button" class="desktop-dot ${i===state.activeDesktopIndex?'active':''}${p.key==='profile'?' desktop-dot-home':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-current="${i===state.activeDesktopIndex?'page':'false'}" aria-label="${escapeAttr(t(p.key==='profile'?'mainDashboardDesktop':p.key))}">${p.key==='profile'?ICONS.homeIcon:'<span aria-hidden="true"></span>'}</button>`).join('')}</nav></div>
+      <div class="workspace-header"><div class="workspace-caption" id="desktop-box-title" data-caption-desk="${captionKey}" aria-live="polite">${workspaceCaption(captionKey)}</div><nav class="desktop-dots" id="desktop-dots" aria-label="${t('workspace')}">${panes.map((p,i)=>p.key==='profile'?'':`<button type="button" class="desktop-dot ${i===state.activeDesktopIndex?'active':''}" data-action="goto-desktop" data-i="${i}" data-key="${p.key}" aria-current="${i===state.activeDesktopIndex?'page':'false'}" aria-label="${escapeAttr(t(p.key))}"><span aria-hidden="true"></span></button>`).join('')}</nav></div>
       <div class="desktop-wrap" id="desktop-wrap">
         <div class="desktop-track" id="desktop-track">
           ${panes.map(p => `<div class="desktop-pane ${p.key==='periodDesktop'?'period-pane':''}" data-desk="${p.key}">${p.key==='mainDashboardDesktop'?'':MainDashboard.sourceAction(p.key)}${p.html}</div>`).join('')}
@@ -189,7 +215,7 @@ function paintWorkspaceChrome(wrap, position){
   if(window.innerWidth < 960 && progress===0 && state.calDensity!=='compact') setCalDensity('compact',{animate:false});
   device.classList.toggle('workspace-chrome-moving',progress>0 && progress<1);
   [document.querySelector('#page-home > .home-cal-widget'),document.getElementById('page-calendar'),
-    wrap.previousElementSibling?.querySelector('.workspace-caption')].forEach(el => { if(el) el.inert = hidden; });
+    wrap.previousElementSibling].forEach(el => { if(el) el.inert = hidden; });
 }
 
 function positionDesktop(wrap, position, direction){

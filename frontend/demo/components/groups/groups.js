@@ -245,7 +245,7 @@ function openGroupThreadMenu(anchor,g){
   const entries = [{icon:ICONS.peopleIcon,label:t('groupMembers'),run:() => {
     groupViewMembers = !groupViewMembers; renderGroupView();
     document.querySelector('#group-view-overlay [data-gv="more"]')?.focus();
-  }}].concat(groupMenuEntries(g.id));
+  }},{label:FriendActivity.visibilityLabel('group',g.id),run:() => FriendActivity.toggleHidden('group',g.id)}].concat(groupMenuEntries(g.id));
   const menu = tjMenu(anchor,entries.map((entry,i) => `<button type="button" role="menuitem" class="tj-option${entry.danger ? ' tj-danger' : ''}" data-group-option="${i}">${entry.icon || ''}${escapeHtml(entry.label)}</button>`).join(''),'group-thread-menu');
   menu.setAttribute('role','menu');
   menu.addEventListener('click',e => {

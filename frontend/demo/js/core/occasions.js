@@ -62,9 +62,9 @@ async function loadOccasionsFromFiles(){
   const hijriFile = () => publicCalendarFile('hijri-months.json').catch(() => ({ months: [] }));
   const [occasions, hijri] = await Promise.all([
     publicCalendarFile('occasions.json'),
-    Cloud.hijriMonths ? Cloud.hijriMonths().then(d => (d && d.months && d.months.length) ? d : hijriFile()).catch(hijriFile) : hijriFile(),
+    (Cloud.hijriMonths ? Cloud.hijriMonths().catch(()=>null).then(d => d?.months?.length ? d : hijriFile()) : hijriFile()).catch(()=>null),
   ]);
-  setHijriMonthStarts(hijri.months);
+  if(hijri?.months?.length) setHijriMonthStarts(hijri.months);
   const CAL = { shamsi:'jalali', gregorian:'gregorian', hijri:'hijri' };
   OCCASIONS_DATA = occasions.map(o => Object.assign({ calendar: CAL[o.date.type] }, o));
 }

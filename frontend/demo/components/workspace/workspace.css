@@ -247,4 +247,8 @@
 .occasion-detail-actions .btn:hover{transform:translateY(-1px)}
 .occasion-detail-actions .btn:active{transform:scale(.97)}
 .occasion-detail-actions .occasion-star-action{justify-content:center;min-width:calc(var(--space-7) - var(--space-1))}
+.occasion-detail-actions [data-action="occasion-toggle-star"]{display:grid;place-items:center;flex:0 0 var(--space-7);width:var(--space-7);height:var(--space-7);min-height:0;padding:0;border-radius:var(--radius-full)}
+.occasion-detail-actions [data-action="occasion-toggle-star"] svg{display:block;margin:0}
+.shared-workspace-section{display:grid;gap:var(--space-2);margin-block:var(--space-4)}
+.shared-workspace-items{display:grid;gap:var(--space-2)}
 @media (prefers-reduced-motion:reduce){.occasion-detail-actions .btn{transition:none}.occasion-detail-actions .btn:hover,.occasion-detail-actions .btn:active{transform:none}}

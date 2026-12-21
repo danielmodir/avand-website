@@ -550,7 +550,7 @@ function renderFriendThread(){
       ${ICONS.moreVertical}
     </button>
   </div>
-    <div class="friend-history" aria-live="polite">${friendFinanceCapsules(peer)}${FriendActivity.list().filter(row=>String(row.friendId)===String(peer.id)&&['task','habit','event'].includes(row.kind)).map(row=>FriendActivity.row({...row,activityId:row.id},dateKey(state.homeDate||today))).join('')}${friendHistory(peer,['debt'])}</div>
+    <div class="friend-history" aria-live="polite">${friendFinanceCapsules(peer)}${FriendActivity.list().filter(row=>String(row.friendId)===String(peer.id)&&['task','habit','event'].includes(row.kind)).map(row=>FriendActivity.row({...row,activityId:row.id},dateKey(state.homeDate||today),false)).join('')}${friendHistory(peer,['debt'])}</div>
     <div class="friend-dock"><div class="friend-tabs">${buttons}</div></div>`;
 }
 
@@ -608,6 +608,7 @@ function wireFriendsUI(){
     if(!peer) return;
     const menu = tjMenu(more, `
       <button type="button" class="tj-option" data-friend-menu="copy">${t('friendCopyId')}</button>
+      <button type="button" class="tj-option" data-friend-menu="visibility">${FriendActivity.visibilityLabel('friend',peer.id)}</button>
       <button type="button" class="tj-option tj-danger" data-friend-menu="remove">${t('remove')}</button>
       <button type="button" class="tj-option tj-danger" data-friend-menu="block">${t('block')}</button>
     `, 'friend-thread-menu');
@@ -615,6 +616,7 @@ function wireFriendsUI(){
       const option = e.target.closest('[data-friend-menu]');
       if(!option) return;
       closeTjMenu();
+      if(option.dataset.friendMenu === 'visibility'){ FriendActivity.toggleHidden('friend',peer.id); return; }
       if(option.dataset.friendMenu === 'copy'){
         copyText(peer.userId || String(peer.id));
         showToast(t('friendIdCopied'));

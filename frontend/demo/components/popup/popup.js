@@ -214,6 +214,9 @@ function popupDateLabel(){
   const count = daysBetween(parseDateKey(formDraft.date), parseDateKey(formDraft.endDate)) + 1;
   return t('dtDaysCount').replace('{n}', dig(count));
 }
+function popupTitleField(maxLength){
+  return `<div class="float-field" dir="${lang()==='fa'?'rtl':'ltr'}"><input type="text" id="f-title" ${maxLength?`maxlength="${maxLength}"`:''} placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label for="f-title">${t('titleLabel')}</label></div>`;
+}
 
 function popupReminderLabel(){
   const reminder = formDraft.notification;
@@ -627,8 +630,8 @@ function renderPopupBody(){
     return;
   }
   if(formDraft.friendTarget){
-    body.innerHTML=`<div class="float-field"><input type="text" id="f-title" maxlength="160" placeholder=" " autocomplete="off" value="${escapeAttr(formDraft.title)}"><label for="f-title">${t('titleLabel')}</label></div>
-      <button type="button" class="btn btn-outline" id="friend-popup-date">${ICONS.calendarIcon}<span>${escapeHtml(formatDateLabel(formDraft.date))}</span></button>`;
+    body.innerHTML=`<div class="popup-title-row">${popupTitleField(160)}</div>
+      <div class="popup-icon-row"><button type="button" class="popup-icon-btn set" id="friend-popup-date">${ICONS.calendarIcon}<span class="popup-option-title">${escapeHtml(formatDateLabel(formDraft.date))}</span></button></div>`;
     body.querySelector('#friend-popup-date').onclick=e=>{
       const trigger=e.currentTarget;
       openDatePicker({value:formDraft.date,title:t('dateTitle'),onPick:day=>{formDraft.date=day;trigger.querySelector('span').textContent=formatDateLabel(day);}});
@@ -636,7 +639,7 @@ function renderPopupBody(){
   }else{
   body.innerHTML = `
     <div class="popup-title-row">
-      <div class="float-field" dir="${lang()==='fa'?'rtl':'ltr'}"><input type="text" id="f-title" placeholder=" " value="${escapeAttr(formDraft.title)}" autocomplete="off"><label for="f-title">${t('titleLabel')}</label></div>
+      ${popupTitleField()}
       <button type="button" class="item-sticker-trigger" data-sticker-picker aria-haspopup="dialog" aria-expanded="false" aria-label="${escapeAttr(t('itemSticker'))}">${itemStickerHtml(formDraft)||ITEM_STICKER_ICON}</button>
     </div>
     ${((state.popupType === 'task' && !state.editingParentId)||state.popupType === 'habit'&&!formDraft.groupId) ? subtasksBlock() : ''}

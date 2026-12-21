@@ -944,7 +944,7 @@ const FinanceDesk = (function () {
     }).join('');
     return `<section class="installment-list" id="finance-installments" tabindex="-1">
       <h3 class="section-title">${t('financeInstallments')}</h3>
-      ${cards?`<div class="finance-installment-grid">${cards}</div>`:`<p class="finance-hint">${t('financeNoInstallments')}</p>`}
+      ${cards?`<div class="finance-installment-grid${active.length>2?' is-scrollable':''}"${active.length>2?` tabindex="0" role="region" aria-label="${escapeAttr(t('financeInstallments'))}"`:''}>${cards}</div>`:`<p class="finance-hint">${t('financeNoInstallments')}</p>`}
       ${archive.length?`<details class="finance-installment-archive"><summary>${t('financeInstallmentArchiveTitle')} · ${dig(archive.length)}</summary>
         <ul>${archive.map(({plan})=>`<li>${escapeHtml(plan.name)}</li>`).join('')}</ul></details>`:''}
     </section>`;
@@ -1114,8 +1114,8 @@ const FinanceDesk = (function () {
     }
     if(pref('financeShowInstallmentCapsule')){
       capsules.push(`<div class="finance-debt-capsule"><button type="button" class="finance-installment-summary" data-finance-jump-installments>
-        <span class="finance-debt-label">${t('financeInstallments')}</span><div class="finance-balance-line finance-installment-value"><strong dir="auto">${displayMoney(active.reduce((sum,row)=>sum+row.left,0))}</strong></div>
-        ${FINANCE_DISCLOSURE_ARROW}</button></div>`);
+        <span class="finance-debt-label">${t('financeInstallments')}</span><strong dir="auto">${displayMoney(active.reduce((sum,row)=>sum+row.left,0))}</strong>
+        </button></div>`);
     }
     return capsules.length?`<div class="finance-debt-capsules finance-desk-capsules" style="--finance-capsules:${capsules.length}">${capsules.join('')}</div>`:'';
   }

@@ -70,7 +70,7 @@
 .subtask-toggle svg{ width:14px; height:14px; transition:transform .2s ease; }
 .subtask-toggle:hover{ color:var(--primary-text); }
 .subtask-toggle.open svg{ transform:rotate(180deg); }
-.swipe-wrap.task-wrap.subs-open{ z-index:1; }
+.swipe-wrap.task-checklist-capsule.subs-open{ z-index:1; }
 .swipe-wrap.task-checklist-capsule{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius-xl); }
 .task-checklist-capsule > .item-card{ border:0; border-radius:inherit; }
 .subtask-children{ display:flex; flex-direction:column; }
@@ -187,8 +187,11 @@
 .checklist-reveal{overflow:hidden;transition:height .24s cubic-bezier(.22,1,.36,1)}
 .checklist-reveal[inert]{pointer-events:none}
 .checklist-reveal.is-open{visibility:visible}
-.checklist-reveal .subtask-children{margin:0 var(--space-3) var(--space-3);padding:0;background:transparent;max-height:calc(3 * (var(--space-7) - var(--space-1)));border:0}
-.device .checklist-reveal .subhabit-children{max-height:calc(3 * (var(--space-7) - var(--space-1)));overflow-y:auto;overscroll-behavior:contain;margin:0 var(--space-3) var(--space-3);padding-inline:var(--space-3);border-radius:var(--radius-md)}
+.device .checklist-reveal :is(.subtask-children,.subhabit-children){margin:0 var(--space-3) var(--space-3);padding:0;background:transparent;max-height:calc(3 * (var(--space-7) - var(--space-1)));overflow-y:auto;overscroll-behavior:contain;border:0}
+.device .checklist-reveal .subhabit-row{padding-inline:var(--space-3);border:0}
+.device .checklist-reveal .subhabit-row:not(:last-child){border-block-end:1px solid var(--divider)}
+.friend-activity-card summary{list-style:none}
+.friend-activity-card summary::-webkit-details-marker{display:none}
 .checklist-reveal .subhabit-row,.checklist-reveal .subtask-row{height:calc(var(--space-7) - var(--space-1));min-height:calc(var(--space-7) - var(--space-1));box-sizing:border-box;flex-shrink:0}
 .checklist-reveal .subhabit-row span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){.checklist-reveal,.checklist-toggle svg{transition:none}}

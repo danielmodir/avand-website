@@ -140,6 +140,7 @@ const MainDashboard = (() => {
   }
   function rowMeta(row,w){
     const parts=[];
+    if(row.source) parts.push(row.source);
     if(row.days!=null) parts.push(row.days===0?t('dashToday'):t('daysLeft').replace('{n}',dig(row.days)));
     if(row.date && w.settings.details!==false){try{parts.push(dayLabel(parseDateKey(row.date)));}catch(e){}}
     if(row.time) parts.push(row.time+(row.endTime?' – '+row.endTime:''));
