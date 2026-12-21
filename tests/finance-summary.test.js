@@ -21,6 +21,9 @@ async function fixture(storage = new Map()) {
   let sequence = 0;
   const context = vm.createContext({
     state:{profile:{userId:'owner'},settings:{prefs:{}}}, lang:()=> 'en',dateKey:d=>d.toISOString().slice(0,10),formatDateLabel:String,
+    today:new Date(2026,11,15),
+    parseDateKey:key=>new Date(key+'T12:00:00'),
+    displayMonthYear:date=>({monthLabel:String(date.getMonth()+1),yearLabel:String(date.getFullYear())}),
     window:{addEventListener(){}},
     document:{addEventListener(){}, querySelector(){return null;}},
     localStorage:{getItem:key=>storage.get(key)||null, setItem:(key,value)=>storage.set(key,value)},
@@ -258,6 +261,20 @@ test('two finance capsules respond to settings and the final installment moves t
  assert.equal(wallet.installmentPlans[0].archived,true);
  assert.match(desk.renderDesk(),/finance-installment-archive/);
  assert.doesNotMatch(desk.renderDesk(),/data-installment-pay="plan"/);
+});
+
+test('installment summary lists only unpaid payments for the selected month',async()=>{
+ const {desk,context}=await fixture();
+ await desk.createInstallmentPlan({client_id:'dec',name:'December plan',total_toman:200,count:2,first_due_date:'2026-12-20'});
+ await desk.createInstallmentPlan({client_id:'jan',name:'January plan',total_toman:200,count:2,first_due_date:'2027-01-02'});
+ const monthly=()=>desk.renderDesk().split('<div class="finance-monthly-installments">')[1].split('</div>')[0];
+ assert.match(monthly(), /December plan/);
+ assert.doesNotMatch(monthly(), /January plan/);
+ await desk.payInstallment({client_id:'dec',index:0,account_client_id:'bank'});
+ assert.match(monthly(), /financeNoInstallmentsThisMonth/);
+ context.state.homeDate=new Date(2027,0,15);
+ assert.match(monthly(), /January plan/);
+ assert.match(monthly(), /December plan/);
 });
 
 test('net balance switches title, uses confirmed remaining amounts and preserves the exact difference',async()=>{

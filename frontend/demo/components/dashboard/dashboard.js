@@ -2,18 +2,11 @@
 const MainDashboard = (() => {
   let draftFrames = null;
   let draft = null, owner = null, library = false, category = 'all', query = '', scope = 'shared', base = null;
-  let drag = null, hold = null, keyboard = null, undo = null, undoTimer = null, undoDeadline = 0, suppressClick = 0, lastDevice = '', lastColumns = null, refreshTimer = null, defaultOwner = null;
+  let drag = null, hold = null, keyboard = null, undo = null, undoTimer = null, undoDeadline = 0, suppressClick = 0, lastDevice = '', refreshTimer = null, defaultOwner = null;
   const schedule = callback => typeof requestAnimationFrame==='function' ? requestAnimationFrame(callback) : 0;
   const devices = ['shared','mobile','tablet','desktop'];
   const device = () => window.innerWidth < 600 ? 'mobile' : window.innerWidth < 960 ? 'tablet' : 'desktop';
-  const columns = key => ({shared:6,mobile:2,tablet:4,desktop:6})[key] || 6;
-  function viewColumns(key){
-    const panel=document.querySelector('.profile-desk')?.closest('.desktop-pane')||document.getElementById('page-menu');
-    const style=panel?getComputedStyle(panel):null;
-    const width=panel?panel.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0):window.innerWidth;
-    return Math.min(columns(key),width>=960?6:width>=600?4:2);
-  }
-  const editingColumns = () => viewColumns(scope === 'shared' ? device() : scope);
+  const columns = DashboardModel.columns;
   const user = () => String(state.profile.userId || '');
   const esc = value => escapeHtml(String(value == null ? '' : value));
   const attr = value => escapeAttr(String(value == null ? '' : value));
@@ -210,22 +203,23 @@ const MainDashboard = (() => {
     return `<button type="button" data-dash="undo" class="dashboard-undo" style="--undo-elapsed:-${elapsed}ms"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" pathLength="100"/></svg><span>${esc(t('dashUndo'))}</span></button>`;
   }
   function renderDashboard(){
-    document.querySelectorAll('body > .dashboard-dock').forEach(el=>el.remove());
     account();const current=doc();lastDevice=device();
-    const editing=!!draft,layoutScope=editing?scope:device(),cols=editing?editingColumns():viewColumns(layoutScope);
-    lastColumns=cols;
-    const placements=DashboardModel.layout(current,layoutScope,cols).sort((a,b)=>a.y-b.y||a.x-b.x);
+    const editing=!!draft,layoutScope=editing?scope:device();
+    const placements=DashboardModel.layout(current,layoutScope).sort((a,b)=>a.y-b.y||a.x-b.x);
     schedule(mountDock);
-    return `<section class="main-dashboard ${editing?'dashboard-editing':''} ${pref('widgetFrames')?'owner-widget-frames':''}" dir="${lang()==='fa'?'rtl':'ltr'}" data-dashboard-owner="${attr(user())}"><header class="dashboard-section-heading"><div><h2>${esc(t('mainDashboardDesktop'))}</h2>${editing?`<p class="dashboard-muted">${esc(t('dashLauncherHint'))}</p>`:''}</div><div class="dashboard-actions">${editing?`<button type="button" class="dashboard-edit-icon" data-dash="cancel" aria-label="${attr(t('dashCancel'))}">${closeIcon}</button><button type="button" class="dashboard-edit-icon" data-dash="library" aria-label="${attr(t('dashAddWidget'))}">${addIcon}</button><button type="button" class="dashboard-edit-icon" data-dash="reset-draft" aria-label="${attr(t('dashReset'))}">${resetIcon}</button>`:shareAction()+button('edit','dashEdit')}</div></header>${!navigator.onLine?`<p role="status" class="dashboard-muted">${esc(t('dashOffline'))}</p>`:''}${editing?`<label class="dashboard-muted dashboard-frame-option"><input type="checkbox" data-dash="frames" ${draftFrames?'checked':''}> ${esc(t('prefWidgetFrames'))}</label><p id="dashboard-keyboard-hint" class="dashboard-sr-only">${esc(t('dashKeyboardHint'))}</p>`:''}${library?renderLibrary(current):''}<div class="dashboard-grid" style="--dashboard-columns:${cols}" aria-label="${attr(t('mainDashboardDesktop'))}">${placements.map(pos=>{
-      const w=current.widgets.find(w=>w.id===pos.id);if(!w)return '';const def=reg(w.type),size=pos.size||(pos.h===2?'L':pos.w===1?'S':'M'),collapsed=!editing&&pref('widgetSourceTitles')&&!pref('widgetFrames')&&w.settings.collapsed;
-      return `<article class="dashboard-widget ${['W09','W10','W12','W13'].includes(w.type)?'dashboard-widget-capsule':''} ${(editing?draftFrames:pref('widgetFrames'))?'owner-framed':''} ${collapsed?'owner-collapsed':''}" data-widget-type="${w.type}" data-widget-size="${size}" data-widget-id="${attr(w.id)}" aria-label="${attr(t(def.titleKey))}" ${editing?'tabindex="0" aria-describedby="dashboard-keyboard-hint"':''} style="grid-column:${pos.x+1} / span ${pos.w};grid-row:${pos.y+1} / span ${pos.h}">${editing||pref('widgetFrames')&&!['W09','W10','W12','W13'].includes(w.type)?`<header class="dashboard-widget-header"><span class="dashboard-widget-title">${esc(t(def.titleKey))}</span></header>`:pref('widgetSourceTitles')&&!pref('widgetFrames')?`<header class="dashboard-widget-source"><button type="button" data-dash="collapse" data-id="${attr(w.id)}" aria-expanded="${!w.settings.collapsed}">${esc(t(def.desk))}${ICONS.chevronDown}</button></header>`:''}<div class="dashboard-widget-body" ${editing?'inert':''} ${collapsed?'hidden':''}>${content(w,size)}</div>${editing?['left','right','top','bottom'].map(edge=>`<span class="dashboard-resize dashboard-resize-${edge}" data-dash-edge="${edge}" aria-hidden="true"></span>`).join(''):''}</article>`;
+    return `<section class="main-dashboard ${editing?'dashboard-editing':''} ${pref('widgetFrames')?'owner-widget-frames':''}" dir="${lang()==='fa'?'rtl':'ltr'}" data-dashboard-owner="${attr(user())}"><header class="dashboard-section-heading"><div><h2>${esc(t('mainDashboardDesktop'))}</h2>${editing?`<p class="dashboard-muted">${esc(t('dashLauncherHint'))}</p>`:''}</div><div class="dashboard-actions">${editing?`<button type="button" class="dashboard-edit-icon" data-dash="cancel" aria-label="${attr(t('dashCancel'))}">${closeIcon}</button><button type="button" class="dashboard-edit-icon" data-dash="library" aria-label="${attr(t('dashAddWidget'))}">${addIcon}</button><button type="button" class="dashboard-edit-icon" data-dash="reset-draft" aria-label="${attr(t('dashReset'))}">${resetIcon}</button>`:shareAction()+button('edit','dashEdit')}</div></header>${!navigator.onLine?`<p role="status" class="dashboard-muted">${esc(t('dashOffline'))}</p>`:''}${editing?`<label class="dashboard-muted dashboard-frame-option"><input type="checkbox" data-dash="frames" ${draftFrames?'checked':''}> ${esc(t('prefWidgetFrames'))}</label><p id="dashboard-keyboard-hint" class="dashboard-sr-only">${esc(t('dashKeyboardHint'))}</p>`:''}${library?renderLibrary(current):''}<div class="dashboard-grid" style="--dashboard-columns:${columns}" aria-label="${attr(t('mainDashboardDesktop'))}">${placements.map(pos=>{
+      const w=current.widgets.find(w=>w.id===pos.id);if(!w)return '';const def=reg(w.type),size=pos.size,collapsed=!editing&&pref('widgetSourceTitles')&&!pref('widgetFrames')&&w.settings.collapsed;
+      return `<article class="dashboard-widget ${['W09','W10','W12','W13'].includes(w.type)?'dashboard-widget-capsule':''} ${(editing?draftFrames:pref('widgetFrames'))?'owner-framed':''} ${collapsed?'owner-collapsed':''}" data-widget-type="${w.type}" data-widget-size="${size}" data-widget-width="${pos.w}" data-widget-height="${pos.h}" data-widget-id="${attr(w.id)}" aria-label="${attr(t(def.titleKey))}" ${editing?'tabindex="0" aria-describedby="dashboard-keyboard-hint"':''} style="grid-column:${pos.x+1} / span ${pos.w};grid-row:${pos.y+1} / span ${pos.h}">${editing||pref('widgetFrames')&&!['W09','W10','W12','W13'].includes(w.type)?`<header class="dashboard-widget-header"><span class="dashboard-widget-title">${esc(t(def.titleKey))}</span>${editing?`<small class="dashboard-widget-dimensions" dir="ltr">${dig(pos.h)} × ${dig(pos.w)}</small>`:''}</header>`:pref('widgetSourceTitles')&&!pref('widgetFrames')?`<header class="dashboard-widget-source"><button type="button" data-dash="collapse" data-id="${attr(w.id)}" aria-expanded="${!w.settings.collapsed}">${esc(t(def.desk))}${ICONS.chevronDown}</button></header>`:''}<div class="dashboard-widget-body" ${editing?'inert':''} ${collapsed?'hidden':''}>${content(w,size)}</div>${editing&&def.sizes.length>1?['left','right','top','bottom'].map(edge=>`<span class="dashboard-resize dashboard-resize-${edge}" data-dash-edge="${edge}" aria-hidden="true"></span>`).join(''):''}</article>`;
     }).join('')}</div>${!current.widgets.length?`<div class="dashboard-state"><p>${esc(t('dashEmptyDashboard'))}</p>${editing?'':button('edit','dashAddWidget')}</div>`:''}<p class="dashboard-announcement" role="status" aria-live="polite"></p>${editing?`<div class="dashboard-dock" data-dashboard-owner="${attr(user())}" dir="${lang()==='fa'?'rtl':'ltr'}"><button type="button" class="dashboard-save" data-dash="save">${esc(t('dashSave'))}</button><div class="dashboard-delete" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dashboard-bin-lid" d="M3 6h18M9 6V3h6v3"/><path d="m5 7 1.5 14h11L19 7M10 10v7m4-7v7"/></svg><span class="dashboard-sr-only">${esc(t('dashDeleteDrop'))}</span></div>${undo?undoControl():''}</div>`:''}</section>`;
   }
   function mountDock(){
     const node=document.querySelector('.main-dashboard'),panel=node?.closest('.desktop-pane')||document.getElementById('page-menu'),dock=node?.querySelector('.dashboard-dock');
     if(dock){document.querySelectorAll('body > .dashboard-dock').forEach(el=>el.remove());document.body.appendChild(dock);}
     const grid=node?.querySelector('.dashboard-grid');
-    if(grid&&draft){const gap=parseFloat(getComputedStyle(grid).columnGap)||0;grid.style.setProperty('--dashboard-row',((grid.clientWidth-gap*(editingColumns()-1))/editingColumns())+'px');}
+    if(grid?.clientWidth){
+      const gap=parseFloat(getComputedStyle(grid).columnGap)||0;
+      grid.style.setProperty('--dashboard-row', ((grid.clientWidth-gap*(columns-1))/columns)+'px');
+    }
     const live=document.querySelector('body > .dashboard-dock');
     document.getElementById('device')?.classList.toggle('dashboard-dock-active',!!live);
     if(!live)return;
@@ -275,7 +269,7 @@ const MainDashboard = (() => {
     if(action==='open-source'){DashboardData.open(type);return;}
     if(action==='finance-eye'){FinanceDesk.toggleAmounts(el);return;}
     const w=doc().widgets.find(w=>w.id===id);
-    if(action==='open-row'&&w){const placement=DashboardModel.layout(doc(),device(),viewColumns(device())).find(p=>p.id===id);const data=DashboardData.get(w.type,w.settings,placement?.size||'M');const row=data.rows?.[Number(el.dataset.row)];if(row)DashboardData.open(w.type,row);return;}
+    if(action==='open-row'&&w){const placement=DashboardModel.layout(doc(),device()).find(p=>p.id===id);const data=DashboardData.get(w.type,w.settings,placement?.size||'M');const row=data.rows?.[Number(el.dataset.row)];if(row)DashboardData.open(w.type,row);return;}
     if(['mask','reveal'].includes(action)&&w){const next=doc();next.widgets=next.widgets.map(item=>item.id===id?{...item,settings:{...item.settings,hidden:action==='mask'}}:item);persist(next);rerender();return;}
     if(!draft)return;
     if(action==='library'){library=!library;rerender(library?'[data-dash="close-library"]':'[data-dash="library"]');return;}
@@ -306,7 +300,7 @@ const MainDashboard = (() => {
     }
     if(action==='remove'){removeWidget(id);return;}
     if(action==='undo'&&undo){const previous=undo;undo=null;clearTimeout(undoTimer);change(previous);return;}
-    if(action==='move'){const dir=lang()==='fa'?({left:'right',right:'left'}[el.dataset.dir]||el.dataset.dir):el.dataset.dir;change(DashboardModel.move(draft,id,scope,dir,editingColumns()));return;}
+    if(action==='move'){const dir=lang()==='fa'?({left:'right',right:'left'}[el.dataset.dir]||el.dataset.dir):el.dataset.dir;change(DashboardModel.move(draft,id,scope,dir));return;}
     if(action==='inherit'){change(DashboardModel.reset(draft,scope));return;}
     if(action==='reset'&&window.confirm(t('dashResetConfirm'))){draft=DashboardModel.defaults(['W01','W05','W07','W04'].filter(type=>available(reg(type))));draft.onboardingCompleted=true;change(draft);}
   }
@@ -315,7 +309,7 @@ const MainDashboard = (() => {
     if(e.target.id==='dashboard-default-desk'){setPref('mainDesk',e.target.value);return;}
     account();const el=e.target;if(!draft)return;
     if(el.matches('[data-dash-scope]')){scope=el.value;rerender();return;}
-    if(el.matches('[data-dash-size]')){change(DashboardModel.resize(draft,el.dataset.id,scope,el.value,editingColumns()));return;}
+    if(el.matches('[data-dash-size]')){change(DashboardModel.resize(draft,el.dataset.id,scope,el.value));return;}
     if(el.matches('[data-dash-setting]')){const key=el.dataset.dashSetting;draft.widgets=draft.widgets.map(w=>w.id===el.dataset.id?{...w,settings:{...w.settings,[key]:el.type==='checkbox'?el.checked:el.value}}:w);change(DashboardModel.normalize(draft));}
   });
   document.addEventListener('input',e=>{if(!e.target.matches('[data-dash-search]'))return;query=e.target.value;const pos=e.target.selectionStart;rerender('[data-dash-search]');const input=document.querySelector('[data-dash-search]');try{input.setSelectionRange(pos,pos);}catch(err){} });
@@ -367,7 +361,7 @@ const MainDashboard = (() => {
     const grid=drag.card.closest('.dashboard-grid');
     grid?.classList.toggle('dashboard-grid-moving',!over);
     if(!grid || over)return;
-    const rect=grid.getBoundingClientRect(),css=getComputedStyle(grid),cols=editingColumns();
+    const rect=grid.getBoundingClientRect(),css=getComputedStyle(grid),cols=columns;
     const gap=parseFloat(css.columnGap)||0,cell=(rect.width+gap)/cols,row=parseFloat(css.gridAutoRows)+gap;
     if(!(cell>0&&row>0))return;
     const left=drag.rect.left+drag.cx-drag.x;
@@ -375,11 +369,11 @@ const MainDashboard = (() => {
     const x=Math.max(0,Math.round(start/cell)),y=Math.max(0,Math.round((drag.cy-(drag.y-drag.rect.top)-rect.top)/row));
     if(drag.target===x+':'+y)return;
     drag.target=x+':'+y;
-    const placement=DashboardModel.layout(drag.snapshot,scope,cols).find(p=>p.id===drag.id);
+    const placement=DashboardModel.layout(drag.snapshot,scope).find(p=>p.id===drag.id);
     if(!placement)return;
-    const preview=DashboardModel.place(drag.snapshot,drag.id,scope,x,y,placement.size,cols);
+    const preview=DashboardModel.place(drag.snapshot,drag.id,scope,x,y,placement.size);
     const before=widgetRects();
-    DashboardModel.layout(preview,scope,cols).forEach(p=>{
+    DashboardModel.layout(preview,scope).forEach(p=>{
       if(p.id===drag.id)return;
       const card=grid.querySelector(`[data-widget-id="${CSS.escape(p.id)}"]`);
       if(!card)return;
@@ -411,33 +405,28 @@ const MainDashboard = (() => {
     if(!drag||drag.pointer!==e.pointerId)return;if(!validGesture()){cancelGesture();return;}
     e.preventDefault();e.stopPropagation();drag.cx=e.clientX;drag.cy=e.clientY;
     if(drag.edge){
-      const grid=drag.card.closest('.dashboard-grid'),r=grid.getBoundingClientRect(),gap=parseFloat(getComputedStyle(grid).columnGap)||0,cols=editingColumns(),cell=(r.width+gap)/cols;
-      const pos=DashboardModel.layout(drag.snapshot,scope,editingColumns()).find(p=>p.id===drag.id),sizes=reg(draft.widgets.find(w=>w.id===drag.id).type).sizes;
-      const dx=(e.clientX-drag.x)*(drag.edge==='right'?1:-1),dy=(e.clientY-drag.y)*(drag.edge==='top'?-1:1),threshold=Math.max(32,Math.min(64,cell*.3));
+      const grid=drag.card.closest('.dashboard-grid'),r=grid.getBoundingClientRect(),gap=parseFloat(getComputedStyle(grid).columnGap)||0,cols=columns,cell=(r.width+gap)/cols;
+      const pos=DashboardModel.layout(drag.snapshot,scope).find(p=>p.id===drag.id),sizes=reg(draft.widgets.find(w=>w.id===drag.id).type).sizes;
+      const dx=(e.clientX-drag.x)*(drag.edge==='right'?1:-1),dy=(e.clientY-drag.y)*(drag.edge==='top'?-1:1);
       if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>3)drag.axis=['top','bottom'].includes(drag.edge)?'y':'x';
       if(!pos||!sizes)return;
       const vertical=drag.axis==='y';
-      const canGrow=vertical?sizes.includes('L')&&pos.h===1:pos.w===1&&sizes.some(key=>key!=='S');
-      const canShrink=vertical?pos.h>1:pos.w>1&&sizes.includes('S');
-      const travel=vertical?dy:dx;
-      const stretch=Math.max(canShrink?-cell:0,Math.min(canGrow?cell:0,travel))*.85;
+      const axis=vertical?1:0, current=[pos.w,pos.h], travel=vertical?dy:dx;
+      const allowed=sizes.map(key=>({key,dims:DashboardModel.dimensions[key]}));
+      const span=allowed.map(entry=>entry.dims[axis]);
+      const desired=current[axis]+travel/cell;
+      const distance=entry=>Math.abs(entry.dims[axis]-desired)+Math.abs(entry.dims[1-axis]-current[1-axis])*.05;
+      const size=allowed.reduce((best,entry)=>distance(entry)<distance(best)?entry:best).key;
+      const stretch=Math.max((Math.min(...span)-current[axis])*cell,Math.min((Math.max(...span)-current[axis])*cell,travel))*.85;
       const scale=1+stretch/(vertical?drag.rect.height:drag.rect.width);
       drag.card.style.transformOrigin={left:'right center',right:'left center',top:'center bottom',bottom:'center top'}[drag.edge];
       drag.card.style.transform=vertical?`scaleY(${scale})`:`scaleX(${scale})`;
-      let size=pos.size;
-      if(drag.axis==='x'){
-        if(dx<-threshold&&sizes.includes('S'))size='S';
-        else if(dx>threshold&&pos.w===1)size=sizes.includes('M')?'M':sizes[sizes.length-1];
-      }else if(drag.axis==='y'){
-        if(dy>threshold&&sizes.includes('L'))size='L';
-        else if(dy<-threshold&&pos.h>1)size=sizes.includes('M')?'M':sizes[0];
-      }
       if(drag.targetSize===size)return;
       drag.targetSize=size;
       const edge=drag.edge==='top'?'top':drag.edge===(lang()==='fa'?'right':'left')?'start':undefined;
-      draft=DashboardModel.resize(drag.snapshot,drag.id,scope,size,cols,edge);
+      draft=DashboardModel.resize(drag.snapshot,drag.id,scope,size,edge);
       const before=widgetRects();before.delete(drag.id);
-      DashboardModel.layout(draft,scope,cols).forEach(p=>{
+      DashboardModel.layout(draft,scope).forEach(p=>{
         const el=grid.querySelector(`[data-widget-id="${CSS.escape(p.id)}"]`);
         if(!el||p.id===drag.id)return;
         el.style.gridColumn=`${p.x+1} / span ${p.w}`;
@@ -456,10 +445,10 @@ const MainDashboard = (() => {
     if(!valid)return;if(cancel){draft=d.snapshot;rememberDraft();rerender();return;}
     if(remove){removeWidget(d.id,fromRect);return;}
     if(d.edge){change(draft,before);return;}
-    const grid=d.card.closest('.dashboard-grid'),rect=grid.getBoundingClientRect(),styles=getComputedStyle(grid),gap=parseFloat(styles.columnGap)||0,cell=(rect.width+gap)/editingColumns(),row=parseFloat(styles.gridAutoRows)+gap;
-    const pos=DashboardModel.layout(draft,scope,editingColumns()).find(p=>p.id===d.id);
+    const grid=d.card.closest('.dashboard-grid'),rect=grid.getBoundingClientRect(),styles=getComputedStyle(grid),gap=parseFloat(styles.columnGap)||0,cell=(rect.width+gap)/columns,row=parseFloat(styles.gridAutoRows)+gap;
+    const pos=DashboardModel.layout(draft,scope).find(p=>p.id===d.id);
     const physicalLeft=d.rect.left+e.clientX-d.x,logicalLeft=lang()==='fa'?rect.right-(physicalLeft+d.rect.width):physicalLeft-rect.left;
-    change(DashboardModel.place(draft,d.id,scope,Math.max(0,Math.round(logicalLeft/cell)),Math.max(0,Math.round((e.clientY-(d.y-d.rect.top)-rect.top)/row)),pos?.size||'M',editingColumns()));
+    change(DashboardModel.place(draft,d.id,scope,Math.max(0,Math.round(logicalLeft/cell)),Math.max(0,Math.round((e.clientY-(d.y-d.rect.top)-rect.top)/row)),pos?.size||'M'));
   }
   document.addEventListener('pointerup',e=>finishDrag(e,false),true);document.addEventListener('pointercancel',e=>finishDrag(e,true),true);
   document.addEventListener('keydown',e=>{
@@ -476,17 +465,17 @@ const MainDashboard = (() => {
     if(!keyboard||keyboard.id!==id)return;
     const dirs={ArrowLeft:lang()==='fa'?'right':'left',ArrowRight:lang()==='fa'?'left':'right',ArrowUp:'up',ArrowDown:'down'};
     if(!dirs[e.key])return;e.preventDefault();
-    if(e.shiftKey){const w=draft.widgets.find(w=>w.id===id),sizes=reg(w.type).sizes,pos=DashboardModel.layout(draft,scope,editingColumns()).find(p=>p.id===id),delta=['ArrowRight','ArrowUp'].includes(e.key)?1:-1;draft=DashboardModel.resize(draft,id,scope,sizes[Math.max(0,Math.min(sizes.length-1,sizes.indexOf(pos.size)+delta))],editingColumns());}
-    else draft=DashboardModel.move(draft,id,scope,dirs[e.key],editingColumns());
+    if(e.shiftKey){const w=draft.widgets.find(w=>w.id===id),sizes=reg(w.type).sizes,pos=DashboardModel.layout(draft,scope).find(p=>p.id===id),delta=['ArrowRight','ArrowUp'].includes(e.key)?1:-1;draft=DashboardModel.resize(draft,id,scope,sizes[Math.max(0,Math.min(sizes.length-1,sizes.indexOf(pos.size)+delta))]);}
+    else draft=DashboardModel.move(draft,id,scope,dirs[e.key]);
     rememberDraft();rerender(`[data-widget-id="${CSS.escape(id)}"]`);requestAnimationFrame(()=>{document.querySelector(`[data-widget-id="${CSS.escape(id)}"]`)?.classList.add('dashboard-picked');dockMode(true);});
   });
   window.addEventListener('blur',()=>{if(drag){const previous=drag.snapshot;cancelGesture();draft=previous;rememberDraft();rerender();}else cancelHold();});
-  window.addEventListener('resize',()=>{mountDock();if(drag){const before=drag.snapshot;cancelGesture();draft=before;}clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(lastDevice&&(device()!==lastDevice||(draft?editingColumns():viewColumns(device()))!==lastColumns))rerender();},150);});
+  window.addEventListener('resize',()=>{mountDock();if(drag){const before=drag.snapshot;cancelGesture();draft=before;}clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(lastDevice&&device()!==lastDevice)rerender();},150);});
   // Source checkboxes/counters patch their DOM in place; refresh the dashboard alone on the next frame.
   function refresh(){
     const node=document.querySelector('.main-dashboard');if(!node||draft||state.guest)return;
     account();const current=doc();
-    DashboardModel.layout(current,device(),viewColumns(device())).forEach(pos=>{
+    DashboardModel.layout(current,device()).forEach(pos=>{
       const w=current.widgets.find(item=>item.id===pos.id),card=[...node.querySelectorAll('[data-widget-id]')].find(card=>card.dataset.widgetId===pos.id),body=card?.querySelector('.dashboard-widget-body');
       if(body&&w){const html=content(w,pos.size);if(body.innerHTML!==html)body.innerHTML=html;}
     });

@@ -27,7 +27,14 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Stable scrolling, startup skeleton and widget editor / assets 2026-12-21.4
+## Latest change — Four-column widgets and monthly installments / assets 2026-12-21.5
+
+- Use four grid columns on every display with square unit cells. Wallet and net balance span one row by four columns, while new cycle widgets start at two by two. Keep supported saved sizes and clamp legacy positions to the new grid without dropping widgets.
+- Keep each widget’s grid footprint when its data is empty. Center summary widgets within their cells and use compact text styles for narrow cards. Validate full-width placements in both backend preferences APIs.
+- List unpaid installments due in the selected calendar month, and show a home icon on workspace navigation while keeping the navigation hidden on Profile.
+- Publish the PHP layout validator before the corresponding frontend bundle so the live API accepts the new widths on the first widget save.
+
+## Previous change — Stable scrolling, startup skeleton and widget editor / assets 2026-12-21.4
 
 - Compare render templates instead of rebuilding pages after gesture and style changes. Update changed workspace panes independently where the shell is unchanged, and restore vertical scroll and the widget shelf’s horizontal scroll on content updates.
 - Show a localized, reduced-motion-aware page skeleton from the first paint. Reuse mounted content when calendar overlays, sheets, and group pages have no logical change.

@@ -923,6 +923,16 @@ const FinanceDesk = (function () {
   }
   function renderInstallments({active,archive}){
     if(!active.length&&!archive.length&&!pref('financeShowInstallmentCapsule')) return '';
+    const displayedMonth = displayMonthYear(state.homeDate || today);
+    const monthKey = date => {
+      const {monthLabel,yearLabel} = displayMonthYear(date);
+      return monthLabel + ' ' + yearLabel;
+    };
+    const selectedMonth = monthKey(state.homeDate || today);
+    const monthlyPayments = active.flatMap(({plan,remaining}) => remaining
+      .filter(row => monthKey(parseDateKey(row.due_date)) === selectedMonth)
+      .map(row => ({...row,name:plan.name})))
+      .sort((a,b) => a.due_date.localeCompare(b.due_date) || a.name.localeCompare(b.name));
     const cards=active.map(({plan,paid,next,left})=>{
       const progress=`${dig(paid)} / ${dig(plan.count)}`;
       const id = escapeAttr(plan.client_id), reminder = data.installmentReminders?.[plan.client_id];
@@ -944,6 +954,10 @@ const FinanceDesk = (function () {
     }).join('');
     return `<section class="installment-list" id="finance-installments" tabindex="-1">
       <h3 class="section-title">${t('financeInstallments')}</h3>
+      <div class="finance-monthly-installments">
+        <h4>${t('financeInstallmentsOfMonth').replace('{month}', escapeHtml(displayedMonth.monthLabel+' '+displayedMonth.yearLabel))}</h4>
+        ${monthlyPayments.length ? `<ul>${monthlyPayments.map(row => `<li><span><b>${escapeHtml(row.name)}</b><small>${escapeHtml(formatDateLabel(row.due_date))}</small></span><b dir="auto">${displayMoney(row.amount_toman)}</b></li>`).join('')}</ul>` : `<p class="finance-hint">${t('financeNoInstallmentsThisMonth')}</p>`}
+      </div>
       ${cards?`<div class="finance-installment-grid${active.length>2?' is-scrollable':''}"${active.length>2?` tabindex="0" role="region" aria-label="${escapeAttr(t('financeInstallments'))}"`:''}>${cards}</div>`:`<p class="finance-hint">${t('financeNoInstallments')}</p>`}
       ${archive.length?`<details class="finance-installment-archive"><summary>${t('financeInstallmentArchiveTitle')} · ${dig(archive.length)}</summary>
         <ul>${archive.map(({plan})=>`<li>${escapeHtml(plan.name)}</li>`).join('')}</ul></details>`:''}

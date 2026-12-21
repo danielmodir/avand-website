@@ -57,7 +57,7 @@ class DashboardValidationTests(SimpleTestCase):
             lambda d: d["layouts"]["shared"][0].update(x=True),
             lambda d: d["layouts"]["shared"][0].update(y=1001),
             lambda d: (d["widgets"][0].update(type="W10"), d["layouts"]["shared"][0].update(w=1)),
-            lambda d: d["layouts"].update(mobile=[{"id": "tasks", "x": 1, "y": 0, "w": 2, "h": 1}]),
+            lambda d: d["layouts"].update(mobile=[{"id": "tasks", "x": 3, "y": 0, "w": 2, "h": 1}]),
         ):
             value = dashboard()
             mutate(value)
@@ -69,11 +69,16 @@ class DashboardValidationTests(SimpleTestCase):
     def test_every_registry_size_matches_server_rules(self):
         small = {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W11", "W12", "W13"}
         for n in range(1, 14):
-            for w, h in ((1, 1), (2, 1), (2, 2)):
+            for w, h in ((1, 1), (2, 1), (2, 2), (4, 1)):
                 value = dashboard()
                 kind = f"W{n:02}"
                 value["widgets"][0]["type"] = kind
                 value["layouts"]["shared"][0].update(w=w, h=h)
+                if w == 4:
+                    self.assertEqual(self.valid(value), kind in {"W01", "W02", "W03", "W04", "W05", "W07", "W09", "W10"})
+                    value["layouts"]["shared"][0]["x"] = 1
+                    self.assertFalse(self.valid(value))
+                    continue
                 self.assertEqual(self.valid(value), (w != 1 or kind in small) and (h != 2 or kind not in {"W09", "W12", "W13"}) and (kind != "W13" or (w, h) == (1, 1)))
 
     def test_stars_preserve_legacy_titles_and_reject_private_records(self):

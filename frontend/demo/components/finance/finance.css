@@ -159,6 +159,13 @@
 .installment-actions .installment-reminder svg{display:block;width:var(--space-5);height:var(--space-5);margin:0}
 .installment-actions .installment-reminder[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .installment-due{line-height:1.35}
+.finance-monthly-installments{margin-block:var(--space-3) var(--space-4)}
+.finance-monthly-installments h4{margin:0 0 var(--space-2);font-size:var(--font-size-sm);font-weight:600}
+.finance-monthly-installments ul{list-style:none;padding:0;margin:0}
+.finance-monthly-installments li{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);padding-block:var(--space-2);font-size:var(--font-size-sm);overflow-wrap:anywhere}
+.finance-monthly-installments li+li{border-top:1px solid var(--divider)}
+.finance-monthly-installments small{display:block;color:var(--text-muted);font-size:var(--font-size-xs)}
+.finance-monthly-installments .finance-hint{font-size:var(--font-size-xs)}
 .finance-form > .btn[type="submit"]{justify-self:center;min-width:var(--space-9);border-radius:var(--radius-full)}
 .finance-detail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .finance-detail-actions > .btn{width:100%;border-radius:var(--radius-full)}

@@ -35,14 +35,16 @@ function tj_validate_main_dashboard($data): void {
         }
     }
     foreach (get_object_vars($d->layouts) as $device => $rows) {
-        $columns = ['shared'=>6,'mobile'=>2,'tablet'=>4,'desktop'=>6][$device];
+        // Old clients can still send positions from their six-column layouts.
+        $columns = in_array($device, ['shared','desktop'], true) ? 6 : 4;
         if (!is_array($rows) || count($rows) > 13) $fail();
         $seen = [];
         foreach ($rows as $row) {
             if (!tj_dashboard_keys($row, ['id','x','y','w','h']) || !is_string($row->id) || !isset($ids[$row->id]) || isset($seen[$row->id])) $fail();
             $seen[$row->id] = true;
             foreach (['x','y','w','h'] as $key) if (!is_int($row->$key)) $fail();
-            if ($row->x < 0 || $row->x >= $columns || $row->y < 0 || $row->y > 1000 || $row->x + $row->w > $columns || !in_array([$row->w,$row->h], [[1,1],[2,1],[2,2]], true)) $fail();
+            if ($row->x < 0 || $row->x >= $columns || $row->y < 0 || $row->y > 1000 || $row->x + $row->w > $columns || !in_array([$row->w,$row->h], [[1,1],[2,1],[2,2],[4,1]], true)) $fail();
+            if ($row->w === 4 && ($row->x !== 0 || !in_array($ids[$row->id], ['W01','W02','W03','W04','W05','W07','W09','W10'], true))) $fail();
             if ($ids[$row->id] === 'W13' && ($row->w !== 1 || $row->h !== 1)) $fail();
             if (($row->w === 1 && !in_array($ids[$row->id], ['W01','W02','W03','W04','W05','W06','W07','W08','W09','W11','W12','W13'], true)) || ($row->h === 2 && in_array($ids[$row->id], ['W09','W12','W13'], true))) $fail();
         }

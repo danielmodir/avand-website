@@ -1313,6 +1313,9 @@ Object.assign(STRINGS.en,{
 Object.assign(STRINGS.fa,{liveFetching:'در حال دریافت…',liveNextRate:'نمایش نرخ بعدی',liveRefresh:'دریافت دوباره',liveStaleShort:'آخرین داده',dashDescW13:'پیش‌بینی تهران و هوای منطقه با اجازهٔ موقعیت مکانی'});
 Object.assign(STRINGS.en,{liveFetching:'Getting data…',liveNextRate:'Show next rate',liveRefresh:'Try again',liveStaleShort:'Last available',dashDescW13:'Tehran forecast and local weather with location permission'});
 
+Object.assign(STRINGS.fa,{financeInstallmentsOfMonth:'قسط‌های {month}',financeNoInstallmentsThisMonth:'قسط پرداخت‌نشده‌ای در این ماه نیست.'});
+Object.assign(STRINGS.en,{financeInstallmentsOfMonth:'Installments for {month}',financeNoInstallmentsThisMonth:'No unpaid installments this month.'});
+
 Object.assign(STRINGS.fa,{
   sharedHideOnDesk:'مخفی کردن در میزکار اصلی',sharedShowOnDesk:'نمایش در میزکار اصلی',
   sharedTasks:'کارهای مشترک',sharedHabits:'عادت‌های مشترک',sharedEvents:'رویدادهای مشترک'
