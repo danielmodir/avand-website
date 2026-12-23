@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Bounded widget previews and first-entry questions / assets 2026-12-21.11
+## Latest change — Android 1.5.6 / version code 22
+
+- Build the signed APK with app assets 2026-12-21.11 and update the bilingual download links. SHA-256 366cb4d6b231887833115f2594e86bba5b0ac1465f8fd9eb9cc27f04c4f427c0.
+
+## Previous change — Bounded widget previews and first-entry questions / assets 2026-12-21.11
 
 - Unframed widgets show their own names. Fixed grid tiles render compact content with no nested scrolling, and longer lists or finance details open their source desk. Habit and task reports keep their progress rings in compact tiles.
 - A skippable first-entry form stores discovery source, reported age, gender and desk choices on the account or locally offline. Age is shown in Profile, gender follows the existing profile rule, and selected desks are enabled without changing source records. Data uses existing private profile and preferences APIs. Existing opt-in analytics is unchanged.
