@@ -162,6 +162,8 @@ class SettingsSerializer(serializers.ModelSerializer):
                 allowed = {"occasions", "planning", "habits", "finance", "university", "period"}
                 if not isinstance(v, str) or len(v) > 60 or v and (set(v.split(",")) - allowed or len(v.split(",")) != len(set(v.split(",")))):
                     raise serializers.ValidationError("Invalid workspace choices.")
+            if k in ("setup_referral", "setup_age", "setup_goals"):
+                continue
             if k == "period_calendar_mode":
                 if v not in ("off", "desk", "always"):
                     raise serializers.ValidationError("Invalid calendar mode.")
