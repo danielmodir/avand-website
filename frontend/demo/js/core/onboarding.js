@@ -59,37 +59,79 @@ function openProfileSetup(owner){
   dialog.setAttribute('aria-labelledby','profile-setup-title');
   const existingAge=state.settings.prefs?.setupAge || '';
   const choices=Object.keys(SETUP_DESKS).filter(key=>key!=='university'||UNIVERSITY_DESK_AVAILABLE);
+  const questions=[
+    [copy.referral,`<select name="referral" aria-labelledby="profile-setup-question"><option value="">${copy.noAnswer}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
+    [copy.age,`<input name="age" inputmode="numeric" maxlength="3" value="${escapeAttr(existingAge)}" aria-labelledby="profile-setup-question">`],
+    [t('gender'),`<select name="gender" aria-labelledby="profile-setup-question" ${state.profile.gender?'disabled':''}>
+      <option value="">${copy.noAnswer}</option>${['female','male'].map(key=>`<option value="${key}" ${state.profile.gender===key?'selected':''}>${t(key)}</option>`).join('')}
+    </select>${state.profile.gender?'':`<small>${copy.genderHint}</small>`}`],
+    [copy.goals,`<div class="profile-setup-choices" role="group" aria-labelledby="profile-setup-question">
+      ${choices.map(key=>`<label><input type="checkbox" name="goal" value="${key}">${copy.desks[key]}</label>`).join('')}
+    </div>`],
+  ];
   dialog.innerHTML=`
     <form>
-      <h2 id="profile-setup-title">${copy.title}</h2><p>${copy.intro}</p>
-      <label>${copy.referral}<select name="referral"><option value="">${copy.noAnswer}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select></label>
-      <div class="profile-setup-pair">
-        <label>${copy.age}<input name="age" inputmode="numeric" maxlength="3" value="${escapeAttr(existingAge)}"></label>
-        <label>${t('gender')}<select name="gender" ${state.profile.gender?'disabled':''}>
-          <option value="">${copy.noAnswer}</option>${['female','male'].map(key=>`<option value="${key}" ${state.profile.gender===key?'selected':''}>${t(key)}</option>`).join('')}
-        </select></label>
-      </div>
-      ${state.profile.gender?'':`<small>${copy.genderHint}</small>`}
-      <fieldset><legend>${copy.goals}</legend><div class="profile-setup-choices">
-        ${choices.map(key=>`<label><input type="checkbox" name="goal" value="${key}">${copy.desks[key]}</label>`).join('')}
-      </div></fieldset>
+      <div class="profile-setup-heading"><span id="profile-setup-title">${copy.title}</span><span data-setup-count aria-live="polite"></span></div>
+      <progress class="profile-setup-progress" max="${questions.length}" value="1" aria-labelledby="profile-setup-title"></progress>
+      <h2 id="profile-setup-question" tabindex="-1"></h2>
+      <p data-setup-intro>${copy.intro}</p>
+      ${questions.map(([,control])=>`<div class="profile-setup-step" hidden>${control}</div>`).join('')}
       <p class="profile-setup-error" role="alert" hidden></p>
-      <div class="tour-actions"><button type="button" class="tour-skip" data-setup-skip>${copy.skip}</button><button type="submit" class="btn btn-primary">${t('saveChanges')}</button></div>
+      <div class="tour-actions"><button type="button" class="tour-skip" data-setup-skip>${copy.skip}</button><button type="button" class="btn btn-outline" data-setup-back hidden>${t('tourBack')}</button><button type="submit" class="btn btn-primary"></button></div>
     </form>`;
-  profileSetup={dialog,owner,saving:false};
-  dialog.addEventListener('cancel',e=>{e.preventDefault();if(!profileSetup?.saving)dialog.querySelector('[data-setup-skip]').click();});
+  const steps=[...dialog.querySelectorAll('.profile-setup-step')];
+  const question=dialog.querySelector('#profile-setup-question');
+  const submit=dialog.querySelector('[type=submit]');
+  const back=dialog.querySelector('[data-setup-back]');
+  const alert=dialog.querySelector('[role=alert]');
+  const setup={dialog,owner,saving:false,step:0};
+  function showStep(index){
+    setup.step=index;
+    steps.forEach((step,i)=>{step.hidden=i!==index;});
+    question.textContent=questions[index][0];
+    dialog.querySelector('progress').value=index+1;
+    dialog.querySelector('[data-setup-count]').textContent=copy.step.replace('{current}',dig(index+1)).replace('{total}',dig(steps.length));
+    dialog.querySelector('[data-setup-intro]').hidden=index!==0;
+    back.hidden=index===0;
+    submit.textContent=t(index===steps.length-1?'saveChanges':'tourNext');
+    alert.hidden=true;
+    question.focus({preventScroll:true});
+  }
+  setup.showStep=showStep;
+  profileSetup=setup;
+  dialog.addEventListener('cancel',e=>{e.preventDefault();profileSetupBack();});
   dialog.querySelector('[data-setup-skip]').onclick=()=>saveProfileSetup(null);
-  dialog.querySelector('form').onsubmit=e=>{e.preventDefault();saveProfileSetup(new FormData(e.currentTarget));};
+  back.onclick=()=>showStep(setup.step-1);
+  dialog.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    const form=new FormData(e.currentTarget);
+    if(setup.step===1 && !profileSetupAgeValid(profileSetupAge(form))){
+      alert.textContent=copy.ageError;
+      alert.hidden=false;
+      dialog.querySelector('[name=age]').focus();
+      return;
+    }
+    if(setup.step<steps.length-1) showStep(setup.step+1);
+    else saveProfileSetup(form);
+  };
   document.getElementById('device').appendChild(dialog);
   dialog.showModal();
+  showStep(0);
   queueBackSync();
+}
+function profileSetupAge(form){
+  return (form?.get('age')||'').trim().replace(/[۰-۹٠-٩]/g,d=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d)%10));
+}
+function profileSetupAgeValid(age){
+  return !age || /^\d{1,3}$/.test(age) && Number(age)>=1 && Number(age)<=110;
 }
 async function saveProfileSetup(form){
   const setup=profileSetup;
   if(!setup || setup.saving || setup.owner!==tourOwner()) return;
   const {dialog}=setup, alert=dialog.querySelector('[role=alert]');
-  const age=(form?.get('age')||'').trim().replace(/[۰-۹٠-٩]/g,d=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d)%10));
-  if(age && (!/^\d{1,3}$/.test(age)||Number(age)<1||Number(age)>110)){
+  const age=profileSetupAge(form);
+  if(!profileSetupAgeValid(age)){
+    setup.showStep(1);
     alert.textContent=STRINGS[lang()].profileSetup.ageError;alert.hidden=false;return;
   }
   setup.saving=true;
@@ -130,4 +172,11 @@ async function saveProfileSetup(form){
     alert.textContent=t('saveFailed');alert.hidden=false;
   }
 }
-function profileSetupBack(){if(profileSetup&&!profileSetup.saving)saveProfileSetup(null);}
+function profileSetupBack(){
+  const setup=profileSetup;
+  if(!setup || setup.saving) return;
+  if(setup.step>0){
+    setup.showStep(setup.step-1);
+    queueBackSync();
+  }else saveProfileSetup(null);
+}

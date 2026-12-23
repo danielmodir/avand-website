@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Android 1.5.6 / version code 22
+## Latest change — One question per setup step / assets 2026-12-21.12
+
+- Split the optional first-entry questionnaire into four screens. Back preserves entered answers, age validation runs on its own screen, and the final button saves the answers together.
+
+## Previous change — Android 1.5.6 / version code 22
 
 - Build the signed APK with app assets 2026-12-21.11 and update the bilingual download links. SHA-256 366cb4d6b231887833115f2594e86bba5b0ac1465f8fd9eb9cc27f04c4f427c0.
 

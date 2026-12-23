@@ -1323,6 +1323,7 @@ Object.assign(STRINGS.en,{
   }
 });
 Object.assign(STRINGS.fa,{dashViewAll:'نمایش همه',profileSetup:{
+  step:'مرحلهٔ {current} از {total}',
   title:'توجیبی را برای خودت آماده کن',intro:'اگر دوست داری، به این سؤال‌ها جواب بده. پاسخ‌ها کنار تنظیمات و اطلاعات پروفایلت ذخیره می‌شوند.',
   referral:'چطور با توجیبی آشنا شدی؟',noAnswer:'ترجیح می‌دهم نگم',age:'سن',ageError:'سن را با عددی بین ۱ تا ۱۱۰ وارد کن.',
   genderHint:'جنسیت اختیاری است. طبق تنظیمات پروفایل، پس از ذخیره نمی‌شود آن را تغییر داد.',
@@ -1331,6 +1332,7 @@ Object.assign(STRINGS.fa,{dashViewAll:'نمایش همه',profileSetup:{
   desks:{occasions:'تقویم و مناسبت‌ها',planning:'کارها و رویدادها',habits:'پیگیری عادت‌ها',finance:'مدیریت مالی',university:'دانشگاه',period:'چرخهٔ ماهانه'}
 }});
 Object.assign(STRINGS.en,{dashViewAll:'View all',profileSetup:{
+  step:'Step {current} of {total}',
   title:'Make Toojibee yours',intro:'Answer any of these questions to set up your workspace. Your answers are stored with your settings and profile.',
   referral:'How did you hear about Toojibee?',noAnswer:'Prefer not to say',age:'Age',ageError:'Enter an age from 1 to 110.',
   genderHint:'Gender is optional. Your profile locks this field after saving.',
