@@ -179,7 +179,7 @@
     storeSession(await request('POST', '/auth/login', Object.assign(credentials, { password: password }, deviceMeta()), { auth: false }));
   }
 
-  async function signInWithGoogle() {
+  async function signInWithGoogle(emailHint) {
     if (!global.crypto || !global.crypto.getRandomValues || !global.crypto.subtle) throw new Error('google_sign_in_unavailable');
     var bytes = new Uint8Array(32);
     global.crypto.getRandomValues(bytes);
@@ -189,6 +189,16 @@
     sessionStorage.setItem(GOOGLE_VERIFIER_KEY, verifier);
     try { localStorage.setItem(GOOGLE_VERIFIER_KEY, JSON.stringify({ verifier: verifier, expires: Date.now() + 600000 })); } catch (e) { /* tab verifier remains available */ }
     var back = global.location.origin + global.location.pathname;
+    // Bind this optional hint to one challenge. Keep it out of the site's URL and access logs.
+    var email = (emailHint || '').trim();
+    if (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      try {
+        var startPath = new URL(BASE + '/auth/google/start', global.location.origin).pathname;
+        document.cookie = 'tj_hint_' + challenge + '=' + encodeURIComponent(email) +
+          '; Max-Age=60; Path=' + startPath + '; SameSite=Lax' +
+          (global.location.protocol === 'https:' ? '; Secure' : '');
+      } catch (e) { /* Google can still show its normal chooser. */ }
+    }
     global.location.href = BASE + '/auth/google/start?next=' + encodeURIComponent(back) + '&challenge=' + challenge;
   }
 

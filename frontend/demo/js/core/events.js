@@ -346,8 +346,9 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'start-tour'){ startTour(el.dataset.tourId); return; }
   if(action === 'auth-google'){
     if(authBusy)return;
+    const hint = document.getElementById(state.authTab === 'login' ? 'auth-identifier' : 'auth-email')?.value;
     authBusy='google';renderAuth();
-    Promise.resolve().then(() => Cloud.signInWithGoogle()).catch(() => {
+    Promise.resolve().then(() => Cloud.signInWithGoogle(hint)).catch(() => {
       authBusy=false;
       authErrors.general = t('errGoogleDisabled');
       renderAuth();
@@ -536,7 +537,6 @@ document.getElementById('device').addEventListener('click', (e) => {
     return;
   }
   if(action === 'share-item-link'){ shareItemLink(el.dataset.kind, el.dataset.id); return; } // components/items
-  if(action === 'start-quickstart'){ state.menuPanelOpen = false; render(); startQuickStart(true); return; } // js/core/onboarding.js
   // Ready-made plans and the focus timer (js/core/templates.js)
   if(action === 'focus-toggle'){ focusToggle(); return; }
   if(action === 'focus-reset'){ focusReset(); return; }

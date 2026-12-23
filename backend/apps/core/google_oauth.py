@@ -4,7 +4,10 @@ import hashlib
 import re
 import secrets
 from datetime import timedelta
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import unquote, urlencode, urlsplit
+
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 
 import requests
 from django.conf import settings
@@ -47,6 +50,14 @@ def start(request):
         "response_type": "code", "scope": "openid email profile", "state": state,
         "nonce": nonce, "code_challenge": pkce, "code_challenge_method": "S256",
     }
+    hint = unquote(request.COOKIES.get("tj_hint_" + challenge, ""))
+    if hint and len(hint) <= 254:
+        try:
+            validate_email(hint)
+        except ValidationError:
+            pass
+        else:
+            params["login_hint"] = hint
     response = HttpResponseRedirect(f"{AUTHORIZE_URL}?{urlencode(params)}")
     response.set_signed_cookie(COOKIE, "|".join([state, nonce, verifier, challenge]), salt=STATE_SALT,
                                max_age=FLOW_TTL, httponly=True, samesite="Lax",

@@ -27,7 +27,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Installment actions, group roles and widget dimensions / assets 2026-12-21.7
+## Latest change — Optional Google email hint / assets 2026-12-21.8
+
+- Use the email entered in the active sign-in or registration form to suggest a Google session. A one-minute cookie scoped to the start endpoint and keyed by the challenge keeps email out of the local request URL. Blank fields and usernames retain normal selection. Only verified Google claims determine the account.
+- Main host patch targets the deployed .6 bundle plus this change. Unrelated review changes are excluded.
+
+## Previous change — Installment actions, group roles and widget dimensions / assets 2026-12-21.7
 
 - The widget editor emphasizes the drag hint and snaps to the requested dimensions on a four-column grid. Old layouts normalize to each widget's allowed dimensions, including when a widget has no content.
 - Task and habit details expose completion and removal. An unpaid installment plan can be rescheduled, any visible plan can be renamed, and a fully paid plan can be removed from the archive with Undo. Removing a plan preserves its ledger payments. Deployment needs PHP schema 45 or the Django finance migration 0012.

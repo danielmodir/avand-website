@@ -38,12 +38,16 @@ function tj_google_start(): void {
     $data = implode('|', [$state, $verifier, $challenge, $expires]);
     $mac = hash_hmac('sha256', $data, base64_decode(tj_secrets()['enc_key']));
     tj_google_cookie($data . '|' . $mac, $expires);
-    tj_google_redirect('https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
+    $params = [
         'client_id' => $cfg['google_client_id'], 'redirect_uri' => $cfg['google_redirect_uri'],
         'response_type' => 'code', 'scope' => 'openid email profile',
         'state' => $state, 'nonce' => hash('sha256', $verifier),
         'code_challenge_method' => 'S256', 'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='),
-    ]));
+    ];
+    // A hint only steers Google's chooser. Account lookup uses signed claims exclusively.
+    $hint = $_COOKIE['tj_hint_' . $challenge] ?? '';
+    if (is_string($hint) && tj_valid_email($hint)) $params['login_hint'] = $hint;
+    tj_google_redirect('https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query($params));
 }
 
 function tj_google_json(string $url, ?array $post = null, ?array &$headers = null): array {
