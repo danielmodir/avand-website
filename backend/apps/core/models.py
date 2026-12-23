@@ -415,6 +415,12 @@ class UserSettings(models.Model):
         "tour_add_task": False, "tour_add_habit": False, "tour_add_event": False,
         "tour_repeat": False, "tour_reminder": False, "tour_groups": False,
         "tour_auto_used": False,  # tours start by themselves only in the first session
+        "setup_completed": False, "setup_referral": "", "setup_age": "", "setup_goals": "",
+        **dict.fromkeys(("guide2026_" + topic for topic in (
+            "general", "calendar", "profile", "planning", "habits", "occasions", "finance",
+            "period", "university", "search", "manage", "friends", "groups", "tools",
+            "add_task", "add_habit", "add_event", "repeat", "reminder",
+        )), False),
     }
 
     user = models.OneToOneField(User, primary_key=True, on_delete=models.CASCADE, related_name="settings")

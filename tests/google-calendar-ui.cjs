@@ -27,7 +27,7 @@ const {chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/
  console.log('checking responsive settings');
  for(const width of [360,1280])for(const language of ['fa','en'])for(const theme of ['light','dark']){
   console.log(width,language,theme);await page.setViewportSize({width,height:850});
-  await page.evaluate(({language,theme})=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.settings.language=language;state.settings.theme=theme;applyAppearance();state.menuPanelOpen=true;state.menuSubView='settings';render()},{language,theme});
+  await page.evaluate(({language,theme})=>{resetProfileSetup(); setupDismissed.add(tourOwner()); resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.settings.language=language;state.settings.theme=theme;applyAppearance();state.menuPanelOpen=true;state.menuSubView='settings';render()},{language,theme});
   await page.locator('[data-action="menu-nav"][data-sub="google-calendar"]').click();
   await page.waitForFunction(()=>!!document.querySelector('[data-action="google-calendar"][data-op="sync"]:not(:disabled)'));
   assert.equal(await page.locator('[data-op="disconnect"]').isVisible(),true);

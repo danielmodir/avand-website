@@ -40,11 +40,13 @@ function openLayers(){
   if(state.financeEntryOpen) layers.push('finance-entry');
   if(typeof dp !== 'undefined' && dp) layers.push('date-picker');
   if(tour) layers.push('tutorial');
+  if(profileSetup) layers.push('profile-setup');
   return layers;
 }
 
 function closeLayer(layer){
   if(layer==='tutorial') return endTour(true);
+  if(layer==='profile-setup') return profileSetupBack();
   if(layer==='friend-selection'){friendSelection.clear();syncFriendsSelectionUI();return;}
   if(layer==='group-split-form') return closeGroupSplitDialog();
 

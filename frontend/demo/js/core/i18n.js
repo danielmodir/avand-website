@@ -1322,3 +1322,19 @@ Object.assign(STRINGS.en,{
     reminder:[['Pick a time and delivery method','Choose an alarm or notification and set the time. Allow notifications if your system asks for permission.']]
   }
 });
+Object.assign(STRINGS.fa,{dashViewAll:'نمایش همه',profileSetup:{
+  title:'توجیبی را برای خودت آماده کن',intro:'اگر دوست داری، به این سؤال‌ها جواب بده. پاسخ‌ها کنار تنظیمات و اطلاعات پروفایلت ذخیره می‌شوند.',
+  referral:'چطور با توجیبی آشنا شدی؟',noAnswer:'ترجیح می‌دهم نگم',age:'سن',ageError:'سن را با عددی بین ۱ تا ۱۱۰ وارد کن.',
+  genderHint:'جنسیت اختیاری است. طبق تنظیمات پروفایل، پس از ذخیره نمی‌شود آن را تغییر داد.',
+  goals:'برای چه کارهایی می‌خواهی از توجیبی استفاده کنی؟',skip:'فعلاً رد کن',
+  referrals:{telegram:'تلگرام',instagram:'اینستاگرام',friends:'دوستان',sms:'تبلیغات پیامکی',google:'گوگل',other:'سایر'},
+  desks:{occasions:'تقویم و مناسبت‌ها',planning:'کارها و رویدادها',habits:'پیگیری عادت‌ها',finance:'مدیریت مالی',university:'دانشگاه',period:'چرخهٔ ماهانه'}
+}});
+Object.assign(STRINGS.en,{dashViewAll:'View all',profileSetup:{
+  title:'Make Toojibee yours',intro:'Answer any of these questions to set up your workspace. Your answers are stored with your settings and profile.',
+  referral:'How did you hear about Toojibee?',noAnswer:'Prefer not to say',age:'Age',ageError:'Enter an age from 1 to 110.',
+  genderHint:'Gender is optional. Your profile locks this field after saving.',
+  goals:'What would you like to use Toojibee for?',skip:'Skip for now',
+  referrals:{telegram:'Telegram',instagram:'Instagram',friends:'Friends',sms:'SMS ads',google:'Google',other:'Other'},
+  desks:{occasions:'Calendar and occasions',planning:'Tasks and events',habits:'Habit tracking',finance:'Finance',university:'University',period:'Cycle tracking'}
+}});

@@ -48,6 +48,14 @@ function tj_validate_reminder_windows(array $data): void {
 function tj_validate_desk_preferences($data): void {
     $prefs = $data->settings->prefs ?? null;
     if (!($prefs instanceof stdClass)) return;
+    if (property_exists($prefs,'setupCompleted') && !is_bool($prefs->setupCompleted)) tj_fail(400,'validation_error');
+    if (property_exists($prefs,'setupReferral') && !in_array($prefs->setupReferral,['','telegram','instagram','friends','sms','google','other'],true)) tj_fail(400,'validation_error');
+    if (property_exists($prefs,'setupAge') && (!is_string($prefs->setupAge) || !preg_match('/^(?:[1-9][0-9]?|10[0-9]|110)?$/D',$prefs->setupAge))) tj_fail(400,'validation_error');
+    if (property_exists($prefs,'setupGoals')) {
+        if (!is_string($prefs->setupGoals) || strlen($prefs->setupGoals)>60) tj_fail(400,'validation_error');
+        $goals = $prefs->setupGoals==='' ? [] : explode(',',$prefs->setupGoals);
+        if (array_diff($goals,['occasions','planning','habits','finance','university','period']) || count(array_unique($goals))!==count($goals)) tj_fail(400,'validation_error');
+    }
     if (isset($prefs->periodCalendarMode) && !in_array($prefs->periodCalendarMode,['off','desk','always'],true)) tj_fail(400,'validation_error');
     foreach (['planningShowCompleted','planningSortByTitle','habitsShowCompleted','habitsShowReport',
         'financeShowCombinedSavings','financeSortAccountsByName','financeShowDebtCapsule','financeShowReceivableCapsule',

@@ -7,7 +7,7 @@ const{chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/n
  await page.addInitScript(()=>{const viewport=new EventTarget();viewport.height=innerHeight;viewport.offsetTop=0;viewport.scale=1;window.testViewport=viewport;Object.defineProperty(window,'visualViewport',{value:viewport,configurable:true})});
  await page.goto(url);await page.waitForFunction(()=>typeof render==='function'&&!document.querySelector('#app-splash'));await page.waitForTimeout(100);
  assert.doesNotMatch(await page.locator('meta[name=viewport]').getAttribute('content'),/maximum-scale|user-scalable=no/);
- await page.evaluate(()=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.tasks=[];state.events=[];state.activeDesktopIndex=deskKeys().indexOf('planning');render()});assert.equal(await page.locator('.workspace-empty-hint').isVisible(),true);
+ await page.evaluate(()=>{resetProfileSetup(); setupDismissed.add(tourOwner()); resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.tasks=[];state.events=[];state.activeDesktopIndex=deskKeys().indexOf('planning');render()});assert.equal(await page.locator('.workspace-empty-hint').isVisible(),true);
  for(const width of [360,1280])for(const language of ['fa','en'])for(const theme of ['light','dark']){
   await page.setViewportSize({width,height:800});await page.evaluate(({language,theme})=>{testViewport.height=innerHeight;state.settings.language=language;state.settings.theme=theme;applyAppearance();openPopup('task',null,null);render()},{language,theme});await page.waitForTimeout(450);
   for(const size of [16,32]){

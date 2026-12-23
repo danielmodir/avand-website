@@ -15,6 +15,17 @@ def dashboard():
 
 
 class DashboardValidationTests(SimpleTestCase):
+    def test_setup_answers_accept_only_supported_values(self):
+        settings = {"setup_completed": True, "setup_referral": "friends",
+                    "setup_age": "31", "setup_goals": "planning,habits", "guide2026_general": True}
+        serializer = SettingsSerializer(UserSettings(), data={"preferences": settings}, partial=True)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertEqual(serializer.validated_data["preferences"], settings)
+        for key, value in (("setup_age", "111"), ("setup_referral", "unknown"),
+                           ("setup_goals", "planning,planning"), ("setup_goals", "external")):
+            serializer = SettingsSerializer(UserSettings(), data={"preferences": {**settings, key: value}}, partial=True)
+            self.assertFalse(serializer.is_valid())
+
     def test_classic_palettes_and_public_widgets_round_trip_display_preferences(self):
         value=dashboard()
         value["widgets"]=[{"id":"market","type":"W12","settings":{"collapsed":True}}, {"id":"weather","type":"W13","settings":{}}]

@@ -154,6 +154,14 @@ class SettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"Unknown keys: {', '.join(unknown)}.")
         defaults = UserSettings.PREFERENCE_DEFAULTS
         for k, v in value.items():
+            if k == "setup_referral" and v not in ("", "telegram", "instagram", "friends", "sms", "google", "other"):
+                raise serializers.ValidationError("Invalid referral source.")
+            if k == "setup_age" and (not isinstance(v, str) or v and not re.fullmatch(r"[1-9][0-9]?|10[0-9]|110", v)):
+                raise serializers.ValidationError("Invalid reported age.")
+            if k == "setup_goals":
+                allowed = {"occasions", "planning", "habits", "finance", "university", "period"}
+                if not isinstance(v, str) or len(v) > 60 or v and (set(v.split(",")) - allowed or len(v.split(",")) != len(set(v.split(",")))):
+                    raise serializers.ValidationError("Invalid workspace choices.")
             if k == "period_calendar_mode":
                 if v not in ("off", "desk", "always"):
                     raise serializers.ValidationError("Invalid calendar mode.")

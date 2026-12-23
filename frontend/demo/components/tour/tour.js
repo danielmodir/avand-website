@@ -61,6 +61,7 @@ function pendingTour(){
   return unseen(view) ? view : '';
 }
 function tourWatch(){
+  if(profileSetupWatch()) return;
   const target=pendingTour();
   if(target===queuedTour) return;
   clearTimeout(tourTimer);

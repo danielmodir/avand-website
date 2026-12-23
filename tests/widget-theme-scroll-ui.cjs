@@ -4,7 +4,7 @@ const {chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/
  const page=await browser.newPage({viewport:{width:360,height:800},hasTouch:true}),errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:8742/'))external.push(r.url())});
  await page.goto('http://127.0.0.1:8742/demo/?examples=1');await page.waitForFunction(()=>localStorage.getItem('examples-complete-v4')==='1');
- await page.evaluate(()=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.settings.prefs.mainDashboard=DashboardModel.defaults(DashboardModel.registry.map(w=>w.type));state.menuPanelOpen=true;state.menuSubView='profile';render()});
+ await page.evaluate(()=>{resetProfileSetup(); setupDismissed.add(tourOwner()); resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.settings.prefs.mainDashboard=DashboardModel.defaults(DashboardModel.registry.map(w=>w.type));state.menuPanelOpen=true;state.menuSubView='profile';render()});
  const panel=page.locator('#page-menu'),body=page.locator('[data-widget-type=W01] .dashboard-widget-body');
  await panel.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished.catch(()=>{}))));
  await body.scrollIntoViewIfNeeded();const before=await panel.evaluate(e=>e.scrollTop);await body.hover();await page.mouse.wheel(0,200);
