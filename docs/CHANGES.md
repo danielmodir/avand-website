@@ -27,7 +27,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Contextual tutorials and bilingual landing page / assets 2026-12-21.9
+## Latest change — Android Google return / assets 2026-12-21.10
+
+- Handle a Google App Link delivered as a fragment change to a running WebView. Exchange the code once and reload the authenticated session. Unlock the Google button on browser cancellation. Cold starts still use the standard boot flow.
+- Release only the login fix over the deployed .8 app. Align text asset line endings with Android manifest hashes.
+
+## Previous change — Contextual tutorials and bilingual landing page / assets 2026-12-21.9
 
 - Replace first-run tutorials with a short introduction and independent guides for desks, forms and supporting sections. Each versioned guide appears once per account or guest device. Settings → Tutorials replays any guide. These guides do not change enabled features or touch user records.
 - Rebuild the Persian and English landing pages with app screenshots from fictional local demo data, reduced-motion support, product explanations, team contact, and separate web and Android calls to action. All landing assets are local.

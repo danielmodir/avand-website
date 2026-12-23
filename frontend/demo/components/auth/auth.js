@@ -24,6 +24,41 @@ window.addEventListener('pageshow', event => {
   // from BFCache with the old redirect button still disabled.
   if(event.persisted && authBusy){authBusy=false;renderAuth();}
 });
+// Android delivers an App Link to the existing WebView. A fragment-only
+// navigation keeps the current document alive, so start() won't run again.
+if(window.ToojibeeAndroid){
+  let exchanging = false;
+  async function resumeGoogleLogin(){
+    if(exchanging || !/[#&]login_(code|error)=/.test(location.hash)) return;
+    exchanging = true;
+    authBusy = 'google';
+    try{
+      if(await Cloud.consumeOAuthRedirect()){
+        // Reuse the normal signed-in boot path, including session recovery.
+        location.reload();
+        return;
+      }
+    }catch(error){
+      authBusy = false;
+      openAuth('login');
+      authErrors.general = authErrorMessage(error);
+      renderAuth();
+    }finally{
+      exchanging = false;
+    }
+  }
+  window.addEventListener('hashchange', resumeGoogleLogin);
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden || authBusy !== 'google') return;
+    // Allow onNewIntent to arrive after onResume. A cancelled browser must
+    // also release the button without discarding the pending verifier.
+    setTimeout(() => {
+      if(document.hidden || exchanging || authBusy !== 'google') return;
+      if(/[#&]login_(code|error)=/.test(location.hash)) resumeGoogleLogin();
+      else { authBusy = false; renderAuth(); }
+    }, 1200);
+  });
+}
 let authNotice = '';            // green confirmation line (reset link sent, password changed…)
 let authResetToken = null;      // set while the "choose a new password" view is open
 let authCode = '';              // what's typed in a code view
