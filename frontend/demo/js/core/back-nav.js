@@ -39,10 +39,12 @@ function openLayers(){
   if(document.querySelector('.finance-entry-options.show')) layers.push('finance-entry-menu');
   if(state.financeEntryOpen) layers.push('finance-entry');
   if(typeof dp !== 'undefined' && dp) layers.push('date-picker');
+  if(tour) layers.push('tutorial');
   return layers;
 }
 
 function closeLayer(layer){
+  if(layer==='tutorial') return endTour(true);
   if(layer==='friend-selection'){friendSelection.clear();syncFriendsSelectionUI();return;}
   if(layer==='group-split-form') return closeGroupSplitDialog();
 

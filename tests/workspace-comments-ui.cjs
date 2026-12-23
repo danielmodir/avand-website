@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
  await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('#app-splash'));
  for(const width of [360,471,1280])for(const language of ['fa','en'])for(const theme of ['light','dark']){
   await page.setViewportSize({width,height:780});
-  await page.evaluate(({language,theme})=>{endQuickStart();state.settings.language=language;state.settings.theme=theme;state.menuPanelOpen=false;state.activeDesktopIndex=0;applyAppearance();render();},{language,theme});
+  await page.evaluate(({language,theme})=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.settings.language=language;state.settings.theme=theme;state.menuPanelOpen=false;state.activeDesktopIndex=0;applyAppearance();render();},{language,theme});
   await page.waitForTimeout(350);
   assert.equal(await page.locator('#device').evaluate(e=>e.classList.contains('profile-desk-active')),true);
   assert.equal(await page.locator('#desktop-dots [data-key="profile"]').count(),0);

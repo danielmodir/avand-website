@@ -564,6 +564,7 @@ function slideHomeCalDate(dir, updateFn){
    re-attaching gesture listeners onto elements that never went away. */
 function setCalDensity(density,{animate=true}={}){
   if(document.querySelector('.home-cal-full')) density = 'full';
+  calendarIntro = animate && density==='full' && state.calDensity!=='full';
   state.calDensity = density;
   const widget = document.getElementById('home-cal-widget');
   if(!animate) widget?.classList.add('cal-resizing');
@@ -572,6 +573,7 @@ function setCalDensity(density,{animate=true}={}){
   widget.style.removeProperty('--cal-open');
   if(animate) widget.classList.remove('cal-resizing');
   positionHomeCalGrid();
+  if(calendarIntro) tourWatch();
   if(!animate){
     // Commit the new geometry while Profile is hiding the calendar.
     widget.getBoundingClientRect();

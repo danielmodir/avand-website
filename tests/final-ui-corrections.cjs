@@ -6,7 +6,7 @@ const{chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/n
  await page.goto(url);await page.waitForFunction(()=>localStorage.getItem('examples-complete-v4')==='1'&&!document.querySelector('#app-splash'));
  let cases=0;
  for(const width of[360,556,1280])for(const language of['fa','en'])for(const theme of['light','dark']){
-  await page.setViewportSize({width,height:589});await page.evaluate(({language,theme})=>{endQuickStart();state.menuPanelOpen=false;state.settings.language=language;AppThemes.apply(AppThemes.defaultId,theme);state.calDensity='compact';state.activeDesktopIndex=0;render()},{language,theme});
+  await page.setViewportSize({width,height:589});await page.evaluate(({language,theme})=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.menuPanelOpen=false;state.settings.language=language;AppThemes.apply(AppThemes.defaultId,theme);state.calDensity='compact';state.activeDesktopIndex=0;render()},{language,theme});
   const chrome=await page.evaluate(()=>({canvas:getComputedStyle(document.getElementById('page-home')).backgroundColor,reference:getComputedStyle(document.getElementById('page-menu')).backgroundColor,dots:[...document.querySelectorAll('#desktop-dots .desktop-dot>span')].map(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})),share:document.querySelector('.workspace-share svg').getAttribute('fill')}));
   assert.equal(chrome.canvas,chrome.reference);assert.ok(chrome.dots.every(d=>d.w<=12&&d.h<=4));assert.equal(chrome.share,'none');
   await page.locator('.workspace-share').hover();assert.equal(await page.locator('.workspace-share').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');

@@ -6,7 +6,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/Top/.cache/cod
  const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage();
  const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!/^http:\/\/127\.0\.0\.1:\d+\//.test(r.url())&&!/^(data:|blob:)/.test(r.url()))external.push(r.url());});
  await page.goto(process.env.DASHBOARD_TEST_URL||'http://127.0.0.1:8765/demo/');await page.waitForFunction(()=>typeof MainDashboard!=='undefined'&&!document.querySelector('#app-splash'));
- await page.evaluate(()=>{endQuickStart();state.menuPanelOpen=false;state.menuPanelOpen=true;state.menuSubView='profile';render();});
+ await page.evaluate(()=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.menuPanelOpen=false;state.menuPanelOpen=true;state.menuSubView='profile';render();});
  assert.equal(await page.evaluate(()=>deskKeys().includes('mainDashboardDesktop')),false);
  assert.equal(await page.locator('#page-home .main-dashboard').count(),0);
  assert.equal(await page.locator('#page-menu .main-dashboard').count(),1);
@@ -32,7 +32,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/Top/.cache/cod
  await page.reload();await page.waitForFunction(()=>typeof MainDashboard!=='undefined'&&!document.querySelector('#app-splash'));
  assert.equal(await page.evaluate(()=>state.menuSubView),'profile');assert.equal(await page.evaluate(()=>state.menuPanelOpen),true);assert.equal(await page.evaluate(()=>deskKeys().includes('mainDashboardDesktop')),false);assert.equal(await page.locator('.dashboard-widget').count(),5);
  // Include all eleven real adapters, including private content explicitly hidden.
- await page.evaluate(()=>{endQuickStart();state.profile.gender='female';state.period.enabled=true;state.period.step='done';state.period.lastStart=dateKey(addDays(today,-10));state.period.cycleLength=35;state.settings.prefs.mainDashboard=DashboardModel.defaults(DashboardModel.registry.map(w=>w.type));state.settings.prefs.mainDesk='dashboard';state.menuPanelOpen=true;state.menuSubView='profile';render();});
+ await page.evaluate(()=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.profile.gender='female';state.period.enabled=true;state.period.step='done';state.period.lastStart=dateKey(addDays(today,-10));state.period.cycleLength=35;state.settings.prefs.mainDashboard=DashboardModel.defaults(DashboardModel.registry.map(w=>w.type));state.settings.prefs.mainDesk='dashboard';state.menuPanelOpen=true;state.menuSubView='profile';render();});
  const palettes=await page.evaluate(()=>AppThemes.palettes.map(p=>p.id));let combinations=0;
  for(const width of [360,800,1280]){
   await page.setViewportSize({width,height:900});

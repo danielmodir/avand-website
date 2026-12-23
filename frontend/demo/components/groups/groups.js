@@ -95,6 +95,7 @@ function openGroupView(id){
   requestAnimationFrame(() => { el.classList.add('show'); el.querySelector('[data-gv="close"]')?.focus(); });
   if(typeof queueBackSync === 'function') queueBackSync();
   if(typeof GroupSplits !== 'undefined') GroupSplits.refresh(id).catch(() => {});
+  tourWatch();
 }
 function closeGroupView(){
   const previousId = groupViewId;

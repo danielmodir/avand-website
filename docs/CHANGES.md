@@ -27,7 +27,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Optional Google email hint / assets 2026-12-21.8
+## Latest change — Contextual tutorials and bilingual landing page / assets 2026-12-21.9
+
+- Replace first-run tutorials with a short introduction and independent guides for desks, forms and supporting sections. Each versioned guide appears once per account or guest device. Settings → Tutorials replays any guide. These guides do not change enabled features or touch user records.
+- Rebuild the Persian and English landing pages with app screenshots from fictional local demo data, reduced-motion support, product explanations, team contact, and separate web and Android calls to action. All landing assets are local.
+
+## Previous change — Optional Google email hint / assets 2026-12-21.8
 
 - Use the email entered in the active sign-in or registration form to suggest a Google session. A one-minute cookie scoped to the start endpoint and keyed by the challenge keeps email out of the local request URL. Blank fields and usernames retain normal selection. Only verified Google claims determine the account.
 - Main host patch targets the deployed .6 bundle plus this change. Unrelated review changes are excluded.

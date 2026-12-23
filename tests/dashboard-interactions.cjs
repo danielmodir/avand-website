@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/Top/.cache/cod
  const browser=await chromium.launch({channel:'chrome',headless:true}),context=await browser.newContext({hasTouch:true,viewport:{width:1280,height:900}}),page=await context.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(process.env.DASHBOARD_TEST_URL||'http://127.0.0.1:8765/demo/');await page.waitForFunction(()=>typeof MainDashboard!=='undefined'&&!document.querySelector('#app-splash'));
- await page.evaluate(()=>{endQuickStart();state.settings.language='en';state.settings.prefs.mainDashboard=DashboardModel.defaults();state.settings.prefs.mainDesk='dashboard';state.menuPanelOpen=true;state.menuSubView='profile';render();});
+ await page.evaluate(()=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.settings.language='en';state.settings.prefs.mainDashboard=DashboardModel.defaults();state.settings.prefs.mainDesk='dashboard';state.menuPanelOpen=true;state.menuSubView='profile';render();});
  await page.locator('[data-dash="edit"]').click();
  await page.locator('[data-widget-id="W01"]').scrollIntoViewIfNeeded();
  let handle=await page.locator('[data-widget-id="W01"]').boundingBox(),grid=await page.locator('.dashboard-grid').boundingBox();

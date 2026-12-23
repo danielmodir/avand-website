@@ -9,7 +9,7 @@ const{chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/n
  await page.goto(url);await page.waitForFunction(()=>typeof render==='function'&&!document.querySelector('#app-splash'));
  assert.equal(modules.length,0);assert.equal(metrics.length,0);
  await page.evaluate(async()=>{
-  endQuickStart();const wallet={v:1,currency:'TOMAN',accounts:[{id:1,client_id:'perf',name:'Test',kind:'cash',balance_toman:10000}],categories:[],pending:[],debts:[],budgets:[],transactions:Array.from({length:350},(_,i)=>({id:i+1,request_id:'ui-'+i,kind:'expense',amount_toman:1,occurred_at:'2026-12-15T09:00:00Z',note:'Synthetic '+i,entries:[{account_id:1,amount_toman:-1}]})),recurrences:[],recurrenceHistory:[],savingsGoals:[],savingsMovements:[],cards:[],corrections:[],installmentPlans:[],installmentPayments:[]};
+  resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));const wallet={v:1,currency:'TOMAN',accounts:[{id:1,client_id:'perf',name:'Test',kind:'cash',balance_toman:10000}],categories:[],pending:[],debts:[],budgets:[],transactions:Array.from({length:350},(_,i)=>({id:i+1,request_id:'ui-'+i,kind:'expense',amount_toman:1,occurred_at:'2026-12-15T09:00:00Z',note:'Synthetic '+i,entries:[{account_id:1,amount_toman:-1}]})),recurrences:[],recurrenceHistory:[],savingsGoals:[],savingsMovements:[],cards:[],corrections:[],installmentPlans:[],installmentPayments:[]};
   FinanceDesk.lock(false);FinanceVault.open=async()=>wallet;FinanceVault.save=async()=>{};await FinanceDesk.unlock();state.activeDesktopIndex=deskKeys().indexOf('financeDesktop');render();
  });
  assert.equal(await page.locator('.finance-ledger-row').count(),100);

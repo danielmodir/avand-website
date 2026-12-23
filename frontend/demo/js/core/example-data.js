@@ -28,7 +28,7 @@ async function seedExampleData(){
   if(!FinanceDesk.searchEntries().some(r=>r.title===expense))await FinanceDesk.post('expense',String(50000*(i+1)),account.id,null,expense);
   for(const kind of ['debt','receivable']){const title=text((kind==='debt'?'بدهی':'طلب')+' نمونه '+(i+1),kind+' example '+(i+1));if(!FinanceDesk.searchEntries().some(r=>r.title===title))await FinanceDesk.createDebt(kind,state.connections[i].username,title,String(200000*(i+1)),day(i+3),false);}
  }
- localStorage.setItem('examples-ready-v1','1');seedExampleSplits();await seedRichExamples();await seedExampleGroupSplits();await seedCompleteExamples();seedPersonalizationExamples();if(typeof endQuickStart==='function')endQuickStart();saveLocalData();render();
+ localStorage.setItem('examples-ready-v1','1');seedExampleSplits();await seedRichExamples();await seedExampleGroupSplits();await seedCompleteExamples();seedPersonalizationExamples();saveLocalData();render();
 }
 function seedExampleSplits(){
  if(!window.TOOJIBEE_EXAMPLES||!REAL_LOGIN_DISABLED||localStorage.getItem('example-splits-ready-v1'))return;

@@ -4,7 +4,7 @@ const {chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/
  const page=await browser.newPage({viewport:{width:360,height:800}}),errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:8742/'))external.push(r.url())});
  await page.goto('http://127.0.0.1:8742/demo/?examples=1');await page.waitForFunction(()=>localStorage.getItem('examples-ui-v3')==='1');
- await page.evaluate(()=>{endQuickStart();state.menuPanelOpen=false;openPopup('task');formDraft.title='Alarm persistence test';renderPopupBody()});
+ await page.evaluate(()=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.menuPanelOpen=false;openPopup('task');formDraft.title='Alarm persistence test';renderPopupBody()});
  await page.locator('[data-sub=notification]').click();await page.locator('[data-reminder-delivery=alarm]').click();
  assert.equal(await page.locator('[data-reminder-delivery=alarm]').getAttribute('aria-pressed'),'true');
  await page.locator('#alarm-preview').click();const dialog=page.locator('.app-alarm-layer');await dialog.waitFor();

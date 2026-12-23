@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const browser=await chromium.launch({channel:'chrome',headless:true}),page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!/^(http:\/\/127\.0\.0\.1:8742|data:|blob:)/.test(r.url()))external.push(r.url());});
  await page.goto('http://127.0.0.1:8742/demo/');await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('#app-splash'));
- await page.evaluate(()=>{endQuickStart();state.menuPanelOpen=false;state.activeDesktopIndex=0;state.settings.prefs.mainDashboard=DashboardModel.defaults(['W01','W06','W08','W09','W12','W13']);state.settings.prefs.mainDesk='profile';MainDashboard.restoreDefault();render();});
+ await page.evaluate(()=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.menuPanelOpen=false;state.activeDesktopIndex=0;state.settings.prefs.mainDashboard=DashboardModel.defaults(['W01','W06','W08','W09','W12','W13']);state.settings.prefs.mainDesk='profile';MainDashboard.restoreDefault();render();});
  for(const width of [360,1280])for(const language of ['fa','en'])for(const theme of ['light','dark']){
   await page.setViewportSize({width,height:900});await page.evaluate(({language,theme})=>{state.settings.language=language;state.settings.theme=theme;state.settings.prefs.widgetFrames=false;state.settings.prefs.mainDashboard.widgets.forEach(w=>{w.settings.collapsed=false;});state.menuPanelOpen=false;state.activeDesktopIndex=0;applyAppearance();render();},{language,theme});
   await page.waitForTimeout(100);

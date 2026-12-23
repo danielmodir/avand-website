@@ -4,7 +4,7 @@ const {chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/
  const page=await browser.newPage({viewport:{width:556,height:800},hasTouch:true}),errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:8742/'))external.push(r.url())});
  await page.goto('http://127.0.0.1:8742/demo/?examples=1');await page.waitForFunction(()=>localStorage.getItem('examples-complete-v4')==='1');
- await page.evaluate(()=>{endQuickStart();state.menuPanelOpen=true;state.menuSubView='profile';render()});
+ await page.evaluate(()=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.menuPanelOpen=true;state.menuSubView='profile';render()});
  assert.deepEqual(await page.locator('.profile-action-column button').evaluateAll(bs=>bs.map(b=>b.dataset.sub||b.dataset.action)),['toggle-app-theme','settings','profile-edit']);
  assert.equal(await page.locator('.main-dashboard .dashboard-share-icon').count(),1);assert.equal(await page.locator('.enter-profile>.occ-share-row').count(),0);
  await page.evaluate(()=>{state.menuSubView='friends';render()});

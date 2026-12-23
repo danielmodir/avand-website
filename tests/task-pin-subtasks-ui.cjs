@@ -5,7 +5,7 @@ const browser=await chromium.launch({channel:'chrome',executablePath:'C:/Program
 const page=await browser.newPage({viewport:{width:1280,height:900},hasTouch:true});
 page.setDefaultTimeout(15000);const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:8742')&&!r.url().startsWith('data:'))external.push(r.url())});
 await page.goto('http://127.0.0.1:8742/demo/');await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('#app-splash'),null,{timeout:45000}).catch(async e=>{console.log('boot',errors,await page.title(),await page.locator('body').innerText());throw e});
-await page.evaluate(()=>{endQuickStart();state.menuPanelOpen=false;state.settings.language='en';state.activeDesktopIndex=deskKeys().indexOf('planning');state.tasks=[{id:'pin-test',title:'Ten steps',date:dateKey(today),pinned:false,done:false,photos:[],subtasks:[],recurrence:{mode:null},notification:{type:null}}];render();});
+await page.evaluate(()=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.menuPanelOpen=false;state.settings.language='en';state.activeDesktopIndex=deskKeys().indexOf('planning');state.tasks=[{id:'pin-test',title:'Ten steps',date:dateKey(today),pinned:false,done:false,photos:[],subtasks:[],recurrence:{mode:null},notification:{type:null}}];render();});
 const row=()=>page.locator('[data-desk="planning"] [data-select-type="task"][data-select-id="pin-test"]').first();
 assert.equal(await row().locator('.star-mini').count(),0);
 await row().click({button:'right'});await page.locator('[data-ctx="pin"]').click();

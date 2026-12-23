@@ -280,5 +280,5 @@ function renderNow(){
   scheduleWidgetData(); // the Android app's home-screen widgets (js/core/android.js)
   labelControls();
   applyPersonalization();
-  onboardResume(); maybeOfferInstall(); // quick start after a form it opened; the install offer (js/core/onboarding.js)
+  maybeOfferInstall();
 }

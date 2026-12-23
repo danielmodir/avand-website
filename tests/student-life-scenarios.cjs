@@ -26,7 +26,7 @@ function referencePlan(expenses){
   assert.equal(await page.evaluate(()=>Cloud.isConfigured()),false,'Never send this audit to real accounts');report.assetVersion=await page.evaluate(()=>ASSET_VERSION);report.scope='Isolated offline browser identities plus a separate Django test with two authenticated API clients; no physical phone or deployed API.';
   const ids={Student:'TJ-QASTUD01',Amir:'TJ-QAAMIR01',Sara:'TJ-QASARA01',Nika:'TJ-QANIKA01'};
   await page.evaluate(async ids=>{
-   endQuickStart();state.guest=false;state.settings.language='fa';state.settings.notifications=false;state.tasks=[];state.habits=[];state.events=[];
+   resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.guest=false;state.settings.language='fa';state.settings.notifications=false;state.tasks=[];state.habits=[];state.events=[];
    window.qaPeople=Object.entries(ids).map(([name,id])=>({id,name,username:name.toLowerCase()+'.qa',userId:id,status:'accepted'}));
    state.profile={...state.profile,userId:ids.Student,name:'Student QA',username:'student.qa'};state.connections=qaPeople.filter(p=>p.id!==ids.Student);
    state.groups=[{id:'qa-class',name:'کلاس و پروژهٔ آزمایشی',color:'var(--primary)',owner:true,admin:true,members:qaPeople.map(p=>({...p,me:p.id===ids.Student,admin:p.id===ids.Student}))}];

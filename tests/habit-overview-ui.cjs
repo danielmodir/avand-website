@@ -7,7 +7,7 @@ const{chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/n
  let cases=0;
  for(const width of[360,1280])for(const language of['fa','en'])for(const theme of['light','dark']){
   await page.setViewportSize({width,height:800});
-  await page.evaluate(({language,theme})=>{endQuickStart();state.menuPanelOpen=false;state.settings.language=language;AppThemes.apply(AppThemes.defaultId,theme);state.calDensity='compact';state.homeDate=new Date(today);state.habits=[];state.activeDesktopIndex=deskKeys().indexOf('habitsDesktop');render()},{language,theme});
+  await page.evaluate(({language,theme})=>{resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.menuPanelOpen=false;state.settings.language=language;AppThemes.apply(AppThemes.defaultId,theme);state.calDensity='compact';state.homeDate=new Date(today);state.habits=[];state.activeDesktopIndex=deskKeys().indexOf('habitsDesktop');render()},{language,theme});
   let section=page.locator('[data-desk=habitsDesktop] .habit-summary');
   assert.equal(await section.locator('.habit-summary-metrics b').allTextContents().then(x=>x.length),2);
   assert.equal(await section.locator('.habit-summary-trend i').count(),7);
