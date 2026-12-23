@@ -49,7 +49,6 @@ class MainActivity : Activity() {
         private const val REQ_WEATHER_LOCATION = 6
         private const val LOCK_AFTER_MS = 60_000L
         private const val MAX_SAVE = 8_000_000 // characters of a saved file
-        private const val RELOAD_AFTER_MS = 10 * 60_000L
         /** The open app, if any (PhoneActions applies ticks through it). */
         @Volatile var current: java.lang.ref.WeakReference<MainActivity>? = null
     }
@@ -63,6 +62,27 @@ class MainActivity : Activity() {
     private var pageReady = false
     private var pageVisible = false
     private var canvas = 0 // the theme's background color (status bar, splash, behind the page)
+    private var canRefresh = false
+    private var specialLaunch = false
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        canRefresh = false
+    }
+
+    private fun refreshIfIdle() {
+        if (!canRefresh || isFinishing || isDestroyed || !WebFiles.updateWaiting()) return
+        web.evaluateJavascript("""
+            !location.hash && !(typeof authBusy !== 'undefined' && authBusy) &&
+            !document.querySelector('input:focus,textarea:focus,[contenteditable]:focus,dialog[open]') &&
+            !Array.from(document.querySelectorAll('input:not([type]),input[type=text],input[type=email],input[type=password],textarea')).some(e => e.value)
+        """.trimIndent()) { idle ->
+            if (idle == "true" && canRefresh && !isFinishing && !isDestroyed && WebFiles.activate()) {
+                web.loadUrl(WebFiles.START)
+            }
+        }
+    }
+
     private var leftAt = 0L
     private val prefs by lazy { getSharedPreferences("app", Context.MODE_PRIVATE) }
 
@@ -70,6 +90,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WebFiles.init(this)
+        specialLaunch = intent?.data != null || intent?.action == ACTION_REMINDER || intent?.action == Widgets.ADD
         // Splash: the logo on the app's last theme color (the theme's own
         // splash, drawable/splash.xml, covers the moment before this), shown
         // through the WebView until the page paints its first frame.
@@ -122,6 +143,8 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        canRefresh = false
+        specialLaunch = intent.data != null || intent.action == ACTION_REMINDER || intent.action == Widgets.ADD
         val data = intent.data
         when {
             intent.action == Widgets.ADD -> if (pageReady) web.evaluateJavascript(openAddJs, null) else pendingJs = openAddJs
@@ -158,13 +181,11 @@ class MainActivity : Activity() {
         Reminders.appOnScreen = true
         web.onResume()
         web.resumeTimers()
-        // A newer copy of the app's files came in while it was away a while: start it fresh.
-        if (leftAt > 0 && System.currentTimeMillis() - leftAt > RELOAD_AFTER_MS && WebFiles.updateWaiting()) {
-            WebFiles.activate()
-            web.loadUrl(WebFiles.START)
-        }
         leftAt = 0
-        WebFiles.checkForUpdate()
+        canRefresh = !specialLaunch
+        specialLaunch = false
+        refreshIfIdle()
+        WebFiles.checkForUpdate { ui.post { refreshIfIdle() } }
         AlarmDelivery.showControls(this)
     }
 
@@ -175,6 +196,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        canRefresh = false
         Reminders.appOnScreen = false
         // Reminders due so far were the web app's (it checks every 30 s).
         Reminders.markHandled(this, System.currentTimeMillis() - 30_000)

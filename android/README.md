@@ -1,6 +1,6 @@
 # Toojibee for Android
 
-Release 1.5.4 (version code 20) embeds web assets 2026-12-21.2 and updates native alarm controls. Android updates remain signed with the existing release certificate. The app checks the primary site for newer web assets when online.
+Release 1.5.5 (version code 21) embeds web assets 2026-12-21.10 with the Google return fix. Android updates remain signed with the existing release certificate. The app checks the primary site for newer web assets when online.
 
 Release label1.5.1/code17 includes the owner's intervening compact-calendar
 and profile-menu fixes in assets2026-12-15.12.
@@ -103,9 +103,9 @@ Android 1.5.3 removes automatic SMS capture, its Android permission and its nati
   works the same on the website).
 - `deploy/build-site-zip.ps1` writes `demo/app-files.json` (path → SHA-256,
   first 16 hex) for every site deploy. An installed app fetches it when it
-  comes to the front (at most hourly, ETag → usually an empty 304), downloads
-  only the files whose hash changed, and switches to them the next time the
-  page loads (cold start, or back after 10+ minutes away).
+  comes to the front (every time, ETag → usually an empty 304), downloads
+  only the files whose hash changed, and applies them on an idle launch or resume.
+  Interaction or an incoming link defers the refresh to a later opening.
   `minApp` in that file is the oldest `versionCode` the files work with:
   raise it when the web app starts relying on a new bridge method.
 - `window.ToojibeeAndroid` (the bridge) exists only inside the app;

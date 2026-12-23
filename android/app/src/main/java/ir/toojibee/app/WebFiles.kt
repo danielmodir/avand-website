@@ -29,7 +29,6 @@ object WebFiles {
     const val ORIGIN = "https://$HOST"
     const val START = "$ORIGIN/demo/"
     private const val LIST = "demo/app-files.json"
-    private const val CHECK_EVERY_MS = 3_600_000L
 
     private class Listing(val built: Long, val minApp: Int, val files: Map<String, String>)
 
@@ -88,19 +87,17 @@ object WebFiles {
     }
 
     /** Fetches the live list and the changed files (background thread). */
-    fun checkForUpdate() {
+    fun checkForUpdate(onReady: () -> Unit) {
         if (updating) return
         val prefs = appContext.getSharedPreferences("web", Context.MODE_PRIVATE)
-        val now = System.currentTimeMillis()
-        if (now - prefs.getLong("checked", 0) < CHECK_EVERY_MS) return
         updating = true
         Thread {
             try {
                 val conn = URL("$ORIGIN/$LIST").openConnection() as HttpURLConnection
+                conn.useCaches = false
                 conn.connectTimeout = 15_000; conn.readTimeout = 20_000
                 prefs.getString("etag", null)?.let { conn.setRequestProperty("If-None-Match", it) }
                 val code = conn.responseCode
-                if (code == 304) { prefs.edit().putLong("checked", now).apply(); return@Thread }
                 if (code != 200) return@Thread
                 val text = conn.inputStream.use { it.readBytes().decodeToString() }
                 val etag = conn.getHeaderField("ETag")
@@ -120,11 +117,12 @@ object WebFiles {
                     val keep = live.files.values.toSet() + current.files.values.toSet()
                     objDir.listFiles()?.forEach { if (it.name !in keep) it.delete() }
                 }
-                prefs.edit().putLong("checked", now).putString("etag", etag).apply()
+                prefs.edit().putString("etag", etag).apply()
             } catch (e: Exception) {
                 // Offline or a broken download: the next check tries again.
             } finally {
                 updating = false
+                if (updateWaiting()) onReady()
             }
         }.start()
     }

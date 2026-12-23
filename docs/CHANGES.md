@@ -27,7 +27,17 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Android Google return / assets 2026-12-21.10
+## Latest change — Bounded widget previews and first-entry questions / assets 2026-12-21.11
+
+- Unframed widgets show their own names. Fixed grid tiles render compact content with no nested scrolling, and longer lists or finance details open their source desk. Habit and task reports keep their progress rings in compact tiles.
+- A skippable first-entry form stores discovery source, reported age, gender and desk choices on the account or locally offline. Age is shown in Profile, gender follows the existing profile rule, and selected desks are enabled without changing source records. Data uses existing private profile and preferences APIs. Existing opt-in analytics is unchanged.
+
+## Previous change — Android 1.5.5 / version code 21 / assets 2026-12-21.10
+
+- WebFiles checks the manifest on every foreground entry with ETag and a single in-flight download. MainActivity applies ready files on idle entry or download completion, deferring during link returns and user interaction. No hourly check or ten-minute resume gate.
+- Signed direct download at /download/toojibee-1.5.5.apk bundles the Google return fix for immediate use. Existing installations need this APK for the new native check schedule.
+
+## Previous change — Android Google return / assets 2026-12-21.10
 
 - Handle a Google App Link delivered as a fragment change to a running WebView. Exchange the code once and reload the authenticated session. Unlock the Google button on browser cancellation. Cold starts still use the standard boot flow.
 - Release only the login fix over the deployed .8 app. Align text asset line endings with Android manifest hashes.
