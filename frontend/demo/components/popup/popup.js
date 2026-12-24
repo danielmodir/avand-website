@@ -163,12 +163,13 @@ function itemDetailsHtml(type, item, day){
     const by = g.members.find(m => String(m.id) === String(item.groupBy));
     rows.push([ICONS.peopleIcon, `<span class="group-tag" style="--group-c:${g.color}">${escapeHtml(g.name)}</span>${by ? ' · ' + escapeHtml(t('groupBy').replace('{name}', by.name)) : ''}`]);
   }
+  if(item.friendActivity) rows.push([ICONS.peopleIcon, escapeHtml(FriendActivity.peer(item))]);
   const subs = (item.subtasks || []).map(s => `<li class="${s.done ? 'done' : ''}">${escapeHtml(subTitle(s))}</li>`).join('');
   return `
     <h2 class="details-title">${escapeHtml(item.title || '')}</h2>
     ${rows.length ? `<div class="details-rows">${rows.map(([icon, text]) => `<div class="details-row">${icon}<span>${text}</span></div>`).join('')}</div>` : ''}
     ${g ? groupDoneHtml(item, type, day || dateKey(state.homeDate || today)) : ''}
-    ${!g ? `<div class="occ-share-row">${type === 'habit' || (type === 'event' && item.kind) ? shareCardBtn(type, item.id) : ''}<button type="button" class="btn btn-outline btn-small share-card-btn" data-action="share-item-link" data-kind="${type}" data-id="${escapeAttr(item.id)}">${ICONS.shareIcon}<span>${t('itemShareLink')}</span></button></div>` : ''}
+    ${!g && !item.friendActivity ? `<div class="occ-share-row">${type === 'habit' || (type === 'event' && item.kind) ? shareCardBtn(type, item.id) : ''}<button type="button" class="btn btn-outline btn-small share-card-btn" data-action="share-item-link" data-kind="${type}" data-id="${escapeAttr(item.id)}">${ICONS.shareIcon}<span>${t('itemShareLink')}</span></button></div>` : ''}
     <div class="section-title">${t('description')}</div>
     ${item.description ? `<p class="details-desc">${escapeHtml(item.description)}</p>` : `<p class="details-desc empty">${t('detailsNoDescription')}</p>`}
     ${(item.photos || []).length ? `<div class="photo-add-row">${taskAttachmentsHtml(item.photos)}</div>` : ''}
@@ -176,19 +177,19 @@ function itemDetailsHtml(type, item, day){
 }
 
 function openItemDetails(type, id, originEl, occurrence){
-  const item = findItem(type, id);
+  const item = findItem(type, id) || globalThis.FriendActivity?.find(type,id);
   if(!item) return;
   if(item.externalSource==='google'){GoogleCalendar.view(item);return;}
   state.popupOpen = true; state.popupType = type; state.navExpanded = false;
   state.editingId = null; state.editingParentId = null; state.popupSubView = null;
   const popup = document.getElementById('add-popup');
   const overlay = document.getElementById('popup-overlay');
-  const day = occurrence || originEl?.closest('.swipe-wrap')?.querySelector('[data-date]')?.dataset.date || dateKey(state.homeDate || today);
+  const day = occurrence || originEl?.dataset.date || originEl?.closest('.swipe-wrap')?.querySelector('[data-date]')?.dataset.date || dateKey(state.homeDate || today);
   const parent = type === 'task' ? findTaskOrSub(id).parent : null;
-  const editable = groupItemEditable(parent || item);
-  const canComplete = ['task','habit'].includes(type) && !(parent || item).groupProgress;
-  const completed = type === 'habit' ? (item.completedDates || []).includes(day) : parent ? item.done : taskStatusOn(item,day) === 'done';
-  const skipped = type === 'habit' ? (item.skippedDates || []).includes(day) : parent ? item.skipped : taskStatusOn(item,day) === 'not_done';
+  const editable = !item.friendActivity && groupItemEditable(parent || item);
+  const canComplete = ['task','habit'].includes(type) && !item.friendActivity && !(parent || item).groupProgress;
+  const completed = canComplete && (type === 'habit' ? (item.completedDates || []).includes(day) : parent ? item.done : taskStatusOn(item,day) === 'done');
+  const skipped = canComplete && (type === 'habit' ? (item.skippedDates || []).includes(day) : parent ? item.skipped : taskStatusOn(item,day) === 'not_done');
   const detailsAttrs = `data-type="${type}" data-id="${escapeAttr(id)}" data-date="${escapeAttr(day)}"`;
   popup.classList.remove('in-subview');
   popup.innerHTML = `
@@ -201,7 +202,8 @@ function openItemDetails(type, id, originEl, occurrence){
       ${item.groupProgress ? groupProgressControl(item) : ''}
       ${canComplete ? `<div class="details-status-actions"><button type="button" class="btn btn-outline" data-action="detail-item-status" ${detailsAttrs} data-status="done" aria-pressed="${!!completed}">${ICONS.check}<span>${t('qsDone')}</span></button><button type="button" class="btn btn-outline" data-action="detail-item-status" ${detailsAttrs} data-status="not_done" aria-pressed="${!!skipped}">${ICONS.close}<span>${t('qsUndone')}</span></button></div>` : ''}
     </div>
-    ${editable ? `<div class="pop-submit-bar details-edit-actions"><button class="pop-submit" data-action="edit-item" ${detailsAttrs}>${ICONS.pencilIcon}<span>${t('editBtn')}</span></button>${type!=='event'?`<button type="button" class="btn btn-outline" data-action="detail-item-delete" ${detailsAttrs}>${ICONS.trash}<span>${t('deleteBtn')}</span></button>`:''}</div>` : ''}`;
+    ${editable ? `<div class="pop-submit-bar details-edit-actions"><button class="pop-submit" data-action="edit-item" ${detailsAttrs}>${ICONS.pencilIcon}<span>${t('editBtn')}</span></button>${type!=='event'?`<button type="button" class="btn btn-outline" data-action="detail-item-delete" ${detailsAttrs}>${ICONS.trash}<span>${t('deleteBtn')}</span></button>`:''}</div>` :
+      item.friendActivity || (!parent && item.groupId) ? `<div class="pop-submit-bar details-edit-actions">${FriendActivity.visibilityButton(item,type,true)}</div>` : ''}`;
   if(originEl){
     const dev = document.getElementById('device').getBoundingClientRect(), o = originEl.getBoundingClientRect();
     popup.style.transformOrigin = `${o.left + o.width / 2 - dev.left}px ${o.top + o.height / 2 - dev.top}px`;

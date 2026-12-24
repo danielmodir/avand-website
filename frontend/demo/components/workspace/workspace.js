@@ -119,7 +119,7 @@ function sharedWorkspaceItems(kind, day, entries = []){
   const friends = entries.filter(row => row.friendActivity && !FriendActivity.hidden('friend', row.friendId));
   const occurs = kind === 'habit' ? habitOccursOnDate : occursOnDate;
   const groups = (state[kind + 's'] || []).filter(row => row.groupId && groupById(row.groupId)
-    && !isItemPendingDeletion(kind, row.id) && !FriendActivity.hidden('group', row.groupId) && occurs(row, day));
+    && !isItemPendingDeletion(kind, row.id) && !FriendActivity.hidden('group', row.groupId) && !FriendActivity.itemHidden(row) && occurs(row, day));
   return friends.concat(groups);
 }
 function sharedWorkspaceSection(key, rows, card){

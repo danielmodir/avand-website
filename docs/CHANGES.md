@@ -27,7 +27,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Setup order, spotlight guide and app analytics / assets 2026-12-21.18
+## Latest change — Shared item visibility and dashboard Back / assets 2026-12-21.19
+
+- Add a per-item workspace visibility toggle for direct friend items and group items the viewer cannot delete. Keep hidden items accessible in their friend or group screen for restoring. Visibility belongs to the current account on the current device and does not change shared data.
+- Register dashboard editing and the widget library in the app's Back stack, including the reset confirmation. Back cancels editing like the close button and leaves the session open. Android uses the same WebView history.
+
+## Previous change — Setup order, spotlight guide and app analytics / assets 2026-12-21.18
 
 - Ask for gender, birth date, referral source and desired features in that order. Keep the four full-screen steps and optional answers.
 - Use one three-step spotlight guide for workspace controls and search. Reuse the saved completion flag and keep replay available in Settings.

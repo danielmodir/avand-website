@@ -82,6 +82,13 @@ const MainDashboard = (() => {
     try{ localStorage.setItem('tj-dashboard-draft:'+user(),JSON.stringify(draft)); }catch(e){}
   }
   function clearDraft(){document.querySelectorAll('.dashboard-delete-ghost').forEach(el=>el.remove());cancelGesture(); keyboard=null;undo=null;clearTimeout(undoTimer); try{localStorage.removeItem('tj-dashboard-draft:'+user());}catch(e){} draft=null;base=null;library=false; }
+  function editorVisible(){
+    return !!draft && (state.menuPanelOpen ? state.menuSubView==='profile' :
+      pref('profileAsDesk') && deskKeys()[state.activeDesktopIndex]==='profile');
+  }
+  function cancelEdit(){clearDraft();rerender('[data-dash="edit"]');}
+  function closeLibrary(){library=false;rerender('[data-dash="library"]');}
+  function backLayers(){return editorVisible() ? (library ? ['dashboard-edit','dashboard-library'] : ['dashboard-edit']) : [];}
   function begin(){
     account();draftFrames=!!pref('widgetFrames'); base = DashboardModel.normalize(state.settings.prefs?.mainDashboard);
     let saved = null;
@@ -219,7 +226,7 @@ const MainDashboard = (() => {
     const live=document.querySelector('body > .dashboard-dock');
     document.getElementById('device')?.classList.toggle('dashboard-dock-active',!!live);
     if(!live)return;
-    if(!draft||!node||!panel||!(pref('profileAsDesk')&&!state.menuPanelOpen&&deskKeys()[state.activeDesktopIndex]==='profile'||state.menuPanelOpen&&state.menuSubView==='profile')||live.dataset.dashboardOwner!==user()){live.remove();document.getElementById('device')?.classList.remove('dashboard-dock-active');cancelGesture();return;}
+    if(!node||!panel||!editorVisible()||live.dataset.dashboardOwner!==user()){live.remove();document.getElementById('device')?.classList.remove('dashboard-dock-active');cancelGesture();return;}
     const rect=panel.getBoundingClientRect(),toolbar=document.getElementById('toolbar-pill')?.getBoundingClientRect(),space=parseFloat(getComputedStyle(live).getPropertyValue('--space-5'))||20;
     const width=Math.max(0,Math.min(Math.max(toolbar?.width||0,toolbar?.height||0)||192,rect.width-space*2));
     if(toolbar?.width && toolbar?.height && toolbar.width>=toolbar.height){
@@ -261,7 +268,7 @@ const MainDashboard = (() => {
       state.settings.prefs={...state.settings.prefs,widgetFrames:!!draftFrames};
       persist(merged);clearDraft();rerender('[data-dash="edit"]');return;
     }
-    if(action==='cancel'){clearDraft();rerender('[data-dash="edit"]');return;}
+    if(action==='cancel'){cancelEdit();return;}
     if(action==='open-source'){DashboardData.open(type);return;}
     if(action==='finance-eye'){FinanceDesk.toggleAmounts(el);return;}
     const w=doc().widgets.find(w=>w.id===id);
@@ -271,12 +278,14 @@ const MainDashboard = (() => {
     if(action==='library'){library=!library;rerender(library?'[data-dash="close-library"]':'[data-dash="library"]');return;}
     if(action==='reset-draft'){
       const current=draft;
-      if(await appConfirm(t('dashRestoreConfirm'),t('dashReset')) && draft===current && owner===user()){
+      const confirmation=appConfirm(t('dashRestoreConfirm'),t('dashReset'));
+      syncBackSteps();
+      if(await confirmation && draft===current && owner===user()){
         draftFrames=!!pref('widgetFrames');change(DashboardModel.normalize(base));
       }
       return;
     }
-    if(action==='close-library'){library=false;rerender('[data-dash="library"]');return;}
+    if(action==='close-library'){closeLibrary();return;}
     if(action==='category'){category=el.dataset.category;rerender();return;}
     if(action==='toggle-library-widget'){
       const existing=draft.widgets.find(item=>item.type===type);
@@ -451,8 +460,8 @@ const MainDashboard = (() => {
     if(e.key==='Escape'){
       if(drag){const before=drag.snapshot;cancelGesture();draft=before;rememberDraft();rerender();e.preventDefault();return;}
       if(keyboard){draft=keyboard.snapshot;const id=keyboard.id;keyboard=null;dockMode(false);rememberDraft();rerender(`[data-widget-id="${CSS.escape(id)}"]`);e.preventDefault();return;}
-      if(library){library=false;rerender('[data-dash="library"]');return;}
-      if(draft){clearDraft();rerender('[data-dash="edit"]');return;}
+      if(library){closeLibrary();return;}
+      if(draft){cancelEdit();return;}
     }
     const card=e.target.closest('.dashboard-editing [data-widget-id]');if(!card||e.target!==card||!draft)return;
     const id=card.dataset.widgetId;
@@ -491,5 +500,6 @@ const MainDashboard = (() => {
     if(state.guest){defaultOwner=null;return;}
     if(defaultOwner!==user()){restoreDefault();defaultOwner=user();}
   }
-  return {render:renderDashboard,sourceAction,widgetEnabled,toggleWidget,deskWidgetEnabled,toggleDeskWidget,openLibrary,refresh,device,restoreDefault,ensureDefault};
+  return {render:renderDashboard,sourceAction,widgetEnabled,toggleWidget,deskWidgetEnabled,toggleDeskWidget,openLibrary,refresh,device,restoreDefault,ensureDefault,
+    backLayers,cancelEdit,closeLibrary};
 })();

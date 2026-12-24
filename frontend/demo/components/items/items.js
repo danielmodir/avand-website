@@ -295,7 +295,7 @@ function eventCard(e){
       ${editable?`<button type="button" class="btn btn-outline" data-action="edit-item" data-type="event" data-id="${id}">${ICONS.pencilIcon}<span>${t('editBtn')}</span></button>`:''}
       <button type="button" class="btn btn-outline" data-action="event-occasion-option" data-option="countdown" data-id="${id}" aria-pressed="${options.countdown ?? (e.kind==='countdown'||e.kind==='birthday')}">${ICONS.calendarIcon}<span>${t('occasionCountdownAction')}</span></button>
       <button type="button" class="btn btn-outline occasion-star-action" data-action="event-occasion-option" data-option="bookmark" data-id="${id}" aria-pressed="${!!options.bookmark}" aria-label="${escapeAttr(t(options.bookmark?'occasionRemoveBookmark':'occasionAddBookmark'))}">${OCCASION_BOOKMARK_ICON}<span>${t('occasionStarAction')}</span></button>
-      ${editable?`<button type="button" class="btn btn-outline event-detail-delete" data-action="delete-event" data-id="${id}" aria-label="${escapeAttr(t('deleteBtn'))}">${ICONS.trash}</button>`:''}</div></section>`:''}
+      ${editable?`<button type="button" class="btn btn-outline event-detail-delete" data-action="delete-event" data-id="${id}" aria-label="${escapeAttr(t('deleteBtn'))}">${ICONS.trash}</button>`:e.groupId?FriendActivity.visibilityButton(e,'event'):''}</div></section>`:''}
   </article>`;
 }
 
@@ -558,7 +558,7 @@ function showRowContextMenu(el, point){
     ${type === 'task' && owner && !owner.groupId ? `<button type="button" role="menuitem" data-ctx="pin">${taskPushpinIcon()}${t(owner.pinned?'unpinBtn':'pinBtn')}</button>` : ''}
     ${type === 'habit' && habitTracker(owner) ? `<button type="button" role="menuitem" data-ctx="reset">${ICONS.repeatIcon}${t('trackerReset')}</button>` : ''}
     ${editable ? `<button type="button" role="menuitem" data-ctx="edit">${ICONS.pencilIcon}${t('editBtn')}</button>
-    <button type="button" role="menuitem" data-ctx="delete" class="danger">${ICONS.trash}${t('deleteBtn')}</button>` : ''}
+    <button type="button" role="menuitem" data-ctx="delete" class="danger">${ICONS.trash}${t('deleteBtn')}</button>` : owner?.groupId && type!=='subtask' ? `<button type="button" role="menuitem" data-ctx="visibility">${FriendActivity.itemHidden(owner)?ICONS.eye:ICONS.eyeOff}${FriendActivity.itemVisibilityLabel(owner)}</button>` : ''}
   `;
   document.body.appendChild(menu);
   const w = menu.offsetWidth, h = menu.offsetHeight;
@@ -601,6 +601,10 @@ function runItemMenuAction(el, action){
   else if(action === 'done' && cb) applyQuicksetState(cb, true);
   else if(action === 'undone' && cb) applyQuicksetState(cb, false, true);
   else if(action === 'reset' && cb) habitTrackerReset(id, cb.dataset.date); // counter / timer back to zero (js/core/trackers.js)
+  else if(action === 'visibility'){
+    const item = findItem(type,id);
+    if(item) FriendActivity.toggleItemHidden(item);
+  }
   else if(action === 'edit'){
     if(type === 'habit') openPopup('habit', el, findItem('habit', id));
     else openPopup('task', el, findTaskOrSub(id).item);

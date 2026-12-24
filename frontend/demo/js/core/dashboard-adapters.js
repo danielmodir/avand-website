@@ -6,6 +6,7 @@ const DashboardData = (function(){
   const cap=n=>Math.max(0,Math.min(1,Number(n)||0));
   function allowed(item,kind){
     return item && !item.deleted && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion(kind,item.id)) &&
+      !globalThis.FriendActivity?.itemHidden?.(item) &&
       (!item.friendActivity || !globalThis.FriendActivity?.hidden('friend',item.friendId)) &&
       (!item.groupId || ((state.groups||[]).some(g=>String(g.id)===String(item.groupId)) && !globalThis.FriendActivity?.hidden('group',item.groupId)));
   }

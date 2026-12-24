@@ -91,6 +91,14 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'open-popup'){ openPopup(el.dataset.type, el, null); return; }
   if(action === 'view-item'){ openItemDetails(el.dataset.type, el.dataset.id, el); return; } // tap: details first (popup.js)
   if(action === 'detail-item-status'){ updateItemDetailsStatus(el); return; }
+  if(action === 'shared-item-visibility'){
+    const {type,id} = el.dataset;
+    const item = findItem(type,id) || FriendActivity.find(type,id);
+    if(!item || (!item.friendActivity && (!item.groupId || groupItemEditable(item)))) return;
+    if(el.hasAttribute('data-close-details')) closePopup();
+    FriendActivity.toggleItemHidden(item);
+    return;
+  }
   if(action === 'detail-item-delete'){
     const {type,id}=el.dataset;
     closePopup();

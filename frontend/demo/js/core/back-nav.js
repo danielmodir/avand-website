@@ -21,6 +21,7 @@ function openLayers(){
     layers.push(...chain);
     if(state.menuSubView==='friends'&&typeof friendSelectionState==='function'&&friendSelectionState().size)layers.push('friend-selection');
   }
+  if(typeof MainDashboard !== 'undefined') layers.push(...MainDashboard.backLayers());
   if(state.deskFull) layers.push('deskfull');
   if(state.calFull) layers.push('calfull');
   if(state.searchOpen) layers.push('search');
@@ -41,10 +42,14 @@ function openLayers(){
   if(tour) layers.push('tutorial');
   if(profileSetup) layers.push('profile-setup');
   if(typeof dp !== 'undefined' && dp) layers.push('date-picker');
+  if(layers.includes('dashboard-edit') && document.getElementById('app-confirm-overlay')) layers.push('dashboard-confirm');
   return layers;
 }
 
 function closeLayer(layer){
+  if(layer==='dashboard-confirm') return document.querySelector('#app-confirm-overlay [data-ok="0"]')?.click();
+  if(layer==='dashboard-library') return MainDashboard.closeLibrary();
+  if(layer==='dashboard-edit') return MainDashboard.cancelEdit();
   if(layer==='tutorial') return endTour(true);
   if(layer==='profile-setup') return profileSetupBack();
   if(layer==='friend-selection'){friendSelection.clear();syncFriendsSelectionUI();return;}

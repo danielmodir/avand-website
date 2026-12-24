@@ -164,7 +164,7 @@ function visibleCountdownEntries(){
   const own=occasionCountdownRows().map(row=>({...row,kind:'occasion'}));
   const options=state.settings.prefs?.eventOccasionOptions || {};
   const events=(state.events||[]).filter(e=>(options[e.id]?.countdown ?? !!e.kind)
-    && (!e.groupId || !globalThis.FriendActivity?.hidden('group',e.groupId))
+    && (!e.groupId || (!globalThis.FriendActivity?.hidden('group',e.groupId) && !globalThis.FriendActivity?.itemHidden(e)))
     && !(typeof isItemPendingDeletion==='function' && isItemPendingDeletion('event',e.id))).map(e=>({
     kind:'event',id:e.id,title:e.title,days:e.kind ? eventDaysLeft(e) : e.date ? daysBetween(today,parseDateKey(e.date)) : null,
   })).filter(row=>row.days!=null && row.days>=0 && row.days<=7);

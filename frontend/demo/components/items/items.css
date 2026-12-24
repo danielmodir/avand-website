@@ -193,6 +193,7 @@
 .device .checklist-reveal .subhabit-row:not(:last-child){border-block-end:1px solid var(--divider)}
 .friend-activity-card summary{list-style:none}
 .friend-activity-card summary::-webkit-details-marker{display:none}
+.friend-activity-card button.item-title{min-width:0;padding:0;border:0;background:transparent;text-align:start;overflow-wrap:anywhere;cursor:pointer}
 .checklist-reveal .subhabit-row,.checklist-reveal .subtask-row{height:calc(var(--space-7) - var(--space-1));min-height:calc(var(--space-7) - var(--space-1));box-sizing:border-box;flex-shrink:0}
 .checklist-reveal .subhabit-row span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){.checklist-reveal,.checklist-toggle svg{transition:none}}
