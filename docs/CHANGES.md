@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Installment details / assets 2026-12-21.16
+## Latest change — Full-screen setup questionnaire / assets 2026-12-21.17
+
+- Give the first-entry questionnaire the full viewport. Animate the questions, choices and progress between steps, with right-to-left motion for Persian and support for reduced motion.
+
+## Previous change — Installment details / assets 2026-12-21.16
 
 - Open installment details from active, monthly and archived plans. Show due dates, actual recorded payment dates, the balance and the plan actions in one panel. Removing a plan stops future payments and reminders while preserving posted transactions, with Undo available.
 

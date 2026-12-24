@@ -55,7 +55,7 @@ function resetProfileSetup(){
 function openProfileSetup(owner){
   const copy=STRINGS[lang()].profileSetup;
   const dialog=document.createElement('dialog');
-  dialog.className='tour-card profile-setup';
+  dialog.className='profile-setup';
   dialog.dir=lang()==='fa'?'rtl':'ltr';
   dialog.setAttribute('aria-labelledby','profile-setup-title');
   const birthDate=state.profile.dob || '';
@@ -75,11 +75,13 @@ function openProfileSetup(owner){
   dialog.innerHTML=`
     <form>
       <div class="profile-setup-heading"><span id="profile-setup-title">${copy.title}</span><span data-setup-count aria-live="polite"></span></div>
-      <progress class="profile-setup-progress" max="${questions.length}" value="1" aria-labelledby="profile-setup-title"></progress>
-      <h2 id="profile-setup-question" tabindex="-1"></h2>
-      <p data-setup-intro>${copy.intro}</p>
-      ${questions.map(([,control])=>`<div class="profile-setup-step" hidden>${control}</div>`).join('')}
-      <p class="profile-setup-error" role="alert" hidden></p>
+      <div class="profile-setup-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${questions.length}" aria-labelledby="profile-setup-title"><span></span></div>
+      <div class="profile-setup-body">
+        <h2 id="profile-setup-question" tabindex="-1"></h2>
+        <p data-setup-intro>${copy.intro}</p>
+        ${questions.map(([,control])=>`<div class="profile-setup-step" hidden>${control}</div>`).join('')}
+        <p class="profile-setup-error" role="alert" hidden></p>
+      </div>
       <div class="tour-actions"><button type="submit" class="btn btn-primary"></button><button type="button" class="btn btn-outline" data-setup-back hidden>${t('tourBack')}</button><button type="button" class="tour-skip" data-setup-skip>${copy.skip}</button></div>
     </form>`;
   const steps=[...dialog.querySelectorAll('.profile-setup-step')];
@@ -87,19 +89,36 @@ function openProfileSetup(owner){
   const submit=dialog.querySelector('[type=submit]');
   const back=dialog.querySelector('[data-setup-back]');
   const alert=dialog.querySelector('[role=alert]');
-  const setup={dialog,owner,saving:false,step:0};
+  const progress=dialog.querySelector('.profile-setup-progress');
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const setup={dialog,owner,saving:false,step:-1};
+  let stepAnimations=[];
   function showStep(index){
     if(dialog.contains(tjMenuOwner)) closeTjMenu();
+    const previous=setup.step;
     setup.step=index;
     steps.forEach((step,i)=>{step.hidden=i!==index;});
     question.textContent=questions[index][0];
-    dialog.querySelector('progress').value=index+1;
+    progress.setAttribute('aria-valuenow',String(index+1));
+    progress.style.setProperty('--setup-progress',String((index+1)/steps.length));
     dialog.querySelector('[data-setup-count]').textContent=copy.step.replace('{current}',dig(index+1)).replace('{total}',dig(steps.length));
     dialog.querySelector('[data-setup-intro]').hidden=index!==0;
     back.hidden=index===0;
     submit.textContent=t(index===steps.length-1?'saveChanges':'tourNext');
     alert.hidden=true;
     question.focus({preventScroll:true});
+    stepAnimations.forEach(animation=>animation.cancel());
+    stepAnimations=[];
+    if(!motion.matches && typeof question.animate==='function'){
+      const direction=(index<previous?-1:1)*(dialog.dir==='rtl'?-1:1);
+      const intro=dialog.querySelector('[data-setup-intro]');
+      [question,...(intro.hidden?[]:[intro]),steps[index]].forEach((el,i)=>{
+        stepAnimations.push(el.animate([
+          {opacity:.25,transform:`translate(${direction*24}px, 9px)`},
+          {opacity:1,transform:'none'},
+        ],{duration:320,delay:i*55,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+      });
+    }
   }
   setup.showStep=showStep;
   profileSetup=setup;
