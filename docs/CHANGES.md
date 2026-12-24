@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Shared item visibility and dashboard Back / assets 2026-12-21.19
+## Latest change — Android 1.5.7 / version code 23
+
+- Bundle app assets 2026-12-21.19 in the signed APK and update both download pages. SHA-256 54cca51522a56023ffd8bfe07e0721dacb74a3509283984d8395e85de3685a14.
+
+## Previous change — Shared item visibility and dashboard Back / assets 2026-12-21.19
 
 - Add a per-item workspace visibility toggle for direct friend items and group items the viewer cannot delete. Keep hidden items accessible in their friend or group screen for restoring. Visibility belongs to the current account on the current device and does not change shared data.
 - Register dashboard editing and the widget library in the app's Back stack, including the reset confirmation. Back cancels editing like the close button and leaves the session open. Android uses the same WebView history.
