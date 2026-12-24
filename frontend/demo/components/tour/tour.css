@@ -30,6 +30,11 @@
 .profile-setup .tour-actions{flex-wrap:nowrap;align-items:center}
 .device .profile-setup .tour-actions button{width:auto;min-width:0;margin-block:0;padding-inline:var(--space-2)}
 .device .profile-setup .tour-actions .tour-skip{white-space:nowrap}
+.profile-setup .tour-actions .tour-skip{margin-inline: auto 0}
+.device .profile-setup .tj-select{width:100%;min-height:44px;border-radius:var(--radius-md)}
+.device .profile-setup .tj-select:is(:hover,:focus-visible,[aria-expanded="true"]){outline:none;border-color:var(--edge, var(--border));box-shadow:none;background:var(--bg-soft)}
+.device .profile-setup .tj-select:focus-visible .tj-select-label{text-decoration:underline;text-underline-offset:.2em}
+.profile-setup:has(.tj-menu){animation:none}
 .profile-setup-choices{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .profile-setup-choices label{display:flex;align-items:center;padding:var(--space-2);background:var(--bg-soft);border-radius:var(--radius-full);font-size:var(--font-size-xs)}
 .profile-setup input[type=checkbox]{accent-color:var(--primary)}

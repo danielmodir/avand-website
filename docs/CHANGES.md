@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — One question per setup step / assets 2026-12-21.12
+## Latest change — Themed setup choices / assets 2026-12-21.13
+
+- Use the app's dropdown inside the setup dialog, with a neutral border and an underlined keyboard focus indicator. Place Next first in the reading direction and Skip at the opposite end.
+
+## Previous change — One question per setup step / assets 2026-12-21.12
 
 - Split the optional first-entry questionnaire into four screens. Back preserves entered answers, age validation runs on its own screen, and the final button saves the answers together.
 

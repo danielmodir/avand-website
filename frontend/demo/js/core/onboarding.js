@@ -60,9 +60,9 @@ function openProfileSetup(owner){
   const existingAge=state.settings.prefs?.setupAge || '';
   const choices=Object.keys(SETUP_DESKS).filter(key=>key!=='university'||UNIVERSITY_DESK_AVAILABLE);
   const questions=[
-    [copy.referral,`<select name="referral" aria-labelledby="profile-setup-question"><option value="">${copy.noAnswer}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
+    [copy.referral,`<select class="settings-select" name="referral" aria-labelledby="profile-setup-question"><option value="">${copy.noAnswer}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
     [copy.age,`<input name="age" inputmode="numeric" maxlength="3" value="${escapeAttr(existingAge)}" aria-labelledby="profile-setup-question">`],
-    [t('gender'),`<select name="gender" aria-labelledby="profile-setup-question" ${state.profile.gender?'disabled':''}>
+    [t('gender'),`<select class="settings-select" name="gender" aria-labelledby="profile-setup-question" ${state.profile.gender?'disabled':''}>
       <option value="">${copy.noAnswer}</option>${['female','male'].map(key=>`<option value="${key}" ${state.profile.gender===key?'selected':''}>${t(key)}</option>`).join('')}
     </select>${state.profile.gender?'':`<small>${copy.genderHint}</small>`}`],
     [copy.goals,`<div class="profile-setup-choices" role="group" aria-labelledby="profile-setup-question">
@@ -77,7 +77,7 @@ function openProfileSetup(owner){
       <p data-setup-intro>${copy.intro}</p>
       ${questions.map(([,control])=>`<div class="profile-setup-step" hidden>${control}</div>`).join('')}
       <p class="profile-setup-error" role="alert" hidden></p>
-      <div class="tour-actions"><button type="button" class="tour-skip" data-setup-skip>${copy.skip}</button><button type="button" class="btn btn-outline" data-setup-back hidden>${t('tourBack')}</button><button type="submit" class="btn btn-primary"></button></div>
+      <div class="tour-actions"><button type="submit" class="btn btn-primary"></button><button type="button" class="btn btn-outline" data-setup-back hidden>${t('tourBack')}</button><button type="button" class="tour-skip" data-setup-skip>${copy.skip}</button></div>
     </form>`;
   const steps=[...dialog.querySelectorAll('.profile-setup-step')];
   const question=dialog.querySelector('#profile-setup-question');
@@ -86,6 +86,7 @@ function openProfileSetup(owner){
   const alert=dialog.querySelector('[role=alert]');
   const setup={dialog,owner,saving:false,step:0};
   function showStep(index){
+    if(dialog.contains(tjMenuOwner)) closeTjMenu();
     setup.step=index;
     steps.forEach((step,i)=>{step.hidden=i!==index;});
     question.textContent=questions[index][0];
@@ -135,7 +136,8 @@ async function saveProfileSetup(form){
     alert.textContent=STRINGS[lang()].profileSetup.ageError;alert.hidden=false;return;
   }
   setup.saving=true;
-  const buttons=[...dialog.querySelectorAll('button')];
+  if(dialog.contains(tjMenuOwner)) closeTjMenu();
+  const buttons=[...dialog.querySelectorAll('button:not(:disabled)')];
   buttons.forEach(button=>button.disabled=true);
   const oldPrefs=state.settings.prefs, gender=state.profile.gender;
   const nextGender=form?.get('gender');

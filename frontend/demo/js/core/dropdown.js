@@ -19,11 +19,13 @@ function closeTjMenu(){
 function tjMenu(anchor, html, cls){
   closeTjMenu();
   const device = document.getElementById('device');
+  const modal = anchor.closest('dialog[open]');
   const m = document.createElement('div');
   m.className = 'tj-menu' + (cls ? ' ' + cls : '');
   m.setAttribute('dir', lang() === 'fa' ? 'rtl' : 'ltr');
   m.innerHTML = html;
-  device.appendChild(m);
+  if(modal) m.style.position = 'fixed';
+  (modal || device).appendChild(m);
   tjMenuEl = m; tjMenuOwner = anchor;
   anchor.setAttribute('aria-expanded', 'true');
   tjPlaceMenu();
@@ -46,8 +48,9 @@ function tjPlaceMenu(){
   const rightEdge = sticker ? Math.min(dev.right, window.innerWidth) : window.innerWidth;
   let left = sticker || lang() === 'fa' ? r.right - w : r.left;
   left = Math.min(Math.max(leftEdge + 8, left), rightEdge - w - 8);
-  m.style.top = (top - dev.top) + 'px';
-  m.style.left = (left - dev.left) + 'px';
+  const inDialog = !!m.closest('dialog');
+  m.style.top = (inDialog ? top : top - dev.top) + 'px';
+  m.style.left = (inDialog ? left : left - dev.left) + 'px';
   if(sticker){
     m.classList.toggle('above-anchor', top < r.top);
     m.style.setProperty('--sticker-tip-x', Math.min(w - 12, Math.max(12, r.left + r.width / 2 - left)) + 'px');
@@ -61,7 +64,8 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('keydown', e => {
   if(tjMenuEl && e.key === 'Escape'){
     e.stopImmediatePropagation();
-    const anchor = tjMenuEl.classList.contains('sticker-popover') ? tjMenuOwner : null;
+    const anchor = tjMenuEl.matches('.sticker-popover, dialog .tj-menu') ? tjMenuOwner : null;
+    if(tjMenuEl.closest('dialog')) e.preventDefault();
     closeTjMenu();
     anchor?.focus({preventScroll:true});
   }
@@ -88,6 +92,7 @@ function enhanceSelect(sel){
   btn.className = 'tj-select';
   btn.setAttribute('aria-haspopup', 'listbox');
   btn.setAttribute('aria-expanded', 'false');
+  if(sel.hasAttribute('aria-labelledby')) btn.setAttribute('aria-labelledby',sel.getAttribute('aria-labelledby'));
   if(sel.style.width) btn.style.width = sel.style.width;
   const paint = () => {
     const o = sel.options[sel.selectedIndex];
@@ -101,10 +106,12 @@ function enhanceSelect(sel){
     if(tjMenuOwner === btn){ closeTjMenu(); return; }
     const m = tjMenu(btn, `<div role="listbox">${[...sel.options].map((o, i) => `
       <button type="button" class="tj-option ${i === sel.selectedIndex ? 'active' : ''}" role="option" aria-selected="${i === sel.selectedIndex}" data-i="${i}" ${o.disabled ? 'disabled' : ''}>${escapeHtml(o.text)}</button>`).join('')}</div>`);
+    if(btn.closest('dialog')) (m.querySelector('.active:not(:disabled)') || m.querySelector('.tj-option:not(:disabled)'))?.focus({preventScroll:true});
     m.addEventListener('click', e => {
       const b = e.target.closest('.tj-option');
       if(!b || b.disabled) return;
       closeTjMenu();
+      if(btn.closest('dialog')) btn.focus({preventScroll:true});
       if(sel.selectedIndex === Number(b.dataset.i)) return;
       sel.selectedIndex = Number(b.dataset.i);
       paint();
