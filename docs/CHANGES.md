@@ -17,6 +17,7 @@ A request names what it is for; decide which surfaces it touches:
 | Django API | backend/apps/<module>/ | not deployed; kept in step with PHP (models, migrations, serializers, tests) |
 | API clients | frontend/demo/js/services/api-php.js (live), api.js (Django) | both need the same mapping |
 | Next-version management | docs/next-version/ | audit, 113-row master checklist, implementation plan, decisions, test report and API/data inventory; phased development approved by owner |
+| Content production | output/toojibee-content-1.5.7.zip | Persian screenshots, catalog, gallery and training/video brief for the published site, web app and Android release |
 
 Checklist per feature: UI (fa + en strings in js/core/i18n.js, both themes,
 360/1280 px) → PHP endpoint + migration → Django model + migration + test →
@@ -26,6 +27,12 @@ push to a review branch. Deployment is a separate step requiring the owner's
 explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
+
+## Content production — published website and Android 1.5.7
+
+- Assemble a Persian screenshot archive with both themes for the production website and web app, a test-account dataset, and a Persian guide and index for tutorials and video scripts.
+- Verify and install the signed Android 1.5.7 APK (code 23). Capture its startup screen. The Android emulator left the loading layer over the app and rendered the placed launcher widget blank. Native reminder, alarm, sharing, offline and signed-in captures remain incomplete.
+- This is a local content package. There is no app, site, API, database or release version change.
 
 ## Latest change — Android 1.5.7 / version code 23
 
