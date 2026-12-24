@@ -182,3 +182,22 @@
 .finance-net-capsule .finance-debt-people small{display:block;color:var(--text-muted)}
 
 #finance-entry-photo-preview img,.finance-receipts img{object-fit:cover;width:var(--space-9);height:var(--space-9);border-radius:var(--radius-md)}
+.installment-detail-dialog{display:flex;flex-direction:column;max-height:calc(100dvh - var(--space-6));overflow:hidden}
+.installment-detail-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding-inline:var(--space-3)}
+.installment-detail-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin:var(--space-2) 0}
+.installment-detail-totals>div{padding:var(--space-2);background:var(--bg-soft);border-radius:var(--radius-md);min-width:0}
+.installment-detail-totals dt,.installment-detail-group small{color:var(--text-muted);font-size:var(--font-size-xs)}
+.installment-detail-totals dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+.installment-detail-group{margin-block:var(--space-3)}
+.installment-detail-group h3{margin:0;font-size:var(--font-size-sm)}
+.installment-detail-group h3 span{color:var(--text-muted);font-weight:500;margin-inline-start:var(--space-1)}
+.installment-detail-group ol{list-style:none;padding:0;margin:0}
+.installment-detail-group li{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);padding-block:var(--space-2);font-size:var(--font-size-xs);border-block-end:1px solid var(--divider)}
+.installment-detail-group small{display:block}
+.installment-detail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);padding:var(--space-3);border-block-start:1px solid var(--divider)}
+.installment-detail-actions .btn{width:100%;min-width:0;margin:0;min-height:44px;border-radius:var(--radius-full)}
+.finance-installment-grid .finance-installment{position:relative}
+.installment-card-link{position:absolute;inset:0;z-index:1;border:0;border-radius:inherit;background:transparent;cursor:pointer}
+.installment-card-link:focus-visible{outline:2px solid var(--primary);outline-offset:-3px}
+.finance-installment-grid .installment-actions{position:relative;z-index:2}
+.device .installment-list-link{display:flex;width:100%;min-height:44px;justify-content:space-between;align-items:center;gap:var(--space-2);border:0;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer;padding:0}

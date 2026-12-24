@@ -1340,3 +1340,5 @@ Object.assign(STRINGS.en,{dashViewAll:'View all',profileSetup:{
   referrals:{telegram:'Telegram',instagram:'Instagram',friends:'Friends',sms:'SMS ads',google:'Google',other:'Other'},
   desks:{occasions:'Calendar and occasions',planning:'Tasks and events',habits:'Habit tracking',finance:'Finance',university:'University',period:'Cycle tracking'}
 }});
+Object.assign(STRINGS.fa,{financeInstallmentsPaid:'قسط‌های پرداخت‌شده',financeInstallmentsUnpaid:'قسط‌های باقی‌مانده',financeNoPaidInstallments:'هنوز قسطی پرداخت نشده.',financeNoUnpaidInstallments:'همهٔ قسط‌ها پرداخت شده‌اند.',financeInstallmentPaidOn:'تاریخ پرداخت',financeInstallmentDue:'سررسید'});
+Object.assign(STRINGS.en,{financeInstallmentsPaid:'Paid installments',financeInstallmentsUnpaid:'Remaining installments',financeNoPaidInstallments:'No installments have been paid yet.',financeNoUnpaidInstallments:'All installments have been paid.',financeInstallmentPaidOn:'Paid on',financeInstallmentDue:'Due'});

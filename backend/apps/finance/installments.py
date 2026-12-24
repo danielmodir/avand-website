@@ -48,7 +48,8 @@ def plan_dict(row):
 def payment_dict(row):
     entry = LedgerEntry.objects.using(DB).get(transaction_id=row.transaction_id, user_id=row.user_id)
     return {"client_id": row.plan.client_id, "index": row.index,
-            "transaction_request_id": row.transaction.request_id, "account_id": entry.account_id}
+            "transaction_request_id": row.transaction.request_id, "account_id": entry.account_id,
+            "paid_at": row.transaction.occurred_at.isoformat()}
 
 
 def find(uid, body):
@@ -100,7 +101,7 @@ class InstallmentUpdateView(APIView):
             row = find(uid, body)
             if row.revision == revision + 1 and all(getattr(row, key) == value for key, value in values.items()):
                 return Response(plan_dict(row))
-            if row.revision != revision or (schedule_changed and row.payments.exists()) or (option == "hidden" and row.payments.count() != row.count):
+            if row.revision != revision or (schedule_changed and row.payments.exists()):
                 raise ApiError("request_conflict", 409)
             for key, value in values.items():
                 setattr(row, key, value)
@@ -128,7 +129,7 @@ class InstallmentPayView(APIView):
                 if result["account_id"] != account:
                     raise ApiError("request_conflict", 409)
                 return Response(result)
-            if row.archived:
+            if row.archived or row.hidden:
                 raise ApiError("request_conflict", 409)
             # Stable per-plan/index key also protects retries after a connection loss.
             stable = f"installment-{row.id}-{index}"

@@ -17,8 +17,8 @@ function tj_installment_plan(array $row): array {
 function tj_installment_list(): void {
     $uid=(int)tj_require_user()['id'];$db=tj_db();
     $q=$db->prepare('SELECT * FROM tj_finance_installments WHERE user_id=?');$q->execute([$uid]);$plans=array_map('tj_installment_plan',$q->fetchAll());
-    $q=$db->prepare('SELECT p.client_id,x.installment_index,x.account_id FROM tj_finance_installment_payments x JOIN tj_finance_installments p ON p.id=x.plan_id WHERE p.user_id=?');$q->execute([$uid]);
-    $payments=array_map(fn($r)=>['client_id'=>$r['client_id'],'index'=>(int)$r['installment_index'],'account_id'=>(int)$r['account_id']],$q->fetchAll());
+    $q=$db->prepare('SELECT p.client_id,x.installment_index,x.account_id,t.occurred_at FROM tj_finance_installment_payments x JOIN tj_finance_installments p ON p.id=x.plan_id LEFT JOIN tj_finance_transactions t ON t.id=x.transaction_id AND t.user_id=p.user_id WHERE p.user_id=?');$q->execute([$uid]);
+    $payments=array_map(fn($r)=>['client_id'=>$r['client_id'],'index'=>(int)$r['installment_index'],'account_id'=>(int)$r['account_id'],'paid_at'=>$r['occurred_at'] ? str_replace(' ','T',$r['occurred_at']).'Z' : null],$q->fetchAll());
     tj_json(['plans'=>$plans,'payments'=>$payments]);
 }
 function tj_installment_create(): void {
@@ -55,10 +55,10 @@ function tj_installment_update(): void {
     foreach($values as $key=>$value)if((is_int($value)?(int)$row[$key]:$row[$key])!==$value)$matches=false;
     if((int)$row['revision']===$b['revision']+1&&$matches){tj_tx_commit($db);tj_json(tj_installment_plan($row));}
     if((int)$row['revision']!==$b['revision']){tj_tx_rollback($db);tj_fail(409,'request_conflict');}
-    if($scheduleChanged || array_key_exists('hidden',$values)){
+    if($scheduleChanged){
         $q=$db->prepare('SELECT COUNT(*) FROM tj_finance_installment_payments WHERE plan_id=?');$q->execute([$row['id']]);
         $paid=(int)$q->fetchColumn();
-        if(($scheduleChanged&&$paid>0)||(array_key_exists('hidden',$values)&&$paid!==(int)$row['installment_count'])){
+        if($paid>0){
             tj_tx_rollback($db);tj_fail(409,'request_conflict');
         }
     }
@@ -78,7 +78,7 @@ function tj_installment_pay(): void {
     }
     $q=$db->prepare('SELECT * FROM tj_finance_installment_payments WHERE plan_id=? AND installment_index=?');$q->execute([$plan['id'],$index]);$old=$q->fetch();
     if($old){if((int)$old['account_id']!==$account){tj_tx_rollback($db);tj_fail(409,'request_conflict');}tj_tx_commit($db);tj_json(['client_id'=>$client,'index'=>$index,'account_id'=>$account]);}
-    if($plan['archived']){tj_tx_rollback($db);tj_fail(409,'request_conflict');}
+    if($plan['archived'] || $plan['hidden']){tj_tx_rollback($db);tj_fail(409,'request_conflict');}
     $stable='installment-'.$plan['id'].'-'.$index;
     [$tx,$created]=tj_finance_post($db,$uid,$stable,'expense',$row['amount_toman'],$account,null,null,'[Installment payment] '.$plan['name'],'installment:'.$client.':'.$index,null);
     $db->prepare('INSERT INTO tj_finance_installment_payments(plan_id,installment_index,account_id,transaction_id) VALUES(?,?,?,?)')->execute([$plan['id'],$index,$account,$tx]);

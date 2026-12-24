@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Setup referral choices / assets 2026-12-21.15
+## Latest change — Installment details / assets 2026-12-21.16
+
+- Open installment details from active, monthly and archived plans. Show due dates, actual recorded payment dates, the balance and the plan actions in one panel. Removing a plan stops future payments and reminders while preserving posted transactions, with Undo available.
+
+## Previous change — Setup referral choices / assets 2026-12-21.15
 
 - Show a prompt on the referral button until a source is chosen. The menu lists only referral sources, and the step can still be left blank.
 

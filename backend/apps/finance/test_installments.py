@@ -71,7 +71,6 @@ class InstallmentTests(ApiTestCase):
         self.assertEqual(self.client.post(update, patch, format="json").json()["count"], 1)
         self.assertEqual(self.client.post(update, patch, format="json").json()["revision"], 1)
         hide = {"client_id": "plan", "revision": 1, "hidden": True}
-        self.assertEqual(self.client.post(update, hide, format="json").status_code, 409)
         self.client.post("/api/v1/finance/transactions", {
             "request_id": "fund-edited", "kind": "opening", "amount_toman": 1000, "account_id": self.account,
         }, format="json")
@@ -85,5 +84,21 @@ class InstallmentTests(ApiTestCase):
         self.assertEqual(self.client.post(update, {**patch, "count": 2, "revision": current["revision"]}, format="json").status_code, 409)
         gone = self.client.post(update, {**hide, "revision": current["revision"]}, format="json")
         self.assertTrue(gone.json()["hidden"], gone.content)
-        self.assertEqual(len(self.client.get(create).json()["payments"]), 1)
+        payments = self.client.get(create).json()["payments"]
+        self.assertEqual(len(payments), 1)
+        self.assertTrue(payments[0]["paid_at"])
         self.assertEqual(list(LedgerEntry.objects.values_list("amount_toman", flat=True)), [1000, -1000])
+
+    def test_removed_active_plan_keeps_payment_and_rejects_new_payment(self):
+        create = "/api/v1/finance/installments"
+        self.assertEqual(self.client.post(create, self.body, format="json").status_code, 201)
+        self.client.post("/api/v1/finance/transactions", {
+            "request_id": "fund-active", "kind": "opening", "amount_toman": 1000, "account_id": self.account,
+        }, format="json")
+        payload = {"client_id": "plan", "index": 0, "account_id": self.account}
+        self.assertEqual(self.client.post(create+"/pay", payload, format="json").status_code, 201)
+        hide = {"client_id": "plan", "revision": 0, "hidden": True}
+        self.assertTrue(self.client.post(create+"/update", hide, format="json").json()["hidden"])
+        self.assertEqual(self.client.post(create+"/pay", payload, format="json").status_code, 200)
+        self.assertEqual(self.client.post(create+"/pay", {**payload, "index": 1}, format="json").status_code, 409)
+        self.assertEqual(list(LedgerEntry.objects.values_list("amount_toman", flat=True)), [1000, -334])
