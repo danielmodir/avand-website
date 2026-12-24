@@ -61,7 +61,7 @@ function openProfileSetup(owner){
   const birthDate=state.profile.dob || '';
   const choices=Object.keys(SETUP_DESKS).filter(key=>key!=='university'||UNIVERSITY_DESK_AVAILABLE);
   const questions=[
-    [copy.referral,`<select class="settings-select" name="referral" aria-labelledby="profile-setup-question"><option value="">${copy.noAnswer}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
+    [copy.referral,`<select class="settings-select" name="referral" aria-labelledby="profile-setup-question"><option value="" selected hidden>${copy.chooseReferral}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
     [t('dateOfBirth'),`<input type="hidden" name="birthDate" value="${escapeAttr(birthDate)}">
       <button type="button" class="setup-choice setup-date" data-setup-birth>${dobLabel({dob:birthDate})}</button>`],
     [t('gender'),`<input type="hidden" name="gender" value="${escapeAttr(state.profile.gender || '')}">

@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Birth date and setup buttons / assets 2026-12-21.14
+## Latest change — Setup referral choices / assets 2026-12-21.15
+
+- Show a prompt on the referral button until a source is chosen. The menu lists only referral sources, and the step can still be left blank.
+
+## Previous change — Birth date and setup buttons / assets 2026-12-21.14
 
 - Ask for birth date through the in-app calendar and save it to Profile. Gender uses two single-select buttons. Desk choices use the same style and allow multiple selections.
 

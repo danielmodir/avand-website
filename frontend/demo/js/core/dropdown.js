@@ -104,7 +104,7 @@ function enhanceSelect(sel){
   sel.addEventListener('change', paint);
   btn.addEventListener('click', () => {
     if(tjMenuOwner === btn){ closeTjMenu(); return; }
-    const m = tjMenu(btn, `<div role="listbox">${[...sel.options].map((o, i) => `
+    const m = tjMenu(btn, `<div role="listbox">${[...sel.options].map((o, i) => o.hidden ? '' : `
       <button type="button" class="tj-option ${i === sel.selectedIndex ? 'active' : ''}" role="option" aria-selected="${i === sel.selectedIndex}" data-i="${i}" ${o.disabled ? 'disabled' : ''}>${escapeHtml(o.text)}</button>`).join('')}</div>`);
     if(btn.closest('dialog')) (m.querySelector('.active:not(:disabled)') || m.querySelector('.tj-option:not(:disabled)'))?.focus({preventScroll:true});
     m.addEventListener('click', e => {
