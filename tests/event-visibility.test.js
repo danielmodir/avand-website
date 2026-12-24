@@ -23,7 +23,7 @@ test('event editor exposes two choices and stores both on the same event', async
   const c = vm.createContext({ Cloud: {}, today: new Date(2026, 10, 17),
     dateKey: () => '2026-11-17', state: { popupType: 'event', editingId: null, popupSubView: null },
     t: key => key, showToast(){}, haptic(){}, uid: () => 'event-one',
-    upsert: (kind, event) => saved.push({ kind, event }), closePopup(){}, render(){} });
+    upsert: (kind, event) => saved.push({ kind, event }), closePopup(){}, render(){}, trackEvent(){} });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../frontend/demo/components/popup/popup.js'), 'utf8'), c);
   c.upsert = (kind, event) => saved.push({ kind, event });
   c.closePopup = () => {};

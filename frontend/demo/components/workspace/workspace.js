@@ -260,6 +260,7 @@ function goToDesktopIndex(i){
   desktopPagerProgrammatic = false;
   const keys = deskKeys();
   i = Math.max(0, Math.min(keys.length - 1, i));
+  if(i!==state.activeDesktopIndex) trackEvent('workspace_switch');
   state.activeDesktopIndex = i;
   syncDesktopTopbar(i);
   const wrap = document.getElementById('desktop-wrap');
@@ -351,6 +352,7 @@ function attachDesktopPager(){
     settleTimer = setTimeout(() => {
       if(!wrap.isConnected || desktopPagerProgrammatic || !wrap.clientWidth) return;
       const i = visibleIndex();
+      if(i!==state.activeDesktopIndex) trackEvent('workspace_switch');
       state.activeDesktopIndex = i;
       positionDesktop(wrap,i,direction);
       tourWatch();

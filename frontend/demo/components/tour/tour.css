@@ -61,3 +61,12 @@
   .profile-setup[open] form,.profile-setup .setup-choice[aria-pressed="true"]{animation:none}
   .profile-setup-progress span,.profile-setup .setup-choice{transition:none}
 }
+.tour-spotlight{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;overflow:hidden;background:transparent;color:var(--text);font:inherit}
+.tour-spotlight::backdrop{background:transparent}
+.tour-spotlight:not(.has-highlight){background:var(--overlay)}
+.tour-spotlight>.tour-card{bottom:auto;top:50%;transform:translateY(-50%);z-index:1}
+.tour-spotlight.has-highlight>.tour-card{transform:none}
+.tour-highlight{position:fixed;padding:0;background:transparent;border:2px solid var(--primary);border-radius:var(--radius-xl);box-shadow:0 0 0 200vmax var(--overlay);cursor:pointer}
+.tour-highlight:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.tour-spotlight-copy{animation:tour-in .2s ease-out}
+@media(prefers-reduced-motion:reduce){.tour-spotlight-copy{animation:none}}

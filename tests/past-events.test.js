@@ -11,7 +11,7 @@ function form(type='event', edit=false){
     state:{popupType:type,editingId:edit?'existing':null,popupSubView:null},
     showToast:key=>messages.push(key),t:x=>x,haptic(){},isHijriPrimary:()=>false,primarySystem:()=> 'jalali'});
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/demo/components/popup/popup.js'),'utf8'),c);
-  Object.assign(c,{upsert:(kind,item)=>saved.push({kind,item}),uid:()=> 'new', closePopup(){},render(){}});
+  Object.assign(c,{upsert:(kind,item)=>saved.push({kind,item}),uid:()=> 'new', closePopup(){},render(){},trackEvent(){}});
   vm.runInContext(`formDraft={title:'Historical event',kind:'',date:'2020-02-20',timeMode:'single',startTime:'10:00',endTime:'11:00',recurrence:{mode:null,interval:1},notification:{type:null},reminderQuiet:{mode:'on'}}`,c);
   return {c,saved,messages};
 }

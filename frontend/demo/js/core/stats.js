@@ -4,8 +4,8 @@
    (backend-php/lib/stats.php), which keeps only how many times each event
    happened per day. No account, device id or content; nothing about the
    period. One-time events are sent once per device (a local flag).
-   Events: onboarding_done, first_task, first_habit, return_d1/d7/d30,
-   share, invite_accepted. (Widgets placed aren't counted: the phone adds them, not the page.) */
+   Events are a fixed set of product actions and return milestones.
+   The payload never contains form fields, search terms or record identifiers. */
 const STATS_ONCE_KEY = 'toojibee-stats-once';
 const STATS_FIRST_KEY = 'toojibee-first-use';
 
@@ -42,6 +42,7 @@ function trackEvent(event, once){
 /* Coming back 1, 7 and 30 days after this device was first used (each once). */
 function trackReturn(){
   if(!statsOn())return;
+  trackEvent('app_open');
   loadPerformanceDiagnostics(true);
   let first = null;
   try{ first = localStorage.getItem(STATS_FIRST_KEY); if(!first){ first = dateKey(today); localStorage.setItem(STATS_FIRST_KEY, first); } }catch(e){ return; }

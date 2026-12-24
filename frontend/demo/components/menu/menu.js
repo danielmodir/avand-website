@@ -1462,6 +1462,7 @@ function updateNav(){
 
 function initFabAndMenuInteractions(){
   document.getElementById('fab-add').addEventListener('click', () => {
+    if(!state.navExpanded) trackEvent('workspace_menu');
     /* The person stays on whatever desk they're on (no jump to planning),
        and nothing else is redrawn: only the button and its menu change,
        so the open/close animation runs smoothly (toolbar.css). */

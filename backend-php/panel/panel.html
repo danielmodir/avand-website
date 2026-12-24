@@ -221,10 +221,21 @@ textarea.tall{ min-height:340px; line-height:1.9; }
         <div class="card"><h2>صفحه‌های پربازدید</h2><table><tbody id="v-pages"></tbody></table></div>
         <div class="card"><h2>از کجا اومدن</h2><table><tbody id="v-refs"></tbody></table></div>
       </div>
-      <div class="card"><h2>شمارش ناشناس داخل برنامه (۳۰ روز اخیر)</h2><table><tbody id="v-events"></tbody></table>
-        <p class="hint">فقط از کاربرهایی که «کمک به بهتر شدن توجیبی» رو تو تنظیمات روشن کردن. فقط تعداد هر رویداد در روز؛ بدون حساب، IP یا محتوا.</p></div>
       <div class="card"><h2>دانلود اپ اندروید (۳۰ روز اخیر، هر نسخه)</h2><table><tbody id="v-apk"></tbody></table>
         <p class="hint">هر نفر در هر روز یه بار شمرده می‌شه (دانلودی که چند تکه ادامه پیدا کنه، یکیه).</p></div>
+    </section>
+
+    <section id="tab-analytics" class="hidden stack">
+      <div class="card">
+        <h2>آنالیتیکس برنامه</h2>
+        <p class="hint">تعداد رویدادهای روزانه برای کسانی که «کمک به بهتر شدن توجیبی» را در تنظیمات فعال کرده‌اند.</p>
+        <label for="analytics-range">بازهٔ گزارش</label>
+        <select id="analytics-range"><option value="7">۷ روز</option><option value="30" selected>۳۰ روز</option><option value="90">۹۰ روز</option></select>
+        <button class="btn ghost" id="analytics-export" type="button" disabled>دریافت CSV</button>
+        <p id="analytics-status" class="hint" role="status"></p>
+        <table><thead><tr><th>رویداد</th><th>تعداد</th></tr></thead><tbody id="analytics-totals"></tbody></table>
+      </div>
+      <div class="card"><h2>رویدادها به تفکیک روز</h2><table><thead><tr><th>روز</th><th>رویداد</th><th>تعداد</th></tr></thead><tbody id="analytics-days"></tbody></table></div>
     </section>
 
     <section id="tab-content" class="hidden stack">
@@ -655,7 +666,7 @@ textarea.tall{ min-height:340px; line-height:1.9; }
     document.body.classList.toggle('no-personal', !can('users.personal'));
     $('uf-message').classList.toggle('hidden', !can('users.message'));
     $('who').textContent = 'وارد شده با ' + me.email + (me.isOwner ? ' · مالک' : '');
-    var tabs = [['overview', 'نمای کلی', 'stats.view'], ['visits', 'بازدید سایت', 'stats.view'], ['users', 'کاربرها', 'users.view'], ['notices', 'ارسال پیام', 'users.message'], ['messages', 'پیام کاربرها', ['support.view', 'support.reply']], ['content', 'محتوای سایت', ['content.manage', 'calendar.manage']], ['articles', 'مقاله‌ها', ['articles.write', 'articles.review']], ['system', 'دیتابیس و سرور', 'system.view'], ['admins', 'ادمین‌ها', 'admins.manage'], ['audit', 'گزارش فعالیت', 'audit.view']]
+    var tabs = [['overview', 'نمای کلی', 'stats.view'], ['visits', 'بازدید سایت', 'stats.view'], ['analytics', 'آنالیتیکس برنامه', 'stats.view'], ['users', 'کاربرها', 'users.view'], ['notices', 'ارسال پیام', 'users.message'], ['messages', 'پیام کاربرها', ['support.view', 'support.reply']], ['content', 'محتوای سایت', ['content.manage', 'calendar.manage']], ['articles', 'مقاله‌ها', ['articles.write', 'articles.review']], ['system', 'دیتابیس و سرور', 'system.view'], ['admins', 'ادمین‌ها', 'admins.manage'], ['audit', 'گزارش فعالیت', 'audit.view']]
       .filter(function (t) { return [].concat(t[2]).some(can); });
     var nav = $('tabs');
     nav.textContent = '';
@@ -673,8 +684,8 @@ textarea.tall{ min-height:340px; line-height:1.9; }
 
   function openTab(name) {
     Array.prototype.forEach.call($('tabs').children, function (b) { b.classList.toggle('on', b.dataset.tab === name); });
-    ['overview', 'visits', 'users', 'notices', 'messages', 'content', 'articles', 'system', 'admins', 'audit'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== name); });
-    ({ overview: loadOverview, visits: loadVisits, messages: function () { msgs.offset = 0; return loadMessages(); }, notices: loadNotices, content: loadContent, articles: loadArticles, system: loadSystem, users: function () { users.offset = 0; $('user-detail').classList.add('hidden'); loadAuthSettings(); return loadUsers(); }, admins: loadAdmins, audit: loadAudit })[name]()
+    ['overview', 'visits', 'analytics', 'users', 'notices', 'messages', 'content', 'articles', 'system', 'admins', 'audit'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== name); });
+    ({ overview: loadOverview, visits: loadVisits, analytics: loadAnalytics, messages: function () { msgs.offset = 0; return loadMessages(); }, notices: loadNotices, content: loadContent, articles: loadArticles, system: loadSystem, users: function () { users.offset = 0; $('user-detail').classList.add('hidden'); loadAuthSettings(); return loadUsers(); }, admins: loadAdmins, audit: loadAudit })[name]()
       .catch(onAuthError).catch(function (err) { alert(errorText(err)); });
   }
 
@@ -860,14 +871,69 @@ textarea.tall{ min-height:340px; line-height:1.9; }
       fill('v-pages', v.pages, function (p) { return PAGE_NAMES[p] || p; }, '');
       fill('v-refs', v.referrers, function (h) { return h; }, 'ltr');
       fill('v-apk', v.apk_versions || [], function (n) { return 'نسخه‌ی ' + ver(n); }, '');
-      // The app's anonymous, opt-in counts (lib/stats.php).
-      api('GET', '/stats').then(function (s) {
-        var EV = { onboarding_done: 'تموم کردن آموزش اول', first_task: 'اولین کار', first_habit: 'اولین عادت', return_d1: 'برگشت روز بعد', return_d7: 'برگشت بعد از یه هفته',
-          return_d30: 'برگشت بعد از یه ماه', share: 'اشتراک‌گذاری', invite_accepted: 'قبول دعوت دوست' };
-        fill('v-events', (s.events || []).map(function (e) { return { name: e, count: (s.totals || {})[e] || 0 }; }), function (e) { return EV[e] || e; }, '');
-      }).catch(function () {});
     });
   }
+
+  var analyticsReport = null, analyticsRequest = 0;
+  var ANALYTICS_LABELS = {
+    app_open:'باز شدن برنامه',setup_open:'باز شدن پرسش‌ها',setup_complete:'ذخیرهٔ پاسخ‌ها',setup_skip:'رد کردن پرسش‌ها',
+    guide_open:'باز شدن آموزش',onboarding_done:'پایان آموزش',workspace_menu:'باز شدن منوی میزکار',workspace_switch:'جابه‌جایی میزکار',
+    search_open:'باز شدن جست‌وجو',task_create:'افزودن کار',habit_create:'افزودن عادت',event_create:'افزودن رویداد',reminder_save:'ذخیره با یادآور',
+    first_task:'اولین کار',first_habit:'اولین عادت',return_d1:'برگشت روز بعد',return_d7:'برگشت بعد از یک هفته',return_d30:'برگشت بعد از یک ماه',
+    share:'اشتراک‌گذاری',invite_accepted:'قبول دعوت دوست',perf_lcp_good:'بارگذاری سریع',perf_lcp_mid:'بارگذاری متوسط',
+    perf_lcp_slow:'بارگذاری کند',perf_render_good:'نمایش سریع',perf_render_slow:'نمایش کند'
+  };
+  function loadAnalytics() {
+    var request = ++analyticsRequest;
+    analyticsReport = null;
+    $('analytics-export').disabled = true;
+    $('analytics-totals').textContent = '';
+    $('analytics-days').textContent = '';
+    $('analytics-status').textContent = 'در حال دریافت گزارش…';
+    return api('GET', '/stats?days=' + $('analytics-range').value).then(function (data) {
+      if (request !== analyticsRequest) return;
+      var totals = $('analytics-totals'), rows = $('analytics-days');
+      Object.keys(ANALYTICS_LABELS).forEach(function (event) {
+        totals.appendChild(analyticsRow([ANALYTICS_LABELS[event], fa(Number(data.totals[event]) || 0)]));
+      });
+      var entries = [];
+      Object.keys(data.days).sort().reverse().forEach(function (day) {
+        Object.keys(data.days[day]).forEach(function (event) {
+          if (!Object.prototype.hasOwnProperty.call(ANALYTICS_LABELS,event) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+          var count = Number(data.days[day][event]) || 0;
+          entries.push([day,event,count]);
+          rows.appendChild(analyticsRow([day, ANALYTICS_LABELS[event], fa(count)]));
+        });
+      });
+      analyticsReport = { from:data.from, through:data.through, entries:entries };
+      $('analytics-export').disabled = false;
+      $('analytics-status').textContent = entries.length ? fa(entries.length) + ' ردیف گزارش' : 'برای این بازه هنوز رویدادی ثبت نشده.';
+    }).catch(function (err) {
+      if (request !== analyticsRequest) return;
+      $('analytics-status').textContent = errorText(err);
+      throw err;
+    });
+  }
+  function analyticsRow(values) {
+    var row = el('tr');
+    values.forEach(function (value) { row.appendChild(el('td', '', value)); });
+    return row;
+  }
+  $('analytics-range').addEventListener('change', function () {
+    loadAnalytics().catch(function (err) {
+      if (err && err.status === 401) onAuthError(err);
+    });
+  });
+  $('analytics-export').addEventListener('click', function () {
+    if (!analyticsReport) return;
+    var content = 'date_utc,event,count\r\n' + analyticsReport.entries.map(function (row) { return row.join(','); }).join('\r\n');
+    var url = URL.createObjectURL(new Blob([content], { type:'text/csv;charset=utf-8' }));
+    var link = el('a');
+    link.href = url;
+    link.download = 'toojibee-analytics-' + analyticsReport.from + '-to-' + analyticsReport.through + '.csv';
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
 
   /* ---- site content ---- */
 

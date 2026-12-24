@@ -91,7 +91,7 @@ test('submitPopup uses save time after a delayed confirmation or a date edit',as
   const popup=vm.createContext({Cloud:{},Date:{now:()=>2000},state:{popupType:'event',editingId:editing?'existing':null,popupSubView:null,events:[previous]},
    reminderWindowSpec:ctx.reminderWindowSpec,uid:()=> 'new'});
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/demo/components/popup/popup.js'),'utf8'),popup);
-  Object.assign(popup,{upsert:(_,row)=>saved.push(row),closePopup(){},render(){}});
+  Object.assign(popup,{upsert:(_,row)=>saved.push(row),closePopup(){},render(){},trackEvent(){}});
   vm.runInContext(`formDraft={title:'Window',date:'2026-11-17',timeMode:'single',recurrence:{mode:null,interval:1},notification:{type:'repeat',time:'08:00',windowEnd:'18:00',everyMinutes:30,windowSince:1000}}`,popup);
   await popup.submitPopup();
   assert.equal(saved.length,1);assert.equal(saved[0].notification.windowSince,2000);

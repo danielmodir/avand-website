@@ -11,7 +11,7 @@ test('event form keeps manual location and meeting link on one event record', as
   const c = vm.createContext({ Cloud: {}, URL, today: new Date(2026, 10, 18),
     dateKey: () => '2026-11-18', state: { popupType: 'event', editingId: null, popupSubView: null },
     t: key => key, showToast(){}, haptic(){}, uid: () => 'event-one',
-    upsert: (_kind, event) => saved.push(event), closePopup(){}, render(){},
+    upsert: (_kind, event) => saved.push(event), closePopup(){}, render(){}, trackEvent(){},
     escapeAttr: String, escapeHtml: String });
   vm.runInContext(popup, c);
   c.upsert = (_kind, event) => saved.push(event);

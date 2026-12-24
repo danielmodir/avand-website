@@ -1268,60 +1268,6 @@ Object.assign(STRINGS.en,{
 Object.assign(STRINGS.fa,{groupEditor:'ویرایشگر',groupReader:'خواننده',groupRole:'نقش',groupRolesScopedHint:'مدیر همهٔ موارد گروه را مدیریت می‌کند. ویرایشگر موارد خودش را اضافه، ویرایش و حذف می‌کند. خواننده موارد را می‌بیند و تیک می‌زند.',financeInstallmentEdit:'ویرایش برنامهٔ قسط',financeInstallmentScheduleLocked:'بعد از ثبت پرداخت، فقط عنوان برنامه قابل ویرایش است.'});
 
 Object.assign(STRINGS.en,{groupEditor:'Editor',groupReader:'Reader',groupRole:'Role',groupRolesScopedHint:'Admins manage all group items. Editors add and manage their own items. Readers can view and tick items.',financeInstallmentEdit:'Edit installment plan',financeInstallmentScheduleLocked:'After the first payment, only the plan title can be edited.'});
-Object.assign(STRINGS.fa,{
-  guideTools:'مرکز امکانات',tourGroups:'گروه‌ها',guideIndexHint:'هر راهنما را می‌توانی از همین‌جا دوباره باز کنی.',
-  guideContent:{
-    general:[
-      ['به توجیبی خوش اومدی','تاریخ‌ها، کارها و عادت‌هایت از همین‌جا در دسترس‌اند. از تقویم یک روز را انتخاب کن تا برنامهٔ همان روز را ببینی.'],
-      ['بین میزکارها جابه‌جا شو','روی ناحیهٔ میزکار به چپ یا راست بکش، یا از نقطه‌های پیمایش استفاده کن. هر میزکار راهنمای کوتاه خودش را دارد.'],
-      ['اولین موردت را بساز','منوی افزودن را باز کن و کار، عادت یا رویداد را انتخاب کن. هر وقت لازم شد، از تنظیمات ← آموزش‌ها به این راهنما برگرد.']],
-    calendar:[['روزت را انتخاب کن','روی یک تاریخ بزن تا کارها و مناسبت‌های مربوط به آن را ببینی. در تقویم، کشیدن افقی یا فلش‌ها ماه را عوض می‌کند.'],['تقویم را بازتر کن','در میزکارهای دارای تقویم، با حرکت عمودی روی تقویم می‌توانی نمای هفته یا ماه را ببینی. برای رسیدن به تاریخ فعلی، «بازگشت به امروز» را بزن.']],
-    profile:[['میزکارت را بچین','در پروفایل دکمهٔ ویرایش ویجت‌ها را بزن. با + ویجت اضافه کن، برای جابه‌جایی نگه دار و برای تغییر اندازه لبه را بکش. در پایان ذخیره کن.'],['پروفایل و تنظیمات','مداد کنار نام برای ویرایش پروفایل است. از چرخ‌دنده به تنظیمات، آموزش‌ها و گزینه‌های حساب برو.']],
-    planning:[['کارهای روز انتخاب‌شده','تاریخ را از تقویم انتخاب کن. برای دیدن توضیحات یا تغییر وضعیت روی عنوان کار بزن. دایرهٔ کنار کار هم آن را علامت می‌زند.'],['کارهای بزرگ را خرد کن','در فرم افزودن، بعد از نوشتن عنوان می‌توانی ریزتسک بسازی. در فهرست، فلش کار را بزن تا ریزتسک‌ها باز شوند.']],
-    habits:[['هر روز نتیجه را ثبت کن','روز را از تقویم انتخاب کن و عادت را در هبیت ترکر علامت بزن. اگر عادت چند مرحله دارد، کارت را باز کن تا ریزعادت‌ها را جداگانه ببینی.'],['هدف عادت را انتخاب کن','در فرم عادت می‌توانی روزهای تکرار را تعیین کنی و در صورت نیاز شمارنده یا تایمر بگذاری.']],
-    occasions:[['مناسبت‌ها را پیدا کن','با انتخاب روز، مناسبت‌های تقویم‌های فعال را می‌بینی. روی مناسبت بزن تا توضیحات، نام تقویم و گزینه‌های آن باز شوند.'],['برای بعد نگه دار','برای نگه داشتن یک مناسبت، دکمهٔ نشان‌دار کردن را بزن. می‌توانی برای تاریخ آن زمان یادآوری هم تعیین کنی.']],
-    finance:[['تراکنش ثبت کن','در میزکار مالی، منوی افزودن را برای درآمد، هزینه، بدهی، طلب یا قسط باز کن. روی یک تراکنش بزن تا جزئیات و گزینه‌هایش را ببینی.'],['قسط‌ها را دنبال کن','در کارت قسط، سررسید و تعداد پرداخت‌ها نمایش داده می‌شود. از همان کارت می‌توانی پرداخت یا یادآور ثبت کنی. برنامه‌های پرداخت‌شده در آرشیو هستند.']],
-    period:[['چرخه را ثبت کن','در میزکار عادت ماهانه، تاریخ شروع و پایان را به‌روز کن تا نمودار بر اساس ثبت‌هایت تنظیم شود.'],['نمایش چرخه را تنظیم کن','در تنظیمات میزکار، شیوهٔ نمایش روزها روی تقویم را انتخاب کن. گزینه‌های اشتراک‌گذاری از بخش دوستان در دسترس‌اند.']],
-    university:[['درس‌ها را ثبت کن','در میزکار دانشگاه، درس و نمره را برای ترم مربوط ثبت کن تا جمع‌بندی ترم را در همان میزکار ببینی.']],
-    search:[['در برنامه جست‌وجو کن','ذره‌بین نوار ابزار را بزن و بخشی از نام مورد را بنویس. با انتخاب نتیجه، برنامه به همان مورد می‌رود.']],
-    manage:[['میزکارها را مدیریت کن','از منوی میزکارها وارد مدیریت شو. می‌توانی میزکارهای دلخواه را فعال کنی یا تنظیمات نمایش هر کدام را باز کنی.']],
-    friends:[['دوست اضافه کن','در برگهٔ افراد از دکمهٔ افزودن استفاده کن. نام کاربری یا کد توجیبی را جست‌وجو کن و درخواست دوستی بفرست.'],['چیزها را مشترک ثبت کن','صفحهٔ دوست را باز کن تا کار، عادت، رویداد یا دنگ اضافه کنی. در منوی سه‌نقطه می‌توانی نمایش موارد مشترک در میزکار اصلی را تنظیم کنی.']],
-    groups:[['گروه بساز یا باز کن','به برگهٔ گروه‌ها در بخش دوستان برو. برای گروه جدید، نام و نفرات را انتخاب کن. داخل گروه، دکمه‌های پایین کار، عادت، رویداد و دنگ را اضافه می‌کنند.'],['دسترسی اعضا را تعیین کن','مالک از تنظیمات گروه نقش اعضا را تعیین می‌کند. مدیر همهٔ موارد را مدیریت می‌کند، ویرایشگر موارد خودش را و خواننده می‌تواند بخواند و علامت بزند.']],
-    tools:[['امکانات را پیدا کن','در مرکز امکانات، ابزار موردنظرت را باز کن. میزکارهایی که فعال می‌کنی از نوار جابه‌جایی در دسترس‌اند.']],
-    addTask:[['یک کار بساز','عنوان را بنویس تا دکمهٔ افزودن ریزتسک ظاهر شود. برای کار تاریخ، اولویت و یادآور بگذار و در پایان «افزودن» را بزن.']],
-    addHabit:[['یک عادت بساز','عنوان و الگوی تکرار را تعیین کن. اگر عادت چند مرحله دارد، ریزعادت بساز یا برای ثبت مقدار از شمارنده و تایمر استفاده کن.']],
-    addEvent:[['یک رویداد بساز','عنوان و تاریخ شروع را وارد کن. در صورت نیاز ساعت، بازهٔ زمانی و یادآور را تنظیم کن و رویداد را ذخیره کن.']],
-    repeat:[['الگوی تکرار را مشخص کن','نوع تکرار، فاصله یا روزهای موردنظر را انتخاب و تأیید کن. نتیجه روی دکمهٔ تکرار فرم دیده می‌شود.']],
-    reminder:[['زمان و روش یادآوری','آلارم یا اعلان را انتخاب کن و زمان را تنظیم کن. در صورت درخواست سیستم، دسترسی اعلان را فعال کن تا یادآور برسد.']]
-  }
-});
-Object.assign(STRINGS.en,{
-  guideTools:'Feature center',tourGroups:'Groups',guideIndexHint:'Open any guide here whenever you need it.',
-  guideContent:{
-    general:[
-      ['Welcome to Toojibee','Find your dates, tasks and habits in one place. Pick a day on the calendar to see what’s planned.'],
-      ['Move between desks','Swipe sideways across the workspace or use the navigation dots. Each desk has a short guide of its own.'],
-      ['Add something to your day','Open the add menu and choose a task, habit or event. You can reopen this guide from Settings → Tutorials.']],
-    calendar:[['Pick a day','Tap a date to see its schedule and occasions. Swipe sideways on the calendar or use its arrows to change the month.'],['Expand the calendar','On desks with a calendar, use the vertical gesture on the calendar to switch between week and month views. Tap Back to today to return to the current date.']],
-    profile:[['Arrange your desk','Open widget editing from Profile. Use + to add a widget, hold to move it and drag an edge to resize it. Save when you’re done.'],['Manage your profile','Use the pencil by your name to edit your profile. The gear opens settings, tutorials and account options.']],
-    planning:[['See the selected day’s tasks','Pick a date on the calendar. Tap a task title for details or status options. The circle beside the task also marks it complete.'],['Break up larger tasks','After typing a task title, add subtasks in the form. Use the arrow in the task list to expand its subtasks.']],
-    habits:[['Check in on your habits','Pick the day and check off a habit in the Habit Tracker. Expand its card to see any subhabits.'],['Set up your routine','In the habit form, choose when the habit repeats. Add a counter or timer if you want to measure progress.']],
-    occasions:[['Explore occasions','Select a date to see occasions from the calendars you’ve enabled. Tap an occasion for details and actions.'],['Save an occasion','Use the bookmark button to keep an occasion handy. You can also set a reminder for its date.']],
-    finance:[['Record a transaction','Use the Finance desk’s add menu for income, expenses, debts, receivables or installments. Tap a transaction for its details and actions.'],['Track installments','Each installment card shows the due date and payments. Record a payment or set a reminder from the card. Paid plans are in the archive.']],
-    period:[['Log your cycle','Update start and end dates in the Period desk to keep the chart up to date.'],['Choose how to display it','Use desk settings to control how cycle dates appear on the calendar. Sharing options are in Friends.']],
-    university:[['Record your courses','Add courses and grades to the appropriate term in the University desk to see its summary.']],
-    search:[['Find something in the app','Open Search in the toolbar and type part of a name. Select a result to go to its item.']],
-    manage:[['Manage your desks','Open the desk menu to enable the desks you want and change each one’s display settings.']],
-    friends:[['Add a friend','In the People tab, use Add and search by username or Toojibee code to send a request.'],['Keep shared records','Open a friend to add a task, habit, event or split bill. The three-dot menu controls whether shared items appear on your main desk.']],
-    groups:[['Create or open a group','Open Groups in Friends. Give a new group a name and choose its members. Use the actions at the bottom of a group to add items or split a bill.'],['Set member access','The owner assigns roles in group settings. Admins manage all items, editors manage their own items and readers can view and tick items.']],
-    tools:[['Find a tool','Open the feature center and choose a tool. Desks you enable are available through the workspace navigator.']],
-    addTask:[['Create a task','Type a title to reveal the subtask action. Add a date, priority or reminder as needed, then save.']],
-    addHabit:[['Create a habit','Add a title and choose a repeat pattern. Use subhabits for several steps or a counter or timer to track a quantity.']],
-    addEvent:[['Create an event','Enter a title and start date. Set a time, date range or reminder when needed, then save.']],
-    repeat:[['Set a repeat pattern','Choose how often and on which days to repeat. The form’s repeat button shows your selection.']],
-    reminder:[['Pick a time and delivery method','Choose an alarm or notification and set the time. Allow notifications if your system asks for permission.']]
-  }
-});
 Object.assign(STRINGS.fa,{dashViewAll:'نمایش همه',profileSetup:{
   step:'مرحلهٔ {current} از {total}',
   title:'توجیبی را برای خودت آماده کن',intro:'اگر دوست داری، به این سؤال‌ها جواب بده. پاسخ‌ها کنار تنظیمات و اطلاعات پروفایلت ذخیره می‌شوند.',
@@ -1342,3 +1288,15 @@ Object.assign(STRINGS.en,{dashViewAll:'View all',profileSetup:{
 }});
 Object.assign(STRINGS.fa,{financeInstallmentsPaid:'قسط‌های پرداخت‌شده',financeInstallmentsUnpaid:'قسط‌های باقی‌مانده',financeNoPaidInstallments:'هنوز قسطی پرداخت نشده.',financeNoUnpaidInstallments:'همهٔ قسط‌ها پرداخت شده‌اند.',financeInstallmentPaidOn:'تاریخ پرداخت',financeInstallmentDue:'سررسید'});
 Object.assign(STRINGS.en,{financeInstallmentsPaid:'Paid installments',financeInstallmentsUnpaid:'Remaining installments',financeNoPaidInstallments:'No installments have been paid yet.',financeNoUnpaidInstallments:'All installments have been paid.',financeInstallmentPaidOn:'Paid on',financeInstallmentDue:'Due'});
+STRINGS.fa.guideIndexHint='راهنمای کوتاه ابزارهای اصلی توجیبی را دوباره ببین.';
+STRINGS.fa.guideContent={general:[
+  ['کار را از همین‌جا شروع کن','با این فلش، ابزارهای میزکار را باز کن. برای افزودن کار، عادت یا رویداد روی دکمهٔ + بزن.'],
+  ['میزکارت را انتخاب کن','از منوی میزکارها، بخش‌هایی را که لازم داری باز یا فعال کن. برای جابه‌جایی، روی میزکار به چپ یا راست بکش.'],
+  ['زودتر پیدایش کن','ذره‌بین را بزن و بخشی از اسم را بنویس. این آموزش از تنظیمات ← آموزش‌ها دوباره در دسترس است.']
+]};
+STRINGS.en.guideIndexHint='Replay the short guide to Toojibee’s main controls.';
+STRINGS.en.guideContent={general:[
+  ['Start here','Use this arrow to open the workspace tools. Tap + to add a task, habit or event.'],
+  ['Choose a workspace','Open the workspace menu to manage the desks you need. Swipe sideways across your workspace to switch between them.'],
+  ['Find it faster','Tap Search and type part of a name. You can reopen this guide from Settings → Tutorials.']
+]};

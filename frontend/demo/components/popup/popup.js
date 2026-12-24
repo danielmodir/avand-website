@@ -1145,7 +1145,7 @@ async function submitPopup(){
       }
       naming.renames.forEach(change=>cloudSync(()=>Cloud.saveTask(change.task)));
     }
-    if(!state.editingId) trackEvent('first_task', true); // opt-in anonymous count (js/core/stats.js)
+    if(!state.editingId) trackEvent('first_task', true);
   } else if(type === 'habit'){
     const selectedGoal = formDraft.goal || {period:'daily',target:1};
     const goalLimit = selectedGoal.period === 'weekly' ? 7 : selectedGoal.period === 'monthly' ? 31 : 1;
@@ -1193,6 +1193,8 @@ async function submitPopup(){
     };
     upsert('events', obj);
   }
+  if(!state.editingId && ['task','habit','event'].includes(type)) trackEvent(type+'_create');
+  if(notification.type) trackEvent('reminder_save');
   closePopup();
   render();
 }

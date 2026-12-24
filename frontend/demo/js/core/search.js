@@ -217,6 +217,7 @@ function wireSearch(){
 }
 
 function openSearch(){
+  if(!state.searchOpen) trackEvent('search_open');
   wireSearch();
   state.searchOpen = true; state.navExpanded = false;
   setTimeout(tourWatch, 0);

@@ -27,7 +27,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Full-screen setup questionnaire / assets 2026-12-21.17
+## Latest change — Setup order, spotlight guide and app analytics / assets 2026-12-21.18
+
+- Ask for gender, birth date, referral source and desired features in that order. Keep the four full-screen steps and optional answers.
+- Use one three-step spotlight guide for workspace controls and search. Reuse the saved completion flag and keep replay available in Settings.
+- Expand the existing first-party PHP analytics in `backend-php/lib/stats.php` with anonymous opt-in counts for onboarding and feature use. Store daily UTC totals in the private data directory for a 90-day reporting window. The admin panel offers 7-, 30- and 90-day reports and CSV export under `stats.view`. No schema or Android-native change.
+
+## Previous change — Full-screen setup questionnaire / assets 2026-12-21.17
 
 - Give the first-entry questionnaire the full viewport. Animate the questions, choices and progress between steps, with right-to-left motion for Persian and support for reduced motion.
 

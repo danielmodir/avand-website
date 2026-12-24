@@ -61,13 +61,13 @@ function openProfileSetup(owner){
   const birthDate=state.profile.dob || '';
   const choices=Object.keys(SETUP_DESKS).filter(key=>key!=='university'||UNIVERSITY_DESK_AVAILABLE);
   const questions=[
-    [copy.referral,`<select class="settings-select" name="referral" aria-labelledby="profile-setup-question"><option value="" selected hidden>${copy.chooseReferral}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
-    [t('dateOfBirth'),`<input type="hidden" name="birthDate" value="${escapeAttr(birthDate)}">
-      <button type="button" class="setup-choice setup-date" data-setup-birth>${dobLabel({dob:birthDate})}</button>`],
     [t('gender'),`<input type="hidden" name="gender" value="${escapeAttr(state.profile.gender || '')}">
       <div class="profile-setup-choices profile-setup-gender" role="group" aria-labelledby="profile-setup-question">
         ${['female','male'].map(key=>`<button type="button" class="setup-choice" data-setup-gender="${key}" aria-pressed="${state.profile.gender===key}" ${state.profile.gender?'disabled':''}>${t(key)}</button>`).join('')}
       </div>${state.profile.gender?'':`<small>${copy.genderHint}</small>`}`],
+    [t('dateOfBirth'),`<input type="hidden" name="birthDate" value="${escapeAttr(birthDate)}">
+      <button type="button" class="setup-choice setup-date" data-setup-birth>${dobLabel({dob:birthDate})}</button>`],
+    [copy.referral,`<select class="settings-select" name="referral" aria-labelledby="profile-setup-question"><option value="" selected hidden>${copy.chooseReferral}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
     [copy.goals,`<div class="profile-setup-choices" role="group" aria-labelledby="profile-setup-question">
       ${choices.map(key=>`<button type="button" class="setup-choice" data-setup-goal="${key}" aria-pressed="false">${copy.desks[key]}</button>`).join('')}
     </div>`],
@@ -162,6 +162,7 @@ function openProfileSetup(owner){
   };
   document.getElementById('device').appendChild(dialog);
   dialog.showModal();
+  trackEvent('setup_open');
   showStep(0);
   queueBackSync();
 }
@@ -199,6 +200,7 @@ async function saveProfileSetup(form){
     }else await Cloud.saveSettings(state.settings);
     if(setup!==profileSetup || setup.owner!==tourOwner()) return;
     setup.saving=false;
+    trackEvent(form?'setup_complete':'setup_skip');
     closeProfileSetup();
     render();
   }catch{

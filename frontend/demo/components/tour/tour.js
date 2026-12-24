@@ -1,19 +1,7 @@
 /* Each guide describes the current surface and can be replayed independently. */
-const TOUR_TOPICS = {
-  general: ['tourGeneral','homeIcon'], calendar: ['tourCalendar','calendar'],
-  profile: ['profile','peopleIcon'], planning: ['tourPlanning','check'],
-  habits: ['habits','check'], occasions: ['tourOccasions','bookmark'],
-  finance: ['financeDesktop','infoIcon'], period: ['tourPeriod','infoIcon'],
-  university: ['universityDesktop','infoIcon'], search: ['tourSearch','search'],
-  manage: ['tourManage','infoIcon'], friends: ['tourFriends','peopleIcon'],
-  groups: ['tourGroups','peopleIcon'], tools: ['guideTools','infoIcon'],
-  addTask: ['tourAddTask','check'], addHabit: ['tourAddHabit','check'],
-  addEvent: ['tourAddEvent','calendar'], repeat: ['tourRepeat','calendar'],
-  reminder: ['tourReminder','bell'],
-};
-const TOUR_DESKS = {profile:'profile',planning:'planning',habitsDesktop:'habits',occasionsDesktop:'occasions',
-  financeDesktop:'finance',periodDesktop:'period',universityDesktop:'university'};
-let tour = null, tourTimer = 0, queuedTour = '', introView = null, calendarIntro = false;
+const TOUR_TOPICS = {general:['tourGeneral','homeIcon']};
+const TOUR_TARGETS = ['#fab-add','.toolbar-admin-btn[data-sub="admin"]','#toolbar-search-btn'];
+let tour = null, tourTimer = 0, queuedTour = '';
 const guidePref = id => 'guide2026'+id[0].toUpperCase()+id.slice(1);
 
 function tourOwner(){
@@ -37,28 +25,10 @@ function tourReady(){
   return !!tourOwner() && !state.booting && !state.bootError && !state.authScreen && !state.authOpen &&
     !document.querySelector('#bday-overlay, #app-confirm-overlay');
 }
-function tourCurrentView(){
-  if(state.popupOpen){
-    if(state.popupSubView==='repeat') return 'repeat';
-    if(state.popupSubView==='notification') return 'reminder';
-    if(document.querySelector('#add-popup #f-title')) return {task:'addTask',habit:'addHabit',event:'addEvent'}[state.popupType];
-    return null;
-  }
-  if(typeof groupViewId!=='undefined' && groupViewId) return 'groups';
-  if(state.searchOpen) return 'search';
-  if(state.menuPanelOpen) return {friends:'friends',admin:'manage',store:'tools',profile:'profile'}[state.menuSubView];
-  if(state.calFull || state.daySheetOpen || calendarIntro && state.calDensity==='full') return 'calendar';
-  return TOUR_DESKS[deskKeys()[state.activeDesktopIndex]];
-}
 function pendingTour(){
-  if(!tourReady() || tour) return '';
+  if(!tourReady() || tour || state.popupOpen || state.menuPanelOpen || profileSetup) return '';
   const owner=tourOwner();
-  const unseen=id=>id && !tourSeen(id) && !shownTours.has(owner+':'+id);
-  if(unseen('general')) return !state.popupOpen && !state.menuPanelOpen ? 'general' : '';
-  const view=tourCurrentView();
-  if(view===introView) return '';
-  introView=null;
-  return unseen(view) ? view : '';
+  return !tourSeen('general') && !shownTours.has(owner+':general') ? 'general' : '';
 }
 function tourWatch(){
   if(profileSetupWatch()) return;
@@ -79,7 +49,7 @@ function startTour(id, automatic=false){
   clearTimeout(tourTimer);
   queuedTour='';
   const dialog=document.createElement('dialog');
-  dialog.className='tour-card';
+  dialog.className='tour-spotlight';
   dialog.id='tour-root';
   dialog.dir=lang()==='fa'?'rtl':'ltr';
   dialog.setAttribute('aria-labelledby','tour-title');
@@ -95,13 +65,16 @@ function startTour(id, automatic=false){
   document.getElementById('device').appendChild(dialog);
   paintTour();
   dialog.showModal();
+  trackEvent('guide_open');
+  placeTour();
+  window.addEventListener('resize',placeTour);
   queueBackSync();
 }
 function guideSteps(id){ return STRINGS[lang()].guideContent[id]; }
 function paintTour(){
   const {id,index,dialog}=tour, steps=guideSteps(id), [title,copy]=steps[index];
   const [label,icon]=TOUR_TOPICS[id];
-  dialog.innerHTML=`
+  dialog.innerHTML=`<button type="button" class="tour-highlight" hidden data-tour="next" aria-label="${escapeAttr(title)}"></button><div class="tour-card tour-spotlight-copy">
     <div class="tour-topic"><span aria-hidden="true">${ICONS[icon]||ICONS.infoIcon}</span>${escapeHtml(t(label))}</div>
     <div class="tour-progress" aria-hidden="true">${steps.map((_,i)=>`<i class="${i<=index?'on':''}"></i>`).join('')}</div>
     <div class="tour-step-copy" aria-live="polite">
@@ -111,27 +84,52 @@ function paintTour(){
       <button type="button" class="tour-skip" data-tour="skip">${t('tourSkip')}</button>
       ${index ? `<button type="button" class="btn btn-outline btn-small" data-tour="back">${t('tourBack')}</button>` : ''}
       <button type="button" class="btn btn-primary btn-small" data-tour="next" autofocus>${t(index+1===steps.length?'tourDone':'tourNext')}</button>
-    </div>`;
-  if(dialog.open) dialog.querySelector('[data-tour="next"]').focus({preventScroll:true});
+    </div></div>`;
+  if(dialog.open){
+    placeTour();
+    dialog.querySelector('.tour-actions [data-tour="next"]').focus({preventScroll:true});
+  }
+}
+function placeTour(){
+  if(!tour?.dialog.open) return;
+  const {dialog,index}=tour;
+  const target=document.querySelector(TOUR_TARGETS[index]);
+  const rect=target?.getBoundingClientRect();
+  const highlight=dialog.querySelector('.tour-highlight');
+  const card=dialog.querySelector('.tour-spotlight-copy');
+  const visible=rect && rect.width>0 && rect.height>0 && rect.top>=0 && rect.left>=0 &&
+    rect.bottom<=window.innerHeight && rect.right<=window.innerWidth;
+  highlight.hidden=!visible;
+  dialog.classList.toggle('has-highlight',!!visible);
+  if(!visible){card.style.top='';return;}
+  const padding=5, gap=18;
+  Object.assign(highlight.style,{
+    insetInlineStart:'auto',left:(rect.left-padding)+'px',top:(rect.top-padding)+'px',
+    width:(rect.width+padding*2)+'px',height:(rect.height+padding*2)+'px'
+  });
+  const cardHeight=card.getBoundingClientRect().height;
+  const above=rect.top-gap-cardHeight;
+  const below=rect.bottom+gap;
+  const top=above>=12?above:Math.min(below,window.innerHeight-cardHeight-12);
+  card.style.top=Math.max(12,top)+'px';
 }
 function endTour(markDone){
   if(!tour) return;
   const {id,owner,dialog,trigger}=tour;
   tour=null;
+  window.removeEventListener('resize',placeTour);
   dialog.close();
   dialog.remove();
   if(trigger?.isConnected) trigger.focus({preventScroll:true});
   if(markDone) {
     markTourSeen(id,owner);
-    // Wait for the next deliberate navigation after the general introduction.
-    if(id==='general') introView=tourCurrentView();
+    trackEvent('onboarding_done',true);
   }
   queueBackSync();
 }
 function resetTours(){
   clearTimeout(tourTimer);
   queuedTour='';
-  introView=null;
   calendarIntro=false;
   endTour(false);
 }
