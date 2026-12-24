@@ -48,6 +48,7 @@ function closeProfileSetup(){
   tourWatch();
 }
 function resetProfileSetup(){
+  if(profileSetup?.dialog.contains(document.getElementById('date-picker'))) closeDatePicker();
   profileSetup?.dialog.remove();
   profileSetup=null;
 }
@@ -57,16 +58,18 @@ function openProfileSetup(owner){
   dialog.className='tour-card profile-setup';
   dialog.dir=lang()==='fa'?'rtl':'ltr';
   dialog.setAttribute('aria-labelledby','profile-setup-title');
-  const existingAge=state.settings.prefs?.setupAge || '';
+  const birthDate=state.profile.dob || '';
   const choices=Object.keys(SETUP_DESKS).filter(key=>key!=='university'||UNIVERSITY_DESK_AVAILABLE);
   const questions=[
     [copy.referral,`<select class="settings-select" name="referral" aria-labelledby="profile-setup-question"><option value="">${copy.noAnswer}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
-    [copy.age,`<input name="age" inputmode="numeric" maxlength="3" value="${escapeAttr(existingAge)}" aria-labelledby="profile-setup-question">`],
-    [t('gender'),`<select class="settings-select" name="gender" aria-labelledby="profile-setup-question" ${state.profile.gender?'disabled':''}>
-      <option value="">${copy.noAnswer}</option>${['female','male'].map(key=>`<option value="${key}" ${state.profile.gender===key?'selected':''}>${t(key)}</option>`).join('')}
-    </select>${state.profile.gender?'':`<small>${copy.genderHint}</small>`}`],
+    [t('dateOfBirth'),`<input type="hidden" name="birthDate" value="${escapeAttr(birthDate)}">
+      <button type="button" class="setup-choice setup-date" data-setup-birth>${dobLabel({dob:birthDate})}</button>`],
+    [t('gender'),`<input type="hidden" name="gender" value="${escapeAttr(state.profile.gender || '')}">
+      <div class="profile-setup-choices profile-setup-gender" role="group" aria-labelledby="profile-setup-question">
+        ${['female','male'].map(key=>`<button type="button" class="setup-choice" data-setup-gender="${key}" aria-pressed="${state.profile.gender===key}" ${state.profile.gender?'disabled':''}>${t(key)}</button>`).join('')}
+      </div>${state.profile.gender?'':`<small>${copy.genderHint}</small>`}`],
     [copy.goals,`<div class="profile-setup-choices" role="group" aria-labelledby="profile-setup-question">
-      ${choices.map(key=>`<label><input type="checkbox" name="goal" value="${key}">${copy.desks[key]}</label>`).join('')}
+      ${choices.map(key=>`<button type="button" class="setup-choice" data-setup-goal="${key}" aria-pressed="false">${copy.desks[key]}</button>`).join('')}
     </div>`],
   ];
   dialog.innerHTML=`
@@ -103,55 +106,70 @@ function openProfileSetup(owner){
   dialog.addEventListener('cancel',e=>{e.preventDefault();profileSetupBack();});
   dialog.querySelector('[data-setup-skip]').onclick=()=>saveProfileSetup(null);
   back.onclick=()=>showStep(setup.step-1);
+  const birthButton=dialog.querySelector('[data-setup-birth]');
+  const birthInput=dialog.querySelector('[name=birthDate]');
+  birthButton.onclick=()=>openDatePicker({
+    host:dialog, title:t('dateOfBirth'), value:birthInput.value, view:birthInput.value?'days':'years',
+    min:dateYearsAgo(110), max:dateYearsAgo(9),
+    onPick(value){
+      birthInput.value=value;
+      birthButton.innerHTML=dobLabel({dob:value});
+      birthButton.focus({preventScroll:true});
+    },
+  });
+  const genderButtons=dialog.querySelectorAll('[data-setup-gender]');
+  const genderInput=dialog.querySelector('[name=gender]');
+  genderButtons.forEach(button=>{
+    button.onclick=()=>{
+      const selected=button.dataset.setupGender;
+      genderInput.value=genderInput.value===selected?'':selected;
+      genderButtons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.dataset.setupGender===genderInput.value)));
+    };
+  });
+  const goalButtons=dialog.querySelectorAll('[data-setup-goal]');
+  goalButtons.forEach(button=>{
+    button.onclick=()=>button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+  });
   dialog.querySelector('form').onsubmit=e=>{
     e.preventDefault();
-    const form=new FormData(e.currentTarget);
-    if(setup.step===1 && !profileSetupAgeValid(profileSetupAge(form))){
-      alert.textContent=copy.ageError;
-      alert.hidden=false;
-      dialog.querySelector('[name=age]').focus();
-      return;
-    }
     if(setup.step<steps.length-1) showStep(setup.step+1);
-    else saveProfileSetup(form);
+    else {
+      const form=new FormData(e.currentTarget);
+      goalButtons.forEach(button=>{
+        if(button.getAttribute('aria-pressed')==='true') form.append('goal',button.dataset.setupGoal);
+      });
+      saveProfileSetup(form);
+    }
   };
   document.getElementById('device').appendChild(dialog);
   dialog.showModal();
   showStep(0);
   queueBackSync();
 }
-function profileSetupAge(form){
-  return (form?.get('age')||'').trim().replace(/[۰-۹٠-٩]/g,d=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d)%10));
-}
-function profileSetupAgeValid(age){
-  return !age || /^\d{1,3}$/.test(age) && Number(age)>=1 && Number(age)<=110;
-}
 async function saveProfileSetup(form){
   const setup=profileSetup;
   if(!setup || setup.saving || setup.owner!==tourOwner()) return;
   const {dialog}=setup, alert=dialog.querySelector('[role=alert]');
-  const age=profileSetupAge(form);
-  if(!profileSetupAgeValid(age)){
-    setup.showStep(1);
-    alert.textContent=STRINGS[lang()].profileSetup.ageError;alert.hidden=false;return;
-  }
   setup.saving=true;
   if(dialog.contains(tjMenuOwner)) closeTjMenu();
   const buttons=[...dialog.querySelectorAll('button:not(:disabled)')];
   buttons.forEach(button=>button.disabled=true);
-  const oldPrefs=state.settings.prefs, gender=state.profile.gender;
-  const nextGender=form?.get('gender');
+  const oldPrefs=state.settings.prefs, {gender,dob}=state.profile;
+  const nextGender=form?.get('gender'), nextBirth=form?.get('birthDate');
+  const profileAnswers={};
+  if(!gender && ['female','male'].includes(nextGender)) profileAnswers.gender=nextGender;
+  if(nextBirth && nextBirth!==dob) profileAnswers.dob=nextBirth;
   try {
-    if(!gender && ['female','male'].includes(nextGender)){
-      if(!REAL_LOGIN_DISABLED) await Cloud.saveProfile({...state.profile,gender:nextGender});
+    if(Object.keys(profileAnswers).length){
+      if(!REAL_LOGIN_DISABLED) await Cloud.saveProfile({...state.profile,...profileAnswers});
       if(setup!==profileSetup || setup.owner!==tourOwner()) return;
-      state.profile.gender=nextGender;
+      Object.assign(state.profile,profileAnswers);
     }
     const referral=form?.get('referral');
     const goals=[...new Set(form?.getAll('goal')||[])].filter(key=>Object.prototype.hasOwnProperty.call(SETUP_DESKS,key));
     const prefs={...state.settings.prefs,setupCompleted:true};
     if(SETUP_REFERRALS.includes(referral)) prefs.setupReferral=referral;
-    if(age) prefs.setupAge=String(Number(age));
+    if(nextBirth) delete prefs.setupAge;
     if(goals.length){
       prefs.setupGoals=goals.join(',');
       for(const [key,prefKey] of Object.entries(SETUP_DESKS)) prefs[prefKey]=goals.includes(key);
@@ -167,7 +185,7 @@ async function saveProfileSetup(form){
   }catch{
     if(setup!==profileSetup || setup.owner!==tourOwner()) return;
     state.settings.prefs=oldPrefs;
-    if(REAL_LOGIN_DISABLED) state.profile.gender=gender;
+    if(REAL_LOGIN_DISABLED) Object.assign(state.profile,{gender,dob});
     setup.saving=false;
     if(!form){closeProfileSetup();return;}
     buttons.forEach(button=>button.disabled=false);

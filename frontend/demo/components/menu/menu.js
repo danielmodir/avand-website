@@ -278,7 +278,7 @@ function renderProfileEditPage(){
     <div class="field">
       <button type="button" class="dob-field-btn" id="profile-dob-btn" aria-label="${t('dateOfBirth')}">${dobLabel(p)}</button>
     </div>
-    ${/^\d{1,3}$/.test(state.settings?.prefs?.setupAge || '') ? `<div class="locked-field"><span>${STRINGS[lang()].profileSetup.age}</span><b>${dig(Number(state.settings.prefs.setupAge))}</b></div>` : ''}
+    ${!p.dob && /^\d{1,3}$/.test(state.settings?.prefs?.setupAge || '') ? `<div class="locked-field"><span>${STRINGS[lang()].profileSetup.age}</span><b>${dig(Number(state.settings.prefs.setupAge))}</b></div>` : ''}
     <div class="field">
       ${state.profile.gender === 'female' || state.profile.gender === 'male' ? `<div class="locked-field"><span>${t('gender')}</span><b>${t(state.profile.gender)}</b></div>` : `
       <select class="settings-select" id="profile-gender-select" style="width:100%;">

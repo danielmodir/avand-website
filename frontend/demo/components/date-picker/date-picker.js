@@ -27,7 +27,7 @@ function openDatePicker(opts){
   dp = {
     title: opts.title || '', range: !!opts.range, min, max, onPick: opts.onPick,
     value, end: opts.range ? (opts.end || value) : '',
-    cursor: new Date(start + 'T00:00:00'), view: 'days',
+    cursor: new Date(start + 'T00:00:00'), view: opts.view === 'years' ? 'years' : 'days',
     time: opts.time ? { start: opts.time.start || '', end: opts.time.end || '', hasEnd: !!opts.time.end } : null,
   };
   let el = document.getElementById('date-picker');
@@ -35,9 +35,10 @@ function openDatePicker(opts){
     el = document.createElement('div');
     el.id = 'date-picker';
     el.className = 'dp-overlay';
-    document.getElementById('device').appendChild(el);
     wireDatePicker(el);
   }
+  const host = opts.host || document.getElementById('device');
+  if(el.parentElement !== host) host.appendChild(el);
   renderDatePicker();
   queueBackSync(); // Back closes the picker (js/core/back-nav.js)
   requestAnimationFrame(() => { if(dp) el.classList.add('show'); }); // not if closed in the meantime
@@ -48,6 +49,7 @@ function closeDatePicker(){
   if(!dp || !el) return;
   dp = null;
   el.classList.remove('show');
+  if(el.parentElement?.matches('dialog')) document.getElementById('device').appendChild(el);
   queueBackSync();
 }
 
@@ -221,7 +223,7 @@ function wireDatePicker(el){
 
   // Esc closes only the picker, not the popup under it.
   document.addEventListener('keydown', e => {
-    if(dp && e.key === 'Escape'){ e.stopImmediatePropagation(); closeDatePicker(); }
+    if(dp && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); closeDatePicker(); }
   }, true);
 }
 

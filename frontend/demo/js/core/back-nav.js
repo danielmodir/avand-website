@@ -38,9 +38,9 @@ function openLayers(){
   if(state.financeAccountOpen) layers.push('finance-account');
   if(document.querySelector('.finance-entry-options.show')) layers.push('finance-entry-menu');
   if(state.financeEntryOpen) layers.push('finance-entry');
-  if(typeof dp !== 'undefined' && dp) layers.push('date-picker');
   if(tour) layers.push('tutorial');
   if(profileSetup) layers.push('profile-setup');
+  if(typeof dp !== 'undefined' && dp) layers.push('date-picker');
   return layers;
 }
 

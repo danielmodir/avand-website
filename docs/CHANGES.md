@@ -27,7 +27,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
-## Latest change — Themed setup choices / assets 2026-12-21.13
+## Latest change — Birth date and setup buttons / assets 2026-12-21.14
+
+- Ask for birth date through the in-app calendar and save it to Profile. Gender uses two single-select buttons. Desk choices use the same style and allow multiple selections.
+
+## Previous change — Themed setup choices / assets 2026-12-21.13
 
 - Use the app's dropdown inside the setup dialog, with a neutral border and an underlined keyboard focus indicator. Place Next first in the reading direction and Skip at the opposite end.
 
