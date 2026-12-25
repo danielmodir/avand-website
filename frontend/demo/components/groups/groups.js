@@ -1,6 +1,4 @@
 /* Friend groups and split bills. */
-const GROUP_PLUS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"/></svg>';
-const GROUP_EXIT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h9v2H5v14h9v2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm11.6 4.4L21.2 12l-4.6 4.6-1.4-1.4 2.2-2.2H9v-2h8.4l-2.2-2.2 1.4-1.4z"/></svg>';
 
 function groupCanAdd(g){ return !!g && (g.owner || g.admin || g.role==='editor'); }
 const GROUP_ROLE_LABELS={owner:'groupOwnerBadge',admin:'groupAdmin',editor:'groupEditor',member:'groupReader'};
@@ -338,7 +336,7 @@ function groupMenuEntries(id){
     ...(g.token ? [{ icon: ICONS.linkIcon, label: t('groupLink'), run: () => shareGroupLink(g) }] : []),
     g.owner
       ? { icon: ICONS.trash, label: t('groupDelete'), danger: true, run: () => deleteGroupAsk(g) }
-      : { icon: GROUP_EXIT, label: t('groupLeave'), danger: true, run: () => leaveGroupAsk(g) },
+      : { icon: ICONS.exit, label: t('groupLeave'), danger: true, run: () => leaveGroupAsk(g) },
   ];
 }
 
@@ -521,7 +519,7 @@ function renderGroupDialog(){
       <button type="button" class="btn btn-primary group-save" data-gd="save" ${d.busy ? 'disabled' : ''}>${t('groupConfirm')}</button>
       ${g ? (g.owner
         ? `<button type="button" class="btn btn-outline group-danger" data-gd="delete">${ICONS.trash}<span>${t('groupDelete')}</span></button>`
-        : `<button type="button" class="btn btn-outline group-danger" data-gd="leave">${GROUP_EXIT}<span>${t('groupLeave')}</span></button>`) : ''}
+        : `<button type="button" class="btn btn-outline group-danger" data-gd="leave">${ICONS.exit}<span>${t('groupLeave')}</span></button>`) : ''}
     </div>
   </div>`;
   wireGroupDialog(el);

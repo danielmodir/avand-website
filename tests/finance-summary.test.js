@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync(require.resolve('../frontend/demo/js/core/finance.js'), 'utf8');
+const source = fs.readFileSync(require.resolve('../frontend/demo/js/core/icons.js'), 'utf8') + fs.readFileSync(require.resolve('../frontend/demo/js/core/finance.js'), 'utf8');
 
 test('rial presentation preserves the exact integer at the largest supported balances',()=>{
   const c=vm.createContext({});vm.runInContext(source.slice(0,source.indexOf('const FinanceDesk')),c);
@@ -31,7 +31,6 @@ async function fixture(storage = new Map()) {
     Cloud:{isConfigured:()=>false, hasSession:()=>false, uuid:()=>String(++sequence)},
     syncAndroidSchedule(){}, syncPushSchedule(){},
     isItemPendingDeletion:()=>false,render(){}, t:key=>key, dig:String, escapeHtml:String, escapeAttr:String,
-    ICONS:{eye:'<svg>eye</svg>',eyeOff:'<svg>eyeOff</svg>'},
   });
   const util=fs.readFileSync(require.resolve('../frontend/demo/js/core/util.js'),'utf8');
   vm.runInContext(util.slice(util.indexOf('const DEFAULT_PREFS'),util.indexOf('function setPref')),context);

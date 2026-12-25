@@ -6,7 +6,6 @@ function financeDisplayNumber(value,inRial){
   if(inRial&&text!=='0')text+='0';
   return text.replace(/\B(?=(\d{3})+(?!\d))/g,',');
 }
-const FINANCE_DISCLOSURE_ARROW = '<svg class="finance-debt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 function financeNetCapsuleHtml(summary, eye=''){
   const {masked,people=[]}=summary;
@@ -17,7 +16,7 @@ function financeNetCapsuleHtml(summary, eye=''){
   const rows=masked?'':people.map(({person,kind,value})=>
     `<li><div><span>${escapeHtml(person)}</span><small>${t('financeEntry'+kind)}</small></div><b dir="auto">${escapeHtml(formatted(BigInt(value)))}</b></li>`).join('');
   return `<details class="finance-debt-capsule finance-net-capsule"><summary><span class="finance-debt-label">${title}</span>
-    <strong dir="auto">${masked?'••••':escapeHtml(formatted(net<0n?-net:net))}</strong>${eye}${FINANCE_DISCLOSURE_ARROW}
+    <strong dir="auto">${masked?'••••':escapeHtml(formatted(net<0n?-net:net))}</strong>${eye}${appIcon('chevronDown', 'finance-debt-chevron')}
     </summary><div class="finance-debt-people">${rows?`<ul>${rows}</ul>`:`<p class="finance-hint">${t(masked?'dashHidden':'financeNoDebts')}</p>`}</div></details>`;
 }
 
@@ -399,7 +398,8 @@ const FinanceDesk = (function () {
         btn.type='button';btn.className='btn btn-outline btn-small';
         btn.setAttribute('aria-label',t('removePhoto')+' '+dig(index+1));
         const img=document.createElement('img');img.src=photo;img.alt='';
-        btn.append(img,ICONS.close ? document.createTextNode(' ×') : '');
+        btn.insertAdjacentHTML('beforeend', ICONS.close);
+        btn.prepend(img);
         btn.onclick=()=>{photos=photos.filter(item=>item!==photo);btn.remove();};
         return btn;
       }));
@@ -967,7 +967,7 @@ const FinanceDesk = (function () {
       </div>
       ${cards?`<div class="finance-installment-grid${active.length>2?' is-scrollable':''}"${active.length>2?` tabindex="0" role="region" aria-label="${escapeAttr(t('financeInstallments'))}"`:''}>${cards}</div>`:`<p class="finance-hint">${t('financeNoInstallments')}</p>`}
       ${archive.length?`<details class="finance-installment-archive"><summary>${t('financeInstallmentArchiveTitle')} · ${dig(archive.length)}</summary>
-        <ul>${archive.map(({plan})=>`<li><button type="button" class="installment-list-link" data-installment-open="${escapeAttr(plan.client_id)}"><span>${escapeHtml(plan.name)}</span>${FINANCE_DISCLOSURE_ARROW}</button></li>`).join('')}</ul></details>`:''}
+        <ul>${archive.map(({plan})=>`<li><button type="button" class="installment-list-link" data-installment-open="${escapeAttr(plan.client_id)}"><span>${escapeHtml(plan.name)}</span>${appIcon('chevronDown', 'finance-debt-chevron')}</button></li>`).join('')}</ul></details>`:''}
     </section>`;
   }
   function showInstallmentDetails(clientId){
@@ -1308,13 +1308,13 @@ const FinanceDesk = (function () {
     const plans=installmentGroups();
     return `<section class="finance-desk">
       <div class="finance-wallet"><div class="finance-summary"><div class="finance-summary-copy"><span>${escapeHtml(selected ? selected.name : t('financeWallet'))}</span><div class="finance-balance-line"><strong dir="auto">${displayMoney(selected ? selected.balance_toman : balance)}</strong><button type="button" class="finance-amount-toggle" data-action="finance-toggle-amounts" aria-pressed="${amountsHidden}" aria-label="${t(amountsHidden ? 'financeShowAmounts' : 'financeHideAmounts')}">${amountsHidden ? ICONS.eyeOff : ICONS.eye}</button></div>${pref('financeShowCombinedSavings') ? `<small class="finance-total-with-savings">${t('financeTotalWithSavings')} · ${displayMoney(total)}</small>` : ''}</div>
-        <button type="button" class="finance-accounts-toggle" data-action="finance-toggle-accounts" aria-label="${t('financeAccounts')}" aria-expanded="${accountsExpanded}" aria-controls="finance-accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+        <button type="button" class="finance-accounts-toggle" data-action="finance-toggle-accounts" aria-label="${t('financeAccounts')}" aria-expanded="${accountsExpanded}" aria-controls="finance-accounts">${ICONS.chevronDown}</button></div>
       <div id="finance-accounts" class="finance-accounts-panel" style="height:${accountsExpanded ? 'auto' : '0px'}" aria-hidden="${!accountsExpanded}" ${accountsExpanded ? '' : 'inert'}><div class="finance-account-rows">
       ${accounts.map(a => `<div class="finance-account-child finance-account-row"><button type="button" class="finance-account" data-action="finance-top-up" data-id="${escapeAttr(a.client_id)}"><span>${escapeHtml(a.name)}</span><small>${t('financeKind'+a.kind)}</small><b dir="auto">${displayMoney(a.balance_toman)}</b></button><button type="button" class="finance-account-more" data-action="finance-account-menu" data-id="${escapeAttr(a.client_id)}" aria-label="${t('financeAccountActions')}">${ICONS.moreVertical}</button></div>`).join('')}
-      <div class="finance-account-child finance-account-add-row"><button type="button" class="finance-account-add" data-action="finance-open-account" aria-label="${t('financeAddAccount')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="finance-account-child finance-account-add-row"><button type="button" class="finance-account-add" data-action="finance-open-account" aria-label="${t('financeAddAccount')}">${ICONS.add}</button></div>
       </div></div></div>
       ${renderFinanceCapsules(plans.active)}
-      <div class="planning-actions finance-entry-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="finance-new-entry" aria-label="${t('financeAddEntry')}" aria-expanded="${entryMenuOpen}" aria-controls="finance-entry-options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><div class="finance-entry-options ${entryMenuOpen?'show':''}" id="finance-entry-options" aria-hidden="${!entryMenuOpen}" ${entryMenuOpen?'':'inert'}>${['debt','receivable','income','expense','installment'].map((kind,i)=>`<button type="button" style="--menu-delay:${i*25}ms" class="btn btn-outline" data-entry-kind="${kind}" data-action="finance-entry-kind" data-kind="${kind}">${t('financeEntry'+kind)}</button>`).join('')}</div></div>
+      <div class="planning-actions finance-entry-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="finance-new-entry" aria-label="${t('financeAddEntry')}" aria-expanded="${entryMenuOpen}" aria-controls="finance-entry-options">${ICONS.chevronUp}</button><div class="finance-entry-options ${entryMenuOpen?'show':''}" id="finance-entry-options" aria-hidden="${!entryMenuOpen}" ${entryMenuOpen?'':'inert'}>${['debt','receivable','income','expense','installment'].map((kind,i)=>`<button type="button" style="--menu-delay:${i*25}ms" class="btn btn-outline" data-entry-kind="${kind}" data-action="finance-entry-kind" data-kind="${kind}">${t('financeEntry'+kind)}</button>`).join('')}</div></div>
       ${renderInstallments(plans)}
       ${renderDeskLedger()}
       ${data.pending.length ? `<p class="finance-hint">${t('financePending')}: ${dig(data.pending.length)}</p>` : ''}

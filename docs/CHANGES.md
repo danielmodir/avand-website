@@ -28,6 +28,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Solar Linear app icons — app assets 2026-12-21.28
+
+- The web app uses local Solar Linear SVGs from the shared registry in `frontend/demo/js/core/icons.js`. Static partials use the same registry through `include.js`. Android receives the interface icons through its existing web asset update path. The native home-screen widgets also use Solar Linear for arrows, check, close, add, and star when built into an APK.
+- The matching Solar Bold SVG bodies are saved in `docs/solar-bold-icons.json` for future use. The app lists 480 Design and the CC BY 4.0 license in About.
+
 ## Habit calendar progress arcs — app assets 2026-12-21.27
 
 - Habit date cells draw only the completed portion of the progress ring, with a slightly thinner stroke. Dates with no completions have no visible ring.

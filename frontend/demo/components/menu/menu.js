@@ -90,8 +90,8 @@ function renderProfilePage(inDesk=false){
       </div>
       <div class="profile-action-column">
       <button type="button" class="theme-toggle-btn profile-action-circle" data-action="toggle-app-theme" aria-label="${t('toggleTheme')}" aria-pressed="${isLight?'false':'true'}">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        ${appIcon('sun', 'icon-sun')}
+        ${appIcon('moon', 'icon-moon')}
       </button>
       <button type="button" class="profile-action-circle" data-action="menu-nav" data-sub="settings" aria-label="${t('settings')}">${ICONS.gearIcon}</button></div>
     </div>
@@ -510,7 +510,7 @@ function renderFriendsPage(){
   const groups=friendTab==='groups';
   const tabs=['people','groups'].map(key=>`<button type="button" data-friend-tab="${key}" aria-pressed="${friendTab===key}">${t(key==='people'?'friendPeople':'friendGroups')}</button>`).join('');
   return `${subHeader(t('connections'))}<div class="friends-view ${friendSelectionState().size?'is-selecting':''}" data-groups="${groups}"><div class="friends-selection-toolbar"><span class="friends-selection-count" role="status">${t('friendsSelectedCount').replace('{n}',dig(friendSelectionState().size))}</span><button type="button" class="friends-selection-remove link-btn" data-friends-remove>${t('remove')}</button><button type="button" class="friends-selection-clear" aria-label="${t('cancelSelection')}">${ICONS.close}</button></div><div class="friends-nav" ${friendSelection.size?'inert aria-hidden="true"':''}>${tabs}</div><div class="friends-window"><div class="friends-track"><section ${groups?'inert':''}><div class="friends-list">${friendListHtml(false)}</div></section><section ${groups?'':'inert'}>${renderGroupsPane()}</section></div></div>
-    <button type="button" class="friends-fab" data-friends-compose aria-label="${t(friendSelection.size||groups?'friendCreateGroup':'connect')}"><span class="friends-fab-people">${ICONS.plus||GROUP_PLUS}</span><span class="friends-fab-label">${t('friendCreateGroup')}</span><span class="friends-fab-plus" aria-hidden="true">${ICONS.plus||GROUP_PLUS}</span></button></div>`;
+    <button type="button" class="friends-fab" data-friends-compose aria-label="${t(friendSelection.size||groups?'friendCreateGroup':'connect')}"><span class="friends-fab-people">${ICONS.add}</span><span class="friends-fab-label">${t('friendCreateGroup')}</span><span class="friends-fab-plus" aria-hidden="true">${ICONS.add}</span></button></div>`;
 }
 
 function friendHistory(peer,kinds){
@@ -904,7 +904,7 @@ function reminderHealthHtml(){
   let h = {};
   try{ h = JSON.parse(androidApp.reminderHealth() || '{}'); }catch(e){}
   const row = (ok, label, fix) => `<div class="health-row ${ok ? 'ok' : 'bad'}">
-      <span class="health-mark" aria-hidden="true">${ok ? '✓' : '!'}</span><span class="health-label">${t(label)}</span>
+      <span class="health-mark" aria-hidden="true">${ok ? ICONS.check : ICONS.infoIcon}</span><span class="health-label">${t(label)}</span>
       ${ok ? '' : `<button type="button" class="btn btn-outline btn-small" data-action="reminder-fix" data-val="${fix}">${t('fixIt')}</button>`}
     </div>`;
   return `
@@ -938,6 +938,10 @@ function renderAboutPage(){
     <div class="about-links">
       <div class="about-link-row">${t('privacyPolicy')}</div>
       <div class="about-link-row">${t('termsOfService')}</div>
+      <div class="about-link-row" dir="ltr">
+        <a href="https://www.figma.com/community/file/1166831539721848736" target="_blank" rel="noopener">Solar Icons by 480 Design</a>
+        · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+      </div>
     </div>
   `;
 }
@@ -971,7 +975,7 @@ function settingsUtilityLinks(){return `
         <div class="menu-item-icon">${ICONS.mail}</div><div class="menu-item-label">${t('contactUs')} ${contactRowBadge()}</div>${ICONS.chevronRightSmall}
       </div>
       ${/* The store is all locked/upgrade cards: hidden until it has something real (js/core/features.js). */ featureOn('store') ? `<div class="menu-item-row" data-action="menu-nav" data-sub="store">
-        <div class="menu-item-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16l1.5 5a2.5 2.5 0 0 1-4 2 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4-2L4 4zm1 8.9c.7.3 1.4.4 2 .4.9 0 1.7-.2 2.5-.6a5.6 5.6 0 0 0 5 0 5.6 5.6 0 0 0 5 0c.6.4 1.4.6 2.5.6.6 0 1.3-.1 2-.4V20H5v-7.1z"/></svg></div>
+        <div class="menu-item-icon">${ICONS.storeIcon}</div>
         <div class="menu-item-label">${t('store')}</div>${ICONS.chevronRightSmall}
       </div>` : ''}
       ${/* Connect to AI: greyed, last, "coming soon" for now (owner, 2026-10-26; FEATURES.aiConnect). */ featureOn('aiConnect') ? (aiConnectAvailable() ? `<div class="menu-item-row" data-action="menu-nav" data-sub="ai-connect">
@@ -1072,7 +1076,7 @@ function themeSelectorHtml(){
     ${['light','dark','system'].map(mode => `<button type="button" data-action="set-appearance" data-val="${mode}" aria-pressed="${state.settings.theme === mode}" class="${state.settings.theme === mode ? 'active' : ''}">${t('appearance_' + mode)}</button>`).join('')}
     </div><div class="theme-grid" dir="${fa ? 'rtl' : 'ltr'}" role="group" aria-label="${t('themePalette')}">
     ${AppThemes.palettes.map(p => `<button type="button" class="theme-option ${state.settings.palette === p.id ? 'active' : ''}" data-action="set-palette" data-val="${p.id}" aria-pressed="${state.settings.palette === p.id}">
-      <span class="theme-heading"><span>${escapeHtml(fa ? p.nameFa : p.name)}</span><span class="theme-check" aria-hidden="true">${state.settings.palette === p.id ? '✓' : '○'}</span></span>
+      <span class="theme-heading"><span>${escapeHtml(fa ? p.nameFa : p.name)}</span><span class="theme-check" aria-hidden="true">${state.settings.palette === p.id ? ICONS.check : '○'}</span></span>
       <span class="theme-description">${escapeHtml(fa ? p.descriptionFa : p.description)}</span>
       <span class="theme-swatches" aria-hidden="true">${p.original.map(color => `<i style="--swatch:${color}"></i>`).join('')}</span>
       <span class="theme-previews" aria-hidden="true">${['light','dark'].map(mode => { const v=AppThemes.tokens(p.id,mode); return `<span class="theme-preview" style="--preview-bg:${v.background};--preview-surface:${v.surface};--preview-text:${v.textPrimary};--preview-muted:${v.textSecondary};--preview-primary:${v.primary};--preview-on:${v.onPrimary}"><span>${t('appearance_'+mode)}</span><span class="theme-preview-card">${t('themeSampleCard')}<small>${t('themeSampleText')}</small></span><span class="theme-preview-button">${t('themeSampleAction')}</span></span>`; }).join('')}</span>
@@ -1406,7 +1410,7 @@ function updateNav(){
   fab.setAttribute('aria-label', t('workspace'));
   fab.setAttribute('aria-expanded', String(state.navExpanded));
   fab.setAttribute('aria-controls', 'fab-menu');
-  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  fab.innerHTML = ICONS.chevronDown;
   const friendsBtn = document.getElementById('toolbar-friends-btn');
   if(friendsBtn){ friendsBtn.setAttribute('aria-label', t('connections')); friendsBtn.title = t('connections'); }
   const searchBtn = document.getElementById('toolbar-search-btn');

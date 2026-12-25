@@ -139,19 +139,17 @@ function trackerHtml(h, day){
   if(!tr) return '';
   const id = escapeAttr(h.id);
   if(tr.kind === 'counter') return `<div class="habit-tracker" data-hid="${id}" data-day="${day}">
-      <button type="button" class="ht-btn" data-action="habit-dec" data-id="${id}" data-date="${day}" aria-label="−">−</button>
+      <button type="button" class="ht-btn" data-action="habit-dec" data-id="${id}" data-date="${day}" aria-label="−">${ICONS.minus}</button>
       <span class="ht-value">${trackerLabel(h, day)}</span>
-      <button type="button" class="ht-btn" data-action="habit-inc" data-id="${id}" data-date="${day}" aria-label="+">+</button>
+      <button type="button" class="ht-btn" data-action="habit-inc" data-id="${id}" data-date="${day}" aria-label="+">${ICONS.add}</button>
     </div>`;
   const run = runningTimer(h);
   const on = !!run && run.day === day;
   return `<div class="habit-tracker ${on ? 'running' : ''}" data-hid="${id}" data-day="${day}">
       <span class="ht-value" dir="ltr">${trackerLabel(h, day)}</span>
-      <button type="button" class="ht-btn ht-play" data-action="habit-timer" data-id="${id}" data-date="${day}" aria-label="${t(on ? 'trackerPause' : 'trackerStart')}">${on ? TRACKER_PAUSE : TRACKER_PLAY}</button>
+      <button type="button" class="ht-btn ht-play" data-action="habit-timer" data-id="${id}" data-date="${day}" aria-label="${t(on ? 'trackerPause' : 'trackerStart')}">${on ? ICONS.pause : ICONS.play}</button>
     </div>`;
 }
-const TRACKER_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-const TRACKER_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>';
 
 /* In place, no full render: the value, the play button and the tick. */
 function paintTracker(h, day){

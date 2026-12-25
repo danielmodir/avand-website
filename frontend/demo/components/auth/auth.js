@@ -311,17 +311,7 @@ function enhancePasswordField(id, showRules){
   eye.type = 'button';
   eye.className = 'pw-eye';
   eye.setAttribute('aria-controls', id);
-  eye.innerHTML = `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <g class="pw-eye-closed">
-        <path d="M3 8c2.4 3.2 5.4 5 9 5s6.6-1.8 9-5M6.5 11.4l-2 2.4m7.5-.8v3m5.5-4.6 2 2.4"/>
-      </g>
-      <g class="pw-eye-open">
-        <path d="M2.5 12s3.2-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.2 5.5-9.5 5.5S2.5 12 2.5 12Z"/>
-        <circle cx="12" cy="12" r="2.4"/>
-      </g>
-    </svg>`;
+  eye.innerHTML = appIcon('eyeOff', 'pw-eye-closed') + appIcon('eye', 'pw-eye-open');
   const paintEye = () => {
     const shown = inp.type === 'text';
     eye.setAttribute('aria-label', t(shown ? 'hidePassword' : 'showPassword'));

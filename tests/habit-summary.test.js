@@ -7,7 +7,7 @@ const core = path.join(__dirname, '../frontend/demo/js/core');
 function fixture() {
   class FixedDate extends Date { constructor(...args){super(...(args.length?args:[2026,11,4]));} }
   const c = vm.createContext({Date:FixedDate,state:{habits:[],tasks:[],events:[],settings:{calendarSystem:'gregorian',weekStartDay:'monday'}}, today:new Date(2026,11,4), t:k=>k, dig:String, escapeHtml:String, escapeAttr:String, lang:()=> 'en'});
-  for(const name of ['dates.js','calendars.js','habit-goals.js']) vm.runInContext(fs.readFileSync(path.join(core,name),'utf8'),c);
+  for(const name of ['icons.js','dates.js','calendars.js','habit-goals.js']) vm.runInContext(fs.readFileSync(path.join(core,name),'utf8'),c);
   const stateCode=fs.readFileSync(path.join(core,'state.js'),'utf8');
   vm.runInContext(stateCode.slice(stateCode.indexOf('function habitOccursOnDate'),stateCode.indexOf('/* A missing flag')),c);
   vm.runInContext(fs.readFileSync(path.join(core,'habit-summary.js'),'utf8'),c);

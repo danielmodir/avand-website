@@ -326,7 +326,6 @@ function renderCalendar(){
    day's occasions, events and tasks. A chip opens the item's editor;
    tapping a day picks it and returns to the normal view on that day.
    Back (js/core/back-nav.js), the button or Esc closes it. */
-const CAL_SHRINK_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h2v7H4V9h3.6L3.3 4.7l1.4-1.4L9 7.6V4zm6 16h-2v-7h7v2h-3.6l4.3 4.3-1.4 1.4-4.3-4.3V20z"/></svg>';
 
 function calFullChips(day){
   const key = dateKey(day);
@@ -366,7 +365,7 @@ function renderCalFull(){
   return `
     <div class="cal-full" dir="${fa?'rtl':'ltr'}">
       <div class="cf-top">
-        <button type="button" class="cal-full-btn cf-exit" data-action="toggle-cal-full" aria-label="${t('deskExitFull')}" title="${t('deskExitFull')}">${CAL_SHRINK_SVG}</button>
+        <button type="button" class="cal-full-btn cf-exit" data-action="toggle-cal-full" aria-label="${t('deskExitFull')}" title="${t('deskExitFull')}">${ICONS.shrink}</button>
         <div class="cf-nav">
           <button type="button" class="cf-arrow" data-action="cal-full-step" data-dir="-1" aria-label="${t('prev')}">${fa?ICONS.chevronRight:ICONS.chevronLeft}</button>
           <h2 class="cf-title" id="cf-title">${disp.monthLabel} ${disp.yearLabel}</h2>

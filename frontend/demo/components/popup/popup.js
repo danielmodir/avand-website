@@ -299,7 +299,7 @@ function taskAttachmentsHtml(attachments, editable = false){
       ? `<a class="task-document-link" href="${escapeAttr(file.url)}" download="${escapeAttr(file.name)}">${ICONS.paperclip}<span>${escapeHtml(file.name)}</span></a>`
       : `<img loading="lazy" decoding="async" src="${escapeAttr(url)}" alt="">`;
     const remove = editable
-      ? `<button type="button" class="rm" data-rmphoto="${i}" aria-label="${escapeAttr(t('removeAttachment'))}">×</button>` : '';
+      ? `<button type="button" class="rm" data-rmphoto="${i}" aria-label="${escapeAttr(t('removeAttachment'))}">${ICONS.close}</button>` : '';
     return `<div class="photo-thumb ${file?'document-thumb':''}">${content}${remove}</div>`;
   }).join('');
 }
@@ -330,7 +330,7 @@ function subtasksListHtml(){
 function subtaskEditRowHtml(s,i){
   return `<div class="subtask-edit-row">
     <input type="text" value="${escapeAttr(subTitle(s))}" data-subidx="${i}" aria-label="${escapeAttr(t(state.popupType==='habit'?'subhabitTitle':'subtaskTitle'))}" placeholder="${t(state.popupType==='habit'?'subhabitTitle':'subtaskTitle')}">
-    <button type="button" class="remove-x" data-rmsubtask="${i}" aria-label="${escapeAttr(t('removePhoto'))}">×</button>
+    <button type="button" class="remove-x" data-rmsubtask="${i}" aria-label="${escapeAttr(t('removePhoto'))}">${ICONS.close}</button>
   </div>`;
 }
 
@@ -367,7 +367,7 @@ function openPopupCategoryMenu(button){
     const active=(formDraft.category||'')===name;
     return `<button type="button" class="tj-option ${active?'active':''}" role="option" aria-selected="${active}" data-category-option="${i}">${escapeHtml(name||t('workspaceNoCategory'))}</button>`;
   }).join('')}</div>
-  <button type="button" class="tj-option workspace-category-add" data-category-add><span aria-hidden="true">＋</span> ${t('workspaceNewCategory')}</button>`,'workspace-category-menu');
+  <button type="button" class="tj-option workspace-category-add" data-category-add><span aria-hidden="true">${ICONS.add}</span> ${t('workspaceNewCategory')}</button>`,'workspace-category-menu');
   menu.querySelector('.active')?.focus({preventScroll:true});
   menu.addEventListener('click',e=>{
     const option=e.target.closest('[data-category-option]');
@@ -520,9 +520,9 @@ function repeatSubviewHtml(type){
       <div class="rec-block rec-every">
         <span>${t('repeatEvery')}</span>
         <div class="rec-stepper" dir="ltr">
-          <button type="button" data-step="-1" aria-label="−" ${r.interval <= 1 ? 'disabled' : ''}>−</button>
+          <button type="button" data-step="-1" aria-label="−" ${r.interval <= 1 ? 'disabled' : ''}>${ICONS.minus}</button>
           <b>${dig(r.interval)}</b>
-          <button type="button" data-step="1" aria-label="+" ${r.interval >= REPEAT_MAX[r.mode] ? 'disabled' : ''}>+</button>
+          <button type="button" data-step="1" aria-label="+" ${r.interval >= REPEAT_MAX[r.mode] ? 'disabled' : ''}>${ICONS.add}</button>
         </div>
         <span>${unit[r.mode]}</span>
       </div>` : ''}
@@ -599,7 +599,7 @@ function notificationSubviewHtml(){
       <div class="rec-block rec-every">
         <span>${t('repeatEvery')}</span>
         <div class="rec-stepper" dir="ltr">
-          <button type="button" data-hstep="-1" ${n.repeatHours <= 1 ? 'disabled' : ''}>−</button><b>${dig(n.repeatHours)}</b><button type="button" data-hstep="1" ${n.repeatHours >= 12 ? 'disabled' : ''}>+</button>
+          <button type="button" data-hstep="-1" aria-label="−" ${n.repeatHours <= 1 ? 'disabled' : ''}>${ICONS.minus}</button><b>${dig(n.repeatHours)}</b><button type="button" data-hstep="1" aria-label="+" ${n.repeatHours >= 12 ? 'disabled' : ''}>${ICONS.add}</button>
         </div>
         <span>${t('reminderHoursUnit')}</span>
       </div>
@@ -650,9 +650,9 @@ function counterSubviewHtml(){
       <div class="rec-block rec-every">
         <span>${t('trackerTargetLabel')}</span>
         <div class="rec-stepper" dir="ltr">
-          <button type="button" data-tstep="-1" ${d.target <= 1 ? 'disabled' : ''}>−</button>
+          <button type="button" data-tstep="-1" aria-label="−" ${d.target <= 1 ? 'disabled' : ''}>${ICONS.minus}</button>
           <input type="number" id="ctr-target" class="tracker-num" min="1" max="${COUNTER_MAX_TARGET}" value="${d.target}" inputmode="numeric">
-          <button type="button" data-tstep="1" ${d.target >= COUNTER_MAX_TARGET ? 'disabled' : ''}>+</button>
+          <button type="button" data-tstep="1" aria-label="+" ${d.target >= COUNTER_MAX_TARGET ? 'disabled' : ''}>${ICONS.add}</button>
         </div>
         <span>${t('trackerTimes')}</span>
       </div>` : ''}
@@ -673,9 +673,9 @@ function timerSubviewHtml(){
       <div class="rec-block rec-every">
         <span>${t('trackerFor')}</span>
         <div class="rec-stepper" dir="ltr">
-          <button type="button" data-mstep="-5" ${d.minutes <= 1 ? 'disabled' : ''}>−</button>
+          <button type="button" data-mstep="-5" aria-label="−" ${d.minutes <= 1 ? 'disabled' : ''}>${ICONS.minus}</button>
           <input type="number" id="tmr-minutes" class="tracker-num" min="1" max="${TIMER_MAX_MINUTES}" value="${d.minutes}" inputmode="numeric">
-          <button type="button" data-mstep="5" ${d.minutes >= TIMER_MAX_MINUTES ? 'disabled' : ''}>+</button>
+          <button type="button" data-mstep="5" aria-label="+" ${d.minutes >= TIMER_MAX_MINUTES ? 'disabled' : ''}>${ICONS.add}</button>
         </div>
         <span>${t('trackerMinutes')}</span>
       </div>
@@ -741,7 +741,7 @@ function renderPopupBody(){
   body.innerHTML = `
     <div class="popup-title-row">
       ${popupTitleField()}
-      <button type="button" class="item-sticker-trigger" data-sticker-picker aria-haspopup="dialog" aria-expanded="false" aria-label="${escapeAttr(t('itemSticker'))}">${itemStickerHtml(formDraft)||ITEM_STICKER_ICON}</button>
+      <button type="button" class="item-sticker-trigger" data-sticker-picker aria-haspopup="dialog" aria-expanded="false" aria-label="${escapeAttr(t('itemSticker'))}">${itemStickerHtml(formDraft)||ICONS.sticker}</button>
     </div>
     ${((state.popupType === 'task' && !state.editingParentId)||state.popupType === 'habit'&&!formDraft.groupId) ? subtasksBlock() : ''}
     ${formBody(state.popupType)}
@@ -770,7 +770,7 @@ function openItemStickerMenu(anchor){
     const button = event.target.closest('[data-item-sticker]');
     if(!button) return;
     formDraft.sticker = button.dataset.itemSticker;
-    anchor.innerHTML = itemStickerHtml(formDraft) || ITEM_STICKER_ICON;
+    anchor.innerHTML = itemStickerHtml(formDraft) || ICONS.sticker;
     closeTjMenu();
     anchor.focus({preventScroll:true});
   });

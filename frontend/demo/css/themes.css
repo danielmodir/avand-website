@@ -37,3 +37,5 @@
 .device input::placeholder,.device textarea::placeholder{color:var(--text-muted);opacity:1}
 
 @media(min-width:960px){.device.menu-maximized .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.theme-check svg,.health-mark svg{width:1em;height:1em;vertical-align:middle}

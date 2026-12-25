@@ -140,8 +140,8 @@ const LiveWidgets=(()=>{
     },{enableHighAccuracy:false,timeout:10000,maximumAge:900000});
   }
 
-  const locIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>';
-  const retryIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5m-4 0a7 7 0 0 1 11-7l4 3M4 14l4 3a7 7 0 0 0 11-3"/></svg>';
+  const locIcon=ICONS.locate;
+  const retryIcon=ICONS.reset;
   function action(kind,label,icon){
     return `<button class="live-action" type="button" data-live-action="${kind}" aria-label="${esc(t(label))}">${icon}</button>`;
   }
@@ -182,10 +182,11 @@ const LiveWidgets=(()=>{
     Promise.resolve().then(()=>{loadSnapshot();loadWeather();});
     const row=localWeather||weatherForTehran();
     const code=row?.code,condition=code===0?'weatherClear':code<=3?'weatherCloud':code<=48?'weatherFog':code<=67?'weatherRain':code<=77?'weatherSnow':code<=86?'weatherRain':'weatherStorm';
-    const sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M19 5l-1 1M6 18l-1 1"/>';
-    const cloud='<path d="M7 17h10a4 4 0 0 0 0-8h-.5A6 6 0 0 0 5 11a3 3 0 0 0 2 6Z"/>';
-    const symbol=code===0?sun:cloud+(code>=51?'<path d="m9 19-1 2m5-2-1 2m5-2-1 2"/>':'');
-    const icon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${symbol}</svg>`;
+    const weatherIcons = {
+      weatherClear: ICONS.sun, weatherCloud: ICONS.cloud, weatherFog: ICONS.fog,
+      weatherRain: ICONS.rain, weatherSnow: ICONS.snow, weatherStorm: ICONS.storm
+    };
+    const icon = weatherIcons[condition];
     const reading=row?`<div class="live-reading">${icon}<strong dir="ltr">${esc(dig(Math.round(row.temperature)))}°</strong><small>${t(condition)}</small></div>`:unavailable(snapshotPending||!snapshotNext||locationPending);
     const source=row?.source==='MET Norway'?t('weatherSourceCredit'):row?.source||'';
     const footer=locationError?`<small class="live-status" role="status">${t(locationError)}</small>`:row?status(row,source,90*60000):'';

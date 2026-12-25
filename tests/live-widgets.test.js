@@ -27,6 +27,7 @@ function fixture(base='/api/v1', options={}){
       return {ok:true,json:async()=>url===published?data:url.includes('/weather')?weather(18,'2026-12-19T13:10:00Z'):
         {items:[{id:'usd',price_toman:1234,updated_at:'2026-12-19T13:10:00Z',stale:true}]}};
     }});
+  vm.runInContext(fs.readFileSync('frontend/demo/js/core/icons.js','utf8'),c);
   vm.runInContext(source+';globalThis.live=LiveWidgets;',c);
   const click=action=>events.click({target:{closest:()=>({dataset:{liveAction:action}})}});
   return {c,calls,geo,click,advance:ms=>{now+=ms;}};

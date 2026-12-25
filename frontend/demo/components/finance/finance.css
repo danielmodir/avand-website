@@ -201,3 +201,5 @@
 .installment-card-link:focus-visible{outline:2px solid var(--primary);outline-offset:-3px}
 .finance-installment-grid .installment-actions{position:relative;z-index:2}
 .device .installment-list-link{display:flex;width:100%;min-height:44px;justify-content:space-between;align-items:center;gap:var(--space-2);border:0;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer;padding:0}
+
+#finance-entry-photo-preview button svg{width:var(--space-4);height:var(--space-4)}

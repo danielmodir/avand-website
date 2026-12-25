@@ -189,3 +189,8 @@
 @keyframes popup-select-in{from{opacity:0;transform:translateY(var(--popup-menu-shift)) scale(.97)}to{opacity:1;transform:none}}
 @keyframes popup-select-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(var(--popup-menu-shift)) scale(.97)}}
 @media(prefers-reduced-motion:reduce){.tj-menu.popup-select-menu{animation:none}#add-popup[data-compact-selects] .tj-chevron{transition:none}}
+
+.photo-thumb .rm svg,.remove-x svg,.workspace-category-add svg,
+.popup-body :is([data-step],[data-hstep],[data-tstep],[data-mstep]) svg{
+  width:1em; height:1em; vertical-align:middle;
+}

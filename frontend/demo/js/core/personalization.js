@@ -1,16 +1,8 @@
 /* Owner-approved display choices. Source records remain in their original desks. */
 const ITEM_STICKERS = ['cake','book','star','heart','gift','work','music','leaf'];
-const STICKER_PATHS = {
- cake:'M4 13h16v8H4zM6 9h12v4H6zM8 5h2v4H8zM14 5h2v4h-2zM9 1l2 3H7zm6 0 2 3h-4z',
- heart:'M12 21 3 12C-3 5 6-1 12 6c6-7 15-1 9 6z',
- gift:'M3 10h18v4H3zm2 5h6v7H5zm8 0h6v7h-6zM12 9C-1 9 4-4 12 5c8-9 13 4 0 4zm-2-2C7 2 4 6 10 7zm4 0c6-1 3-5 0 0z',
- work:'M8 3h8v4h5v14H3V7h5zm2 2v2h4V5zM5 9v4h14V9zm0 6v4h14v-4z',
- music:'M10 3v13a4 4 0 1 1-2-3V5l13-3v12a4 4 0 1 1-2-3V5z',
- leaf:'M21 2C5 1-2 12 8 19l9-10-7 12C20 22 24 11 21 2z'
-};
 function itemStickerHtml(item){
  const id=item?.sticker;if(!ITEM_STICKERS.includes(id))return '';
- const svg=ICONS[id]||`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${STICKER_PATHS[id]}"/></svg>`;
+ const svg=ICONS[id];
  return `<span class="item-sticker" aria-hidden="true">${svg}</span>`;
 }
 function itemPriorityColor(item,kind='task'){
@@ -22,9 +14,8 @@ function itemPriorityColor(item,kind='task'){
 function itemPriorityCss(item,kind){
   return pref('itemPriorityColors') ? `--item-priority-shadow:${itemPriorityColor(item,kind)};` : '';
 }
-const ITEM_STICKER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h7l8-8V6a3 3 0 0 0-3-3z"/><path d="M13 21v-5a3 3 0 0 1 3-3h5"/><path d="M8 8h.01M14 8h.01M8 12q2 2 4 0" stroke-linecap="round"/></svg>';
 function itemStickerOptionsHtml(){
-  return `<div class="item-sticker-options" role="group" aria-label="${t('itemSticker')}"><button type="button" data-item-sticker="" aria-label="${escapeAttr(t('itemNoSticker'))}" aria-pressed="${!formDraft.sticker}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m6.3 6.3 11.4 11.4"/></svg></button>${ITEM_STICKERS.map(id=>`<button type="button" data-item-sticker="${id}" aria-label="${t('sticker_'+id)}" aria-pressed="${formDraft.sticker===id}">${itemStickerHtml({sticker:id})}</button>`).join('')}</div>`;
+  return `<div class="item-sticker-options" role="group" aria-label="${t('itemSticker')}"><button type="button" data-item-sticker="" aria-label="${escapeAttr(t('itemNoSticker'))}" aria-pressed="${!formDraft.sticker}">${ICONS.noSticker}</button>${ITEM_STICKERS.map(id=>`<button type="button" data-item-sticker="${id}" aria-label="${t('sticker_'+id)}" aria-pressed="${formDraft.sticker===id}">${itemStickerHtml({sticker:id})}</button>`).join('')}</div>`;
 }
 function itemPriorityField(){
  const style=['task','habit'].includes(state.popupType)?'settings-select':'pop-field';

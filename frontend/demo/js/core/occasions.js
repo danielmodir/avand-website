@@ -159,14 +159,13 @@ function occasionsForDate(d){
     idx[`hijri|${h.hm}|${h.hd}`] || [],occDynamic.filter(item=>occasionRuleMatches(item,d)));
 }
 
-const OCCASION_BOOKMARK_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3a1 1 0 0 0-1 1v17l7-4.5 7 4.5V4a1 1 0 0 0-1-1z"/></svg>';
 
 function calendarOccasionBookmark(day){
   const marks = state.settings.prefs?.occasionStars || {};
   const eventOptions = state.settings.prefs?.eventOccasionOptions || {};
   const marked = (Object.keys(marks).length && (occasionsForDate(day) || []).some(item => Object.prototype.hasOwnProperty.call(marks,item.key))) ||
     (Object.keys(eventOptions).length && (state.events||[]).some(event=>eventOptions[event.id]?.bookmark && occursOnDate(event,day)));
-  return marked ? `<span class="calendar-occasion-bookmark" role="img" aria-label="${escapeAttr(t('occasionBookmarked'))}">${OCCASION_BOOKMARK_ICON}</span>` : '';
+  return marked ? `<span class="calendar-occasion-bookmark" role="img" aria-label="${escapeAttr(t('occasionBookmarked'))}">${ICONS.bookmark}</span>` : '';
 }
 
 function validOccasionReminder(plan){

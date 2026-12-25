@@ -5,7 +5,7 @@
    photos, reminder and done / not-done state. Editing one opens the
    normal task popup. Subtasks never repeat on their own and never have
    subtasks of their own (one level, same rule as the MySQL schema). */
-function taskPushpinIcon(){ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16 3 21 8l-2 2-2-1-4 4 1 4-2 2-3-4-5 5-1-1 5-5-4-3 2-2 4 1 4-4-1-2z"/></svg>'; }
+function taskPushpinIcon(){ return ICONS.pushpin; }
 
 function subTitle(s){ return s.title ?? s.text ?? ''; }
 
@@ -328,7 +328,7 @@ function eventCard(e, scope='items'){
       <div class="occasion-detail-actions event-detail-actions" dir="rtl">
       ${editable?`<button type="button" class="btn btn-outline" data-action="edit-item" data-type="event" data-id="${id}">${ICONS.pencilIcon}<span>${t('editBtn')}</span></button>`:''}
       <button type="button" class="btn btn-outline" data-action="event-occasion-option" data-option="countdown" data-id="${id}" aria-pressed="${options.countdown ?? (e.kind==='countdown'||e.kind==='birthday')}">${ICONS.calendarIcon}<span>${t('occasionCountdownAction')}</span></button>
-      <button type="button" class="btn btn-outline occasion-star-action" data-action="event-occasion-option" data-option="bookmark" data-id="${id}" aria-pressed="${!!options.bookmark}" aria-label="${escapeAttr(t(options.bookmark?'occasionRemoveBookmark':'occasionAddBookmark'))}">${OCCASION_BOOKMARK_ICON}<span>${t('occasionStarAction')}</span></button>
+      <button type="button" class="btn btn-outline occasion-star-action" data-action="event-occasion-option" data-option="bookmark" data-id="${id}" aria-pressed="${!!options.bookmark}" aria-label="${escapeAttr(t(options.bookmark?'occasionRemoveBookmark':'occasionAddBookmark'))}">${ICONS.bookmark}<span>${t('occasionStarAction')}</span></button>
       ${editable?`<button type="button" class="btn btn-outline event-detail-delete" data-action="delete-event" data-id="${id}" aria-label="${escapeAttr(t('deleteBtn'))}">${ICONS.trash}</button>`:e.groupId?FriendActivity.visibilityButton(e,'event'):''}</div></section>`:''}
   </article>`;
 }

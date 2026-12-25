@@ -131,7 +131,7 @@ const UNIVERSITY_DESK_AVAILABLE = false;
 
 function renderDeskAddButton(type){
   const label = t('new' + type[0].toUpperCase() + type.slice(1));
-  return `<div class="planning-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="open-popup" data-type="${type}" aria-label="${escapeAttr(label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+  return `<div class="planning-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="open-popup" data-type="${type}" aria-label="${escapeAttr(label)}">${ICONS.add}</button></div>`;
 }
 
 function workspaceCategories(kind){

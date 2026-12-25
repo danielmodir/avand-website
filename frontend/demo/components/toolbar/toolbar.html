@@ -11,21 +11,21 @@
   <div class="toolbar-pill" id="toolbar-pill">
     <button class="toolbar-avatar-btn" id="toolbar-avatar-btn" data-action="open-menu" data-sub="profile" aria-label="Profile"></button>
     <button type="button" class="toolbar-admin-btn" data-action="open-menu" data-sub="admin" title="Management" aria-label="Management">
-      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+      <template data-ui-icon="manageIcon"></template>
     </button>
     <button type="button" class="toolbar-admin-btn" id="toolbar-friends-btn" data-action="open-menu" data-sub="friends" aria-label="Friends">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="4"/><circle cx="18" cy="8" r="3"/><path d="M1 21v-3a8 8 0 0 1 16 0v3H1zm17 0v-3a10 10 0 0 0-2-6 6 6 0 0 1 8 6v3h-6z"/></svg>
+      <template data-ui-icon="peopleIcon"></template>
     </button>
     <!-- No period shortcut here (removed at the repo owner's request):
          the period desk is reached like any other, by swiping the
          workspace or from its title menu. -->
     <!-- Search (js/core/search.js): turns the bar into a search field. -->
     <button type="button" class="toolbar-admin-btn toolbar-search-btn" id="toolbar-search-btn" data-action="open-search" title="Search" aria-label="Search" aria-expanded="false" aria-controls="search-bar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <template data-ui-icon="searchIcon"></template>
     </button>
   </div>
   <button class="fab-add" id="fab-add" data-action="toggle-workspace-menu" aria-label="Workspace">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    <template data-ui-icon="chevronDown"></template>
   </button>
 </div>
 <!-- The bar the toolbar turns into while searching: magnifier on the left,
@@ -33,10 +33,10 @@
 <div class="search-bar" id="search-bar" role="search" aria-hidden="true">
   <div class="search-results" id="search-results" role="listbox"></div>
   <div class="search-bar-inner" dir="ltr">
-    <span class="search-bar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>
+    <span class="search-bar-icon" aria-hidden="true"><template data-ui-icon="searchIcon"></template></span>
     <input type="search" id="search-input" dir="auto" autocomplete="off" enterkeyhint="search" aria-controls="search-results">
     <button type="button" class="search-bar-close" data-action="close-search" aria-label="Close search">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>
+      <template data-ui-icon="close"></template>
     </button>
   </div>
 </div>

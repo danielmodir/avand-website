@@ -9,7 +9,7 @@
    Pages lets browsers cache files for 10 minutes, so after a deploy a
    phone kept the old CSS/JS. Bump both (one find-and-replace) on every
    frontend change to /demo/. */
-const ASSET_VERSION = '2026-12-21.27';
+const ASSET_VERSION = '2026-12-21.28';
 
 async function loadComponents(){
   const slots = [...document.querySelectorAll('[data-include]')];
@@ -28,6 +28,9 @@ async function loadComponents(){
   };
   const htmls = await Promise.all(slots.map(slot=>load(slot)));
   slots.forEach((el, i) => { el.outerHTML = htmls[i]; });
+  document.querySelectorAll('template[data-ui-icon]').forEach(slot => {
+    slot.outerHTML = ICONS[slot.dataset.uiIcon];
+  });
   document.querySelectorAll('[data-theme-logo]').forEach(img => {
     img.src = AppThemes.logoUrl(document.documentElement.dataset.palette, document.documentElement.dataset.theme, img.dataset.themeLogo);
   });
