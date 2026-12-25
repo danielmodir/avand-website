@@ -113,9 +113,10 @@ function calendarDeskItems(kind,day,entries){
 function calendarHabitRing(habits,key){
   if(!habits.length)return '';
   const done=habits.filter(habit=>habit.completedDates?.includes(key)).length;
-  const percent=Math.round(done/habits.length*100);
+  const percent=done/habits.length*100;
   const label=t('habitSummaryDone').replace('{done}',dig(done)).replace('{total}',dig(habits.length));
-  return `<svg viewBox="0 0 48 48" aria-hidden="true"><title>${escapeHtml(label)}</title><circle class="calendar-habit-track" cx="24" cy="24" r="22"></circle><circle class="calendar-habit-value" cx="24" cy="24" r="22" pathLength="100" stroke-dasharray="${percent} 100"${percent?'':' hidden=""'}></circle></svg>`;
+  const arc=done?`<circle class="calendar-habit-value" cx="24" cy="24" r="22" pathLength="100" stroke-dasharray="${percent} 100"></circle>`:'';
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><title>${escapeHtml(label)}</title>${arc}</svg>`;
 }
 
 function refreshCalendarHabitProgress(key){

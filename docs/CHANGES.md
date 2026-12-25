@@ -28,6 +28,10 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Habit calendar progress arcs — app assets 2026-12-21.27
+
+- Habit date cells draw only the completed portion of the progress ring, with a slightly thinner stroke. Dates with no completions have no visible ring.
+
 ## Admin analytics and account activity — PHP schema 46
 
 - The PHP admin has an account-activity dashboard with daily charts, coverage and definitions for each metric. Anonymous opt-in counts and their CSV export remain aggregate and separate.

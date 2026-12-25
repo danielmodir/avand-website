@@ -55,13 +55,17 @@ async function exercise(browser,width,language,theme){
   const progress=cell.locator('.calendar-habit-value');
   assert.equal(await progress.isVisible(),true);
   assert.equal(await progress.getAttribute('stroke-dasharray'),'50 100');
-  assert.equal(await progress.evaluate(node=>getComputedStyle(node).strokeWidth),'4px');
+  assert.equal(await progress.evaluate(node=>getComputedStyle(node).strokeWidth),'3.2px');
+  assert.equal(await cell.locator('.calendar-habit-progress circle').count(),1);
   assert.equal(await visible('.calendar-item-rings'),false);
   assert.equal(await visible('.bday-cake'),false);
   assert.equal(await cell.evaluate((node,initial)=>node===initial,calendarNode),true);
   await page.locator('.desktop-pane[data-desk="habitsDesktop"] [data-action="toggle-habit"][data-id="habit-1"]').click();
   assert.equal(await progress.getAttribute('stroke-dasharray'),'100 100');
   assert.equal(await cell.evaluate((node,initial)=>node===initial,calendarNode),true);
+  await page.locator('.desktop-pane[data-desk="habitsDesktop"] [data-action="toggle-habit"][data-id="habit-1"]').click();
+  await page.locator('.desktop-pane[data-desk="habitsDesktop"] [data-action="toggle-habit"][data-id="habit-0"]').click();
+  assert.equal(await cell.locator('.calendar-habit-progress circle').count(),0);
 
   await switchDesk('periodDesktop');
   assert.equal(await phaseOpacity(),'1');

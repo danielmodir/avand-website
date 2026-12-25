@@ -323,11 +323,8 @@
 .day-cell.selected .day-dots span{ background:var(--on-primary); }
 .calendar-habit-progress{display:none;position:absolute;inset:0;pointer-events:none}
 [data-calendar-desk="habitsDesktop"] .calendar-habit-progress{display:block}
-.calendar-habit-progress svg{position:absolute;inset:50% auto auto 50%;width:var(--day-circle);height:var(--day-circle);transform:translate(-50%,-50%) rotate(-90deg);fill:none;stroke-width:4}
-.calendar-habit-track{stroke:var(--text-muted);stroke:color-mix(in srgb,var(--text-muted) 70%,var(--border))}
+.calendar-habit-progress svg{position:absolute;inset:50% auto auto 50%;width:var(--day-circle);height:var(--day-circle);transform:translate(-50%,-50%) rotate(-90deg);fill:none;stroke-width:3.2}
 .calendar-habit-value{stroke:var(--habit-color,var(--primary));stroke-linecap:round}
-.calendar-habit-value[hidden]{display:none}
-.day-cell.selected .calendar-habit-track{stroke:var(--primary-soft)}
 .day-cell.selected .calendar-habit-value{stroke:var(--on-primary)}
 .cf-event{ background:var(--event-color); color:var(--event-on, var(--on-primary)); }
 .cf-task{ background:color-mix(in srgb, var(--task-color) 22%, transparent); box-shadow:inset 3px 0 0 var(--task-color); }
