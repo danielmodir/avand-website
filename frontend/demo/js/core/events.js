@@ -10,7 +10,7 @@ const GUEST_ACTIONS = new Set([
   'pick-day','close-day-sheet','go-today','goto-desktop','desktop-step','toggle-desktop-title-menu',
   'toggle-section','go-landing','toggle-app-theme','retry-boot','toggle-desk-full',
   'toggle-cal-full','cal-full-step','cal-full-today','cal-full-pick','open-search','close-search',
-  'workspace-date-range','workspace-clear-range','workspace-range-page',
+  'workspace-range-page',
   'open-auth','close-auth','auth-tab','auth-submit','auth-google','auth-resend','start-tour',
 ]);
 
@@ -33,22 +33,6 @@ document.getElementById('device').addEventListener('click', (e) => {
 
   // Guests may browse; anything that needs an account opens the sign-in popup.
   if(state.guest && !GUEST_ACTIONS.has(action)){ e.preventDefault(); requireAccount(); return; }
-  if(action === 'workspace-date-range'){
-    const gridId=el.closest('#home-cal-widget')?'home-cal-grid':'cal-month-grid';
-    state.workspaceRangeSelecting = !state.workspaceRangeSelecting;
-    if(state.workspaceRangeSelecting){
-      state.calDensity = 'full';
-      state.calMode = 'month';
-      state.daySheetOpen = false;
-    }
-    render();
-    if(e.detail === 0 && state.workspaceRangeSelecting){
-      const grid=document.getElementById(gridId);
-      (grid?.querySelector('.day-cell.selected')||grid?.querySelector('.day-cell:not(.other-month)'))?.focus({preventScroll:true});
-    }
-    return;
-  }
-  if(action === 'workspace-clear-range'){ state.workspaceRange=null;state.workspaceRangeSelecting=false;state.workspaceRangePage=0;render();return; }
   if(action === 'workspace-range-page' && state.workspaceRange){
     state.workspaceRangePage += Number(el.dataset.step);
     render();
@@ -710,7 +694,6 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'retry-boot'){ boot(); return; }
   if(action === 'go-today'){
     state.workspaceRange = null;
-    state.workspaceRangeSelecting = false;
     /* Single shared button — on desktop it's anchored to #page-calendar's
        box (see updateNav()), so it resets the calendar's own cursor;
        below that breakpoint the merged home widget IS the calendar, so

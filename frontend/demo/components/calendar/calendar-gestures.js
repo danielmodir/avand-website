@@ -99,7 +99,7 @@ function attachDensityGesture(el, scopeEl){
   scopeEl.setAttribute('data-density', state.calDensity);
   // A sheet/dropdown open over the grid shouldn't also be eating the
   // same scroll/touch gesture to change density underneath it.
-  const blocked = () => state.workspaceRangeSelecting || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen;
+  const blocked = () => calendarRangeDragActive() || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen;
   let acc = 0;
   const step = (dir) => {
     const i = CAL_DENSITY_ORDER.indexOf(state.calDensity);
@@ -148,64 +148,15 @@ function attachDensityGesture(el, scopeEl){
   el.addEventListener('touchend', () => { touchY = null; acc = 0; });
 }
 
-/* Day-cell tap / long-press state machine: a plain tap on an in-month
-   cell selects it (same as the old pick-day/pick-home-day click action
-   it replaces); a tap on an out-of-month cell instead jumps the view to
-   that day's month; a ~500ms hold vibrates and opens the day detail
-   (desktop day-sheet for the main calendar grid). Pointer events only,
-   so it doesn't collide with attachDensityGesture()'s separate wheel/
-   touch listeners on the same grid element. */
-function attachDayCellGestures(gridEl, isHome){
-  if(!gridEl) return;
-  if(state.workspaceRangeSelecting){ attachWorkspaceRangeDrag(gridEl); return; }
-  let pressEl = null, timer = null, startX = 0, startY = 0, longFired = false, moved = false;
-  const clearPress = () => {
-    if(timer){ clearTimeout(timer); timer = null; }
-    if(pressEl){ pressEl.classList.remove('press'); pressEl = null; }
-  };
-  gridEl.addEventListener('pointerdown', e => {
-    const btn = e.target.closest('.day-cell');
-    if(!btn) return;
-    pressEl = btn; startX = e.clientX; startY = e.clientY; moved = false; longFired = false;
-    btn.classList.add('press');
-    timer = setTimeout(() => {
-      longFired = true;
-      btn.classList.remove('press');
-      haptic(15);
-      const d = parseDateKey(btn.dataset.date);
-      state.workspaceRange = null;
-      state.selectedDate = d;
-      state.homeDate = d;
-      if(!isHome){ state.daySheetDate = d; state.daySheetOpen = true; }
-      render();
-    }, 500);
-  });
-  gridEl.addEventListener('pointermove', e => {
-    if(!pressEl) return;
-    if(Math.hypot(e.clientX - startX, e.clientY - startY) > 10){ moved = true; clearPress(); }
-  });
-  gridEl.addEventListener('pointerup', () => {
-    if(!pressEl) return;
-    const btn = pressEl;
-    clearPress();
-    if(longFired || moved) return;
-    const d = parseDateKey(btn.dataset.date);
-    if(btn.classList.contains('other-month')){
-      state.workspaceRange = null;
-      if(isHome) state.homeDate = d; else state.calCursor = d;
-      render(); // another month: the calendar itself changes
-    } else {
-      selectDay(d); // same month: only the selection and the desk (render.js)
-    }
-  });
-  gridEl.addEventListener('pointercancel', clearPress);
-  gridEl.addEventListener('contextmenu', e => e.preventDefault());
-}
+function calendarRangeDragActive(){return !!document.querySelector('.workspace-range-drag');}
 
-function attachWorkspaceRangeDrag(grid){
-  grid.classList.add('workspace-range-drag');
+/* Tap for one day or hold and drag across the dates for a range. A quick
+   swipe still navigates or resizes the calendar. */
+function attachDayCellGestures(grid,isHome){
+  if(!grid)return;
   const cells = [...grid.querySelectorAll('.day-cell')];
-  let pointer = null, anchor = null, end = null;
+  let press=null, timer=0, anchor=null, end=null;
+  const isDragging=()=>grid.classList.contains('workspace-range-drag');
   const bounds = () => anchor<=end ? [anchor,end] : [end,anchor];
   function preview(key){
     end = key;
@@ -216,14 +167,17 @@ function attachWorkspaceRangeDrag(grid){
     });
   }
   function reset(){
-    pointer = anchor = end = null;
+    clearTimeout(timer);
+    press?.cell.classList.remove('press');
+    press=anchor=end=null;
+    grid.classList.remove('workspace-range-drag');
     cells.forEach(cell=>cell.classList.remove('workspace-range-preview'));
   }
   function commit(){
     if(anchor===end){reset();return;}
     const [start,last] = bounds();
+    reset();
     state.workspaceRange = {start,end:last};
-    state.workspaceRangeSelecting = false;
     state.workspaceRangePage = 0;
     state.homeDate = state.calCursor = parseDateKey(start);
     render();
@@ -231,28 +185,64 @@ function attachWorkspaceRangeDrag(grid){
   grid.addEventListener('pointerdown',e=>{
     const cell = e.target.closest('.day-cell');
     if(!cell || !e.isPrimary || e.button!==0) return;
-    e.stopPropagation();
-    pointer=e.pointerId;
-    anchor=cell.dataset.date;
-    grid.setPointerCapture(pointer);
-    preview(anchor);
+    reset();
+    press={id:e.pointerId,x:e.clientX,y:e.clientY,cell};
+    cell.classList.add('press');
+    timer=setTimeout(()=>{
+      if(!grid.isConnected||!press)return;
+      grid.classList.add('workspace-range-drag');
+      anchor=cell.dataset.date;
+      preview(anchor);
+      if(grid.setPointerCapture){
+        try{grid.setPointerCapture(press.id);}catch{reset();return;}
+      }
+      haptic(15);
+    },450);
   });
   grid.addEventListener('pointermove',e=>{
-    if(pointer!==e.pointerId) return;
+    if(press?.id!==e.pointerId)return;
+    if(!isDragging()){
+      if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>8)reset();
+      return;
+    }
+    e.stopPropagation();
     const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.day-cell');
     if(hit && grid.contains(hit) && end!==hit.dataset.date) preview(hit.dataset.date);
   });
-  grid.addEventListener('pointerup',e=>{if(pointer===e.pointerId) commit();});
-  grid.addEventListener('lostpointercapture',reset);
+  grid.addEventListener('pointerup',e=>{
+    if(press?.id!==e.pointerId)return;
+    const cell=press.cell, held=isDragging();
+    if(held){
+      e.stopPropagation();
+      if(anchor!==end){commit();return;}
+    }
+    reset();
+    const day=parseDateKey(cell.dataset.date);
+    if(held&&!isHome){
+      state.workspaceRange=null;
+      state.homeDate=state.selectedDate=state.daySheetDate=day;
+      state.daySheetOpen=true;
+      render();
+    }else if(cell.classList.contains('other-month')){
+      state.workspaceRange=null;
+      if(isHome)state.homeDate=day;else state.calCursor=day;
+      render();
+    }else selectDay(day);
+  });
+  grid.addEventListener('pointerleave',()=>{if(!isDragging())reset();});
+  grid.addEventListener('pointercancel',reset);
+  grid.addEventListener('lostpointercapture',e=>{if(e.target===grid)reset();});
+  grid.addEventListener('contextmenu',e=>e.preventDefault());
   grid.addEventListener('keydown',e=>{
     const cell=e.target.closest('.day-cell');
-    if(e.key==='Escape'){
+    if(e.key==='Escape' && (anchor||state.workspaceRange)){
       e.preventDefault();
-      state.workspaceRangeSelecting=false;
+      reset();
+      state.workspaceRange=null;
       render();
       return;
     }
-    if(!cell || pointer!==null) return;
+    if(!cell || press) return;
     if(e.key==='Enter' && anchor){
       e.preventDefault();
       commit();
@@ -513,7 +503,7 @@ function attachHomeCalDrag(){
   const stopDrawing = () => { if(drawFrame) cancelAnimationFrame(drawFrame); drawFrame = 0; pendingRows = null; };
 
   function onDown(e, isHandle){
-    if(!e.isPrimary || e.button !== 0 || state.workspaceRangeSelecting || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
+    if(!e.isPrimary || e.button !== 0 || calendarRangeDragActive() || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
     startX = e.clientX; startY = e.clientY; moved = false; axis = null; fromHandle = isHandle;
     lastY = e.clientY; lastT = e.timeStamp; velocity = 0;
     m = homeCalMetrics();

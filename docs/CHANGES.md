@@ -28,6 +28,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Compact form menus, calendar gestures and rate slides — app assets 2026-12-21.24
+
+- Task and habit menus use compact themed pills with opening and closing motion. The existing native values still drive form changes.
+- The main calendar has no range-control row. Hold on a day and drag to select a range, or tap a day to return to a single date.
+- Exchange-rate slides follow the swipe direction while their navigation dots stay in place. Reduced-motion mode switches rates without a slide.
+
 ## Calendar indicators by workspace — app assets 2026-12-21.23
 
 - The calendar shows task rings and selected task ranges in Planning, birthday and bookmark icons in Occasions, and daily completion rings in Habits. The habit ring measures completed habits against scheduled habits for the day.

@@ -12,7 +12,6 @@
 }
 .home-cal-topbar{ margin-bottom:10px; }
 .home-cal-labels{ display:flex; align-items:center; gap:var(--space-2); }
-.workspace-calendar-range{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-2);margin-block:var(--space-2)}
 /* The grid owns its vertical drags (expand/collapse, week/month swipe):
    without touch-action:none a downward drag on a phone was taken by the
    browser's own pull-to-refresh/scroll and cancelled the pointer gesture,
@@ -98,7 +97,7 @@
 .day-cell.today:not(.selected){ color:var(--primary-text); }
 .day-cell.selected{ color:var(--on-primary); }
 .workspace-range-drag,.workspace-range-drag .day-cell{touch-action:none;user-select:none;cursor:crosshair}
-.workspace-range-drag .day-cell.workspace-range-preview{background:var(--primary-soft)}
+.day-cell.workspace-range-preview{background:var(--primary-soft)}
 .day-cell.selected .day-cell-bg{
   opacity:1; transform:translate(-50%,-50%) scale(1);
   background:var(--primary); background-image:var(--gradient-brand, none);

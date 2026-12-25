@@ -158,14 +158,6 @@ function calendarSecondaryHeading(d){
   return others.length?`<div class="cal-secondary-heading">${others.map(s=>`<span>${escapeHtml(dates[s])}</span>`).join('<span aria-hidden="true"> · </span>')}</div>`:'';
 }
 
-function workspaceRangeControls(){
-  const range = state.workspaceRange;
-  const label = range ? formatDateLabel(range.start)+' – '+formatDateLabel(range.end) : t('workspaceDateRange');
-  return `<div class="workspace-calendar-range">
-    <button type="button" class="btn btn-small btn-outline" data-action="workspace-date-range" aria-pressed="${state.workspaceRangeSelecting}">${escapeHtml(state.workspaceRangeSelecting?t('workspaceRangeDrag'):label)}</button>
-    ${range?`<button type="button" class="btn btn-small btn-outline" data-action="workspace-clear-range">${escapeHtml(t('workspaceSingleDate'))}</button>`:''}</div>`;
-}
-
 function workspaceDaySelected(day, fallback){
   const range = state.workspaceRange;
   const key = dateKey(day);
@@ -215,7 +207,6 @@ function renderHomeCalWidget(fullScreen){
           <div class="month-grid" id="home-cal-grid">${cells.map(cellHtml).join('')}</div>
         </div>
       </div>
-      ${workspaceRangeControls()}
       ${fullScreen ? '' : '<div class="home-cal-handle" id="home-cal-handle"><span></span></div>'}
     </div>
   `;
@@ -314,7 +305,6 @@ function renderCalendar(){
         ${monthDropdown}${yearDropdown}
       </div>
       ${calendarSecondaryHeading(c)}
-      ${workspaceRangeControls()}
       <div class="cal-mode-tabs">
         <button class="${state.calMode==='day'?'active':''}" data-action="set-cal-mode" data-mode="day">${t('day')}</button>
         <button class="${state.calMode==='week'?'active':''}" data-action="set-cal-mode" data-mode="week">${t('week')}</button>

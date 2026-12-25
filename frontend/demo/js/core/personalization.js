@@ -27,7 +27,8 @@ function itemStickerOptionsHtml(){
   return `<div class="item-sticker-options" role="group" aria-label="${t('itemSticker')}"><button type="button" data-item-sticker="" aria-label="${escapeAttr(t('itemNoSticker'))}" aria-pressed="${!formDraft.sticker}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m6.3 6.3 11.4 11.4"/></svg></button>${ITEM_STICKERS.map(id=>`<button type="button" data-item-sticker="${id}" aria-label="${t('sticker_'+id)}" aria-pressed="${formDraft.sticker===id}">${itemStickerHtml({sticker:id})}</button>`).join('')}</div>`;
 }
 function itemPriorityField(){
- return `<div class="item-priority-field"><label for="f-priority">${t('itemPriority')}</label><select class="pop-field" id="f-priority">${[1,2,3,4].map(n=>`<option value="${n}" ${formDraft.priority===n?'selected':''}>${t('itemPriority'+n)}</option>`).join('')}</select></div>`;
+ const style=['task','habit'].includes(state.popupType)?'settings-select':'pop-field';
+ return `<div class="item-priority-field"><label id="popup-priority-label" for="f-priority">${t('itemPriority')}</label><select class="${style}" id="f-priority" aria-labelledby="popup-priority-label">${[1,2,3,4].map(n=>`<option value="${n}" ${formDraft.priority===n?'selected':''}>${t('itemPriority'+n)}</option>`).join('')}</select></div>`;
 }
 function calendarItemRings(tasks){
  if(!tasks.length)return '';

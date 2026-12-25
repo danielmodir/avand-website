@@ -3,6 +3,8 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'C:/Users/Top/.cache
 
 async function exerciseRegistration(browser){
   const page=await browser.newPage({viewport:{width:360,height:900}});
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.stack));
   const email='demo-signup@example.test', password='DemoSignup!823';
   const profile={version:1,public_id:'SIGNUP01',email,first_name:'',last_name:'',username:'demo_signup'};
   const settings={version:1,language:'fa',calendar_primary:'jalali',preferences:{}};
@@ -33,7 +35,9 @@ async function exerciseRegistration(browser){
     return route.fulfill({status:404,json:{error:'fixture_not_available'}});
   });
   await page.goto(process.env.DASHBOARD_TEST_URL || 'http://127.0.0.1:8873/demo/');
-  await page.waitForFunction(()=>typeof REAL_LOGIN_DISABLED!=='undefined'&&!state.booting&&state.guest,null,{polling:100,timeout:15000});
+  await page.locator('#app-splash').waitFor({state:'hidden',timeout:15000}).catch(error=>{
+    throw new Error(`${error.message}\n${errors.join('\n')}`);
+  });
   await page.evaluate(()=>openAuth('signup'));
   for(const [field,value] of Object.entries({username:'demo_signup',email,password,'password-confirm':password})){
     await page.locator('#auth-'+field).fill(value);
@@ -70,6 +74,18 @@ async function exercise(browser,width,language,theme){
   },{language,theme});
   const planning = page.locator('.desktop-pane[data-desk="planning"]');
   const habits = page.locator('.desktop-pane[data-desk="habitsDesktop"]');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.evaluate(()=>openPopup('task',null,null));
+  const priority=page.locator('#f-priority + .tj-select');
+  await priority.click();
+  const priorityMenu=page.locator('.popup-select-menu');
+  assert.equal(await priorityMenu.evaluate(node=>getComputedStyle(node).animationName),'popup-select-in');
+  assert.equal(await priority.evaluate(node=>node.getBoundingClientRect().width<node.parentElement.clientWidth),true);
+  await priorityMenu.locator('[data-i="0"]').click();
+  assert.equal(await page.locator('#f-priority').inputValue(),'1');
+  await priorityMenu.waitFor({state:'detached'});
+  await page.evaluate(()=>closePopup());
+  await page.emulateMedia({reducedMotion:'reduce'});
   const pickDate = async locator=>{
     await locator.click();
     await page.locator('[data-dp="manual"]').click();
@@ -96,9 +112,14 @@ async function exercise(browser,width,language,theme){
       await page.locator('#f-category').click();
       await page.getByRole('option',{name:category,exact:true}).click();
     }
-    if(dates){await pickDate(page.locator('#add-popup [data-sub="calendar"]'));await submitRange(...dates);}
+    if(dates){
+      await pickDate(page.locator('#add-popup [data-sub="calendar"]'));
+      await submitRange(...dates);
+      assert.equal(await page.evaluate(()=>dp===null),true);
+    }
     await page.locator('#popup-submit').click();
-    return page.evaluate(({kind,title})=>state[kind+'s'].find(row=>row.title===title).id,{kind,title});
+    const item=await page.waitForFunction(({kind,title})=>state[kind+'s'].find(row=>row.title===title)?.id,{kind,title},{timeout:5000});
+    return item.jsonValue();
   };
   assert.equal(await page.locator('[data-action="workspace-new-category"]').count(),0);
   const first = await addItem('task','First item','First',null,true);
@@ -154,9 +175,13 @@ async function exercise(browser,width,language,theme){
   assert.deepEqual(rollover,[true,true,true]);
   // Keep the remaining date checks centered on the current calendar day.
   await page.evaluate(id=>{setTaskStatusOn(findItem('task',id),dateKey(today),null);render();},first);
-  await page.locator('[data-action="workspace-date-range"]:visible').first().click();
+  assert.equal(await page.locator('.workspace-calendar-range, [data-action="workspace-date-range"]').count(),0);
   assert.equal(await page.evaluate(()=>dp===null),true);
-  const calendar=page.locator('.workspace-range-drag:visible').first();
+  await page.evaluate(()=>{
+    document.querySelector('.desktop-pane[data-desk="planning"]').scrollTop=0;
+    setCalDensity('full',{animate:false});
+  });
+  const calendar=page.locator(width<960?'#home-cal-grid':'#cal-month-grid');
   const endCell=calendar.locator(`[data-date="${range[1].replaceAll('/','-')}"]`);
   const startCell=calendar.locator(`[data-date="${range[0].replaceAll('/','-')}"]`);
   await endCell.scrollIntoViewIfNeeded();
@@ -166,12 +191,14 @@ async function exercise(browser,width,language,theme){
     const cdp=await page.context().newCDPSession(page);
     await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await page.waitForTimeout(510);
     for(let i=1;i<=8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/8,y:y+dy*i/8}]});
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   }else{
     await page.mouse.move(x,y);
     await page.mouse.down();
+    await page.waitForTimeout(510);
     await page.mouse.move(x+dx,y+dy,{steps:8});
     await page.mouse.up();
   }

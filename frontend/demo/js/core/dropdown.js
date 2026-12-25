@@ -10,7 +10,16 @@
 let tjMenuEl = null, tjMenuOwner = null;
 
 function closeTjMenu(){
-  if(tjMenuEl){ tjMenuEl.remove(); tjMenuEl = null; }
+  if(tjMenuEl){
+    const menu=tjMenuEl;
+    tjMenuEl=null;
+    if(menu.classList.contains('popup-select-menu')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      menu.inert=true;
+      menu.setAttribute('aria-hidden','true');
+      menu.classList.add('popup-select-closing');
+      setTimeout(()=>menu.remove(),160);
+    }else menu.remove();
+  }
   if(tjMenuOwner){ tjMenuOwner.setAttribute('aria-expanded', 'false'); tjMenuOwner = null; }
 }
 
@@ -22,6 +31,18 @@ function tjMenu(anchor, html, cls){
   const modal = anchor.closest('dialog[open]');
   const m = document.createElement('div');
   m.className = 'tj-menu' + (cls ? ' ' + cls : '');
+  if(anchor.matches('.tj-select')&&anchor.closest('#add-popup[data-compact-selects]')){
+    m.classList.add('popup-select-menu');
+    m.addEventListener('keydown',e=>{
+      const options=[...m.querySelectorAll('[role="option"]:not(:disabled)')];
+      const index=options.indexOf(e.target);
+      if(index<0)return;
+      const next={ArrowDown:Math.min(index+1,options.length-1),ArrowUp:Math.max(index-1,0),Home:0,End:options.length-1}[e.key];
+      if(next===undefined)return;
+      e.preventDefault();
+      options[next].focus();
+    });
+  }
   m.setAttribute('dir', lang() === 'fa' ? 'rtl' : 'ltr');
   m.innerHTML = html;
   if(modal) m.style.position = 'fixed';
@@ -29,7 +50,8 @@ function tjMenu(anchor, html, cls){
   tjMenuEl = m; tjMenuOwner = anchor;
   anchor.setAttribute('aria-expanded', 'true');
   tjPlaceMenu();
-  m.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+  const active=m.querySelector('.active');
+  if(active)m.scrollTop=Math.max(0,active.offsetTop+active.offsetHeight-m.clientHeight);
   return m;
 }
 
@@ -39,7 +61,8 @@ function tjPlaceMenu(){
   const dev = document.getElementById('device').getBoundingClientRect();
   const r = anchor.getBoundingClientRect();
   const sticker = m.classList.contains('sticker-popover');
-  m.style.minWidth = Math.max(r.width, 150) + 'px';
+  const compact=m.classList.contains('popup-select-menu');
+  m.style.minWidth = Math.max(r.width, compact?132:150) + 'px';
   const h = m.offsetHeight, w = m.offsetWidth;
   const below = r.bottom + 6;
   const bottomEdge = sticker ? Math.min(dev.bottom, window.innerHeight) : window.innerHeight;
@@ -51,6 +74,7 @@ function tjPlaceMenu(){
   const inDialog = !!m.closest('dialog');
   m.style.top = (inDialog ? top : top - dev.top) + 'px';
   m.style.left = (inDialog ? left : left - dev.left) + 'px';
+  if(compact)m.classList.toggle('above-anchor',top<r.top);
   if(sticker){
     m.classList.toggle('above-anchor', top < r.top);
     m.style.setProperty('--sticker-tip-x', Math.min(w - 12, Math.max(12, r.left + r.width / 2 - left)) + 'px');
@@ -64,7 +88,7 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('keydown', e => {
   if(tjMenuEl && e.key === 'Escape'){
     e.stopImmediatePropagation();
-    const anchor = tjMenuEl.matches('.sticker-popover, dialog .tj-menu') ? tjMenuOwner : null;
+    const anchor = tjMenuEl.matches('.sticker-popover, .popup-select-menu, dialog .tj-menu') ? tjMenuOwner : null;
     if(tjMenuEl.closest('dialog')) e.preventDefault();
     closeTjMenu();
     anchor?.focus({preventScroll:true});
@@ -106,12 +130,13 @@ function enhanceSelect(sel){
     if(tjMenuOwner === btn){ closeTjMenu(); return; }
     const m = tjMenu(btn, `<div role="listbox">${[...sel.options].map((o, i) => o.hidden ? '' : `
       <button type="button" class="tj-option ${i === sel.selectedIndex ? 'active' : ''}" role="option" aria-selected="${i === sel.selectedIndex}" data-i="${i}" ${o.disabled ? 'disabled' : ''}>${escapeHtml(o.text)}</button>`).join('')}</div>`);
-    if(btn.closest('dialog')) (m.querySelector('.active:not(:disabled)') || m.querySelector('.tj-option:not(:disabled)'))?.focus({preventScroll:true});
+    const moveFocus=btn.closest('dialog')||m.classList.contains('popup-select-menu');
+    if(moveFocus)(m.querySelector('.active:not(:disabled)') || m.querySelector('.tj-option:not(:disabled)'))?.focus({preventScroll:true});
     m.addEventListener('click', e => {
       const b = e.target.closest('.tj-option');
       if(!b || b.disabled) return;
       closeTjMenu();
-      if(btn.closest('dialog')) btn.focus({preventScroll:true});
+      if(moveFocus)btn.focus({preventScroll:true});
       if(sel.selectedIndex === Number(b.dataset.i)) return;
       sel.selectedIndex = Number(b.dataset.i);
       paint();

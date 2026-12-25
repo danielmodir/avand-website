@@ -256,7 +256,7 @@ function paintWorkspaceChrome(wrap, position){
   device.style.setProperty('--workspace-chrome',progress);
   const hidden = window.innerWidth < 960 ? progress <= .45 : progress === 0;
   device.classList.toggle('profile-desk-active',hidden);
-  if(window.innerWidth < 960 && progress===0 && !state.workspaceRangeSelecting && state.calDensity!=='compact') setCalDensity('compact',{animate:false});
+  if(window.innerWidth < 960 && progress===0 && !calendarRangeDragActive() && state.calDensity!=='compact') setCalDensity('compact',{animate:false});
   device.classList.toggle('workspace-chrome-moving',progress>0 && progress<1);
   [document.querySelector('#page-home > .home-cal-widget'),document.getElementById('page-calendar'),
     wrap.previousElementSibling].forEach(el => { if(el) el.inert = hidden; });
@@ -411,6 +411,7 @@ function attachDesktopPager(){
     swipe = {x:touch.clientX, y:touch.clientY, dx:0, active:false};
   }, {passive:true});
   wrap.addEventListener('touchmove', e => {
+    if(calendarRangeDragActive()){finishSwipe(true);return;}
     if(!swipe || e.touches.length !== 1) return;
     const {clientX, clientY} = e.touches[0];
     const dx = clientX - swipe.x, dy = clientY - swipe.y;
@@ -479,11 +480,11 @@ function initHomeScrollExpand(){
      events don't bubble, hence the capture listener for the panes. */
   const paneOf = target => target && target.closest ? target.closest('.desktop-pane') : null;
   const scrolledFrom = target => (paneOf(target)?.scrollTop || 0) + el.scrollTop;
-  const canResizeCalendar = () => window.innerWidth < 960 && !state.deskFull && !state.workspaceRangeSelecting &&
+  const canResizeCalendar = () => window.innerWidth < 960 && !state.deskFull && !calendarRangeDragActive() &&
     !pullSurface.classList.contains('profile-desk-active') && !state.monthDropdownOpen &&
     !state.yearDropdownOpen && !state.daySheetOpen && !el.querySelector('.home-cal-full');
   el.addEventListener('scroll', (e) => {
-    if(pullDragging || state.workspaceRangeSelecting || e.target?.dataset?.desk === 'profile') return;
+    if(pullDragging || calendarRangeDragActive() || e.target?.dataset?.desk === 'profile') return;
     const t = e.target;
     if(t !== el && !(t.classList && t.classList.contains('desktop-pane'))) return; // the horizontal pager, tips, etc.
     if(t.scrollTop > 4 && state.calDensity !== 'compact'){

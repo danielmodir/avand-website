@@ -29,7 +29,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
    // Rerender must retain the title draft and chosen sticker.
    assert.equal(await page.locator('#f-title').inputValue(),'Personalization '+type);
    await page.locator('.item-customization summary').click();
-   if(type!=='event')await page.locator('#f-priority').selectOption('1');
+   if(type!=='event'){
+     await page.locator('#f-priority + .tj-select').click();
+     await page.locator('.popup-select-menu [data-i="0"]').click();
+   }
    else await page.locator('[data-ecolor]').nth(2).click();
    await page.evaluate(()=>submitPopup());
    const saved=await page.evaluate(type=>state[type+'s'].find(r=>r.title==='Personalization '+type),type);

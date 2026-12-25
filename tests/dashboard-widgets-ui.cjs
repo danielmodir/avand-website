@@ -68,6 +68,7 @@ async function exercise(browser,width,language,theme){
   const original=await symbol.innerText();
   await page.waitForFunction(value=>document.querySelector('.live-market-symbol')?.textContent!==value,original,{timeout:8500});
   const started=await symbol.innerText();
+  await page.emulateMedia({reducedMotion:'no-preference'});
   const box=await market.boundingBox(),dx=language==='fa'?50:-50;
   const x=box.x+box.width/2,y=box.y+box.height/2;
   const activeDesk=await page.evaluate(()=>state.activeDesktopIndex);
@@ -84,6 +85,10 @@ async function exercise(browser,width,language,theme){
     await page.mouse.move(x+dx,y,{steps:6});
     await page.mouse.up();
   }
+  const outgoing=market.locator('.live-market-outgoing');
+  const frames=await outgoing.evaluate(node=>node.getAnimations()[0].effect.getKeyframes().map(frame=>frame.transform));
+  assert.deepEqual(frames,['translateX(0px)',`translateX(${language==='fa'?100:-100}%)`]);
+  await outgoing.waitFor({state:'detached'});
   assert.notEqual(await symbol.innerText(),started);
   assert.equal(await page.evaluate(()=>state.activeDesktopIndex),activeDesk);
   assert.equal(await market.locator('.live-market-dot[aria-pressed=true]').count(),1);

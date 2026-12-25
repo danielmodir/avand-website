@@ -720,6 +720,7 @@ function wireTrackerSubview(){
 function renderPopupBody(){
   const body = document.querySelector('#add-popup .popup-body');
   if(!body) return;
+  body.closest('#add-popup').toggleAttribute('data-compact-selects',['task','habit'].includes(state.popupType));
   if(tjMenuOwner?.closest('#add-popup')) closeTjMenu();
   // A subpage (repeat, reminder) has its own Confirm: the form's Save hides meanwhile.
   document.getElementById('add-popup')?.classList.toggle('in-subview', !!state.popupSubView);
