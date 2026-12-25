@@ -9,6 +9,7 @@ async function exercise(browser,width,language,theme){
   await page.locator('#app-splash').waitFor({state:'hidden',timeout:15000}).catch(error=>{
     throw new Error(`${error.message}\n${errors.join('\n')}`);
   });
+  await page.evaluate(()=>loadOccasionsData());
   const key=await page.evaluate(({language,theme})=>{
     resetProfileSetup();setupDismissed.add(tourOwner());resetTours();shownTours.add(tourOwner()+':general');
     state.settings.language=language;state.settings.theme=theme;
