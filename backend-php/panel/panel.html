@@ -88,6 +88,36 @@ tr.click:hover td{ background:var(--color-bg-soft); }
 .kv{ display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px 16px; margin:12px 0; }
 .kv div{ font-size:var(--font-size-xs); }
 .kv b{ display:block; color:var(--color-text-muted); font-weight:700; }
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:var(--space-3)}
+.metric-card{min-width:0;background:var(--color-bg-soft);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-3)}
+.metric-card b{display:block;color:var(--color-text);font-size:var(--font-size-lg);line-height:1.3}
+.metric-card h3,.user-profile-part h3{margin:0 0 var(--space-2);font-size:var(--font-size-sm)}
+.metric-card p{margin:var(--space-2) 0 0;color:var(--color-text-muted);font-size:var(--font-size-xs)}
+.metric-card.primary{border-color:var(--color-primary)}
+.analytics-controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.analytics-controls label{margin:0}
+.analytics-trend{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:2px;height:135px;direction:ltr;border-block-end:1px solid var(--color-border)}
+.analytics-trend .bar{background:var(--color-primary);border-radius:var(--radius-sm) var(--radius-sm) 0 0;min-width:0}
+.analytics-trend .bar.zero{background:var(--color-border);height:2px!important}
+.analytics-trend .bar.unknown{background:none}
+.analytics-axis{display:flex;justify-content:space-between;direction:ltr;color:var(--color-text-muted);font-size:var(--font-size-xs)}
+.analytics-count{font-variant-numeric:tabular-nums;white-space:nowrap}
+.analytics-data{margin-block-start:var(--space-3)}
+.analytics-data summary{cursor:pointer;color:var(--color-link);font-weight:700}
+.user-open{background:none;border:0;padding:0;color:var(--color-link);font-weight:700;white-space:nowrap}
+.user-profile-part{margin-block-start:var(--space-5);padding-block-start:var(--space-4);border-block-start:1px solid var(--color-border)}
+.user-profile-part .kv{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.user-profile-part bdi{overflow-wrap:anywhere}
+@media(max-width:680px){
+  #tab-users .user-list .table-wrap{overflow:visible}
+  .user-list table,.user-list #users{display:block}
+  .user-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #users tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);padding:var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-md);margin-block-end:var(--space-3)}
+  #users td{padding:0;border:0;white-space:normal;overflow-wrap:anywhere;direction:rtl}
+  #users td::before{content:attr(data-label);display:block;color:var(--color-text-muted);font-weight:600}
+  #users td[data-field="email"]{grid-column:1 / -1}
+  #users td:empty{display:none}
+}
 .chart{ display:flex; align-items:flex-end; gap:3px; height:180px; padding-top:8px; direction:ltr; }
 .chart .day{ flex:1; display:flex; align-items:flex-end; justify-content:center; gap:1px; height:100%; position:relative; }
 .chart .bar{ flex:1; border-radius:3px 3px 0 0; min-height:2px; }
@@ -228,14 +258,29 @@ textarea.tall{ min-height:340px; line-height:1.9; }
     <section id="tab-analytics" class="hidden stack">
       <div class="card">
         <h2>آنالیتیکس برنامه</h2>
-        <p class="hint">تعداد رویدادهای روزانه برای کسانی که «کمک به بهتر شدن توجیبی» را در تنظیمات فعال کرده‌اند.</p>
-        <label for="analytics-range">بازهٔ گزارش</label>
-        <select id="analytics-range"><option value="7">۷ روز</option><option value="30" selected>۳۰ روز</option><option value="90">۹۰ روز</option></select>
-        <button class="btn ghost" id="analytics-export" type="button" disabled>دریافت CSV</button>
+        <div class="analytics-controls">
+          <label for="analytics-range">بازهٔ گزارش</label>
+          <select id="analytics-range"><option value="7">۷ روز</option><option value="30" selected>۳۰ روز</option><option value="90">۹۰ روز</option></select>
+          <button class="btn ghost" id="analytics-export" type="button" disabled>دریافت CSV آمار ناشناس</button>
+        </div>
         <p id="analytics-status" class="hint" role="status"></p>
-        <table><thead><tr><th>رویداد</th><th>تعداد</th></tr></thead><tbody id="analytics-totals"></tbody></table>
+        <div id="analytics-accounts" class="metric-grid"></div>
+        <p class="hint" id="analytics-coverage"></p>
       </div>
-      <div class="card"><h2>رویدادها به تفکیک روز</h2><table><thead><tr><th>روز</th><th>رویداد</th><th>تعداد</th></tr></thead><tbody id="analytics-days"></tbody></table></div>
+      <div class="card">
+        <h2>روند فعالیت حساب‌ها</h2>
+        <div class="analytics-controls"><label for="analytics-metric">شاخص نمودار</label>
+          <select id="analytics-metric"><option value="users">حساب‌های دارای تغییر</option><option value="tasks">ثبت تغییر کار</option><option value="habits">ثبت تغییر عادت</option><option value="events">ثبت تغییر رویداد</option></select>
+        </div>
+        <p class="hint" id="analytics-trend-note">هر حساب در هر روز حداکثر یک‌بار شمرده می‌شود. در شاخص‌های تغییر، هر بار ثبت موفق تغییر یک نوبت حساب می‌شود.</p>
+        <div id="analytics-trend"></div>
+      </div>
+      <div class="card">
+        <h2>استفاده از امکانات و کارایی</h2>
+        <p class="hint">این آمار فقط از دستگاه‌هایی می‌آید که «کمک به بهتر شدن توجیبی» را فعال کرده‌اند. عددها تعداد رویدادهای ناشناس‌اند و به هیچ حسابی وصل نمی‌شوند.</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">شاخص</th><th scope="col">دقیقاً چه چیزی شمرده می‌شود</th><th scope="col">تعداد</th></tr></thead><tbody id="analytics-totals"></tbody></table></div>
+        <details class="analytics-data"><summary>آمار ناشناس به تفکیک روز</summary><div class="table-wrap"><table><thead><tr><th>روز</th><th>رویداد</th><th>تعداد</th></tr></thead><tbody id="analytics-days"></tbody></table></div></details>
+      </div>
     </section>
 
     <section id="tab-content" class="hidden stack">
@@ -360,6 +405,9 @@ textarea.tall{ min-height:340px; line-height:1.9; }
           <select id="u-filter">
             <option value="all">همه</option>
             <option value="online">آنلاین الان</option>
+            <option value="engaged">فعال واقعی در ۳۰ روز اخیر</option>
+            <option value="unengaged">بدون تغییر در بازه</option>
+            <option value="unknown">دادهٔ کافی نداریم</option>
             <option value="suspended">معلق‌شده</option>
           </select>
           <button class="btn" type="submit">جستجو</button>
@@ -374,8 +422,8 @@ textarea.tall{ min-height:340px; line-height:1.9; }
             <label class="personal-only">متولد تا<input id="uf-born_to" type="date"></label>
             <label>ثبت‌نام از<input id="uf-joined_from" type="date"></label>
             <label>ثبت‌نام تا<input id="uf-joined_to" type="date"></label>
-            <label>فعال در … روز اخیر<input id="uf-active_days" type="number" min="1" max="3650" inputmode="numeric"></label>
-            <label>غیرفعال بیش از … روز<input id="uf-inactive_days" type="number" min="1" max="3650" inputmode="numeric"></label>
+            <label>آخرین حضور در … روز اخیر<input id="uf-active_days" type="number" min="1" max="3650" inputmode="numeric"></label>
+            <label>بدون حضور در … روز اخیر<input id="uf-inactive_days" type="number" min="1" max="3650" inputmode="numeric"></label>
             <label>ایمیل<select id="uf-verified"><option value="">همه</option><option value="yes">تأییدشده</option><option value="no">تأییدنشده</option></select></label>
             <label>دستگاه (۳۰ روز اخیر)<select id="uf-device"><option value="">همه</option><option value="app">اپ اندروید</option><option value="phone">مرورگر گوشی</option><option value="desktop">کامپیوتر</option></select></label>
             <label>اتصال به هوش مصنوعی<select id="uf-ai"><option value="">همه</option><option value="linked">لینک MCP دارن</option><option value="used">تو ۳۰ روز اخیر استفاده کردن</option><option value="none">لینک ندارن</option></select></label>
@@ -389,11 +437,12 @@ textarea.tall{ min-height:340px; line-height:1.9; }
         <div class="alert error hidden" role="alert"></div>
       </form>
       <div class="card hidden" id="user-detail"></div>
-      <div class="card">
+      <div class="card user-list">
         <h2><span id="u-count">کاربرها</span></h2>
+        <p class="hint">«فعال واقعی» یعنی دست‌کم یک تغییر ثبت‌شده در کار، عادت یا رویداد در ۳۰ روز اخیر. کد هر کاربر جزئیات حساب و آمار مجاز او را باز می‌کند.</p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>کد</th><th>نام کاربری</th><th>ایمیل</th><th>وضعیت</th><th>دستگاه</th><th class="personal-only">تاریخ تولد و سن</th><th>ثبت‌نام</th><th>آخرین حضور</th></tr></thead>
+            <thead><tr><th>کد</th><th>نام کاربری</th><th>ایمیل</th><th>وضعیت حساب</th><th>فعالیت واقعی</th><th>دستگاه</th><th class="personal-only">تاریخ تولد و سن</th><th>ثبت‌نام</th><th>آخرین حضور</th></tr></thead>
             <tbody id="users"></tbody>
           </table>
         </div>
@@ -685,7 +734,7 @@ textarea.tall{ min-height:340px; line-height:1.9; }
   function openTab(name) {
     Array.prototype.forEach.call($('tabs').children, function (b) { b.classList.toggle('on', b.dataset.tab === name); });
     ['overview', 'visits', 'analytics', 'users', 'notices', 'messages', 'content', 'articles', 'system', 'admins', 'audit'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== name); });
-    ({ overview: loadOverview, visits: loadVisits, analytics: loadAnalytics, messages: function () { msgs.offset = 0; return loadMessages(); }, notices: loadNotices, content: loadContent, articles: loadArticles, system: loadSystem, users: function () { users.offset = 0; $('user-detail').classList.add('hidden'); loadAuthSettings(); return loadUsers(); }, admins: loadAdmins, audit: loadAudit })[name]()
+    ({ overview: loadOverview, visits: loadVisits, analytics: loadAnalytics, messages: function () { msgs.offset = 0; return loadMessages(); }, notices: loadNotices, content: loadContent, articles: loadArticles, system: loadSystem, users: function () { users.offset = 0; userDetailRequest++; $('user-detail').classList.add('hidden'); loadAuthSettings(); return loadUsers(); }, admins: loadAdmins, audit: loadAudit })[name]()
       .catch(onAuthError).catch(function (err) { alert(errorText(err)); });
   }
 
@@ -883,18 +932,116 @@ textarea.tall{ min-height:340px; line-height:1.9; }
     share:'اشتراک‌گذاری',invite_accepted:'قبول دعوت دوست',perf_lcp_good:'بارگذاری سریع',perf_lcp_mid:'بارگذاری متوسط',
     perf_lcp_slow:'بارگذاری کند',perf_render_good:'نمایش سریع',perf_render_slow:'نمایش کند'
   };
+  var ANALYTICS_DEFINITIONS = {
+    app_open:'هر بار شروع اجرای برنامه روی دستگاه.',
+    setup_open:'هر بار نمایش پرسش‌های شروع.',
+    setup_complete:'هر بار ذخیرهٔ پاسخ‌های پرسش‌های شروع.',
+    setup_skip:'هر بار رد کردن پرسش‌های شروع.',
+    guide_open:'هر بار نمایش آموزش اصلی.',
+    onboarding_done:'پایان یا رد کردن آموزش اولیه، یک‌بار در هر دستگاه.',
+    workspace_menu:'هر بار باز شدن منوی میزکار.',
+    workspace_switch:'هر بار تعویض میزکار.',
+    search_open:'هر بار باز شدن جست‌وجو، بدون ثبت عبارت جست‌وجو.',
+    task_create:'دفعات افزودن کار.',
+    habit_create:'دفعات افزودن عادت.',
+    event_create:'دفعات افزودن رویداد.',
+    reminder_save:'دفعات ذخیرهٔ آیتم دارای یادآور.',
+    first_task:'اولین کار ثبت‌شده در آمار هر دستگاه.',
+    first_habit:'اولین عادت ثبت‌شده در آمار هر دستگاه.',
+    return_d1:'نخستین بازگشت از یک روز بعد از شروع ثبت آمار این دستگاه به بعد.',
+    return_d7:'نخستین بازگشت از هفت روز بعد از شروع ثبت آمار این دستگاه به بعد.',
+    return_d30:'نخستین بازگشت از سی روز بعد از شروع ثبت آمار این دستگاه به بعد.',
+    share:'دفعات شروع اشتراک‌گذاری از مسیرهای برنامه.',
+    invite_accepted:'دفعات پذیرش دعوت دوستی.',
+    perf_lcp_good:'زمان نمایش محتوای اصلی حداکثر ۲٫۵ ثانیه.',
+    perf_lcp_mid:'زمان نمایش محتوای اصلی بیش از ۲٫۵ تا ۴ ثانیه.',
+    perf_lcp_slow:'زمان نمایش محتوای اصلی بیش از ۴ ثانیه.',
+    perf_render_good:'بیشترین زمان اندازه‌گیری‌شده برای رسم رابط در این نمونه حداکثر ۵۰ میلی‌ثانیه.',
+    perf_render_slow:'بیشترین زمان اندازه‌گیری‌شده برای رسم رابط در این نمونه بیش از ۵۰ میلی‌ثانیه.'
+  };
+  var ACTIVITY_BADGES = {
+    active:['فعال واقعی','good'],inactive:['بدون تغییر در بازه',''],unknown:['دادهٔ کافی نداریم','warn'],excluded:['خارج از محاسبه','bad']
+  };
+  var ACTIVITY_METRICS = {users:'حساب‌های دارای تغییر',tasks:'ثبت تغییر کار',habits:'ثبت تغییر عادت',events:'ثبت تغییر رویداد'};
+
+  function metricCard(label, value, description, main) {
+    var card = el('div', 'metric-card' + (main ? ' primary' : ''));
+    card.appendChild(el('h3', '', label));
+    card.appendChild(el('b', '', value == null ? '—' : fa(value)));
+    if (description) card.appendChild(el('p', '', description));
+    return card;
+  }
+  function activityBadge(status) {
+    var badge = ACTIVITY_BADGES[status] || ACTIVITY_BADGES.unknown;
+    return el('span', 'tag ' + badge[1], badge[0]);
+  }
+  function activityTrend(target, series, from, through, startedAt, metric, label) {
+    target.textContent = '';
+    if (!from || !through || !startedAt) {
+      target.appendChild(el('p', 'hint', 'دادهٔ کافی برای رسم نمودار نداریم.'));
+      return;
+    }
+    var byDay = Object.create(null), values = [], day = new Date(from + 'T00:00:00Z');
+    series.forEach(function (point) { byDay[point.day] = Number(point[metric]) || 0; });
+    for (var i = 0; i < 90 && Number.isFinite(day.getTime()); i++, day.setUTCDate(day.getUTCDate() + 1)) {
+      var key = day.toISOString().slice(0, 10);
+      if (key > through) break;
+      values.push([key, key < startedAt.slice(0, 10) ? null : (byDay[key] || 0)]);
+    }
+    var peak = Math.max(1, ...values.map(function (row) { return row[1] || 0; }));
+    var chart = el('div', 'analytics-trend');
+    chart.setAttribute('aria-hidden', 'true');
+    var numbers = el('details', 'analytics-data'), wrap = el('div', 'table-wrap'), table = el('table'), body = el('tbody');
+    numbers.appendChild(el('summary', '', 'عددهای نمودار · ' + label));
+    var header = el('thead'), headings = el('tr');
+    ['روز (UTC)', label].forEach(function (text) { var th = el('th', '', text); th.scope = 'col'; headings.appendChild(th); });
+    header.appendChild(headings);
+    table.appendChild(header);
+    values.forEach(function (row) {
+      var description = row[1] === null ? 'دادهٔ کافی نداریم' : fa(row[1]);
+      var bar = el('span', 'bar' + (row[1] === null ? ' unknown' : row[1] === 0 ? ' zero' : ''));
+      bar.style.height = (row[1] || 0) * 100 / peak + '%';
+      bar.title = row[0] + ' · ' + description;
+      chart.appendChild(bar);
+      body.appendChild(analyticsRow([row[0], description]));
+    });
+    var axis = el('div', 'analytics-axis');
+    axis.appendChild(el('time', '', from)); axis.appendChild(el('time', '', through));
+    table.appendChild(body); wrap.appendChild(table); numbers.appendChild(wrap);
+    target.appendChild(chart); target.appendChild(axis); target.appendChild(numbers);
+  }
+  function renderActivityAnalytics(data) {
+    var counters = $('analytics-accounts'), usage = data.activity, presence = data.presence || {};
+    counters.textContent = '';
+    var cards = [
+      ['فعال واقعی · ۳۰ روز',usage && usage.active,'حساب دارای دست‌کم یک تغییر موفق در کار، عادت یا رویداد. هر حساب یک‌بار شمرده می‌شود.'],
+      ['بدون تغییر · ۳۰ روز',usage && usage.inactive,'برای تمام مدت لازم داده داریم و هیچ تغییر واجد شرایطی ثبت نشده است.'],
+      ['دادهٔ ناکافی',usage && usage.unknown,'تغییری مشاهده نشده و هنوز بخشی از بازهٔ لازم در داده‌ها پوشش ندارد.'],
+      ['حضور آنلاین',presence.online,'حسابی که در ' + fa(presence.window_seconds || 150) + ' ثانیهٔ اخیر سیگنال حضور فرستاده است.'],
+      ['نشست معتبر',presence.signed_in,'حسابی که دست‌کم روی یک دستگاه نشست معتبر دارد.']
+    ];
+    cards.forEach(function (row, index) { counters.appendChild(metricCard(row[0],row[1],row[2],index===0)); });
+    $('analytics-coverage').textContent = usage && usage.started_at
+      ? 'ثبت تغییرات از ' + fa(usage.started_at.slice(0,10)) + ' (UTC) شروع شده است. این تعداد مربوط به حساب‌های غیرمعلق است.'
+      : 'دادهٔ فعالیت حساب‌ها هنوز در دسترس نیست.';
+    var key = $('analytics-metric').value;
+    activityTrend($('analytics-trend'), usage ? usage.daily : [], data.from, data.through, usage && usage.started_at, key, ACTIVITY_METRICS[key]);
+  }
   function loadAnalytics() {
     var request = ++analyticsRequest;
     analyticsReport = null;
     $('analytics-export').disabled = true;
     $('analytics-totals').textContent = '';
     $('analytics-days').textContent = '';
+    $('analytics-accounts').textContent = '';
+    $('analytics-coverage').textContent = '';
+    $('analytics-trend').textContent = '';
     $('analytics-status').textContent = 'در حال دریافت گزارش…';
     return api('GET', '/stats?days=' + $('analytics-range').value).then(function (data) {
       if (request !== analyticsRequest) return;
       var totals = $('analytics-totals'), rows = $('analytics-days');
       Object.keys(ANALYTICS_LABELS).forEach(function (event) {
-        totals.appendChild(analyticsRow([ANALYTICS_LABELS[event], fa(Number(data.totals[event]) || 0)]));
+        totals.appendChild(analyticsRow([ANALYTICS_LABELS[event], ANALYTICS_DEFINITIONS[event], fa(Number(data.totals[event]) || 0)]));
       });
       var entries = [];
       Object.keys(data.days).sort().reverse().forEach(function (day) {
@@ -905,9 +1052,10 @@ textarea.tall{ min-height:340px; line-height:1.9; }
           rows.appendChild(analyticsRow([day, ANALYTICS_LABELS[event], fa(count)]));
         });
       });
-      analyticsReport = { from:data.from, through:data.through, entries:entries };
+      analyticsReport = { from:data.from, through:data.through, entries:entries, data:data };
+      renderActivityAnalytics(data);
       $('analytics-export').disabled = false;
-      $('analytics-status').textContent = entries.length ? fa(entries.length) + ' ردیف گزارش' : 'برای این بازه هنوز رویدادی ثبت نشده.';
+      $('analytics-status').textContent = entries.length ? fa(entries.length) + ' ردیف آمار ناشناس' : 'برای این بازه آمار ناشناسی ثبت نشده است.';
     }).catch(function (err) {
       if (request !== analyticsRequest) return;
       $('analytics-status').textContent = errorText(err);
@@ -923,6 +1071,9 @@ textarea.tall{ min-height:340px; line-height:1.9; }
     loadAnalytics().catch(function (err) {
       if (err && err.status === 401) onAuthError(err);
     });
+  });
+  $('analytics-metric').addEventListener('change', function () {
+    if (analyticsReport) renderActivityAnalytics(analyticsReport.data);
   });
   $('analytics-export').addEventListener('click', function () {
     if (!analyticsReport) return;
@@ -1431,24 +1582,33 @@ textarea.tall{ min-height:340px; line-height:1.9; }
       $('u-count').textContent = 'کاربرها (' + fa(res.total) + ')';
       res.items.forEach(function (u) {
         var tr = el('tr', 'click');
-        tr.appendChild(el('td', 'ltr', u.code));
-        tr.appendChild(el('td', 'ltr', u.username || '—'));
-        tr.appendChild(el('td', 'ltr', u.email));
+        function field(label, value, cls) {
+          var td = el('td', cls, value);
+          td.dataset.label = label;
+          tr.appendChild(td);
+          return td;
+        }
+        var open = el('button', 'user-open', u.code);
+        open.type = 'button'; open.dir = 'ltr';
+        open.setAttribute('aria-label', 'مشاهدهٔ حساب ' + u.code);
+        field('کد').appendChild(open);
+        field('نام کاربری',u.username || '—','ltr');
+        field('ایمیل',u.email,'ltr').dataset.field = 'email';
         var st = USTATUS[u.status] || [u.status, ''];
-        var tdS = el('td', 'nowrap'); // the online dot stays on its label's line
+        var tdS = field('وضعیت حساب',undefined,'nowrap');
         if (u.online) tdS.appendChild(el('span', 'dot'));
-        tdS.appendChild(el('span', 'tag ' + st[1], u.online ? 'آنلاین' : st[0]));
-        tr.appendChild(tdS);
+        tdS.appendChild(el('span', 'tag ' + st[1], st[0]));
+        if (u.online) tdS.appendChild(el('span', 'tag', 'آنلاین'));
+        field('فعالیت واقعی').appendChild(activityBadge(u.activity_status));
         // The newest sign-in's device; "+ اپ" when the app was used lately too.
-        var tdD = el('td', '', deviceLabel(u.device, u.device === 'app' ? u.app_version : null));
+        var tdD = field('دستگاه',deviceLabel(u.device, u.device === 'app' ? u.app_version : null));
         if (u.uses_app && u.device !== 'app') tdD.appendChild(el('span', 'tag', '+ اپ'));
         // Connect to AI: has a personal MCP link (and whether an AI app used it).
         if (u.ai_linked) tdD.appendChild(el('span', 'tag', u.ai_last_used_at ? '+ AI' : '+ AI (استفاده نشده)'));
-        tr.appendChild(tdD);
-        if (res.personal) tr.appendChild(el('td', '', u.birth_date ? birthLabel(u.birth_date) : '—'));
-        tr.appendChild(el('td', 'when', when(u.created_at)));
-        tr.appendChild(el('td', 'when', when(u.last_seen_at)));
-        tr.addEventListener('click', function () { openUser(u.id); });
+        if (res.personal) field('تاریخ تولد و سن',u.birth_date ? birthLabel(u.birth_date) : '—');
+        field('ثبت‌نام',when(u.created_at),'when');
+        field('آخرین حضور',when(u.last_seen_at),'when');
+        tr.addEventListener('click', function () { openUser(u.id).catch(onAuthError); });
         body.appendChild(tr);
       });
       users.offset += res.items.length;
@@ -1456,32 +1616,63 @@ textarea.tall{ min-height:340px; line-height:1.9; }
     });
   }
 
+  function userFacts(rows) {
+    var facts=el('div','kv');
+    rows.forEach(function (pair) {
+      var field=el('div'); field.appendChild(el('b','',pair[0])); field.appendChild(el('bdi','',pair[1])); facts.appendChild(field);
+    });
+    return facts;
+  }
+  function userAnalytics(u) {
+    var section=el('section','user-profile-part'), data=u.analytics;
+    section.appendChild(el('h3','','فعالیت همین حساب'));
+    section.appendChild(activityBadge(u.activity_status));
+    if (!data) {
+      section.appendChild(el('p','hint','جزئیات آماری با دسترسی «مشاهدهٔ آمار» نمایش داده می‌شود.'));
+      return section;
+    }
+    section.appendChild(el('p','hint','فعالیت واقعی یعنی تغییر موفق یک کار، عادت یا رویداد. هر دسته در یک ذخیرهٔ موفق حداکثر یک‌بار شمرده می‌شود. بازه ۳۰ روز تقویمی به ساعت UTC است.'));
+    var numbers=el('div','metric-grid');
+    [['روزهای دارای تغییر',data.active_days],['ثبت تغییر کار',data.totals.tasks],['ثبت تغییر عادت',data.totals.habits],['ثبت تغییر رویداد',data.totals.events]]
+      .forEach(function (row) { numbers.appendChild(metricCard(row[0], row[1])); });
+    section.appendChild(numbers);
+    section.appendChild(userFacts([['آخرین تغییر ثبت‌شده در ۹۰ روز',data.last_at ? when(data.last_at) : '—'],
+      ['شروع ثبت شاخص',data.started_at ? fa(data.started_at.slice(0,10)) + ' (UTC)' : '—']]));
+    if (u.activity_status === 'unknown') section.appendChild(el('p','hint','بخشی از بازه هنوز پوشش ندارد. صفرِ گزارش فقط یعنی تغییری در داده‌های موجود ثبت نشده است.'));
+    var chart=el('div');
+    section.appendChild(chart);
+    var series=data.days.map(function (row) { return {day:row.day,writes:Number(row.tasks)+Number(row.habits)+Number(row.events)}; });
+    activityTrend(chart,series,data.from,data.through,data.started_at,'writes','نوبت‌های ثبت تغییر');
+    return section;
+  }
+  var userDetailRequest=0;
   function openUser(id) {
+    var request=++userDetailRequest;
     return api('GET', '/users/' + id).then(function (u) {
+      if (request!==userDetailRequest) return;
       var box = $('user-detail');
       box.textContent = '';
       var h = el('h2'); h.appendChild(el('span', 'ltr', u.code + ' · ' + (u.username || u.email)));
       var close = el('button', 'btn ghost', 'بستن'); close.type = 'button';
-      close.addEventListener('click', function () { box.classList.add('hidden'); });
+      close.addEventListener('click', function () { userDetailRequest++; box.classList.add('hidden'); });
       h.appendChild(close); box.appendChild(h);
-      var kv = el('div', 'kv');
-      [['ایمیل', u.email + (u.email_verified ? ' ✓' : ' (تأییدنشده)')], ['وضعیت', u.online ? 'آنلاین' : (USTATUS[u.status] || [u.status])[0]],
+      box.appendChild(userFacts([['ایمیل', u.email + (u.email_verified ? ' · تأییدشده' : ' · تأییدنشده')], ['وضعیت حساب', (USTATUS[u.status] || [u.status])[0]],
        ['جنسیت', u.gender === 'female' ? 'خانم' : u.gender === 'male' ? 'آقا' : '—'], ['تاریخ تولد', u.birth_date ? birthLabel(u.birth_date) : (u.birth_year ? fa(u.birth_year) : '—')],
-       ['ثبت‌نام', when(u.created_at)], ['آخرین حضور', when(u.last_seen_at)], ['زمان استفاده از برنامه', dur(u.active_seconds)],
+       ['ثبت‌نام', when(u.created_at)], ['حضور فعلی', u.online ? 'آنلاین' : 'آفلاین'], ['آخرین حضور', when(u.last_seen_at)], ['زمان تقریبی حضور در برنامه', dur(u.active_seconds)],
        ['تعداد ذخیره‌ها', fa(u.saves)], ['آخرین ذخیره', when(u.last_save_at)], ['حجم داده', kb(u.data_bytes)],
-       ['دستگاه‌های وارد‌شده', fa(u.devices.length)], ['آخرین دستگاه', deviceLabel(u.device, u.device === 'app' ? u.app_version : null)],
+       ['نشست‌های معتبر', fa(u.devices.length)], ['آخرین دستگاه', deviceLabel(u.device, u.device === 'app' ? u.app_version : null)],
        ['اپ اندروید', u.uses_app ? 'استفاده می‌کنه' + (u.app_version ? ' (نسخه‌ی ' + ver(u.app_version) + ')' : '') : 'تو ۳۰ روز اخیر نه'],
-       ['اتصال به هوش مصنوعی (MCP)', u.ai_linked ? 'لینک ساخته: ' + when(u.ai_linked_at) + ' · آخرین استفاده: ' + (u.ai_last_used_at ? when(u.ai_last_used_at) : 'هنوز نه') : 'لینک نداره']].forEach(function (p) {
-        var d = el('div'); d.appendChild(el('b', '', p[0])); d.appendChild(el('bdi', '', p[1])); kv.appendChild(d);
-      });
-      box.appendChild(kv);
+       ['اتصال به هوش مصنوعی (MCP)', u.ai_linked ? 'لینک ساخته: ' + when(u.ai_linked_at) + ' · آخرین استفاده: ' + (u.ai_last_used_at ? when(u.ai_last_used_at) : 'هنوز نه') : 'لینک نداره']]));
+      box.appendChild(userAnalytics(u));
       if (u.devices.length) {
+        var devicePart=el('section','user-profile-part');
+        devicePart.appendChild(el('h3','','نشست‌های معتبر'));
         var t = el('table'), tb = el('tbody');
         u.devices.forEach(function (dv) {
-          var tr = el('tr'); tr.appendChild(el('td', '', deviceLabel(dv.kind, dv.app_version))); tr.appendChild(el('td', 'ltr', dv.user_agent || '—'));
+          var tr = el('tr'); tr.appendChild(el('td', '', deviceLabel(dv.kind, dv.app_version))); tr.appendChild(el('td', '', 'شروع نشست: ' + when(dv.created_at)));
           tr.appendChild(el('td', '', 'آخرین استفاده: ' + when(dv.last_used_at))); tb.appendChild(tr);
         });
-        t.appendChild(tb); var w = el('div', 'table-wrap'); w.appendChild(t); box.appendChild(w);
+        t.appendChild(tb); var w = el('div', 'table-wrap'); w.appendChild(t); devicePart.appendChild(w); box.appendChild(devicePart);
       }
       if (can('users.manage') || can('users.delete') || can('users.message')) {
         var acts = el('div', 'actions'); acts.style.marginTop = '14px';
@@ -1514,7 +1705,9 @@ textarea.tall{ min-height:340px; line-height:1.9; }
     return api('GET', '/overview').then(function (o) {
       var stats = $('stats');
       stats.textContent = '';
-      [['users_total', 'همه‌ی کاربرها'], ['online_now', 'آنلاین الان'], ['active_1h', 'فعال در یک ساعت اخیر'], ['users_today', 'ثبت‌نام امروز'],
+      if (o.account_activity) stats.appendChild(metricCard('فعال واقعی · ۳۰ روز',o.account_activity.active,
+        'دارای تغییر ثبت‌شده در کار، عادت یا رویداد. ' + fa(o.account_activity.unknown) + ' حساب هنوز پوشش کافی ندارند.',true));
+      [['users_total', 'همه‌ی کاربرها'], ['online_now', 'آنلاین الان'], ['active_1h', 'حضور در یک ساعت اخیر'], ['users_today', 'ثبت‌نام امروز'],
        ['users_7d', 'ثبت‌نام ۷ روز اخیر'], ['users_verified', 'ایمیل تأییدشده'], ['signed_in_users', 'کاربرهای وارد‌شده'], ['suspended', 'حساب‌های معلق']].forEach(function (s) {
         var c = el('div', 'card stat');
         c.appendChild(el('div', 'n', fa(o[s[0]] || 0)));

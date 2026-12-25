@@ -9,6 +9,7 @@ require __DIR__ . '/../lib/auth.php';
 require __DIR__ . '/../lib/auth-email.php';
 require __DIR__ . '/../lib/google_oauth.php';
 require __DIR__ . '/../lib/google-calendar.php';
+require __DIR__ . '/../lib/account-activity.php';
 require __DIR__ . '/../lib/sync.php';
 require __DIR__ . '/../lib/task-shares.php';
 require __DIR__ . '/../lib/mail.php';

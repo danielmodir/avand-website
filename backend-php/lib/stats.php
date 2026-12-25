@@ -73,5 +73,13 @@ function tj_admin_stats(): void {
     $totals = [];
     foreach ($data as $day => $events) foreach ($events as $e => $n) $totals[$e] = ($totals[$e] ?? 0) + $n;
     ksort($data);
-    tj_json(['days' => $data, 'totals' => $totals, 'events' => TJ_STAT_EVENTS, 'from' => $since, 'through' => $today]);
+    $db = tj_db();
+    $presence = $db->prepare("SELECT COUNT(*) FROM tj_users WHERE status = 'active' AND last_seen_at >= ?");
+    $presence->execute([tj_now(-TJ_ONLINE_WINDOW)]);
+    $sessions = $db->prepare("SELECT COUNT(DISTINCT s.user_id) FROM tj_sessions s JOIN tj_users u ON u.id = s.user_id
+        WHERE u.status = 'active' AND s.revoked_at IS NULL AND s.refresh_expires > ?");
+    $sessions->execute([tj_now()]);
+    tj_json(['days' => $data, 'totals' => $totals, 'events' => TJ_STAT_EVENTS, 'from' => $since, 'through' => $today,
+        'activity' => tj_activity_overview($db, $days),
+        'presence' => ['online' => (int)$presence->fetchColumn(), 'window_seconds' => TJ_ONLINE_WINDOW, 'signed_in' => (int)$sessions->fetchColumn()]]);
 }

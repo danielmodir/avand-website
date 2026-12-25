@@ -82,6 +82,7 @@ function tj_friend_activity_create(): void {
                 (id, connection_id, sender_id, client_id, kind, title, activity_date, amount, created_at, debt_direction)
                 VALUES (?,?,?,?,?,?,?,?,?,?)')->execute([$row['id'], $connection, $id, $client, $kind,
                     $title, $row['activity_date'], $amount, $row['created_at'], $direction]);
+            tj_record_activity($db, $id, [$kind]);
             if ($kind === 'message') {
                 $sender = $me['username'] ? '@' . $me['username'] : 'TJ-' . $me['display_id'];
                 $db->prepare('INSERT INTO tj_notices (public_id,title,body,audience,filters,recipients,created_by,created_at) VALUES (?,?,?,?,?,1,?,?)')
@@ -147,14 +148,17 @@ function tj_friend_activity_update(string $key): void {
                 tj_tx_rollback($db); tj_fail(400, 'validation_error');
             }
             $days = array_fill_keys(json_decode($row['completed_dates'] ?? '[]', true) ?: [], true);
+            $changed = isset($days[$day]) !== $body['done'];
             if ($body['done']) $days[$day] = true; else unset($days[$day]);
             ksort($days);
             $row['completed_dates'] = json_encode(array_keys($days));
             $db->prepare('UPDATE tj_friend_activities SET completed_dates=? WHERE id=?')->execute([$row['completed_dates'], $key]);
         } else {
+            $changed = (bool)$row['done'] !== $body['done'];
             $row['done'] = (int)$body['done'];
             $db->prepare('UPDATE tj_friend_activities SET done=? WHERE id=?')->execute([$row['done'], $key]);
         }
+        if ($changed) tj_record_activity($db, $id, [$row['kind']]);
         tj_tx_commit($db);
     } catch (Throwable $e) {
         tj_tx_rollback($db);

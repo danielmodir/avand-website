@@ -27,6 +27,7 @@ function tj_social_other(array $me,string $key): array { $q=tj_db()->prepare("SE
 function tj_now(): string { return '2026-12-11 00:00:00'; }
 function tj_new_public_id(): string { return bin2hex(random_bytes(16)); }
 require __DIR__.'/../lib/finance.php';
+require __DIR__.'/../lib/account-activity.php';
 require __DIR__.'/../lib/friend-activities.php';
 function invoke_debt(array $body,?string $key=null): array {
     $GLOBALS['incoming']=$body;

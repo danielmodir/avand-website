@@ -171,7 +171,7 @@ function tj_sync_put(): void {
     $db = tj_db();
     tj_tx_begin($db);
     try {
-        $q = $db->prepare('SELECT version FROM tj_user_data WHERE user_id = ?' . (tj_driver() === 'mysql' ? ' FOR UPDATE' : ''));
+        $q = $db->prepare('SELECT version, data FROM tj_user_data WHERE user_id = ?' . (tj_driver() === 'mysql' ? ' FOR UPDATE' : ''));
         $q->execute([$userId]);
         $row = $q->fetch();
         $current = $row ? (int)$row['version'] : 0;
@@ -184,6 +184,7 @@ function tj_sync_put(): void {
         } else {
             $db->prepare('INSERT INTO tj_user_data (user_id, data, version, updated_at) VALUES (?, ?, ?, ?)')->execute([$userId, $json, 1, tj_now()]);
         }
+        tj_record_activity($db, $userId, tj_activity_changed_kinds($row ? (json_decode($row['data'], true) ?: []) : [], $incoming));
         tj_tx_commit($db);
     } catch (Throwable $e) {
         tj_tx_rollback($db);

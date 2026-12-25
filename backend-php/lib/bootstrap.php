@@ -766,9 +766,21 @@ function tj_migrate(PDO $db): void {
         $db->exec('ALTER TABLE tj_finance_installments ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0');
         $db->exec('INSERT INTO tj_schema (version) VALUES (45)');
     }
-
-
-
+    if ($v < 46) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_activity_window (
+            id INT NOT NULL PRIMARY KEY, started_at DATETIME NOT NULL, pruned_day DATE NULL
+        )$tail");
+        $db->prepare(($sqlite ? 'INSERT OR IGNORE' : 'INSERT IGNORE') . ' INTO tj_activity_window (id, started_at) VALUES (1, ?)')->execute([tj_now()]);
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_account_activity (
+            user_id $fk NOT NULL, activity_day DATE NOT NULL, last_at DATETIME NOT NULL,
+            task_writes INT NOT NULL DEFAULT 0, habit_writes INT NOT NULL DEFAULT 0, event_writes INT NOT NULL DEFAULT 0,
+            PRIMARY KEY (user_id, activity_day),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        try { $db->exec('CREATE INDEX tj_account_activity_day ON tj_account_activity (activity_day, user_id)'); }
+        catch (PDOException $e) { /* already created by another migration request */ }
+        $db->exec('INSERT INTO tj_schema (version) VALUES (46)');
+    }
 }
 
 /* data/articles/*.md: a front matter block (lang, slug, title, summary,

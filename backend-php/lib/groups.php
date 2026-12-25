@@ -408,10 +408,16 @@ function tj_group_item_put(string $publicId, string $itemId): void {
         $db->prepare('INSERT INTO tj_group_items (group_id, item_id, kind, data, done_mode, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
             ->execute([$g['id'], $itemId, $kind, $json, $mode, $me['id'], tj_now(), tj_now()]);
     }
+    $changed = !$row || json_decode($row['data'], true) != $data || $row['done_mode'] !== $mode;
     if ($setAssignee) {
-        if ($row) $db->prepare('UPDATE tj_group_task_workflows SET assignee_id = ? WHERE item_id = ?')->execute([$assignee, $row['id']]);
+        if ($row) {
+            $q = $db->prepare('UPDATE tj_group_task_workflows SET assignee_id = ? WHERE item_id = ? AND (assignee_id IS NULL OR assignee_id <> ?)');
+            $q->execute([$assignee, $row['id'], $assignee]);
+            $changed = $changed || $q->rowCount() > 0;
+        }
         else $db->prepare('INSERT INTO tj_group_task_workflows (assignee_id, item_id) VALUES (?, ?)')->execute([$assignee, $db->lastInsertId()]);
     }
+    if ($changed) tj_record_activity($db, (int)$me['id'], [$kind]);
     tj_tx_commit($db);
     tj_json(['ok' => true]);
 }
@@ -427,6 +433,7 @@ function tj_group_item_delete(string $publicId, string $itemId): void {
         if(!tj_group_can_edit($g,$me,$row))tj_fail(403,'not_yours');
         $db->prepare('DELETE FROM tj_group_marks WHERE item_id = ?')->execute([$row['id']]);
         $db->prepare('DELETE FROM tj_group_items WHERE id = ?')->execute([$row['id']]);
+        tj_record_activity($db, (int)$me['id'], [$row['kind']]);
     }
     tj_tx_commit($db);
     tj_json(['ok' => true]);
@@ -436,7 +443,9 @@ function tj_group_item_delete(string $publicId, string $itemId): void {
  * day (or one subtask): status done | not_done, or null to clear it. */
 function tj_group_item_mark(string $publicId, string $itemId): void {
     $me = tj_require_user();
-    $g = tj_group_mine($me, $publicId);
+    $db = tj_db();
+    tj_tx_begin($db);
+    $g = tj_group_mine($me, $publicId, true);
     $row = tj_group_item($g, tj_group_item_id($itemId));
     if (!$row) tj_fail(404, 'not_found');
     $b = tj_body();
@@ -445,14 +454,20 @@ function tj_group_item_mark(string $publicId, string $itemId): void {
     if (!preg_match('/^(\d{4}-\d{2}-\d{2}|once)(:[A-Za-z0-9-]{8,64})?$/', $key)) tj_fail(400, 'validation_error', ['fields' => ['key' => ['invalid']]]);
     $status = $b['status'] ?? null;
     if ($status !== null && !in_array($status, ['done', 'not_done'], true)) tj_fail(400, 'validation_error', ['fields' => ['status' => ['invalid']]]);
-    $db = tj_db();
+    $where = 'item_id = ? AND mark_key = ?';
+    $args = [$row['id'], $key];
+    if ($row['done_mode'] !== 'shared') { $where .= ' AND user_id = ?'; $args[] = $me['id']; }
+    $previous = $db->prepare("SELECT status FROM tj_group_marks WHERE $where");
+    $previous->execute($args);
+    $old = $previous->fetchColumn();
     // One tick for everybody: whoever changes it changes it for all.
-    if ($row['done_mode'] === 'shared') $db->prepare('DELETE FROM tj_group_marks WHERE item_id = ? AND mark_key = ?')->execute([$row['id'], $key]);
-    else $db->prepare('DELETE FROM tj_group_marks WHERE item_id = ? AND user_id = ? AND mark_key = ?')->execute([$row['id'], $me['id'], $key]);
+    $db->prepare("DELETE FROM tj_group_marks WHERE $where")->execute($args);
     if ($status !== null) {
         $db->prepare('INSERT INTO tj_group_marks (item_id, user_id, mark_key, status, updated_at) VALUES (?, ?, ?, ?, ?)')
             ->execute([$row['id'], $me['id'], $key, $status, tj_now()]);
     }
+    if (($old === false ? null : $old) !== $status) tj_record_activity($db, (int)$me['id'], [$row['kind']]);
+    tj_tx_commit($db);
     tj_json(['ok' => true]);
 }
 
@@ -463,12 +478,14 @@ function tj_group_item_progress(string $publicId, string $itemId): void {
     $g = tj_group_mine($me, $publicId, true);
     $row = tj_group_item($g, tj_group_item_id($itemId));
     if (!$row || !$g['supergroup'] || $row['kind'] !== 'task') tj_fail(404, 'not_found');
-    $q = $db->prepare('SELECT assignee_id FROM tj_group_task_workflows WHERE item_id = ?');
+    $q = $db->prepare('SELECT assignee_id, progress FROM tj_group_task_workflows WHERE item_id = ?');
     $q->execute([$row['id']]);
-    if ((int)$q->fetchColumn() !== (int)$me['id']) tj_fail(403, 'not_assignee');
+    $workflow = $q->fetch();
+    if (!$workflow || (int)$workflow['assignee_id'] !== (int)$me['id']) tj_fail(403, 'not_assignee');
     $progress = tj_body()['progress'] ?? null;
     if (!in_array($progress, ['not_started', 'in_progress', 'done'], true)) tj_fail(400, 'validation_error');
     $db->prepare('UPDATE tj_group_task_workflows SET progress = ? WHERE item_id = ?')->execute([$progress, $row['id']]);
+    if ($workflow['progress'] !== $progress) tj_record_activity($db, (int)$me['id'], ['task']);
     tj_tx_commit($db);
     tj_json(['ok' => true]);
 }

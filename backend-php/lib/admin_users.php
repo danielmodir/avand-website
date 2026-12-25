@@ -84,7 +84,7 @@ function tj_admin_user_birth(array $u, bool $personal): array {
 /* Which accounts a filter means, as [where SQL, args]. Shared by the
  * users list and messages to a group of users (lib/notices.php).
  *   q            email, username or TJ- code
- *   filter       all | online | suspended
+ *   filter       all | online | suspended | engaged | unengaged | unknown
  *   gender       female | male | none (not set)
  *   joined_from, joined_to     sign-up date, YYYY-MM-DD (inclusive)
  *   active_days  seen in the app in the last N days
@@ -109,6 +109,18 @@ function tj_admin_user_where(array $src, bool $personal): array {
     $filter = (string)($src['filter'] ?? 'all');
     if ($filter === 'online') { $where[] = 'last_seen_at >= ?'; $args[] = tj_now(-TJ_ONLINE_WINDOW); }
     if ($filter === 'suspended') $where[] = "status = 'suspended'";
+    if (in_array($filter, ['engaged', 'unengaged', 'unknown'], true)) {
+        $where[] = "status = 'active'";
+        $where[] = 'id ' . ($filter === 'engaged' ? 'IN' : 'NOT IN')
+            . ' (SELECT user_id FROM tj_account_activity WHERE activity_day BETWEEN ? AND ?)';
+        $cutoff = tj_activity_since(TJ_ACTIVITY_WINDOW_DAYS);
+        array_push($args, $cutoff, gmdate('Y-m-d'));
+        if ($filter !== 'engaged') {
+            $coverage = tj_activity_started(tj_db());
+            $where[] = ($filter === 'unknown' ? 'NOT ' : '') . '(created_at >= ? OR ? >= ?)';
+            array_push($args, $coverage, "$cutoff 00:00:00", $coverage);
+        }
+    }
     $g = (string)($src['gender'] ?? '');
     if ($g === 'female' || $g === 'male') { $where[] = 'gender = ?'; $args[] = $g; }
     if ($g === 'none') $where[] = "(gender IS NULL OR gender = '')";
@@ -154,9 +166,13 @@ function tj_admin_users(): void {
     $ids = array_map(function ($u) { return (int)$u['id']; }, $rows);
     $devices = tj_admin_user_devices($ids);
     $ai = tj_admin_user_ai($ids);
+    $recent = tj_activity_recent_users($db, $ids);
+    $coverage = tj_activity_started($db);
     $none = ['device' => null, 'app_version' => null, 'uses_app' => false];
-    tj_json(['total' => (int)$c->fetch()['n'], 'offset' => $offset, 'page' => TJ_ADMIN_PAGE, 'items' => array_map(function ($u) use ($personal, $devices, $none, $ai) {
-        return tj_admin_user_row($u) + tj_admin_user_birth($u, $personal) + ($devices[(int)$u['id']] ?? $none) + ($ai[(int)$u['id']] ?? TJ_AI_NONE);
+    tj_json(['total' => (int)$c->fetch()['n'], 'offset' => $offset, 'page' => TJ_ADMIN_PAGE, 'items' => array_map(function ($u) use ($personal, $devices, $none, $ai, $recent, $coverage) {
+        $id = (int)$u['id'];
+        return tj_admin_user_row($u) + ['activity_status'=>tj_activity_status($u, isset($recent[$id]), $coverage)]
+            + tj_admin_user_birth($u, $personal) + ($devices[$id] ?? $none) + ($ai[$id] ?? TJ_AI_NONE);
     }, $rows), 'personal' => $personal]);
 }
 
@@ -169,7 +185,14 @@ function tj_admin_user_detail(string $publicId): void {
     $d = $db->prepare('SELECT version, updated_at, LENGTH(data) AS bytes FROM tj_user_data WHERE user_id = ?');
     $d->execute([$u['id']]);
     $data = $d->fetch() ?: ['version' => 0, 'updated_at' => null, 'bytes' => 0];
+    $id = (int)$u['id'];
+    $recent = tj_activity_recent_users($db, [$id]);
+    $coverage = tj_activity_started($db);
+    $analytics = tj_admin_has($me, 'stats.view')
+        ? tj_activity_account($db, $id) + ['started_at'=>$coverage] : null;
     tj_json(tj_admin_user_row($u) + [
+        'activity_status' => tj_activity_status($u, isset($recent[$id]), $coverage),
+        'analytics' => $analytics,
         'gender' => $u['gender'],
         'birth_year' => $u['birth_date'] ? (int)substr($u['birth_date'], 0, 4) : null,
     ] + tj_admin_user_birth($u, tj_admin_has($me, 'users.personal')) + [

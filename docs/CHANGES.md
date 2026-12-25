@@ -28,6 +28,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Admin analytics and account activity — PHP schema 46
+
+- The PHP admin has an account-activity dashboard with daily charts, coverage and definitions for each metric. Anonymous opt-in counts and their CSV export remain aggregate and separate.
+- The user list and detail card distinguish account status, online presence and observed changes. A real-active account has an accepted task, habit or event change within 30 UTC calendar days. Counts before coverage are not inferred from sign-ins or saved documents.
+- Schema 46 adds per-account daily counts for first-party personal and shared planning writes, with 90 days of retention, deletion with the account and no record text, finance, cycle or anonymous-event data. Account-level breakdowns require both user and statistics permissions. Android and the public frontend do not require new assets.
+
 ## Calendar range styling and habit-ring contrast — app assets 2026-12-21.25
 
 - The main calendar and item date pickers share solid endpoint circles and softer circles for the days between. The main calendar previews the same styling while a range is dragged.
