@@ -228,6 +228,7 @@ function renderNow(){
   if(state.deskFull && !document.querySelector('.desktop-box:not(.desktop-box-empty)')) state.deskFull = false;
   document.getElementById('device').classList.toggle('desk-full', !!state.deskFull);
   syncCalFull(); // the full-screen month (calendar.js)
+  syncCalendarDesk(deskKeys()[state.activeDesktopIndex]);
 
   renderDaySheet();
   if(calChanged){

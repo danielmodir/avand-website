@@ -112,7 +112,8 @@
 /* Public holidays (Occasions settings): the day number in red. */
 .day-cell.holiday:not(.selected) .day-cell-num{ color:var(--holiday, var(--danger)); }
 /* The person's own birthday (birthday.js): bold, with a small cake. */
-.day-cell.birthday .day-cell-num, .cf-cell.birthday .day-cell-num{ font-weight:900; }
+[data-calendar-desk="occasionsDesktop"] .birthday .day-cell-num{ font-weight:900; }
+.device:not([data-calendar-desk="occasionsDesktop"]) :is(.day-cell,.cf-head) :is(.bday-cake,.calendar-occasion-bookmark){display:none}
 .day-cell .bday-cake{ position:absolute; top:1px; inset-inline-end:2px; width:13px; height:13px; color:var(--primary-text); z-index:2; pointer-events:none; }
 .day-cell.birthday.selected .bday-cake, .day-cell.birthday.today .bday-cake{ color:var(--text); }
 .cf-head .bday-cake{ width:13px; height:13px; color:var(--primary-text); flex:0 0 auto; }
@@ -208,18 +209,20 @@
    Range and period capsules use the same height and end exactly on that
    circle's edge, so a capsule's rounded end and the circle line up. */
 .day-cell{ position:relative; isolation:isolate; --day-circle:min(42px, 94%); --day-circle-r:21px; }
-.day-cell.rng::before{
+[data-calendar-desk="planning"] .day-cell.rng::before{
   content:''; position:absolute; z-index:-2; top:calc(50% - var(--day-circle-r)); height:42px;
   inset-inline:-2px; background:var(--range-band); /* translucent: pieces meet exactly, no overlap */
 }
-.day-cell.rng-cap-s::before{ inset-inline-start:calc(50% - var(--day-circle-r)); border-start-start-radius:999px; border-end-start-radius:999px; }
-.day-cell.rng-cap-e::before{ inset-inline-end:calc(50% - var(--day-circle-r)); border-start-end-radius:999px; border-end-end-radius:999px; }
-.rng-dot{
+[data-calendar-desk="planning"] .day-cell.rng-cap-s::before{ inset-inline-start:calc(50% - var(--day-circle-r)); border-start-start-radius:999px; border-end-start-radius:999px; }
+[data-calendar-desk="planning"] .day-cell.rng-cap-e::before{ inset-inline-end:calc(50% - var(--day-circle-r)); border-start-end-radius:999px; border-end-end-radius:999px; }
+.rng-dot{display:none}
+[data-calendar-desk="planning"] .rng-dot{
+  display:block;
   position:absolute; z-index:-1; top:50%; left:50%; height:66%; aspect-ratio:1;
   transform:translate(-50%,-50%); border-radius:50%;
   background:var(--range-mark); box-shadow:0 4px 12px -4px var(--range-mark);
 }
-.day-cell.rng-mark:not(.selected){ color:var(--on-range-mark); }
+[data-calendar-desk="planning"] .day-cell.rng-mark:not(.selected){ color:var(--on-range-mark); }
 
 /* ---- period phases (periodPhaseClass in calendar.js) ----
    Same capsule shape as the task ranges, in the cycle ring's phase color
@@ -248,7 +251,7 @@
 .day-cell.ph-cap-e::after{ inset-inline-end:calc(50% - var(--day-circle-r)); border-start-end-radius:999px; border-end-end-radius:999px; }
 .period-desk-active .day-cell.ph::after{ opacity:1; }
 @media (prefers-reduced-motion:reduce){ .day-cell.ph::after{ transition:none; } }
-.day-cell.rng-mark .day-cell-sub{ opacity:.75; }
+[data-calendar-desk="planning"] .day-cell.rng-mark .day-cell-sub{ opacity:.75; }
 /* ===== full-screen month (calendar.js renderCalFull) =====
    Over the whole app like Google Calendar's month view: rows share the
    height, each day lists its occasions, events and tasks as chips. */
@@ -318,8 +321,15 @@
 @media (prefers-reduced-motion:reduce){ #cal-full-root.cf-enter .cal-full{ animation:none; } }
 /* Plan dots in each kind's color (dayDotsHtml); the full-screen chips too. */
 .day-dots span.dot-task{ background:var(--task-color, var(--primary)); }
-.day-dots span.dot-event{ background:var(--event-color, var(--primary)); }
 .day-cell.selected .day-dots span{ background:var(--on-primary); }
+.calendar-habit-progress{display:none;position:absolute;inset:0;pointer-events:none}
+[data-calendar-desk="habitsDesktop"] .calendar-habit-progress{display:block}
+.calendar-habit-progress svg{position:absolute;inset:50% auto auto 50%;width:var(--day-circle);height:var(--day-circle);transform:translate(-50%,-50%) rotate(-90deg);fill:none;stroke-width:2.5}
+.calendar-habit-track{stroke:var(--border)}
+.calendar-habit-value{stroke:var(--habit-color,var(--primary));stroke-linecap:round}
+.calendar-habit-value[hidden]{display:none}
+.day-cell.selected .calendar-habit-track{stroke:var(--primary-soft)}
+.day-cell.selected .calendar-habit-value{stroke:var(--on-primary)}
 .cf-event{ background:var(--event-color); color:var(--event-on, var(--on-primary)); }
 .cf-task{ background:color-mix(in srgb, var(--task-color) 22%, transparent); box-shadow:inset 3px 0 0 var(--task-color); }
 .cal-full[dir="rtl"] .cf-task{ box-shadow:inset -3px 0 0 var(--task-color); }

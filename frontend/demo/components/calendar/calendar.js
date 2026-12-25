@@ -51,7 +51,7 @@ function rangeCellClass(day, map, col){
    start the user entered; nothing is drawn before it. */
 function periodPhaseOn(day){
   const p = state.period;
-  if(state.profile.gender !== 'female' || !p.enabled || p.step !== 'done' || !p.lastStart || periodAbnormal(p)) return null;
+  if(state.profile.gender !== 'female' || !p.enabled || p.discreet || p.step !== 'done' || !p.lastStart || periodAbnormal(p)) return null;
   const since = daysBetween(parseDateKey(p.lastStart), day);
   if(since < 0) return null;
   const { len, segments } = periodCycleSegments();
@@ -70,9 +70,16 @@ function periodPhaseClass(day, col){
   ].filter(Boolean).join(' ');
 }
 
-function syncPeriodDeskOnCalendar(activeKey){
-  const mode=state.settings.prefs?.periodCalendarMode||'desk';
-  document.getElementById('device')?.classList.toggle('period-desk-active', !state.period.discreet && mode!=='off' && (mode==='always'||activeKey==='periodDesktop'));
+function syncCalendarDesk(activeKey){
+  const device=document.getElementById('device');
+  if(!device)return;
+  device.dataset.calendarDesk=activeKey||'';
+  device.classList.toggle('period-desk-active',activeKey==='periodDesktop' && !state.period.discreet && state.settings.prefs?.periodCalendarMode!=='off');
+  device.querySelectorAll(activeKey==='habitsDesktop'?'.day-cell[data-date]':'.day-cell[aria-description]').forEach(cell=>{
+    const description=activeKey==='habitsDesktop' && cell.querySelector('.calendar-habit-progress title')?.textContent;
+    if(description)cell.setAttribute('aria-description',description);
+    else cell.removeAttribute('aria-description');
+  });
 }
 
 const rangeDotHtml =cls => cls.includes('rng-mark') ? '<span class="rng-dot" aria-hidden="true"></span>' : '';
@@ -98,12 +105,42 @@ function refreshCalendarRanges(){
    Collapsed: this week as a 7-day strip. Expanded: full month grid.
    Toggle via the handle (tap or drag) — see attachHomeCalDrag(). Picking
    a date in the expanded grid also collapses back to the strip. */
-/* One dot per kind the day has, in that kind's color (Settings → Planning).
-   Always on (its setting was removed, 2026-10-25). */
-function dayDotsHtml(day){
-  const {tasks, events} = itemsForDate(day);
-  if(pref('calendarItemRings')) return calendarItemRings(tasks,events);
-  return (tasks.length ? '<span class="dot-task"></span>' : '') + (events.length ? `<span class="dot-event"${eventColor(events[0]) ? ` style="--event-color:${eventColor(events[0])}"` : ''}></span>` : '');
+function calendarDeskItems(kind,day,entries){
+  const personal=entries.filter(item=>!item.friendActivity && (typeof UniversityDesk==='undefined' || kind!=='task' || UniversityDesk.visibleInPlanning('task',item.id)));
+  return personal.concat(sharedWorkspaceItems(kind,day,entries));
+}
+
+function calendarHabitRing(habits,key){
+  if(!habits.length)return '';
+  const done=habits.filter(habit=>habit.completedDates?.includes(key)).length;
+  const percent=Math.round(done/habits.length*100);
+  const label=t('habitSummaryDone').replace('{done}',dig(done)).replace('{total}',dig(habits.length));
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><title>${escapeHtml(label)}</title><circle class="calendar-habit-track" cx="24" cy="24" r="22"></circle><circle class="calendar-habit-value" cx="24" cy="24" r="22" pathLength="100" stroke-dasharray="${percent} 100"${percent?'':' hidden=""'}></circle></svg>`;
+}
+
+function refreshCalendarHabitProgress(key){
+  const cells=document.querySelectorAll(`.day-cell[data-date="${CSS.escape(key)}"] .calendar-habit-progress`);
+  if(!cells.length)return;
+  const day=parseDateKey(key);
+  const html=calendarHabitRing(calendarDeskItems('habit',day,itemsForDate(day).habits),key);
+  cells.forEach(node=>{
+    if(node.innerHTML===html)return;
+    node.innerHTML=html;
+    if(node.closest('[data-calendar-desk="habitsDesktop"]')){
+      const cell=node.closest('.day-cell'), description=node.querySelector('title')?.textContent;
+      if(description)cell.setAttribute('aria-description',description);
+      else cell.removeAttribute('aria-description');
+    }
+  });
+}
+
+function calendarDayMarks(day){
+  const {tasks,habits}=itemsForDate(day),key=dateKey(day);
+  const deskTasks=calendarDeskItems('task',day,tasks);
+  const taskMarks=pref('calendarItemRings')?calendarItemRings(deskTasks):deskTasks.length?'<span class="dot-task"></span>':'';
+  return `${birthdayMarkHtml(day)}${calendarOccasionBookmark(day)}
+    <div class="day-dots">${taskMarks}</div>
+    <span class="calendar-habit-progress">${calendarHabitRing(calendarDeskItems('habit',day,habits),key)}</span>`;
 }
 
 /* fullScreen: every workspace desktop is off (phone only) — the widget is
@@ -147,8 +184,7 @@ function renderHomeCalWidget(fullScreen){
     const isSelected = workspaceDaySelected(day, d);
     const rng = rangeCellClass(day, ranges, i % 7);
     return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(day)?'holiday':''} ${isWeekendOn(day)?'weekend':''} ${isOwnBirthday(day)?'birthday':''} ${periodPhaseClass(day, i % 7)} ${rng}" data-date="${dateKey(day)}" aria-label="${calendarDayAriaLabel(day)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
-      <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(day)}${birthdayMarkHtml(day)}${calendarOccasionBookmark(day)}
-      <div class="day-dots">${dayDotsHtml(day)}</div>
+      <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(day)}${calendarDayMarks(day)}
     </button>`;
   };
   const monthDropdown = state.monthDropdownOpen ? `
@@ -227,8 +263,7 @@ function renderCalendar(){
           const isSelected = workspaceDaySelected(d, state.homeDate);
           const rng = rangeCellClass(d, ranges, i % 7);
           return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(d)?'holiday':''} ${isWeekendOn(d)?'weekend':''} ${isOwnBirthday(d)?'birthday':''} ${periodPhaseClass(d, i % 7)} ${rng}" data-date="${dateKey(d)}" aria-label="${calendarDayAriaLabel(d)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
-            <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(d)}${birthdayMarkHtml(d)}${calendarOccasionBookmark(d)}
-            <div class="day-dots">${dayDotsHtml(d)}</div>
+            <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(d)}${calendarDayMarks(d)}
           </button>`;
         }).join('')}
       </div>`;

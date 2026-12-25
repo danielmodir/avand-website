@@ -28,6 +28,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Calendar indicators by workspace — app assets 2026-12-21.23
+
+- The calendar shows task rings and selected task ranges in Planning, birthday and bookmark icons in Occasions, and daily completion rings in Habits. The habit ring measures completed habits against scheduled habits for the day.
+- Cycle colors appear only in the cycle workspace. The previous all-workspaces choice behaves like the cycle-only choice. The hidden and discreet options remain effective.
+
 ## Calendar drag ranges and category menus — app assets 2026-12-21.22
 
 - The main calendar selects workspace date ranges by dragging between day cells. Manual date entry stays available in item forms.

@@ -195,7 +195,7 @@ function renderPeriodSettings(){
   return `
     ${subHeader(t('periodTracker'))}
     ${typeof renderWorkspaceWidgetToggle==='function'?renderWorkspaceWidgetToggle('periodDesktop'):''}
-    <div class="settings-row"><label class="lbl" for="period-calendar-mode">${t('periodCalendarMode')}</label><select class="settings-select" id="period-calendar-mode">${[['off','periodCalendarOff'],['desk','periodCalendarDesk'],['always','periodCalendarAlways']].map(([value,label])=>`<option value="${value}" ${(state.settings.prefs?.periodCalendarMode||'desk')===value?'selected':''}>${t(label)}</option>`).join('')}</select></div>
+    <div class="settings-row"><label class="lbl" for="period-calendar-mode">${t('periodCalendarMode')}</label><select class="settings-select" id="period-calendar-mode">${[['off','periodCalendarOff'],['desk','periodCalendarDesk']].map(([value,label])=>`<option value="${value}" ${(state.settings.prefs?.periodCalendarMode==='off'?'off':'desk')===value?'selected':''}>${t(label)}</option>`).join('')}</select></div>
     <div class="settings-row">
       <div><div class="lbl">${t('periodTracker')}</div><div class="sub">${t('periodTrackerDesc')}</div></div>
       <div class="switch ${p.enabled?'on':''}" data-action="toggle-period-enabled"><div class="knob"></div></div>

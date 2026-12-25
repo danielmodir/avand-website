@@ -218,7 +218,6 @@ function renderDesktops(d, data){
      column already fills the left, so the box just says how to get one back. */
   if(!panes.length){
     state.activeDesktopIndex = 0;
-    syncPeriodDeskOnCalendar(null);
     const device = document.getElementById('device');
     device?.style.removeProperty('--workspace-chrome');
     device?.classList.remove('profile-desk-active','workspace-chrome-moving');
@@ -230,7 +229,6 @@ function renderDesktops(d, data){
   state.activeDesktopIndex = Math.max(0, Math.min(state.activeDesktopIndex || 0, panes.length - 1));
   const activeKey = panes[state.activeDesktopIndex]?.key || 'workspace';
   const captionKey = (activeKey==='profile' ? panes[1]?.key : activeKey) || '';
-  syncPeriodDeskOnCalendar(activeKey);
   return `
     ${window.innerWidth < 960 ? renderHomeCalWidget() : ''}
     <div class="desktop-box ${activeKey==='periodDesktop'?'period-mode':''}">
@@ -287,7 +285,7 @@ function syncDesktopTopbar(i){
   }
   // The period desk has its own palette, frame included (period.css).
   dots.closest('.desktop-box')?.classList.toggle('period-mode', key === 'periodDesktop');
-  syncPeriodDeskOnCalendar(key);
+  syncCalendarDesk(key);
   const arrows = document.querySelectorAll('.desktop-nav-arrow');
   if(arrows[0]) arrows[0].classList.toggle('disabled', i <= 0);
   if(arrows[1]) arrows[1].classList.toggle('disabled', i >= deskKeys().length - 1);

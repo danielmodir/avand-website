@@ -62,6 +62,7 @@ function subhabitsHtml(h,day,revealId){
   return checklistRevealHtml(revealId || checklistRevealId('habit',h.id,day),open,children);
 }
 function paintHabitChecklist(h,day){
+  if(typeof refreshCalendarHabitProgress==='function')refreshCalendarHabitProgress(day);
   document.querySelectorAll('[data-habit-children]').forEach(box=>{if(box.dataset.habitChildren!==h.id)return;box.querySelectorAll('input').forEach(input=>{input.checked=!!h.subhabits.find(s=>s.id===input.dataset.sid)?.completedDates?.includes(day);});});
   const percent=Math.round(habitProgressFraction(h,day)*100);
   document.querySelectorAll('[data-select-type="habit"]').forEach(row=>{if(row.dataset.selectId!==h.id)return;const bar=row.querySelector('.checklist-progress');if(bar){bar.setAttribute('aria-valuenow',percent);bar.firstElementChild.style.width=percent+'%';}const cb=row.querySelector('[data-action="toggle-habit"]');if(cb)paintCheckbox(cb,h.completedDates.includes(day),false);});

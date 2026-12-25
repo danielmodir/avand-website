@@ -29,12 +29,11 @@ function itemStickerOptionsHtml(){
 function itemPriorityField(){
  return `<div class="item-priority-field"><label for="f-priority">${t('itemPriority')}</label><select class="pop-field" id="f-priority">${[1,2,3,4].map(n=>`<option value="${n}" ${formDraft.priority===n?'selected':''}>${t('itemPriority'+n)}</option>`).join('')}</select></div>`;
 }
-function calendarItemRings(tasks,events){
- const rows=tasks.map(item=>({item,color:itemPriorityColor(item)})).concat(events.map(item=>({item,color:eventColor(item)||'var(--event-color)'})));
- if(!rows.length)return '';
+function calendarItemRings(tasks){
+ if(!tasks.length)return '';
  // Every record has its own ring, including on crowded days. Scale stroke/spacing together.
- const step=Math.min(3,19/rows.length),stroke=Math.min(1.6,step*.65);
- return `<svg class="calendar-item-rings" viewBox="0 0 48 48" aria-hidden="true">${rows.map((row,i)=>`<circle cx="24" cy="24" r="${22-i*step}" fill="none" stroke="${row.color}" stroke-width="${stroke}"/>`).join('')}</svg>`;
+ const step=Math.min(3,19/tasks.length),stroke=Math.min(1.6,step*.65);
+ return `<svg class="calendar-item-rings" viewBox="0 0 48 48" aria-hidden="true">${tasks.map((task,i)=>`<circle cx="24" cy="24" r="${22-i*step}" fill="none" stroke="${itemPriorityColor(task)}" stroke-width="${stroke}"/>`).join('')}</svg>`;
 }
 const PERSONALIZATION_PREFS = [
  ['calendarItemRings','prefCalendarRings'],['calendarSecondaryDates','prefSecondaryDates'],
