@@ -11,9 +11,10 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.common.testing import PASSWORD, ApiTestCase
-from apps.core.models import AuthSession, EmailOutbox, User
+from apps.core.models import AuthEvent, AuthSession, EmailOutbox, User, UserPurgeTask
 from apps.core.services.purge import purge_due_accounts
 from apps.planning.models import Task
+from apps.social.models import Group, GroupItem, GroupMessage
 
 
 class ErrorPageTests(ApiTestCase):
@@ -272,12 +273,23 @@ class AccountDeletionTests(ApiTestCase):
         owner = client.tokens['user_id']
         task_id = "0192f3a0-0c00-7000-8000-000000000101"
         client.put(f"/api/v1/planning/tasks/{task_id}", {"title": "t", "start_date": "2026-10-15"}, format="json")
+        # Contributions in another user's group have no FK to the deleting account.
+        group = Group.objects.create(name="Shared", owner_user_id="0192f3a0-0c00-7000-8000-000000000102", invite_token="purge-shared")
+        GroupItem.objects.create(group=group, item_id="owned-item", kind="task", created_by=owner)
+        GroupItem.objects.create(group=group, item_id="other-item", kind="task", created_by=group.owner_user_id)
+        GroupMessage.objects.create(group=group, sender_id=owner, client_id="message", text="private")
+        EmailOutbox.objects.create(user_id=owner, to_email=User.objects.get(pk=owner).email, template="verify_email", lang="en")
         result = client.post("/api/v1/auth/account/deletion")
         self.assertEqual(result.status_code, 200)
         self.assertEqual(result.json(), {"deleted": True, "deletion_pending": False})
         self.assertEqual(client.get("/api/v1/me").status_code, 401)
         self.assertFalse(User.objects.filter(pk=owner).exists())
         self.assertFalse(Task.objects.filter(user_id=owner).exists())
+        self.assertFalse(AuthEvent.objects.exists())
+        self.assertFalse(EmailOutbox.objects.exists())
+        self.assertFalse(UserPurgeTask.objects.filter(user_id=owner).exists())
+        self.assertFalse(GroupMessage.objects.filter(sender_id=owner).exists())
+        self.assertEqual(list(GroupItem.objects.values_list("item_id",flat=True)),["other-item"])
         self.assertEqual(purge_due_accounts(), 0)
         self.assertFalse(EmailOutbox.objects.filter(template='account_deletion_scheduled').exists())
 

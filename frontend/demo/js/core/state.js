@@ -166,12 +166,13 @@ function seed(){
 function occursOnDate(item, date){
   const dKey = dateKey(date);
   const rec = item.recurrence || {mode:null};
-  if(item.timeMode === 'range' && !rec.mode){
-    if(item.externalSource==='google' && item.startTime && item.endTime==='00:00' && item.endDate>item.date) return dKey>=item.date && dKey<item.endDate;
-    return dKey >= item.date && dKey <= item.endDate;
+  if(item.timeMode === 'range'){
+    const end = item.endDate || item.date;
+    if(dKey < item.date || dKey > end) return false;
+    if(!rec.mode) return !(item.externalSource==='google' && item.startTime && item.endTime==='00:00' && end>item.date && dKey===end);
   }
   if(rec.mode === 'interval'){
-    const diff = daysBetween(new Date(item.date), date);
+    const diff = daysBetween(parseDateKey(item.date), date);
     return diff >= 0 && diff % Math.max(1, rec.interval||1) === 0;
   }
   if(rec.mode === 'weekdays'){
@@ -216,7 +217,7 @@ function habitOccursOnDate(habit, date){
   const rec = habit.recurrence;
   if(rec.mode === 'weekdays') return (rec.weekdays||[]).length ? rec.weekdays.includes(date.getDay()) : dKey === habit.startDate;
   if(rec.mode === 'monthly' || rec.mode === 'yearly') return monthlyRepeatMatches(rec, habit.startDate, date);
-  const diff = daysBetween(new Date(habit.startDate), date);
+  const diff = daysBetween(parseDateKey(habit.startDate), date);
   return diff % Math.max(1, rec.interval||1) === 0;
 }
 

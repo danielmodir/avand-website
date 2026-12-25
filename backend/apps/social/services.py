@@ -4,11 +4,12 @@ import secrets
 import string
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.common.exceptions import ApiError
 
-from .models import Connection, Invite, InviteRedemption, Report
+from .models import AcceptedDebt, Connection, Invite, InviteRedemption, Report
 
 DB = "social"
 CODE_ALPHABET = string.ascii_lowercase + string.digits
@@ -143,7 +144,8 @@ def purge_user(user_id):
         Connection.objects.filter(user_b=user_id).delete()
         InviteRedemption.objects.filter(invitee_user_id=user_id).delete()
         Invite.objects.filter(inviter_user_id=user_id).delete()
-        Report.objects.filter(reporter_user_id=user_id, status=Report.Status.OPEN).delete()
+        Report.objects.filter(Q(reporter_user_id=user_id) | Q(reported_user_id=user_id)).delete()
+        AcceptedDebt.objects.filter(Q(sender=user_id) | Q(recipient=user_id)).delete()
         from .groups import purge_user as purge_groups
 
         purge_groups(user_id)

@@ -10,7 +10,7 @@ function fixture(){
     itemsForDate:()=>({habits:c.state.habits}), haptic:n=>pulses.push(n),
     localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},
     document:{querySelectorAll:()=>[],addEventListener:()=>{}},CSS:{escape:String},setInterval:fn=>{c.tick=fn;return 1;},clearInterval:()=>{},
-    cloudSync:()=>{},Cloud:{},groupMarkHabit:()=>{},groupMarkTask:()=>{},
+    cloudSync:()=>{},Cloud:{},groupMarkHabit:()=>{},groupMarkTask:()=>{},habitOccursOnDate:()=>true,
     showToast:()=>{},t:String,syncAndroidSchedule:()=>{},syncPushSchedule:()=>{}});
   for(const name of ['frontend/demo/components/items/items.js','frontend/demo/js/core/trackers.js'])
     vm.runInContext(fs.readFileSync(require('node:path').join(root,name),'utf8'),c);

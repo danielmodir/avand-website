@@ -172,7 +172,7 @@ def occurs(row, d, cals, skipped_days=()):
     """Same as occursOnDate() / habitOccursOnDate() in state.js, plus the
     series' end (rec_until) and days taken out of it (exceptions)."""
     start, mode = row.start_date, row.rec_mode
-    if d < start or (row.rec_until and d > row.rec_until) or d in skipped_days:
+    if d < start or (row.end_date and d > row.end_date) or (row.rec_until and d > row.rec_until) or d in skipped_days:
         return False
     if mode == "none":
         return start <= d <= row.end_date if row.end_date else d == start

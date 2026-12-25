@@ -10,9 +10,11 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils.module_loading import import_string
 
-from ..models import EmailOutbox, StoredFile, User, UserPurgeTask
+from ..models import AuthEvent, EmailOutbox, StoredFile, User, UserPurgeTask
+from ..security import email_hash
 from .accounts import deletion_due_before
 from .files import delete_physical
 
@@ -47,10 +49,11 @@ def purge_user(user):
 
     for stored in StoredFile.objects.filter(owner_id=user_id):
         delete_physical(stored)
-    email, lang = user.email, getattr(getattr(user, "settings", None), "language", "fa")
     with transaction.atomic():
+        AuthEvent.objects.filter(Q(user_id=user_id) | Q(email_hash=email_hash(user.email))).delete()
+        EmailOutbox.objects.filter(Q(user_id=user_id) | Q(to_email__iexact=user.email)).delete()
+        UserPurgeTask.objects.filter(user_id=user_id).delete()
         user.delete()  # cascades through every core table
-        EmailOutbox.objects.create(to_email=email, template=EmailOutbox.Template.ACCOUNT_DELETED, lang=lang, payload={})
     return True
 
 

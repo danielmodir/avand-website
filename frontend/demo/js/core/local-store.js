@@ -60,3 +60,29 @@ function flushLocalData(){
 }
 window.addEventListener('pagehide',flushLocalData);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushLocalData()});
+/* Called only after the backend has accepted permanent deletion. */
+function clearDeletedAccountData(owner){
+  if(!owner) return;
+  FinanceDesk.lock(false);
+  FriendActivity.clearAccount(owner);
+  const keys = [
+    'tj-dashboard-draft:'+owner, 'tj-profile-widgets:'+owner,
+    'toojibee-shared-hidden:'+owner, 'toojibee-friend-demo:'+owner,
+    'toojibee-group-splits-demo:'+owner, 'toojibee-university-v1:'+owner,
+    'toojibee-dashboard-pending-v1:'+encodeURIComponent(owner),
+    'toojibee-finance-v1:'+owner, 'toojibee-me', 'toojibee-prefs',
+    'toojibee-notified-v1', 'toojibee-push-v1'
+  ];
+  try {
+    for(let i=0;i<localStorage.length;i++){
+      const key = localStorage.key(i);
+      if(key.startsWith('toojibee-finance-v1:'+owner+':legacy:') || key.startsWith('toojibee-guide-2026:'+owner+':')) keys.push(key);
+    }
+    for(const [key,field] of [['toojibee-period-local-v1','uid'],[GROUP_CACHE_KEY,'who']]){
+      try { if(JSON.parse(localStorage.getItem(key))?.[field]===owner) keys.push(key); } catch(_) {}
+    }
+    keys.forEach(key=>localStorage.removeItem(key));
+  } catch(_) {}
+  state.settings.prefs = {};
+  state.period = {enabled:true,calendarReminder:false,step:0,lastStart:dateKey(addDays(today,-14)),cycleLength:28,periodLength:6};
+}

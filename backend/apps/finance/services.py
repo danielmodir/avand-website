@@ -117,6 +117,8 @@ def purge_user(user_id):
         SavingsMovement.objects.using(DB).filter(user_id=user_id).delete()
         SavingsGoal.objects.using(DB).filter(user_id=user_id).delete()
         Debt.objects.using(DB).filter(user_id=user_id).delete()
+        Debt.objects.using(DB).filter(friend_id=user_id, client_id__startswith="peer-").delete()
+        Debt.objects.using(DB).filter(friend_id=user_id).update(friend_id=None, person="")
         LedgerEntry.objects.using(DB).filter(user_id=user_id).delete()
         MoneyTransaction.objects.using(DB).filter(user_id=user_id).delete()
         Budget.objects.using(DB).filter(user_id=user_id).delete()

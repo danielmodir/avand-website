@@ -209,8 +209,8 @@ function tj_admin_user_delete(string $publicId): void {
     $me = tj_admin_require('users.delete');
     $u = tj_admin_find_user($publicId);
     if (strtolower(tj_str(tj_body(), 'confirm_email', 254)) !== $u['email']) tj_fail(400, 'confirm_mismatch');
-    tj_db()->prepare('DELETE FROM tj_users WHERE id = ?')->execute([$u['id']]);
-    tj_admin_audit((int)$me['id'], 'user_deleted', 'TJ-' . $u['display_id'] . ' ' . $u['email']);
+    tj_purge_user($u);
+    tj_admin_audit((int)$me['id'], 'user_deleted');
     tj_json(['ok' => true]);
 }
 

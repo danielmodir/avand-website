@@ -545,13 +545,17 @@ function renderFriendThread(){
   const actions = ['task','habit','event','debt'];
   const buttons = actions.map(kind => `<button type="button" class="btn btn-primary" data-compose-kind="${kind}" aria-pressed="${draft.kind===kind}">${t(FRIEND_KIND_LABEL[kind])}</button>`).join('');
   const username = String(peer.username || peer.name || '').replace(/^@+/, '');
+  const key = dateKey(today);
+  const entries = FriendActivity.list().filter(row=>String(row.friendId)===String(peer.id)&&['task','habit','event'].includes(row.kind));
+  const activity = sortSharedThreadItems(entries,row=>row.date===key)
+    .map(row=>FriendActivity.row({...row,activityId:row.id},key,false)).join('');
   return `<div class="friend-thread-header">
     ${subHeader(escapeHtml(username))}
     <button type="button" class="friend-thread-more" id="friend-thread-more" aria-label="${t('friendManage')}" aria-haspopup="true" aria-expanded="false">
       ${ICONS.moreVertical}
     </button>
   </div>
-    <div class="friend-history" aria-live="polite">${friendFinanceCapsules(peer)}${FriendActivity.list().filter(row=>String(row.friendId)===String(peer.id)&&['task','habit','event'].includes(row.kind)).map(row=>FriendActivity.row({...row,activityId:row.id},dateKey(state.homeDate||today),false)).join('')}${friendHistory(peer,['debt'])}</div>
+    <div class="friend-history" aria-live="polite">${friendFinanceCapsules(peer)}${activity}${friendHistory(peer,['debt'])}</div>
     <div class="friend-dock"><div class="friend-tabs">${buttons}</div></div>`;
 }
 
@@ -1273,8 +1277,16 @@ function wireMenuInteractivity(){
   document.getElementById('account-delete')?.addEventListener('click', e => {
     const pw = prompt(t('deleteAccountPrompt'));
     if(pw === null) return;
-    RequestPolicy.action('delete-account:'+String(state.profile.userId||''),e.currentTarget,()=>Cloud.deleteAccount(pw)).then(result => {
-      enterGuestMode(); state.menuPanelOpen = false; state.menuSubView = null; render();
+    const owner = String(state.profile.userId||'');
+    RequestPolicy.action('delete-account:'+owner,e.currentTarget,()=>Cloud.deleteAccount(pw)).then(result => {
+      if(String(state.profile.userId||'')!==owner) return;
+      clearDeletedAccountData(owner);
+      enterGuestMode();
+      state.profile.userId = null;
+      state.menuPanelOpen = false;
+      state.menuSubView = null;
+      render();
+      syncAndroidSchedule(true);
       showToast(result?.deletion_pending?t('accountDeletionPending'):result?.purge_on?t('accountDeletionScheduled').replace('{date}',result.purge_on):t('accountDeleted'));
     }).catch(err => showToast(authErrorMessage(err)));
   });

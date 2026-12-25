@@ -5,6 +5,10 @@ window.FriendActivity = (() => {
   const local = () => !Cloud.isConfigured();
   const storageKey = id => 'toojibee-friend-demo:' + id;
   const visibilityByOwner = new Map();
+  function clearAccount(id){
+    visibilityByOwner.delete(id);
+    if(account===id){ records=[]; account=null; revision++; loading=null; }
+  }
   function hiddenSources(){
     const id = owner();
     if(!visibilityByOwner.has(id)){
@@ -153,7 +157,7 @@ window.FriendActivity = (() => {
   function asItem(r){
     const start = r.date || r.createdAt.slice(0,10);
     const activityId = r.activityId ?? r.id;
-    return {...r, date:start, ...(r.kind==='habit'?{startDate:start}:{}),
+    return {...r, ...(r.kind==='habit'?{startDate:start, completedDates:r.completedDates || [], recurrence:{mode:'interval',interval:1,weekdays:[]},goal:{period:'daily',target:1}}:{}),
       friendActivity:true,id:'friend-'+activityId,activityId,pinned:false};
   }
   function find(kind, id){
@@ -165,19 +169,25 @@ window.FriendActivity = (() => {
       if(r.kind !== kind || hidden('friend-item',r.id)) return false;
       const start = r.date || r.createdAt.slice(0, 10);
       return kind === 'habit' ? start <= day : start === day;
-    }).map(r=>({...asItem(r),...(kind==='habit'?{recurrence:{mode:'interval',interval:1,weekdays:[]},goal:{period:'daily',target:1}}:{})}));
+    }).map(asItem);
   }
   function peer(r) { return state.connections.find(c => String(c.id) === String(r.friendId))?.name || r.friendName || t('connections'); }
+  function sourceBadge(r){ return `<span class="group-tag">${escapeHtml(peer(r))}</span>`; }
+  function completionButton(r, day){
+    const habit = r.kind === 'habit';
+    const done = habit ? (r.completedDates || []).includes(day) : r.done;
+    return `<button type="button" class="checkbox ${habit?'square':''} ${done?'checked':''}" data-desk-friend-tick="${escapeAttr(r.activityId)}" data-day="${escapeAttr(day)}" aria-pressed="${!!done}" aria-label="${escapeAttr(r.title)}">${done?ICONS.check:''}</button>`;
+  }
   function row(r, day, showSource = true) {
+    if(r.kind==='habit') return habitRow(asItem(r),parseDateKey(day),showSource?'items':'friend');
     const title=escapeHtml(r.title);
-    const source=showSource ? `<span class="group-tag">${escapeHtml(peer(r))}</span>` : '';
+    const source=showSource ? sourceBadge(r) : '';
+    const schedule=showSource ? '' : sharedThreadDateHtml(r);
     if(r.kind==='event'){
       const date=r.date?escapeHtml(formatDateLabel(r.date)):'';
-      return `<details class="event-card occasion-card user-event-card friend-activity-card"><summary class="occasion-row occasion-open"><span class="occasion-name">${title}${source}</span></summary><div class="occasion-details"><p class="occasion-description expanded">${t('detailsNoDescription')}</p>${date?`<p class="occasion-details-date">${date}</p>`:''}<div class="occasion-detail-actions">${visibilityButton(asItem(r),'event')}</div></div></details>`;
+      return `<details class="event-card occasion-card user-event-card friend-activity-card"><summary class="occasion-row occasion-open"><span class="occasion-name">${title}${source}</span>${schedule}</summary><div class="occasion-details"><p class="occasion-description expanded">${t('detailsNoDescription')}</p>${date?`<p class="occasion-details-date">${date}</p>`:''}<div class="occasion-detail-actions">${visibilityButton(asItem(r),'event')}</div></div></details>`;
     }
-    const done = r.kind === 'habit' ? (r.completedDates || []).includes(day) : r.done;
-    const toggle = `<button type="button" class="checkbox ${r.kind==='habit'?'square':''} ${done ? 'checked' : ''}" data-desk-friend-tick="${escapeAttr(r.activityId)}" data-day="${escapeAttr(day)}" aria-pressed="${!!done}" aria-label="${escapeAttr(r.title)}">${done ? ICONS.check : ''}</button>`;
-    return `<div class="item-card ${r.kind==='task'?'task-row':''} friend-activity-card ${done?'done':''}">${toggle}<button type="button" class="item-title" data-action="view-item" data-type="${r.kind}" data-id="${escapeAttr('friend-'+r.activityId)}" data-date="${escapeAttr(day)}">${title}${source}</button></div>`;
+    return `<div class="item-card task-row friend-activity-card ${r.done?'done':''}">${completionButton(r,day)}<button type="button" class="item-title" data-action="view-item" data-type="${r.kind}" data-id="${escapeAttr('friend-'+r.activityId)}" data-date="${escapeAttr(day)}">${title}${source}</button>${schedule}</div>`;
   }
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-desk-friend-tick]');
@@ -186,7 +196,11 @@ window.FriendActivity = (() => {
     try {
       const item = list().find(r => String(r.id) === button.dataset.deskFriendTick);
       const patch = { done: button.getAttribute('aria-pressed') !== 'true' };
-      if (item?.kind === 'habit') patch.date = button.dataset.day;
+      if (item?.kind === 'habit') {
+        const day = button.dataset.day;
+        if(day > dateKey(today) || day < asItem(item).startDate){ showToast(t('futureNotYet')); return; }
+        patch.date = day;
+      }
       await update(button.dataset.deskFriendTick, patch);
     } catch (_) { showToast(t('saveFailed')); }
     finally { button.disabled = false; }
@@ -194,6 +208,6 @@ window.FriendActivity = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   window.addEventListener('online', refresh);
   setInterval(() => { if (!document.hidden) refresh(); }, 60000);
-  return { list, create, update, refresh, find, forDate, row, peer, localFinanceRows, hidden, visibilityLabel, toggleHidden,
+  return { list, create, update, refresh, find, forDate, row, peer, sourceBadge, completionButton, clearAccount, localFinanceRows, hidden, visibilityLabel, toggleHidden,
     itemHidden, itemVisibilityLabel, toggleItemHidden, visibilityButton };
 })();

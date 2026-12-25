@@ -28,6 +28,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Shared schedules, bounded repeats, and account purge — app assets 2026-12-21.20
+
+- Friend and group threads display dated and undated records together, prioritize today's work and upcoming deadlines, and show selected dates. Direct shared habits use the normal habit card and support daily completion from their details.
+- Task, event and habit repeats respect the selected date range. The app calendar and reminders use the same occurrence bounds as the PHP and Django planning integrations.
+- Account deletion clears local private caches, group contributions, and linked shared debts. Django removes identifying auth records, queued mail, and completed purge records. Posted transactions in another account stay with that account.
+- Web app and backend changes only. Android can receive the web assets through its existing update mechanism after a release.
+
 ## Content production — published website and Android 1.5.7
 
 - Assemble a Persian screenshot archive with both themes for the production website and web app, a test-account dataset, and a Persian guide and index for tutorials and video scripts.

@@ -44,3 +44,10 @@ test('overlapping pending occurrences are checked across a recurring schedule',(
   assert.equal(plan(scheduled,[{...draft,date:'2026-12-20'}]).title,'تمرین');
 });
 
+test('recurring date ranges include the last day and never match past it',()=>{
+  const plan=planner();
+  const scheduled={...draft,timeMode:'range',endDate:'2026-12-21',recurrence:{mode:'interval',interval:2}};
+  assert.equal(plan(scheduled,[{...draft,date:'2026-12-21'}]).error,'duplicateTaskSchedule');
+  assert.equal(plan(scheduled,[{...draft,date:'2026-12-23'}]).title,'تمرین');
+});
+

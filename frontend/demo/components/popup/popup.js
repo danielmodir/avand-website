@@ -33,11 +33,11 @@ function resetFormDraft(type, existing){
     location: existing ? (existing.location || '') : '',
     meetingUrl: existing ? (existing.meetingUrl || '') : '',
     description: existing ? (existing.description || '') : '',
-    dateSelected: !!existing?.date,
-    timeMode: existing ? (existing.timeMode || 'single') : 'single',
+    dateSelected: !!(existing?.date || existing?.startDate),
+    timeMode: existing ? (type === 'habit' && existing.endDate ? 'range' : existing.timeMode || 'single') : 'single',
     // A new item goes on the day picked in the calendar (homeDate), not today.
-    date: existing ? existing.date : dateKey(state.homeDate || today),
-    endDate: existing ? (existing.endDate || existing.date) : dateKey(state.homeDate || today),
+    date: existing ? (existing.date || existing.startDate) : dateKey(state.homeDate || today),
+    endDate: existing ? (existing.endDate || existing.date || existing.startDate) : dateKey(state.homeDate || today),
     // 'HH:MM' or '' — the end time only when "end time" was ticked.
     startTime: existing ? (existing.startTime || '') : '',
     endTime: existing ? (existing.endTime || '') : '',
@@ -142,7 +142,7 @@ function itemDetailsHtml(type, item, day){
   const rows = [];
   const date = type === 'habit' ? item.startDate : item.date;
   if(date){
-    const range = item.timeMode === 'range' && item.endDate && item.endDate !== item.date;
+    const range = (type === 'habit' || item.timeMode === 'range') && item.endDate && item.endDate !== date;
     rows.push([ICONS.calendarIcon, (type === 'habit' ? t('detailsFrom') + ' ' : '') + formatDateLabel(date) + (range ? ' – ' + formatDateLabel(item.endDate) : '')]);
   }
   if(item.startTime) rows.push([ICONS.clockIcon, `<span dir="ltr">${itemTimeLabel(item)}</span>`]);
@@ -187,9 +187,9 @@ function openItemDetails(type, id, originEl, occurrence){
   const day = occurrence || originEl?.dataset.date || originEl?.closest('.swipe-wrap')?.querySelector('[data-date]')?.dataset.date || dateKey(state.homeDate || today);
   const parent = type === 'task' ? findTaskOrSub(id).parent : null;
   const editable = !item.friendActivity && groupItemEditable(parent || item);
-  const canComplete = ['task','habit'].includes(type) && !item.friendActivity && !(parent || item).groupProgress;
+  const canComplete = (type === 'habit' || (type === 'task' && !item.friendActivity)) && !(parent || item).groupProgress;
   const completed = canComplete && (type === 'habit' ? (item.completedDates || []).includes(day) : parent ? item.done : taskStatusOn(item,day) === 'done');
-  const skipped = canComplete && (type === 'habit' ? (item.skippedDates || []).includes(day) : parent ? item.skipped : taskStatusOn(item,day) === 'not_done');
+  const skipped = canComplete && (type === 'habit' ? (item.friendActivity ? !completed : (item.skippedDates || []).includes(day)) : parent ? item.skipped : taskStatusOn(item,day) === 'not_done');
   const detailsAttrs = `data-type="${type}" data-id="${escapeAttr(id)}" data-date="${escapeAttr(day)}"`;
   popup.classList.remove('in-subview');
   popup.innerHTML = `
@@ -213,8 +213,23 @@ function openItemDetails(type, id, originEl, occurrence){
   requestAnimationFrame(() => { if(state.popupOpen) popup.classList.add('show'); });
 }
 
-function updateItemDetailsStatus(button){
+async function updateItemDetailsStatus(button){
   const {type,id,date,status} = button.dataset;
+  const shared = type==='habit' && globalThis.FriendActivity?.find('habit',id);
+  if(shared){
+    if(date > dateKey(today) || date < shared.startDate){ showToast(t('futureNotYet')); return; }
+    if(button.disabled) return;
+    button.disabled = true;
+    try {
+      await FriendActivity.update(shared.activityId,{done:status==='done',date});
+      if(button.isConnected && state.popupOpen) openItemDetails(type,id,null,date);
+    } catch(_) {
+      showToast(t('saveFailed'));
+    } finally {
+      button.disabled = false;
+    }
+    return;
+  }
   const parent = type==='task' ? findTaskOrSub(id).parent : null;
   const control = document.createElement('span');
   Object.assign(control.dataset,{
@@ -264,7 +279,7 @@ function popupReminderLabel(){
 
 function popupIconRow(type){
   const icons = [];
-  if(type !== 'habit') icons.push({ key:'calendar', icon:ICONS.calendarIcon, label:popupDateLabel(), set:formDraft.dateSelected });
+  icons.push({ key:'calendar', icon:ICONS.calendarIcon, label:popupDateLabel(), set:formDraft.dateSelected });
   if(!state.editingParentId) icons.push({ key:'repeat', icon:ICONS.repeatIcon, label:t('repeatTitle'), set: !!formDraft.recurrence.mode });
   icons.push({ key:'notification', icon:formDraft.notification.delivery==='alarm'?ICONS.alarmIcon:ICONS.bellIcon, label:popupReminderLabel(), set: !!formDraft.notification.type });
   if(type === 'habit'){
@@ -661,11 +676,12 @@ function renderPopupBody(){
   }
   if(formDraft.friendTarget){
     body.innerHTML=`<div class="popup-title-row">${popupTitleField(160)}</div>
-      <div class="popup-icon-row"><button type="button" class="popup-icon-btn set" id="friend-popup-date">${ICONS.calendarIcon}<span class="popup-option-title">${escapeHtml(formatDateLabel(formDraft.date))}</span></button></div>`;
-    body.querySelector('#friend-popup-date').onclick=e=>{
-      const trigger=e.currentTarget;
-      openDatePicker({value:formDraft.date,title:t('dateTitle'),onPick:day=>{formDraft.date=day;trigger.querySelector('span').textContent=formatDateLabel(day);}});
+      <div class="popup-icon-row"><button type="button" class="popup-icon-btn ${formDraft.dateSelected?'set':''}" id="friend-popup-date">${ICONS.calendarIcon}<span class="popup-option-title">${escapeHtml(popupDateLabel())}</span></button>
+      ${formDraft.dateSelected?`<button type="button" class="btn btn-small" id="friend-popup-clear-date" aria-label="${escapeAttr(t('remove')+' '+t('dateTitle'))}">${ICONS.close}</button>`:''}</div>`;
+    body.querySelector('#friend-popup-date').onclick=()=>{
+      openDatePicker({value:formDraft.date,title:t('dateTitle'),onPick:day=>{formDraft.date=day;formDraft.dateSelected=true;renderPopupBody();}});
     };
+    body.querySelector('#friend-popup-clear-date')?.addEventListener('click',()=>{formDraft.dateSelected=false;renderPopupBody();});
   }else{
   body.innerHTML = `
     <div class="popup-title-row">
@@ -1007,7 +1023,7 @@ function planTaskName(draft, tasks){
   const pending = (task, date) => occursOnDate(task,date) && !['done','not_done'].includes(taskStatusOn(task,dateKey(date)));
   if(sameDay.some(task => pending(task,day))) return {error:'duplicateTaskPending'};
   if(draft.recurrence.mode || draft.timeMode === 'range'){
-    const last = draft.recurrence.mode ? stepYear(day,5) : parseDateKey(draft.endDate || draft.date);
+    const last = draft.timeMode === 'range' ? parseDateKey(draft.endDate || draft.date) : stepYear(day,5);
     for(let d=addDays(day,1); related.length && d<=last; d=addDays(d,1)){
       if(occursOnDate(draft,d) && related.some(task=>pending(task,d))) return {error:'duplicateTaskSchedule'};
     }
@@ -1039,7 +1055,7 @@ async function submitPopup(){
     const draft=formDraft, own=state.profile.userId;
     draft.savingAssignedTask=true;
     try{
-      await FriendActivity.create({clientId:draft.friendTarget.clientId,friendId:draft.friendTarget.id,kind:type,title,date:draft.date});
+      await FriendActivity.create({clientId:draft.friendTarget.clientId,friendId:draft.friendTarget.id,kind:type,title,date:draft.dateSelected?draft.date:null});
       if(formDraft===draft&&state.profile.userId===own){closePopup();render();}
     }catch(error){showToast(t('saveFailed'));}
     finally{draft.savingAssignedTask=false;}
@@ -1059,7 +1075,6 @@ async function submitPopup(){
     if(!(n >= 1 && n <= REPEAT_MAX[recurrence.mode])){ showToast(t('intervalRange')); return; }
     recurrence.interval = n;
   }
-  if(type !== 'habit' && recurrence.mode && formDraft.timeMode === 'range' && formDraft.endDate !== formDraft.date){ showToast(t('rangeNoRepeat')); return; }
   // Events may record past activity; birthdays still repeat every year.
   if(type === 'event' && formDraft.kind === 'birthday'){ recurrence.mode = 'yearly'; recurrence.interval = 1; recurrence.anchor = formDraft.date; recurrence.cal = recurrence.cal || (isHijriPrimary() ? 'jalali' : primarySystem()); }
   if(!state.editingId && type === 'task' && formDraft.date < dateKey(today)){ showToast(t('pastDateNotAllowed')); haptic(20); return; }
@@ -1068,8 +1083,8 @@ async function submitPopup(){
   if(notification.type === 'repeat' && notification.windowEnd){
     const previous = state.editingId ? findItem(type, state.editingId) : null;
     const next = { ...formDraft, notification, recurrence,
-      startDate: type === 'habit' ? previous?.startDate || dateKey(state.homeDate || today) : undefined,
-      endDate: type === 'habit' ? previous?.endDate || null : formDraft.timeMode === 'range' ? formDraft.endDate : null };
+      startDate: type === 'habit' ? formDraft.date : undefined,
+      endDate: formDraft.timeMode === 'range' ? formDraft.endDate : null };
     notification.windowSince = reminderWindowActivation(previous, next, type, Date.now());
   }
   // A reminder's own day only for a one-time task, and only inside its days.
@@ -1160,9 +1175,9 @@ async function submitPopup(){
       description: (formDraft.description || '').trim(),
       recurrence, notification,
       // A new habit starts on the day picked in the calendar.
-      startDate: state.editingId ? findItem('habit', state.editingId).startDate : dateKey(state.homeDate || today),
+      startDate: formDraft.date,
       reminderQuiet: quiet.mode === 'on' ? null : quiet.mode === 'off' ? { mode: 'off' } : { ...quiet },
-      endDate: state.editingId ? (findItem('habit', state.editingId).endDate || null) : null, // kept when edited (a template's last day)
+      endDate: formDraft.timeMode === 'range' ? formDraft.endDate : null,
       completedDates: state.editingId ? findItem('habit', state.editingId).completedDates : [],
       skippedDates: state.editingId ? (findItem('habit', state.editingId).skippedDates || []) : [],
       subhabits: formSubtasks.filter(s=>subTitle(s).trim()).map(s=>({id:s.id,title:subTitle(s).trim(),completedDates:s.completedDates||[]})),

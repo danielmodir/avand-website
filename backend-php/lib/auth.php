@@ -440,13 +440,33 @@ function tj_change_password(): void {
     tj_json(['ok' => true]);
 }
 
-/* Deleting the account removes the user row; sessions, tokens and the
- * synced data go with it (ON DELETE CASCADE). Needs the password. */
+/* Remove author-owned group data and linked debts alongside the FK cascades.
+ * The counterpart's posted ledger transactions belong to their own account. */
+function tj_purge_user(array $user): void {
+    $db = tj_db();
+    tj_tx_begin($db);
+    try {
+        $db->prepare('DELETE FROM tj_group_items WHERE created_by = ?')->execute([$user['id']]);
+        $db->prepare('DELETE FROM tj_finance_debts WHERE friend_id = ? AND client_id LIKE ?')
+            ->execute([$user['public_id'], 'peer-%']);
+        $db->prepare("UPDATE tj_finance_debts SET friend_id = NULL, person = '' WHERE friend_id = ?")
+            ->execute([$user['public_id']]);
+        $db->prepare("UPDATE tj_admin_audit SET detail = '' WHERE action IN ('user_suspended','user_unsuspended','user_signed_out','user_deleted') AND detail = ?")
+            ->execute(['TJ-' . $user['display_id'] . ' ' . $user['email']]);
+        $db->prepare('DELETE FROM tj_users WHERE id = ?')->execute([$user['id']]);
+        tj_tx_commit($db);
+    } catch (Throwable $error) {
+        tj_tx_rollback($db);
+        throw $error;
+    }
+}
+
+/* Password confirmation is required for self-service deletion. */
 function tj_delete_me(): void {
     $u = tj_require_user();
     $b = tj_body();
     $password = is_string($b['password'] ?? null) ? $b['password'] : '';
     if (!password_verify($password, $u['password_hash'])) tj_fail(401, 'invalid_credentials');
-    tj_db()->prepare('DELETE FROM tj_users WHERE id = ?')->execute([$u['id']]);
+    tj_purge_user($u);
     tj_json(['ok' => true]);
 }

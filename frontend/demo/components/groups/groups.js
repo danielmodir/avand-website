@@ -149,10 +149,13 @@ function renderGroupView(){
 }
 
 function groupThreadMarkup(g){
-  const day=state.homeDate||today, key=dateKey(day);
-  const items=state.tasks.filter(item=>item.groupId===g.id&&!isItemPendingDeletion('task',item.id)&&occursOnDate(item,day)).map(item=>taskRow(item,key,'group'));
-  const habits=state.habits.filter(item=>item.groupId===g.id&&!isItemPendingDeletion('habit',item.id)&&habitOccursOnDate(item,day)).map(item=>habitRow(item,day,'group'));
-  const events=state.events.filter(item=>item.groupId===g.id&&!isItemPendingDeletion('event',item.id)&&occursOnDate(item,day)).map(eventCard);
+  const key = dateKey(today);
+  const entries = (kind, rows, occurs) => sortSharedThreadItems(
+    rows.filter(item=>item.groupId===g.id&&!isItemPendingDeletion(kind,item.id)),item=>occurs(item,today));
+  const items = entries('task',state.tasks,occursOnDate)
+    .map(item=>taskRow(item,occursOnDate(item,today)?key:(item.date||key),'group'));
+  const habits = entries('habit',state.habits,habitOccursOnDate).map(item=>habitRow(item,today,'group'));
+  const events = entries('event',state.events,occursOnDate).map(item=>eventCard(item,'group'));
 
   return `<div class="group-dialog group-view" role="dialog" aria-modal="true" aria-labelledby="group-view-title" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}" style="--group-c:${escapeAttr(g.color)}">
     <div class="group-thread-header">
@@ -162,7 +165,6 @@ function groupThreadMarkup(g){
     </div>
     <div class="group-dialog-body group-view-body">
       ${groupViewMembers ? `<section class="group-thread-members" aria-label="${escapeAttr(t('groupMembers'))}"><div class="section-title">${t('groupMembers')}</div><div class="group-member-list">${g.members.map(m => groupMemberChip(m)).join('')}</div></section>` : ''}
-      ${items.length||habits.length||events.length?`<div class="group-view-day">${escapeHtml(formatDateLabel(key))}</div>`:''}
       ${items.length?`<div class="section-title">${t('tasks')}</div>${items.join('')}`:''}
       ${habits.length?`<div class="section-title">${t('habits')}</div>${habits.join('')}`:''}
       ${events.length?`<div class="section-title">${t('events')}</div>${events.join('')}`:''}

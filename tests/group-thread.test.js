@@ -5,6 +5,11 @@ const vm=require('node:vm');
 function fixture(){
   const c=vm.createContext({document:{addEventListener(){}},window:{addEventListener(){}},state:{groups:[],tasks:[],habits:[],events:[]},today:new Date(),typeLabel:String,ICONS:new Proxy({}, {get:()=>'<svg></svg>'}),t:k=>k,dig:String,escapeHtml:s=>String(s).replace(/</g,'&lt;'),escapeAttr:String,lang:()=> 'en',dateKey:()=> '2026-12-05',formatDateLabel:String,sortEvents:x=>x,eventCard:x=>x.title,taskRow:x=>x.title,habitRow:x=>x.title});
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../frontend/demo/components/groups/groups.js'),'utf8'),c);
+  const items = fs.readFileSync('frontend/demo/components/items/items.js','utf8');
+  vm.runInContext(items.slice(items.indexOf('function sharedThreadDate('),items.indexOf('function taskRow(')),c);
+  c.occursOnDate = item => item.date==='2026-12-05';
+  c.habitOccursOnDate = () => false;
+  c.isItemPendingDeletion = () => false;
   c.pref=key=>key==='groupsShowMemberCount';
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../frontend/demo/js/core/desk-settings.js'),'utf8'),c);
   c.groupById=id=>c.state.groups.find(g=>g.id===id);
@@ -17,6 +22,22 @@ test('group overview uses one accessible avatar/name row per real group',()=>{
   const html=c.renderGroupsPane(new Date());
   assert.match(html,/class="groups-list"/); assert.equal((html.match(/class="group-person"/g)||[]).length,2);
   assert.doesNotMatch(html,/group-tile|groups-grid/); assert.match(html,/Study &lt;team>/);
+});
+
+test('group threads keep past, undated and future work, with today and the closest deadlines first',()=>{
+  const c=fixture();
+  c.state.tasks=[
+    {groupId:'g',title:'undated'},
+    {groupId:'g',title:'past',date:'2026-12-03'},
+    {groupId:'g',title:'later deadline',date:'2026-12-11'},
+    {groupId:'g',title:'today task',date:'2026-12-05'},
+    {groupId:'g',title:'near deadline',date:'2026-12-06'},
+    {groupId:'other',title:'unrelated'},
+  ];
+  const html=c.groupThreadMarkup(group({}));
+  const titles=['today task','near deadline','later deadline','past','undated'];
+  assert(titles.every((title,index)=>html.includes(title)&&(!index||html.indexOf(title)>html.indexOf(titles[index-1]))));
+  assert.doesNotMatch(html,/unrelated/);
 });
 test('group owners and admins can add work from the thread and members keep the split action',()=>{
   const c=fixture();

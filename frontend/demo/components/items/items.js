@@ -128,6 +128,28 @@ function checkboxLabel(title, done, skipped){
   return title + ' — ' + t(done ? 'qsDone' : skipped ? 'qsUndone' : 'statusUnrecorded');
 }
 
+function sharedThreadDate(item){
+  return item.endDate || item.date || item.startDate || '';
+}
+
+function sortSharedThreadItems(items, isScheduledToday){
+  const key = dateKey(today);
+  const ranked = items.map(item => {
+    const date = sharedThreadDate(item);
+    const rank = isScheduledToday(item) || date === key ? 0 : !date ? 3 : date > key ? 1 : 2;
+    return {item, date, rank};
+  });
+  return ranked.sort((a,b) => a.rank-b.rank || (a.rank===2 ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date))).map(row=>row.item);
+}
+
+function sharedThreadDateHtml(item){
+  const date = sharedThreadDate(item);
+  if(!date) return '';
+  const start = item.date || item.startDate || date;
+  const label = (start === date ? '' : formatDateLabel(start) + ' – ') + formatDateLabel(date);
+  return `<small class="item-time shared-thread-date">${escapeHtml(label)}</small>`;
+}
+
 function taskRow(task, key, scope='items'){
   if(task.friendActivity) return FriendActivity.row(task, key);
   const subs = (task.subtasks || []).filter(s => !isItemPendingDeletion('subtask', s.id));
@@ -140,10 +162,11 @@ function taskRow(task, key, scope='items'){
     <div class="swipe-delete-bg swipe-bg-done" aria-hidden="true"></div>
     <div class="item-card task-row ${subs.length?'has-subtasks':''} ${done?'done':''} ${skipped?'skipped':''} ${sel?'is-selected':''}" data-select-type="task" data-select-id="${task.id}" tabindex="0" aria-haspopup="menu">
       ${task.groupProgress ? groupProgressControl(task) : `<div class="checkbox ${done?'checked':''} ${skipped?'skipped':''}" data-action="toggle-task" data-id="${task.id}" data-date="${key}" role="checkbox" aria-checked="${done}" data-item-title="${escapeAttr(task.title)}" aria-label="${escapeAttr(checkboxLabel(task.title, done, skipped))}" tabindex="0">${done?ICONS.check:skipped?ICONS.close:''}</div>`}
-      <div class="task-title-wrap" data-action="view-item" data-type="task" data-id="${task.id}">
+      <div class="task-title-wrap" data-action="view-item" data-type="task" data-id="${task.id}" data-date="${key}">
         <p class="item-title">${itemStickerHtml(task)}${escapeHtml(task.title)}</p>
         ${task.startTime ? `<span class="item-time" dir="ltr">${itemTimeLabel(task)}</span>` : ''}
         ${groupRowBadge(task, key)}
+        ${scope==='group'?sharedThreadDateHtml(task):''}
       </div>
       ${task.pinned && !task.groupId ? `<span class="task-pin" role="img" aria-label="${escapeAttr(t('taskPinned'))}">${taskPushpinIcon()}</span>` : ''}
       ${subs.length ? checklistToggleHtml('task',task.id,open,revealId) : ''}
@@ -163,17 +186,20 @@ function subtaskRow(task, s){
 }
 
 function habitRow(h, date, scope='items'){
-  if(h.friendActivity) return FriendActivity.row(h, dateKey(date));
   const key = dateKey(date);
-  const checked = h.completedDates.includes(key);
+  const checked = (h.completedDates || []).includes(key);
   const hasChildren = !h.groupId && (h.subhabits||[]).length > 0;
   const revealId = checklistRevealId('habit',h.id,key,scope);
   const skipped = !checked && (h.skippedDates||[]).includes(key);
-  return `<div class="swipe-wrap ${hasChildren?'task-checklist-capsule':''} ${hasChildren&&state.expandedHabits?.[h.id]?'subs-open':''} ${isSelected('habit', h.id)?'is-selected':''}" data-swipe-type="habit" data-swipe-id="${h.id}"${groupStyleAttr(h, itemPriorityCss(h,'habit'))}>
+  const shared = !!h.friendActivity;
+  const titleTag = shared ? 'button' : 'p';
+  const checkbox = shared ? FriendActivity.completionButton(h, key) : `<div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>`;
+  return `<div class="swipe-wrap ${hasChildren?'task-checklist-capsule':''} ${hasChildren&&state.expandedHabits?.[h.id]?'subs-open':''} ${isSelected('habit', h.id)?'is-selected':''}" ${shared?'':`data-swipe-type="habit" data-swipe-id="${h.id}"`}${groupStyleAttr(h, itemPriorityCss(h,'habit'))}>
     <div class="swipe-delete-bg swipe-bg-done" aria-hidden="true"></div>
-    <div class="item-card ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" data-select-type="habit" data-select-id="${h.id}">
-      <div class="checkbox square ${checked?'checked':''} ${skipped?'skipped':''}" data-action="toggle-habit" data-id="${h.id}" data-date="${key}" role="checkbox" aria-checked="${checked}" data-item-title="${escapeAttr(h.title)}" aria-label="${escapeAttr(checkboxLabel(h.title, checked, skipped))}" tabindex="0">${checked?ICONS.check:skipped?ICONS.close:''}</div>
-      <p class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" style="cursor:pointer;">${itemStickerHtml(h)}${escapeHtml(h.title)}${groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</p>
+    <div class="item-card ${shared?'friend-activity-card':''} ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" ${shared?'':`data-select-type="habit" data-select-id="${h.id}"`}>
+      ${checkbox}
+      <${titleTag} ${shared?'type="button"':''} class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" data-date="${key}" style="cursor:pointer;">${itemStickerHtml(h)}${escapeHtml(h.title)}${shared?(scope==='friend'?'':FriendActivity.sourceBadge(h)):groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</${titleTag}>
+      ${scope==='group'||scope==='friend'?sharedThreadDateHtml(shared?{date:h.date}:h):''}
       ${(h.subhabits||[]).length?'':trackerHtml(h, key)}
       ${hasChildren?checklistToggleHtml('habit',h.id,!!state.expandedHabits?.[h.id],revealId):''}
     </div>${subhabitsHtml(h,key,revealId)}
@@ -279,7 +305,7 @@ function deleteEventById(id){
 /* An event's own colour (a #RRGGBB from the form; anything else is ignored). */
 function eventColor(e){ return e && /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : ''; }
 
-function eventCard(e){
+function eventCard(e, scope='items'){
   if(e.friendActivity) return FriendActivity.row(e, e.date || '');
   const time = e.startTime ? itemTimeLabel(e) : (eventTime(e) || '');
   const expanded = state.eventDetailsId === e.id;
@@ -287,7 +313,7 @@ function eventCard(e){
   const external = e.externalSource === 'google';
   const id = escapeAttr(e.id), editable = !external && groupItemEditable(e);
   return `<article class="event-card occasion-card user-event-card ${e.groupId ? 'in-group' : ''}" style="${itemPriorityCss(e,'event')}${eventColor(e)?'--event-color:'+eventColor(e)+';':''}${e.groupId?'--group-c:'+groupById(e.groupId)?.color:''}" data-event-id="${id}" data-id="${id}">
-    <button type="button" class="occasion-row occasion-open" data-action="${external?'view-item':'event-expand'}" data-type="event" data-id="${id}" aria-expanded="${expanded}"><span class="occasion-name">${itemStickerHtml(e)}${escapeHtml(e.title)}${groupRowBadge(e)}${external?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
+    <button type="button" class="occasion-row occasion-open" data-action="${external?'view-item':'event-expand'}" data-type="event" data-id="${id}" aria-expanded="${expanded}"><span class="occasion-name">${itemStickerHtml(e)}${escapeHtml(e.title)}${groupRowBadge(e)}${external?` <small>${escapeHtml(t('googleCalendar'))}</small>`:''}</span>${scope==='group'?sharedThreadDateHtml(e):''}${time?`<small class="user-event-time">${time}</small>`:''}</button>${eventBadgeHtml(e)}
     ${expanded?`<section class="occasion-details"><p class="occasion-description expanded">${escapeHtml(e.description || t('detailsNoDescription'))}</p>
       ${e.date?`<p class="occasion-details-date">${escapeHtml(formatDateLabel(e.date))}</p>`:''}
       ${e.photos?.length?`<div class="photo-add-row">${taskAttachmentsHtml(e.photos)}</div>`:''}
@@ -433,6 +459,7 @@ function applyQuicksetState(cb, wantDone, markSkipped){
   const kind=action==='toggle-habit'?'habit':'task';
   const item=kind==='habit'?state.habits.find(h=>h.id===cb.dataset.id):state.tasks.find(x=>x.id===(cb.dataset.taskId||cb.dataset.id));
   if(!item)return;
+  if(item.groupId && kind==='habit' && day && !habitOccursOnDate(item,parseDateKey(day))) return;
   const before=captureCompletionState(kind,item,day||dateKey(today));
   if(action === 'toggle-task'){
     const task = state.tasks.find(x => x.id === cb.dataset.id);

@@ -17,7 +17,7 @@ from rest_framework.views import APIView
 
 from apps.common.exceptions import ApiError
 
-from .models import Connection, Group, GroupItem, GroupMark, GroupMember
+from .models import Connection, Group, GroupItem, GroupMark, GroupMember, GroupMessage, GroupSplit, GroupSplitShare
 
 DB = "social"
 GROUPS_MAX = 20
@@ -417,7 +417,11 @@ class GroupMarkView(APIView):
 
 
 def purge_user(user_id):
-    """An account is deleted: groups they own go, they leave the rest."""
+    """Remove owned groups and contributions to other groups."""
     Group.objects.filter(owner_user_id=user_id).delete()
+    GroupItem.objects.filter(created_by=user_id).delete()
+    GroupMessage.objects.filter(sender_id=user_id).delete()
+    GroupSplit.objects.filter(sender=user_id).delete()
+    GroupSplitShare.objects.filter(recipient=user_id).delete()
     GroupMark.objects.filter(user_id=user_id).delete()
     GroupMember.objects.filter(user_id=user_id).delete()

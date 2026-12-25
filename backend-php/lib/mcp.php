@@ -349,14 +349,17 @@ function tj_mcp_occurs(stdClass $it, string $kind, string $d): bool {
     $wd = array_map('intval', (array)($rec->weekdays ?? []));
     if ($kind === 'habit') {
         $start = (string)($it->startDate ?? '');
-        if ($start === '' || $d < $start) return false;
+        if ($start === '' || $d < $start || (!empty($it->endDate) && $d > $it->endDate)) return false;
         if ($mode === 'weekdays') return $wd ? in_array(tj_mcp_weekday($d), $wd, true) : $d === $start;
         if ($mode === 'monthly' || $mode === 'yearly') return tj_mcp_monthly($rec, $start, $d);
         return (tj_mcp_jdn($d) - tj_mcp_jdn($start)) % max(1, (int)($rec->interval ?? 1)) === 0;
     }
     $date = (string)($it->date ?? '');
     if ($date === '') return false;
-    if (($it->timeMode ?? '') === 'range' && !$mode) return $d >= $date && $d <= (string)($it->endDate ?? $date);
+    if (($it->timeMode ?? '') === 'range') {
+        if ($d < $date || $d > (string)($it->endDate ?? $date)) return false;
+        if (!$mode) return true;
+    }
     if ($mode === 'interval') { $diff = tj_mcp_jdn($d) - tj_mcp_jdn($date); return $diff >= 0 && $diff % max(1, (int)($rec->interval ?? 1)) === 0; }
     if ($mode === 'weekdays') return $wd ? ($d >= $date && in_array(tj_mcp_weekday($d), $wd, true)) : $d === $date;
     if ($mode === 'monthly' || $mode === 'yearly') return $d >= $date && tj_mcp_monthly($rec, $date, $d);
