@@ -1299,6 +1299,7 @@ Object.assign(STRINGS.fa,{
   dateRangeManual:'ورود دستی تاریخ',dateRangeCalendar:'انتخاب از تقویم',dateRangeStart:'تاریخ شروع',dateRangeEnd:'تاریخ پایان',
   manualDateInvalid:'تاریخ معتبر را به صورت سال/ماه/روز وارد کن.',dateRangeOrder:'تاریخ پایان باید بعد از شروع یا همان روز باشد.',
   workspaceDateRange:'بازهٔ تاریخ',workspaceSingleDate:'نمایش یک روز',workspaceNewCategory:'دستهٔ جدید',
+  workspaceRangeDrag:'از روز شروع تا روز پایان بکش',workspaceCategory:'دسته‌بندی',
   workspaceCategoryName:'نام دسته',workspaceNoCategory:'بدون دسته',workspaceInvalidCategory:'نام یکتا وارد کن. حداکثر ۴۰ دسته می‌توان ساخت.',
   workspaceMoveCategory:'این مورد به دستهٔ «{name}» منتقل شود؟',workspaceMove:'جابه‌جایی',workspaceDrag:'برای جابه‌جایی نگه دار و بکش'
 });
@@ -1306,6 +1307,7 @@ Object.assign(STRINGS.en,{
   dateRangeManual:'Enter dates manually',dateRangeCalendar:'Choose from calendar',dateRangeStart:'Start date',dateRangeEnd:'End date',
   manualDateInvalid:'Enter a valid date as year/month/day.',dateRangeOrder:'The end date must be on or after the start date.',
   workspaceDateRange:'Date range',workspaceSingleDate:'Show one day',workspaceNewCategory:'New category',
+  workspaceRangeDrag:'Drag from the first day to the last',workspaceCategory:'Category',
   workspaceCategoryName:'Category name',workspaceNoCategory:'Uncategorized',workspaceInvalidCategory:'Enter a unique name. You can create up to 40 categories.',
   workspaceMoveCategory:'Move this item to “{name}”?',workspaceMove:'Move',workspaceDrag:'Hold and drag to reorder'
 });

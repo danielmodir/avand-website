@@ -97,6 +97,7 @@ function enterGuestMode(){
   state.profile = Object.assign({}, state.profile, { name:'', firstName:'', lastName:'', username:'', email:'', phone:'', gender:'', dob:'', photo:null });
   state.activeDesktopIndex = 0;
   state.workspaceRange = null;
+  state.workspaceRangeSelecting = false;
   state.workspaceRangePage = 0;
   state.selection = null;
 }

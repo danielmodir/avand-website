@@ -99,7 +99,7 @@ function attachDensityGesture(el, scopeEl){
   scopeEl.setAttribute('data-density', state.calDensity);
   // A sheet/dropdown open over the grid shouldn't also be eating the
   // same scroll/touch gesture to change density underneath it.
-  const blocked = () => state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen;
+  const blocked = () => state.workspaceRangeSelecting || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen;
   let acc = 0;
   const step = (dir) => {
     const i = CAL_DENSITY_ORDER.indexOf(state.calDensity);
@@ -157,6 +157,7 @@ function attachDensityGesture(el, scopeEl){
    touch listeners on the same grid element. */
 function attachDayCellGestures(gridEl, isHome){
   if(!gridEl) return;
+  if(state.workspaceRangeSelecting){ attachWorkspaceRangeDrag(gridEl); return; }
   let pressEl = null, timer = null, startX = 0, startY = 0, longFired = false, moved = false;
   const clearPress = () => {
     if(timer){ clearTimeout(timer); timer = null; }
@@ -199,6 +200,76 @@ function attachDayCellGestures(gridEl, isHome){
   });
   gridEl.addEventListener('pointercancel', clearPress);
   gridEl.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function attachWorkspaceRangeDrag(grid){
+  grid.classList.add('workspace-range-drag');
+  const cells = [...grid.querySelectorAll('.day-cell')];
+  let pointer = null, anchor = null, end = null;
+  const bounds = () => anchor<=end ? [anchor,end] : [end,anchor];
+  function preview(key){
+    end = key;
+    const [start,last] = bounds();
+    cells.forEach(cell=>{
+      const date=cell.dataset.date;
+      cell.classList.toggle('workspace-range-preview',date>=start && date<=last);
+    });
+  }
+  function reset(){
+    pointer = anchor = end = null;
+    cells.forEach(cell=>cell.classList.remove('workspace-range-preview'));
+  }
+  function commit(){
+    if(anchor===end){reset();return;}
+    const [start,last] = bounds();
+    state.workspaceRange = {start,end:last};
+    state.workspaceRangeSelecting = false;
+    state.workspaceRangePage = 0;
+    state.homeDate = state.calCursor = parseDateKey(start);
+    render();
+  }
+  grid.addEventListener('pointerdown',e=>{
+    const cell = e.target.closest('.day-cell');
+    if(!cell || !e.isPrimary || e.button!==0) return;
+    e.stopPropagation();
+    pointer=e.pointerId;
+    anchor=cell.dataset.date;
+    grid.setPointerCapture(pointer);
+    preview(anchor);
+  });
+  grid.addEventListener('pointermove',e=>{
+    if(pointer!==e.pointerId) return;
+    const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.day-cell');
+    if(hit && grid.contains(hit) && end!==hit.dataset.date) preview(hit.dataset.date);
+  });
+  grid.addEventListener('pointerup',e=>{if(pointer===e.pointerId) commit();});
+  grid.addEventListener('lostpointercapture',reset);
+  grid.addEventListener('keydown',e=>{
+    const cell=e.target.closest('.day-cell');
+    if(e.key==='Escape'){
+      e.preventDefault();
+      state.workspaceRangeSelecting=false;
+      render();
+      return;
+    }
+    if(!cell || pointer!==null) return;
+    if(e.key==='Enter' && anchor){
+      e.preventDefault();
+      commit();
+      return;
+    }
+    const right=getComputedStyle(grid).direction==='rtl'?-1:1;
+    const step={ArrowLeft:-right,ArrowRight:right,ArrowUp:-7,ArrowDown:7}[e.key];
+    if(!step) return;
+    const target=cells[cells.indexOf(cell)+step];
+    if(!target) return;
+    e.preventDefault();
+    if(e.shiftKey){
+      anchor ??= cell.dataset.date;
+      preview(target.dataset.date);
+    }else reset();
+    target.focus({preventScroll:true});
+  });
 }
 
 /* Keeps the month/year dropdowns from spilling past their card's edges
@@ -442,7 +513,7 @@ function attachHomeCalDrag(){
   const stopDrawing = () => { if(drawFrame) cancelAnimationFrame(drawFrame); drawFrame = 0; pendingRows = null; };
 
   function onDown(e, isHandle){
-    if(!e.isPrimary || e.button !== 0 || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
+    if(!e.isPrimary || e.button !== 0 || state.workspaceRangeSelecting || state.monthDropdownOpen || state.yearDropdownOpen || state.daySheetOpen) return;
     startX = e.clientX; startY = e.clientY; moved = false; axis = null; fromHandle = isHandle;
     lastY = e.clientY; lastT = e.timeStamp; velocity = 0;
     m = homeCalMetrics();

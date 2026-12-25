@@ -28,6 +28,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Calendar drag ranges and category menus — app assets 2026-12-21.22
+
+- The main calendar selects workspace date ranges by dragging between day cells. Manual date entry stays available in item forms.
+- Personal task and habit forms have a category menu with a new-category action at the bottom. Creating a category selects it immediately while keeping the form open.
+
 ## Registration, workspace organization and dashboard widgets — app assets 2026-12-21.21
 
 - Gate the tutorial until the signed-in profile questionnaire is completed or skipped. Open the questionnaire after account activation and postpone welcome overlays until the guide is done.

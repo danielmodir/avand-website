@@ -17,11 +17,6 @@ const GUEST_ACTIONS = new Set([
 document.addEventListener('change', e => {
   if(e.target.id === 'university-activity-type') document.getElementById('university-activity-item').innerHTML = UniversityDesk.picker(e.target.value);
 });
-document.addEventListener('submit',e=>{
-  if(!e.target.matches('.workspace-category-form')) return;
-  e.preventDefault();
-  if(!state.guest) saveWorkspaceCategory(e.target);
-});
 function requireAccount(){
   openAuth('signup', 'authGateSub');
 }
@@ -39,26 +34,24 @@ document.getElementById('device').addEventListener('click', (e) => {
   // Guests may browse; anything that needs an account opens the sign-in popup.
   if(state.guest && !GUEST_ACTIONS.has(action)){ e.preventDefault(); requireAccount(); return; }
   if(action === 'workspace-date-range'){
-    const current = state.workspaceRange;
-    openDatePicker({title:t('workspaceDateRange'),range:true,value:current?.start||dateKey(state.homeDate),end:current?.end,
-      onPick:(start,end)=>{
-        state.workspaceRange = start===end ? null : {start,end};
-        state.workspaceRangePage = 0;
-        state.homeDate = state.calCursor = parseDateKey(start);
-        render();
-      }});
+    const gridId=el.closest('#home-cal-widget')?'home-cal-grid':'cal-month-grid';
+    state.workspaceRangeSelecting = !state.workspaceRangeSelecting;
+    if(state.workspaceRangeSelecting){
+      state.calDensity = 'full';
+      state.calMode = 'month';
+      state.daySheetOpen = false;
+    }
+    render();
+    if(e.detail === 0 && state.workspaceRangeSelecting){
+      const grid=document.getElementById(gridId);
+      (grid?.querySelector('.day-cell.selected')||grid?.querySelector('.day-cell:not(.other-month)'))?.focus({preventScroll:true});
+    }
     return;
   }
-  if(action === 'workspace-clear-range'){ state.workspaceRange=null;state.workspaceRangePage=0;render();return; }
+  if(action === 'workspace-clear-range'){ state.workspaceRange=null;state.workspaceRangeSelecting=false;state.workspaceRangePage=0;render();return; }
   if(action === 'workspace-range-page' && state.workspaceRange){
     state.workspaceRangePage += Number(el.dataset.step);
     render();
-    return;
-  }
-  if(action === 'workspace-new-category'){
-    const form = el.parentElement.querySelector('[data-category-kind]');
-    form.hidden = !form.hidden;
-    if(!form.hidden) form.elements.name.focus();
     return;
   }
   if(['occasion-open','occasion-more','occasion-toggle-reminder','occasion-toggle-countdown','occasion-toggle-star'].includes(action)){
@@ -717,6 +710,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'retry-boot'){ boot(); return; }
   if(action === 'go-today'){
     state.workspaceRange = null;
+    state.workspaceRangeSelecting = false;
     /* Single shared button — on desktop it's anchored to #page-calendar's
        box (see updateNav()), so it resets the calendar's own cursor;
        below that breakpoint the merged home widget IS the calendar, so

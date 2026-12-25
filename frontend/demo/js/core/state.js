@@ -43,6 +43,7 @@ const state = {
   menuSubView: null,
   homeDate: new Date(today),
   workspaceRange: null,
+  workspaceRangeSelecting: false,
   workspaceRangePage: 0,
   authScreen: false,
   guest: false,      // backend configured but signed out: browse-only, see GUEST_ACTIONS

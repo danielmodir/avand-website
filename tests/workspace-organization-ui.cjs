@@ -33,7 +33,7 @@ async function exerciseRegistration(browser){
     return route.fulfill({status:404,json:{error:'fixture_not_available'}});
   });
   await page.goto(process.env.DASHBOARD_TEST_URL || 'http://127.0.0.1:8873/demo/');
-  await page.waitForFunction(()=>typeof openAuth==='function'&&state.guest);
+  await page.waitForFunction(()=>typeof REAL_LOGIN_DISABLED!=='undefined'&&!state.booting&&state.guest,null,{polling:100,timeout:15000});
   await page.evaluate(()=>openAuth('signup'));
   for(const [field,value] of Object.entries({username:'demo_signup',email,password,'password-confirm':password})){
     await page.locator('#auth-'+field).fill(value);
@@ -80,24 +80,31 @@ async function exercise(browser,width,language,theme){
     await page.locator('[data-dp="done"]').click();
   };
   const range = await page.evaluate(()=>[0,2].map(n=>dateKey(addDays(today,n)).replaceAll('-','/')));
-  const addCategory = async (pane,name)=>{
-    await pane.locator('[data-action="workspace-new-category"]').click();
-    const form=pane.locator('.workspace-category-form');
+  const addCategory = async name=>{
+    await page.locator('#f-category').click();
+    await page.locator('[data-category-add]').click();
+    const form=page.locator('.workspace-category-form');
     await form.locator('input').fill(name);
     await form.locator('button').click();
-    await pane.locator('[data-workspace-category="'+name+'"]').first().waitFor();
+    await page.waitForFunction(value=>document.getElementById('popup-category-value')?.textContent===value,name,{timeout:5000});
   };
-  const addItem = async (kind,title,category,dates)=>{
+  const addItem = async (kind,title,category,dates,createCategory=false)=>{
     await page.evaluate(kind=>openPopup(kind,null,null),kind);
     await page.locator('#f-title').fill(title);
-    if(category) await page.locator('#f-category').selectOption(category);
+    if(createCategory) await addCategory(category);
+    else if(category){
+      await page.locator('#f-category').click();
+      await page.getByRole('option',{name:category,exact:true}).click();
+    }
     if(dates){await pickDate(page.locator('#add-popup [data-sub="calendar"]'));await submitRange(...dates);}
     await page.locator('#popup-submit').click();
     return page.evaluate(({kind,title})=>state[kind+'s'].find(row=>row.title===title).id,{kind,title});
   };
-  await addCategory(planning,'First');
-  await addCategory(planning,'Second');
-  const first = await addItem('task','First item','First');
+  assert.equal(await page.locator('[data-action="workspace-new-category"]').count(),0);
+  const first = await addItem('task','First item','First',null,true);
+  await page.evaluate(()=>openPopup('task',null,null));
+  await addCategory('Second');
+  await page.evaluate(()=>closePopup());
   const second = await addItem('task','Second item','First');
   const dateTask = await addItem('task','Date range task','',range);
   assert.equal(await page.evaluate(id=>state.tasks.find(row=>row.id===id).timeMode,dateTask),'range');
@@ -147,15 +154,31 @@ async function exercise(browser,width,language,theme){
   assert.deepEqual(rollover,[true,true,true]);
   // Keep the remaining date checks centered on the current calendar day.
   await page.evaluate(id=>{setTaskStatusOn(findItem('task',id),dateKey(today),null);render();},first);
-  await pickDate(page.locator('[data-action="workspace-date-range"]:visible').first());
-  await submitRange(range[1],range[0]);
-  assert.equal(await page.locator('[data-dp-manual="start"]').count(),1);
-  await submitRange(...range);
+  await page.locator('[data-action="workspace-date-range"]:visible').first().click();
+  assert.equal(await page.evaluate(()=>dp===null),true);
+  const calendar=page.locator('.workspace-range-drag:visible').first();
+  const endCell=calendar.locator(`[data-date="${range[1].replaceAll('/','-')}"]`);
+  const startCell=calendar.locator(`[data-date="${range[0].replaceAll('/','-')}"]`);
+  await endCell.scrollIntoViewIfNeeded();
+  const a=await endCell.boundingBox(),b=await startCell.boundingBox();
+  const x=a.x+a.width/2,y=a.y+a.height/2,dx=b.x+b.width/2-x,dy=b.y+b.height/2-y;
+  if(width<600){
+    const cdp=await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for(let i=1;i<=8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/8,y:y+dy*i/8}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  }else{
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x+dx,y+dy,{steps:8});
+    await page.mouse.up();
+  }
   assert.equal(await planning.locator('[data-workspace-day]').count(),3);
   assert.equal(await planning.locator('[data-select-type="task"][data-select-id="'+dateTask+'"]').count(),3);
   await page.evaluate(()=>{state.activeDesktopIndex=deskKeys().indexOf('habitsDesktop');render();});
-  await addCategory(habits,'Routine');
-  const habit = await addItem('habit','Habit per day','Routine',range);
+  const habit = await addItem('habit','Habit per day','Routine',range,true);
   const dayRows=habits.locator('[data-workspace-day] [data-select-type="habit"][data-select-id="'+habit+'"]');
   assert.equal(await dayRows.count(),3);
   assert.equal(new Set(await dayRows.locator('.checkbox').evaluateAll(rows=>rows.map(row=>row.dataset.date))).size,3);

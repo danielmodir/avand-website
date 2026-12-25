@@ -144,12 +144,6 @@ function orderedWorkspaceItems(rows){
   return rows.slice().sort((a,b)=>(a.sortOrder ?? Number.MAX_SAFE_INTEGER)-(b.sortOrder ?? Number.MAX_SAFE_INTEGER));
 }
 
-function categoryHeader(kind){
-  return `<div class="workspace-category-controls"><button type="button" class="btn btn-small btn-outline" data-action="workspace-new-category" data-kind="${kind}">${escapeHtml(t('workspaceNewCategory'))}</button>
-  <form class="workspace-category-form" data-category-kind="${kind}" hidden><label>${escapeHtml(t('workspaceCategoryName'))}
-  <input name="name" required maxlength="40"></label><button class="btn btn-small btn-primary" type="submit">${escapeHtml(t('add'))}</button></form></div>`;
-}
-
 function workspaceCategorySections(kind, rows, day, scope){
   const categories = workspaceCategories(kind);
   const key = dateKey(day);
@@ -165,19 +159,6 @@ function workspaceCategorySections(kind, rows, day, scope){
       <button type="button" class="section-toggle ${collapsed?'':'open'}" data-action="toggle-section" data-section="${escapeAttr(section)}" aria-expanded="${!collapsed}" aria-label="${escapeAttr(title)}">${ICONS.chevronDown}</button></div>
       ${collapsed?'':items.map(row).join('')}</section>`;
   }).join('');
-}
-
-function saveWorkspaceCategory(form){
-  const kind = form.dataset.categoryKind;
-  const name = form.elements.name.value.trim();
-  const key = kind+'Categories';
-  const existing = state.settings.prefs?.[key] || [];
-  if(!name || workspaceCategories(kind).includes(name) || existing.length>=40){
-    showToast(t('workspaceInvalidCategory'));
-    return;
-  }
-  setPref(key,[...existing,name]);
-  render();
 }
 
 const WORKSPACE_RANGE_PAGE_SIZE = 14;
@@ -220,12 +201,12 @@ function renderDesktops(d, data){
     if(key === 'planning'){
       return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
-      ${renderDeskAddButton('task')}${categoryHeader('task')}
+      ${renderDeskAddButton('task')}
       ${workspaceRangeContents(d,data,renderPlanningDay)}
     ` };
     }
     if(key === 'habitsDesktop') return { key, html: (!state.workspaceRange && pref('habitsShowReport') ? renderHabitSummary(d) : '')
-      + renderDeskAddButton('habit') + categoryHeader('habit')
+      + renderDeskAddButton('habit')
       + workspaceRangeContents(d,data,(day,{habits})=>renderHabitDesk(day,habits.filter(h=>!h.friendActivity))
         + sharedWorkspaceSection('sharedHabits',sharedWorkspaceItems('habit',day,habits),h=>habitRow(h,day,'shared-habits'))) };
     if(key === 'financeDesktop') return { key, html: FinanceDesk.renderDesk() };
@@ -277,7 +258,7 @@ function paintWorkspaceChrome(wrap, position){
   device.style.setProperty('--workspace-chrome',progress);
   const hidden = window.innerWidth < 960 ? progress <= .45 : progress === 0;
   device.classList.toggle('profile-desk-active',hidden);
-  if(window.innerWidth < 960 && progress===0 && state.calDensity!=='compact') setCalDensity('compact',{animate:false});
+  if(window.innerWidth < 960 && progress===0 && !state.workspaceRangeSelecting && state.calDensity!=='compact') setCalDensity('compact',{animate:false});
   device.classList.toggle('workspace-chrome-moving',progress>0 && progress<1);
   [document.querySelector('#page-home > .home-cal-widget'),document.getElementById('page-calendar'),
     wrap.previousElementSibling].forEach(el => { if(el) el.inert = hidden; });
@@ -363,7 +344,7 @@ function goToDesktopIndex(i){
 /* Leave gestures inside horizontally scrolling shelves and checklist
    action rows with those controls. The rest of the pane follows the finger. */
 function desktopSwipeStartsInControl(target, wrap){
-  if(target.closest('input, textarea, select, .swipe-wrap, .dashboard-editing, .live-market')) return true;
+  if(target.closest('input, textarea, select, .swipe-wrap, .dashboard-editing, .live-market, .workspace-range-drag')) return true;
   for(let el = target; el && el !== wrap; el = el.parentElement){
     if(el.scrollWidth > el.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(el).overflowX)) return true;
   }
@@ -500,11 +481,11 @@ function initHomeScrollExpand(){
      events don't bubble, hence the capture listener for the panes. */
   const paneOf = target => target && target.closest ? target.closest('.desktop-pane') : null;
   const scrolledFrom = target => (paneOf(target)?.scrollTop || 0) + el.scrollTop;
-  const canResizeCalendar = () => window.innerWidth < 960 && !state.deskFull &&
+  const canResizeCalendar = () => window.innerWidth < 960 && !state.deskFull && !state.workspaceRangeSelecting &&
     !pullSurface.classList.contains('profile-desk-active') && !state.monthDropdownOpen &&
     !state.yearDropdownOpen && !state.daySheetOpen && !el.querySelector('.home-cal-full');
   el.addEventListener('scroll', (e) => {
-    if(pullDragging || e.target?.dataset?.desk === 'profile') return;
+    if(pullDragging || state.workspaceRangeSelecting || e.target?.dataset?.desk === 'profile') return;
     const t = e.target;
     if(t !== el && !(t.classList && t.classList.contains('desktop-pane'))) return; // the horizontal pager, tips, etc.
     if(t.scrollTop > 4 && state.calDensity !== 'compact'){

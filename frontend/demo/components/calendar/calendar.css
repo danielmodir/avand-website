@@ -97,6 +97,8 @@
 }
 .day-cell.today:not(.selected){ color:var(--primary-text); }
 .day-cell.selected{ color:var(--on-primary); }
+.workspace-range-drag,.workspace-range-drag .day-cell{touch-action:none;user-select:none;cursor:crosshair}
+.workspace-range-drag .day-cell.workspace-range-preview{background:var(--primary-soft)}
 .day-cell.selected .day-cell-bg{
   opacity:1; transform:translate(-50%,-50%) scale(1);
   background:var(--primary); background-image:var(--gradient-brand, none);

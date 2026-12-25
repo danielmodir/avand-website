@@ -125,7 +125,7 @@ function workspaceRangeControls(){
   const range = state.workspaceRange;
   const label = range ? formatDateLabel(range.start)+' – '+formatDateLabel(range.end) : t('workspaceDateRange');
   return `<div class="workspace-calendar-range">
-    <button type="button" class="btn btn-small btn-outline" data-action="workspace-date-range">${escapeHtml(label)}</button>
+    <button type="button" class="btn btn-small btn-outline" data-action="workspace-date-range" aria-pressed="${state.workspaceRangeSelecting}">${escapeHtml(state.workspaceRangeSelecting?t('workspaceRangeDrag'):label)}</button>
     ${range?`<button type="button" class="btn btn-small btn-outline" data-action="workspace-clear-range">${escapeHtml(t('workspaceSingleDate'))}</button>`:''}</div>`;
 }
 
