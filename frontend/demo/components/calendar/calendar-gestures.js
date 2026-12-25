@@ -158,20 +158,25 @@ function attachDayCellGestures(grid,isHome){
   let press=null, timer=0, anchor=null, end=null;
   const isDragging=()=>grid.classList.contains('workspace-range-drag');
   const bounds = () => anchor<=end ? [anchor,end] : [end,anchor];
+  function paintSelection(cell,selection){
+    cell.classList.toggle('selected',selection==='selected');
+    cell.classList.toggle('calendar-range-between',selection==='calendar-range-between');
+  }
   function preview(key){
     end = key;
     const [start,last] = bounds();
-    cells.forEach(cell=>{
-      const date=cell.dataset.date;
-      cell.classList.toggle('workspace-range-preview',date>=start && date<=last);
-    });
+    cells.forEach(cell=>paintSelection(cell,calendarRangeCellClass(cell.dataset.date,start,last)));
+  }
+  function previewAt(e){
+    const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.day-cell');
+    if(hit && grid.contains(hit) && end!==hit.dataset.date)preview(hit.dataset.date);
   }
   function reset(){
     clearTimeout(timer);
     press?.cell.classList.remove('press');
+    if(anchor)cells.forEach(cell=>paintSelection(cell,workspaceDaySelectionClass(parseDateKey(cell.dataset.date),state.homeDate)));
     press=anchor=end=null;
     grid.classList.remove('workspace-range-drag');
-    cells.forEach(cell=>cell.classList.remove('workspace-range-preview'));
   }
   function commit(){
     if(anchor===end){reset();return;}
@@ -206,14 +211,14 @@ function attachDayCellGestures(grid,isHome){
       return;
     }
     e.stopPropagation();
-    const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.day-cell');
-    if(hit && grid.contains(hit) && end!==hit.dataset.date) preview(hit.dataset.date);
+    previewAt(e);
   });
   grid.addEventListener('pointerup',e=>{
     if(press?.id!==e.pointerId)return;
     const cell=press.cell, held=isDragging();
     if(held){
       e.stopPropagation();
+      previewAt(e);
       if(anchor!==end){commit();return;}
     }
     reset();

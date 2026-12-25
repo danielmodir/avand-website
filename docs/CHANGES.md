@@ -28,6 +28,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Calendar range styling and habit-ring contrast — app assets 2026-12-21.25
+
+- The main calendar and item date pickers share solid endpoint circles and softer circles for the days between. The main calendar previews the same styling while a range is dragged.
+- The daily habit completion rings use a thicker stroke and a more visible track.
+
 ## Compact form menus, calendar gestures and rate slides — app assets 2026-12-21.24
 
 - Task and habit menus use compact themed pills with opening and closing motion. The existing native values still drive form changes.

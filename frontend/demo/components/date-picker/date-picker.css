@@ -24,7 +24,6 @@
 .dp-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; touch-action:none; }
 .dp-grid .day-cell{ font-size:13px; --day-circle:min(36px, 94%); --day-circle-r:18px; }
 .dp-grid .day-cell.dp-off{ opacity:.18; cursor:default; }
-.dp-grid .day-cell.dp-between .day-cell-bg{ opacity:1; transform:translate(-50%,-50%) scale(1); background:var(--primary-soft); }
 .dp-hint{ text-align:center; font-size:11px; color:var(--text-muted); margin-top:8px; }
 .dp-manual-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin-block:var(--space-3)}
 .dp-manual-fields label{min-width:0}

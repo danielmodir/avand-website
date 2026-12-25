@@ -122,11 +122,10 @@ function dpCellHtml(d){
   const off = key < dp.min || key > dp.max;
   const inMonth = cellInCurrentMonth(d, dp.cursor);
   const lo = dp.value, hi = dp.range ? (dp.end || dp.value) : dp.value;
-  const isEdge = key === lo || key === hi;
-  const between = dp.range && lo && hi && key > lo && key < hi;
-  const cls = ['day-cell', inMonth ? '' : 'other-month', sameDay(d, today) ? 'today' : '', isEdge ? 'selected' : '',
-    between ? 'dp-between' : '', off ? 'dp-off' : '', isWeekendOn(d) ? 'weekend' : ''].join(' ');
-  return `<button type="button" class="${cls}" data-dp-date="${key}" ${off ? 'disabled' : ''} aria-label="${calendarDayAriaLabel(d)}" aria-pressed="${isEdge}">
+  const selection=calendarRangeCellClass(key,lo,hi);
+  const cls = ['day-cell', inMonth ? '' : 'other-month', sameDay(d, today) ? 'today' : '', selection,
+    off ? 'dp-off' : '', isWeekendOn(d) ? 'weekend' : ''].join(' ');
+  return `<button type="button" class="${cls}" data-dp-date="${key}" ${off ? 'disabled' : ''} aria-label="${calendarDayAriaLabel(d)}" aria-pressed="${selection==='selected'}">
     <span class="day-cell-bg" aria-hidden="true"></span>${dayCellDateHtml(d)}</button>`;
 }
 

@@ -14,16 +14,23 @@ test('pulling the actual workspace handler by touch or mouse opens the calendar 
   const target={closest:selector=>selector==='.desktop-pane'?pane:selector==='#page-home, .app-banner'?home:null};
   const widget={classList:{add:key=>classes.add(key)}};
   const draws=[];
+  let rangeDrag=false;
   Object.assign(c,{
-    document:{getElementById:id=>id==='page-home'?home:device},
+    document:{getElementById:id=>id==='page-home'?home:device,querySelector:selector=>selector==='.workspace-range-drag'&&rangeDrag?{}:null},
     homeCalMetrics:()=>({widget,rowH:40,rowGap:0,total:5}),
     drawHomeCalAt:(_,rows)=>draws.push(rows),requestAnimationFrame:()=>1,cancelAnimationFrame(){},
   });
   const workspace=fs.readFileSync('frontend/demo/components/workspace/workspace.js','utf8');
   const begin=source.slice(source.indexOf('function beginHomeCalResize'),source.indexOf('// Draws the grid'));
-  vm.runInContext(begin+workspace.slice(workspace.indexOf('function initHomeScrollExpand')),c);
+  const range=source.slice(source.indexOf('function calendarRangeDragActive'),source.indexOf('/* Tap for one day'));
+  vm.runInContext(begin+range+workspace.slice(workspace.indexOf('function initHomeScrollExpand')),c);
   c.initHomeScrollExpand();
   const touch=clientY=>({target,touches:[{clientX:10,clientY}],cancelable:true,preventDefault(){}});
+  rangeDrag=true;
+  listeners.touchstart(touch(10));
+  listeners.touchmove(touch(75));
+  assert.equal(draws.length,0);
+  rangeDrag=false;
   listeners.touchstart(touch(10));
   listeners.touchmove(touch(75));
   assert.ok(classes.has('cal-resizing'));

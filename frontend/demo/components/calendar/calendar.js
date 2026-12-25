@@ -158,10 +158,14 @@ function calendarSecondaryHeading(d){
   return others.length?`<div class="cal-secondary-heading">${others.map(s=>`<span>${escapeHtml(dates[s])}</span>`).join('<span aria-hidden="true"> · </span>')}</div>`:'';
 }
 
-function workspaceDaySelected(day, fallback){
-  const range = state.workspaceRange;
-  const key = dateKey(day);
-  return range ? key>=range.start && key<=range.end : sameDay(day,fallback);
+function calendarRangeCellClass(key,start,end){
+  if(key===start||key===end)return 'selected';
+  return key>start&&key<end?'calendar-range-between':'';
+}
+
+function workspaceDaySelectionClass(day, fallback){
+  const range=state.workspaceRange;
+  return range?calendarRangeCellClass(dateKey(day),range.start,range.end):sameDay(day,fallback)?'selected':'';
 }
 
 function renderHomeCalWidget(fullScreen){
@@ -173,9 +177,9 @@ function renderHomeCalWidget(fullScreen){
   const cellHtml = (day, i) => {
     const inMonth = cellInCurrentMonth(day, d);
     const isToday = sameDay(day, today);
-    const isSelected = workspaceDaySelected(day, d);
+    const selection = workspaceDaySelectionClass(day, d);
     const rng = rangeCellClass(day, ranges, i % 7);
-    return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(day)?'holiday':''} ${isWeekendOn(day)?'weekend':''} ${isOwnBirthday(day)?'birthday':''} ${periodPhaseClass(day, i % 7)} ${rng}" data-date="${dateKey(day)}" aria-label="${calendarDayAriaLabel(day)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
+    return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${selection} ${isHolidayOn(day)?'holiday':''} ${isWeekendOn(day)?'weekend':''} ${isOwnBirthday(day)?'birthday':''} ${periodPhaseClass(day, i % 7)} ${rng}" data-date="${dateKey(day)}" aria-label="${calendarDayAriaLabel(day)}" aria-current="${isToday?'date':'false'}" aria-pressed="${!!selection}">
       <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(day)}${calendarDayMarks(day)}
     </button>`;
   };
@@ -251,9 +255,9 @@ function renderCalendar(){
         ${cells.map((d, i) => {
           const inMonth = cellInCurrentMonth(d, c);
           const isToday = sameDay(d, today);
-          const isSelected = workspaceDaySelected(d, state.homeDate);
+          const selection = workspaceDaySelectionClass(d, state.homeDate);
           const rng = rangeCellClass(d, ranges, i % 7);
-          return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${isSelected?'selected':''} ${isHolidayOn(d)?'holiday':''} ${isWeekendOn(d)?'weekend':''} ${isOwnBirthday(d)?'birthday':''} ${periodPhaseClass(d, i % 7)} ${rng}" data-date="${dateKey(d)}" aria-label="${calendarDayAriaLabel(d)}" aria-current="${isToday?'date':'false'}" aria-pressed="${isSelected}">
+          return `<button type="button" class="day-cell ${inMonth?'':'other-month'} ${isToday?'today':''} ${selection} ${isHolidayOn(d)?'holiday':''} ${isWeekendOn(d)?'weekend':''} ${isOwnBirthday(d)?'birthday':''} ${periodPhaseClass(d, i % 7)} ${rng}" data-date="${dateKey(d)}" aria-label="${calendarDayAriaLabel(d)}" aria-current="${isToday?'date':'false'}" aria-pressed="${!!selection}">
             <span class="day-cell-bg" aria-hidden="true"></span>${rangeDotHtml(rng)}${dayCellDateHtml(d)}${calendarDayMarks(d)}
           </button>`;
         }).join('')}

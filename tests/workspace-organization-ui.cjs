@@ -184,6 +184,14 @@ async function exercise(browser,width,language,theme){
   const calendar=page.locator(width<960?'#home-cal-grid':'#cal-month-grid');
   const endCell=calendar.locator(`[data-date="${range[1].replaceAll('/','-')}"]`);
   const startCell=calendar.locator(`[data-date="${range[0].replaceAll('/','-')}"]`);
+  const checkRangeStyle=async()=>{
+    await page.waitForFunction(({id,date})=>document.querySelector(`#${id} [data-date="${date}"]`)?.classList.contains('selected'),
+      {id:width<960?'home-cal-grid':'cal-month-grid',date:range[0].replaceAll('/','-')},{timeout:2000});
+    assert.match(await startCell.getAttribute('class'),/\bselected\b/);
+    assert.match(await endCell.getAttribute('class'),/\bselected\b/);
+    assert.equal(await calendar.locator('.calendar-range-between').count(),1);
+    assert.equal(await calendar.locator('.selected').count(),2);
+  };
   await endCell.scrollIntoViewIfNeeded();
   const a=await endCell.boundingBox(),b=await startCell.boundingBox();
   const x=a.x+a.width/2,y=a.y+a.height/2,dx=b.x+b.width/2-x,dy=b.y+b.height/2-y;
@@ -193,6 +201,7 @@ async function exercise(browser,width,language,theme){
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await page.waitForTimeout(510);
     for(let i=1;i<=8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/8,y:y+dy*i/8}]});
+    await checkRangeStyle();
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   }else{
@@ -200,8 +209,10 @@ async function exercise(browser,width,language,theme){
     await page.mouse.down();
     await page.waitForTimeout(510);
     await page.mouse.move(x+dx,y+dy,{steps:8});
+    await checkRangeStyle();
     await page.mouse.up();
   }
+  await checkRangeStyle();
   assert.equal(await planning.locator('[data-workspace-day]').count(),3);
   assert.equal(await planning.locator('[data-select-type="task"][data-select-id="'+dateTask+'"]').count(),3);
   await page.evaluate(()=>{state.activeDesktopIndex=deskKeys().indexOf('habitsDesktop');render();});
