@@ -416,6 +416,7 @@ class UserSettings(models.Model):
         "tour_repeat": False, "tour_reminder": False, "tour_groups": False,
         "tour_auto_used": False,  # tours start by themselves only in the first session
         "setup_completed": False, "setup_referral": "", "setup_age": "", "setup_goals": "",
+        "task_categories": [], "habit_categories": [],
         **dict.fromkeys(("guide2026_" + topic for topic in (
             "general", "calendar", "profile", "planning", "habits", "occasions", "finance",
             "period", "university", "search", "manage", "friends", "groups", "tools",

@@ -42,6 +42,8 @@ const state = {
   rangeDragStart: null,
   menuSubView: null,
   homeDate: new Date(today),
+  workspaceRange: null,
+  workspaceRangePage: 0,
   authScreen: false,
   guest: false,      // backend configured but signed out: browse-only, see GUEST_ACTIONS
   authOpen: false,   // the sign-in popup (components/auth/auth.js)
@@ -166,6 +168,10 @@ function seed(){
 function occursOnDate(item, date){
   const dKey = dateKey(date);
   const rec = item.recurrence || {mode:null};
+  if(item.carryOver && !item.groupId && !rec.mode){
+    if(item.done || item.skipped) return dKey === (item.resolvedDate || item.date);
+    return dKey === dateKey(today) && dKey >= item.date;
+  }
   if(item.timeMode === 'range'){
     const end = item.endDate || item.date;
     if(dKey < item.date || dKey > end) return false;

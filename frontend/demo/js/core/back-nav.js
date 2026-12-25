@@ -42,12 +42,12 @@ function openLayers(){
   if(tour) layers.push('tutorial');
   if(profileSetup) layers.push('profile-setup');
   if(typeof dp !== 'undefined' && dp) layers.push('date-picker');
-  if(layers.includes('dashboard-edit') && document.getElementById('app-confirm-overlay')) layers.push('dashboard-confirm');
+  if(document.getElementById('app-confirm-overlay')) layers.push('app-confirm');
   return layers;
 }
 
 function closeLayer(layer){
-  if(layer==='dashboard-confirm') return document.querySelector('#app-confirm-overlay [data-ok="0"]')?.click();
+  if(layer==='app-confirm') return document.querySelector('#app-confirm-overlay [data-ok="0"]')?.click();
   if(layer==='dashboard-library') return MainDashboard.closeLibrary();
   if(layer==='dashboard-edit') return MainDashboard.cancelEdit();
   if(layer==='tutorial') return endTour(true);

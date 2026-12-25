@@ -1,10 +1,12 @@
 /* Public widgets read the app's public snapshot and same-origin API. */
 const LiveWidgets=(()=>{
   const ids=['usd','eur','silver-999','gold-18k'];
+  const marketSymbols={usd:'$',eur:'€','silver-999':'Ag','gold-18k':'Au'};
   const refreshTime=10*60*1000, retryTime=30*1000;
   let snapshot={}, market=null, localWeather=null;
   let snapshotPending=false, snapshotNext=0, marketPending=false, marketNext=0;
   let marketIndex=0, location=null, locationPending=false, locationError='', weatherNext=0, weatherOwner='', locationEpoch=0;
+  let marketPointer=null, marketResume=0, lastMarketSwipe=0;
 
   const api=()=>{
     try{
@@ -21,6 +23,7 @@ const LiveWidgets=(()=>{
   const owner=()=>String(state.profile.userId||'')+'|'+!!state.guest;
   function refresh(){
     for(const node of document.querySelectorAll('[data-live-widget]')){
+      if(node===marketPointer?.node)continue;
       const html=node.dataset.liveWidget==='market'?marketHtml():weatherHtml();
       const next=document.createElement('template');
       next.innerHTML=html;
@@ -124,7 +127,6 @@ const LiveWidgets=(()=>{
     },{enableHighAccuracy:false,timeout:10000,maximumAge:900000});
   }
 
-  const nextIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const locIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>';
   const retryIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5m-4 0a7 7 0 0 1 11-7l4 3M4 14l4 3a7 7 0 0 0 11-3"/></svg>';
   function action(kind,label,icon){
@@ -149,12 +151,12 @@ const LiveWidgets=(()=>{
   }
   function marketHtml(){
     Promise.resolve().then(()=>{loadSnapshot();loadMarket();});
-    const rows=marketRows(),row=rows[marketIndex%Math.max(1,rows.length)];
+    const rows=marketRows(),selected=marketIndex%Math.max(1,rows.length),row=rows[selected];
     const rial=pref('financeInRial'), inFlight=marketPending||snapshotPending||!snapshotNext;
     const reading=row?`<div class="live-reading"><strong dir="ltr">${esc(dig(financeDisplayNumber(Math.round(row.price_toman),rial)))}</strong><small>${t(rial?'financeRial':'financeToman')}</small></div>`:unavailable(inFlight);
-    const credit=row?'NerkhAra':'';
-    return capsule('market',t('market_'+(row?.id||'usd')),credit,reading,row?status(row,'NerkhAra',3600000):'',
-      rows.length>1?action('market-next','liveNextRate',nextIcon):row?'':action('market-refresh','liveRefresh',retryIcon));
+    const pages=rows.length>1?`<div class="live-market-pages">${rows.map((entry,i)=>`<button type="button" class="live-market-dot" data-live-action="market-pick-${i}" aria-label="${esc(t('market_'+entry.id))}" aria-pressed="${selected===i}"></button>`).join('')}</div>`:'';
+    const icon=row?`<span class="live-market-symbol" aria-hidden="true" dir="ltr">${marketSymbols[row.id]}</span>`:action('market-refresh','liveRefresh',retryIcon);
+    return capsule('market',t('market_'+(row?.id||'usd')),'',reading,pages,icon);
   }
   function weatherHtml(){
     resetWeatherOwner();
@@ -173,17 +175,49 @@ const LiveWidgets=(()=>{
       api()?action('weather-locate','weatherLocate',locIcon):row?'':action('weather-refresh','liveRefresh',retryIcon));
   }
 
+  function selectMarket(index,manual){
+    const count=marketRows().length;
+    if(count<2)return;
+    marketIndex=(index%count+count)%count;
+    if(manual)marketResume=Date.now()+9000;
+    refresh();
+  }
+  document.addEventListener('pointerdown',e=>{
+    const node=e.target.closest('.live-market');
+    if(!node||node.closest('[inert], [hidden]')||!e.isPrimary||e.button!==0)return;
+    marketPointer={node,id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  document.addEventListener('pointercancel',e=>{
+    if(marketPointer?.id===e.pointerId)marketPointer=null;
+  });
+  document.addEventListener('pointerup',e=>{
+    if(marketPointer?.id!==e.pointerId)return;
+    const {node,x,y}=marketPointer;
+    marketPointer=null;
+    const dx=e.clientX-x,dy=e.clientY-y;
+    if(!node.isConnected||Math.abs(dx)<28||Math.abs(dx)<Math.abs(dy)*1.25)return;
+    lastMarketSwipe=Date.now();
+    selectMarket(marketIndex+(dx*(node.dir==='rtl'?1:-1)>0?1:-1),true);
+  });
   document.addEventListener('click',e=>{
     const button=e.target.closest('[data-live-action]');
     if(!button)return;
-    if(button.dataset.liveAction==='market-next'){
-      marketIndex++;
-      refresh();
-    }
+    const pick=button.dataset.liveAction.match(/^market-pick-(\d+)$/);
+    if(pick&&Date.now()-lastMarketSwipe>350)selectMarket(Number(pick[1]),true);
     if(button.dataset.liveAction==='market-refresh'){loadSnapshot(true);loadMarket(true);}
     if(button.dataset.liveAction==='weather-refresh')loadSnapshot(true);
     if(button.dataset.liveAction==='weather-locate')locate();
   });
+  setInterval(()=>{
+    if(document.hidden||marketPointer||Date.now()<marketResume)return;
+    const widget=document.querySelector('.main-dashboard:not(.dashboard-editing) .live-market');
+    if(!widget||widget.closest('[hidden]')||widget.matches(':focus-within'))return;
+    if(window.matchMedia('(hover: hover)').matches&&widget.matches(':hover'))return;
+    const rect=widget.getBoundingClientRect(),panel=widget.closest('.desktop-pane')?.getBoundingClientRect();
+    if(!rect.width||rect.bottom<=0||rect.top>=window.innerHeight||rect.right<=0||rect.left>=window.innerWidth)return;
+    if(panel&&(rect.bottom<=panel.top||rect.top>=panel.bottom))return;
+    selectMarket(marketIndex+1,false);
+  },6000);
   setInterval(()=>{
     if(!document.hidden&&document.querySelector('.main-dashboard:not(.dashboard-editing) [data-live-widget]'))refresh();
   },30000);

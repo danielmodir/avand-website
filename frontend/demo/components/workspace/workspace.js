@@ -106,13 +106,8 @@ function deskKeys(){
 }
 
 function renderHabitDesk(d, todayHabits){
-  if(!todayHabits.length) return '';
-  todayHabits = deskHabitItems(todayHabits,d);
-  if(!todayHabits.length) return '';
-  return `<section class="habit-desk">
-    <div class="section-title">${t('habitsToday')} <span class="count">${dig(todayHabits.length)}</span></div>
-    ${todayHabits.map(h => habitRow(h, d, 'home-habits')).join('')}
-  </section>`;
+  if(!todayHabits.length && !workspaceCategories('habit').length) return '';
+  return `<section class="habit-desk">${workspaceCategorySections('habit',deskHabitItems(todayHabits,d),d,'home-habits')}</section>`;
 }
 function sharedWorkspaceItems(kind, day, entries = []){
   if(state.guest || typeof FriendActivity === 'undefined') return [];
@@ -139,30 +134,100 @@ function renderDeskAddButton(type){
   return `<div class="planning-actions"><button type="button" class="btn btn-primary planning-add-task" data-action="open-popup" data-type="${type}" aria-label="${escapeAttr(label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
 }
 
+function workspaceCategories(kind){
+  const saved = state.settings?.prefs?.[kind+'Categories'];
+  return [...new Set([...(Array.isArray(saved)?saved:[]),
+    ...(state[kind==='task'?'tasks':'habits'] || []).filter(item=>!item.groupId && item.category).map(item=>item.category)])];
+}
+
+function orderedWorkspaceItems(rows){
+  return rows.slice().sort((a,b)=>(a.sortOrder ?? Number.MAX_SAFE_INTEGER)-(b.sortOrder ?? Number.MAX_SAFE_INTEGER));
+}
+
+function categoryHeader(kind){
+  return `<div class="workspace-category-controls"><button type="button" class="btn btn-small btn-outline" data-action="workspace-new-category" data-kind="${kind}">${escapeHtml(t('workspaceNewCategory'))}</button>
+  <form class="workspace-category-form" data-category-kind="${kind}" hidden><label>${escapeHtml(t('workspaceCategoryName'))}
+  <input name="name" required maxlength="40"></label><button class="btn btn-small btn-primary" type="submit">${escapeHtml(t('add'))}</button></form></div>`;
+}
+
+function workspaceCategorySections(kind, rows, day, scope){
+  const categories = workspaceCategories(kind);
+  const key = dateKey(day);
+  const row = item => kind==='task' ? taskRow(item,key,scope) : habitRow(item,day,scope);
+  return ['',...categories].map(category => {
+    const items = orderedWorkspaceItems(rows.filter(item=>(item.category || '')===category));
+    if(!items.length && !category && !categories.length) return '';
+    const section = kind+':'+category;
+    const title = category || t(kind==='task'?'tasks':'habitsToday');
+    const collapsed = !!state.sectionCollapsed?.[section];
+    return `<section class="workspace-category" data-workspace-drop="${kind}" data-workspace-category="${escapeAttr(category)}">
+      <div class="section-title">${escapeHtml(title)} <span class="count">${dig(items.length)}</span>
+      <button type="button" class="section-toggle ${collapsed?'':'open'}" data-action="toggle-section" data-section="${escapeAttr(section)}" aria-expanded="${!collapsed}" aria-label="${escapeAttr(title)}">${ICONS.chevronDown}</button></div>
+      ${collapsed?'':items.map(row).join('')}</section>`;
+  }).join('');
+}
+
+function saveWorkspaceCategory(form){
+  const kind = form.dataset.categoryKind;
+  const name = form.elements.name.value.trim();
+  const key = kind+'Categories';
+  const existing = state.settings.prefs?.[key] || [];
+  if(!name || workspaceCategories(kind).includes(name) || existing.length>=40){
+    showToast(t('workspaceInvalidCategory'));
+    return;
+  }
+  setPref(key,[...existing,name]);
+  render();
+}
+
+const WORKSPACE_RANGE_PAGE_SIZE = 14;
+function workspaceRangeContents(d,data,renderDay){
+  if(!state.workspaceRange) return renderDay(d,data,false);
+  const {start,end} = state.workspaceRange;
+  const first = parseDateKey(start);
+  const pages = Math.ceil((daysBetween(first,parseDateKey(end))+1)/WORKSPACE_RANGE_PAGE_SIZE);
+  const page = state.workspaceRangePage;
+  const sections = [];
+  for(let i=0;i<WORKSPACE_RANGE_PAGE_SIZE;i++){
+    const day = addDays(first,page*WORKSPACE_RANGE_PAGE_SIZE+i);
+    if(dateKey(day)>end) break;
+    sections.push(`<section class="workspace-range-day" data-workspace-day="${dateKey(day)}"><h3 class="section-title">${escapeHtml(dayLabel(day))}</h3>
+      ${renderDay(day,itemsForDate(day),true)||`<p class="empty-hint">${escapeHtml(t('nothingPlanned'))}</p>`}</section>`);
+  }
+  const controls = pages>1?`<nav class="workspace-range-pages" aria-label="${escapeAttr(t('workspaceDateRange'))}"><button type="button" class="btn btn-outline btn-small" data-action="workspace-range-page" data-step="-1" ${page===0?'disabled':''}>${t('prev')}</button><span>${dig(page+1)} / ${dig(pages)}</span><button type="button" class="btn btn-outline btn-small" data-action="workspace-range-page" data-step="1" ${page>=pages-1?'disabled':''}>${t('next')}</button></nav>`:'';
+  return controls+sections.join('');
+}
+
+function renderPlanningDay(d,{tasks,events},inRange){
+  const personal = tasks.filter(task=>!task.friendActivity && (typeof UniversityDesk==='undefined' || UniversityDesk.visibleInPlanning('task',task.id)));
+  const shownEvents = events.filter(event=>!event.friendActivity && eventVisibleIn(event,'planning') && (typeof UniversityDesk==='undefined' || UniversityDesk.visibleInPlanning('event',event.id)));
+  const sharedTasks = sharedWorkspaceItems('task',d,tasks);
+  const sharedEvents = sharedWorkspaceItems('event',d,events).filter(event=>eventVisibleIn(event,'planning'));
+  const visible = deskPlanningTasks(personal,d);
+  const timed = visible.filter(task=>!task.category&&!task.sortOrder&&task.startTime);
+  const timedIds = new Set(timed.map(task=>task.id));
+  return `${!inRange&&!state.tasks?.length&&!visible.length&&!shownEvents.length&&!sharedTasks.length&&!sharedEvents.length?`<p class="workspace-empty-hint">${t('firstTaskHint')}</p>`:''}
+    <div data-workspace-drop="task" data-workspace-category="">${renderItemSections(timed,[],shownEvents,d,'home-planning')}</div>
+    ${workspaceCategorySections('task',visible.filter(task=>!timedIds.has(task.id)),d,'home-planning')}
+    ${sharedWorkspaceSection('sharedTasks',sharedTasks,task=>taskRow(task,dateKey(d),'shared-planning'))}
+    ${sharedWorkspaceEvents('sharedEvents',sharedEvents)}`.trim();
+}
+
 function renderDesktops(d, data){
-  const {tasks, habits, events} = data;
   const panes = deskKeys().map(key => {
     if(key==='profile') return {key,html:'<div class="profile-desk">'+renderProfilePage(true)+'</div>'};
-    if(key === 'occasionsDesktop') return { key, html: renderDeskAddButton('event') + renderOccasionsPane(d, events) };
+    if(key === 'occasionsDesktop') return { key, html: renderDeskAddButton('event') + workspaceRangeContents(d,data,(day,items)=>renderOccasionsPane(day,items.events)) };
     if(key === 'planning'){
-      const shownEvents = events.filter(e => !e.friendActivity && eventVisibleIn(e, 'planning')
-        && (typeof UniversityDesk === 'undefined' || UniversityDesk.visibleInPlanning('event', e.id)));
-      const shownTasks = tasks.filter(task => !task.friendActivity && (typeof UniversityDesk === 'undefined'
-        || UniversityDesk.visibleInPlanning('task', task.id)));
-      const sharedTasks = sharedWorkspaceItems('task', d, tasks);
-      const sharedEvents = sharedWorkspaceItems('event', d, events).filter(e => eventVisibleIn(e, 'planning'));
       return { key, html:`
       ${window.innerWidth >= 960 ? renderHomeCalWidget() : ''}
-      ${renderDeskAddButton('task')}
-      ${!state.tasks?.length&&!shownTasks.length&&!shownEvents.length&&!sharedTasks.length&&!sharedEvents.length?`<p class="workspace-empty-hint">${t('firstTaskHint')}</p>`:''}
-      ${renderItemSections(deskPlanningTasks(shownTasks,d), [], shownEvents, d, 'home-planning')}
-      ${sharedWorkspaceSection('sharedTasks', sharedTasks, task => taskRow(task, dateKey(d), 'shared-planning'))}
-      ${sharedWorkspaceEvents('sharedEvents', sharedEvents)}
+      ${renderDeskAddButton('task')}${categoryHeader('task')}
+      ${workspaceRangeContents(d,data,renderPlanningDay)}
     ` };
     }
-    if(key === 'habitsDesktop') return { key, html: (pref('habitsShowReport') ? renderHabitSummary(d) : '') + renderDeskAddButton('habit')
-      + renderHabitDesk(d, habits.filter(h => !h.friendActivity))
-      + sharedWorkspaceSection('sharedHabits', sharedWorkspaceItems('habit', d, habits), h => habitRow(h, d, 'shared-habits')) };
+    if(key === 'habitsDesktop') return { key, html: (!state.workspaceRange && pref('habitsShowReport') ? renderHabitSummary(d) : '')
+      + renderDeskAddButton('habit') + categoryHeader('habit')
+      + workspaceRangeContents(d,data,(day,{habits})=>renderHabitDesk(day,habits.filter(h=>!h.friendActivity))
+        + sharedWorkspaceSection('sharedHabits',sharedWorkspaceItems('habit',day,habits),h=>habitRow(h,day,'shared-habits'))) };
     if(key === 'financeDesktop') return { key, html: FinanceDesk.renderDesk() };
     if(key === 'universityDesktop') return { key, html: UniversityDesk.renderDesk() };
     return { key, html: renderPeriodPage('') + renderArticleStrip('app_period') };
@@ -298,7 +363,7 @@ function goToDesktopIndex(i){
 /* Leave gestures inside horizontally scrolling shelves and checklist
    action rows with those controls. The rest of the pane follows the finger. */
 function desktopSwipeStartsInControl(target, wrap){
-  if(target.closest('input, textarea, select, .swipe-wrap, .dashboard-editing')) return true;
+  if(target.closest('input, textarea, select, .swipe-wrap, .dashboard-editing, .live-market')) return true;
   for(let el = target; el && el !== wrap; el = el.parentElement){
     if(el.scrollWidth > el.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(el).overflowX)) return true;
   }

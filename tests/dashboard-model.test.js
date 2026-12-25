@@ -122,15 +122,16 @@ test('adversarial overlapping layouts, repeated moves and resizes remain bounded
 
 test('removing a widget fills gaps in existing layouts and keeps inherited overrides empty',()=>{
  let doc=model.defaults(['W01','W05','W07']);
- doc=model.place(doc,'W01','mobile',0,0,'M',2);doc=model.place(doc,'W05','mobile',0,1,'M',2);doc=model.place(doc,'W07','mobile',0,2,'M',2);
+ doc=model.place(doc,'W01','mobile',0,0,'L');doc=model.place(doc,'W05','mobile',0,1,'L');doc=model.place(doc,'W07','mobile',0,2,'L');
  const before=JSON.stringify(doc),removed=model.remove(doc,'W05');
  assert.equal(model.layout(removed,'mobile').find(row=>row.id==='W07').y,0);
  assert.equal(removed.layouts.tablet.length,0);assert.equal(JSON.stringify(doc),before);valid(model.layout(removed,'mobile'),4);
 });
 
 test('each widget accepts only its requested grid dimensions',()=>{
-  const sizes=['L','L','L','LX','LX','L','LX','LH','W','W','L','LH','LH'];
-  const dimensions={L:[2,2],X:[4,4],H:[4,2],W:[4,1]};
+  const checklistSizes='LMHVQBJKX';
+  const sizes=['L','L','L','LX',checklistSizes,'L',checklistSizes,'LMH','W','W','L','LH','LH'];
+  const dimensions={W:[4,1],L:[2,2],M:[3,2],H:[4,2],V:[2,3],Q:[3,3],B:[4,3],J:[2,4],K:[3,4],X:[4,4]};
   for(const [index,row] of model.registry.entries()){
     const requested=[...sizes[index]];
     assert.deepEqual(Array.from(row.sizes),requested);

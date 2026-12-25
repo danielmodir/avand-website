@@ -4,16 +4,19 @@
 const DashboardModel = (() => {
   const columns = 4;
   const devices = ['shared', 'mobile', 'tablet', 'desktop'];
-  const dimensions = Object.freeze({ W:[4,1], L:[2,2], H:[4,2], X:[4,4] });
+  const dimensions = Object.freeze({
+    W:[4,1], L:[2,2], M:[3,2], H:[4,2],
+    V:[2,3], Q:[3,3], B:[4,3], J:[2,4], K:[3,4], X:[4,4]
+  });
   const specs = [
     ['W01','occasions','occasionsDesktop','L'],
     ['W02','occasions','occasionsDesktop','L'],
     ['W03','occasions','occasionsDesktop','L'],
     ['W04','occasions','occasionsDesktop','LX'],
-    ['W05','tasks','planning','LX'],
+    ['W05','tasks','planning','LMHVQBJKX'],
     ['W06','tasks','planning','L'],
-    ['W07','habits','habitsDesktop','LX'],
-    ['W08','habits','habitsDesktop','LH'],
+    ['W07','habits','habitsDesktop','LMHVQBJKX'],
+    ['W08','habits','habitsDesktop','LMH'],
     ['W09','finance','financeDesktop','W'],
     ['W10','finance','financeDesktop','W'],
     ['W11','period','periodDesktop','L'],

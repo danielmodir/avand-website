@@ -63,6 +63,11 @@ def validate_main_dashboard(value):
                 fail()
             width, height = row["w"], row["h"]
             kind = widget_types[rid]
+            if ((kind in ("W05", "W07") and 2 <= width <= 4 and 2 <= height <= 4)
+                    or (kind == "W08" and (width, height) == (3, 2))):
+                if row["x"] + width > 4:
+                    fail()
+                continue
             wide = {1: {"W01", "W02", "W03", "W04", "W05", "W07", "W09", "W10"},
                     2: {"W08", "W12", "W13"}, 4: {"W04", "W05", "W07"}}
             if width == 4:

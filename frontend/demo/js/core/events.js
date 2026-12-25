@@ -10,11 +10,17 @@ const GUEST_ACTIONS = new Set([
   'pick-day','close-day-sheet','go-today','goto-desktop','desktop-step','toggle-desktop-title-menu',
   'toggle-section','go-landing','toggle-app-theme','retry-boot','toggle-desk-full',
   'toggle-cal-full','cal-full-step','cal-full-today','cal-full-pick','open-search','close-search',
+  'workspace-date-range','workspace-clear-range','workspace-range-page',
   'open-auth','close-auth','auth-tab','auth-submit','auth-google','auth-resend','start-tour',
 ]);
 
 document.addEventListener('change', e => {
   if(e.target.id === 'university-activity-type') document.getElementById('university-activity-item').innerHTML = UniversityDesk.picker(e.target.value);
+});
+document.addEventListener('submit',e=>{
+  if(!e.target.matches('.workspace-category-form')) return;
+  e.preventDefault();
+  if(!state.guest) saveWorkspaceCategory(e.target);
 });
 function requireAccount(){
   openAuth('signup', 'authGateSub');
@@ -32,6 +38,29 @@ document.getElementById('device').addEventListener('click', (e) => {
 
   // Guests may browse; anything that needs an account opens the sign-in popup.
   if(state.guest && !GUEST_ACTIONS.has(action)){ e.preventDefault(); requireAccount(); return; }
+  if(action === 'workspace-date-range'){
+    const current = state.workspaceRange;
+    openDatePicker({title:t('workspaceDateRange'),range:true,value:current?.start||dateKey(state.homeDate),end:current?.end,
+      onPick:(start,end)=>{
+        state.workspaceRange = start===end ? null : {start,end};
+        state.workspaceRangePage = 0;
+        state.homeDate = state.calCursor = parseDateKey(start);
+        render();
+      }});
+    return;
+  }
+  if(action === 'workspace-clear-range'){ state.workspaceRange=null;state.workspaceRangePage=0;render();return; }
+  if(action === 'workspace-range-page' && state.workspaceRange){
+    state.workspaceRangePage += Number(el.dataset.step);
+    render();
+    return;
+  }
+  if(action === 'workspace-new-category'){
+    const form = el.parentElement.querySelector('[data-category-kind]');
+    form.hidden = !form.hidden;
+    if(!form.hidden) form.elements.name.focus();
+    return;
+  }
   if(['occasion-open','occasion-more','occasion-toggle-reminder','occasion-toggle-countdown','occasion-toggle-star'].includes(action)){
     occasionDetailAction(action,el.dataset.key); return;
   }
@@ -319,10 +348,10 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'set-cal-mode'){ state.calMode = el.dataset.mode; state.daySheetOpen = false; render(); return; }
   if(action === 'toggle-section'){
     const key = el.dataset.section;
-    if(['sharedTasks','sharedHabits','sharedEvents','sharedOccasionEvents'].includes(key)){
+    if(el.closest('.workspace-category') || ['sharedTasks','sharedHabits','sharedEvents','sharedOccasionEvents'].includes(key)){
       state.sectionCollapsed[key] = !state.sectionCollapsed[key];
       render();
-      document.querySelector(`[data-action="toggle-section"][data-section="${key}"]`)?.focus({preventScroll:true});
+      document.querySelector(`[data-action="toggle-section"][data-section="${CSS.escape(key)}"]`)?.focus({preventScroll:true});
       return;
     }
     if(pref('collapsibleSections')){toggleItemSectionWithMotion(key,el);return;}
@@ -677,7 +706,8 @@ document.getElementById('device').addEventListener('click', (e) => {
     /* Only the week-mode list rows still use this click action now — the
        month-grid day cells are handled by attachDayCellGestures()'s
        pointer state machine instead. */
-    const d = new Date(el.dataset.date);
+    const d = parseDateKey(el.dataset.date);
+    state.workspaceRange = null;
     state.selectedDate = d;
     state.homeDate = d;
     render();
@@ -686,6 +716,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'close-day-sheet'){ state.daySheetOpen = false; render(); return; }
   if(action === 'retry-boot'){ boot(); return; }
   if(action === 'go-today'){
+    state.workspaceRange = null;
     /* Single shared button — on desktop it's anchored to #page-calendar's
        box (see updateNav()), so it resets the calendar's own cursor;
        below that breakpoint the merged home widget IS the calendar, so

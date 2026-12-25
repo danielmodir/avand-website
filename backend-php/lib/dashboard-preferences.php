@@ -45,6 +45,11 @@ function tj_validate_main_dashboard($data): void {
             foreach (['x','y','w','h'] as $key) if (!is_int($row->$key)) $fail();
             if ($row->x < 0 || $row->x >= $columns || $row->y < 0 || $row->y > 1000 || $row->x + $row->w > $columns) $fail();
             $type = $ids[$row->id];
+            if ((in_array($type, ['W05','W07'], true) && $row->w >= 2 && $row->w <= 4 && $row->h >= 2 && $row->h <= 4)
+                || ($type === 'W08' && [$row->w, $row->h] === [3,2])) {
+                if ($row->x + $row->w > 4) $fail();
+                continue;
+            }
             $wide = [1=>['W01','W02','W03','W04','W05','W07','W09','W10'],2=>['W08','W12','W13'],4=>['W04','W05','W07']];
             if ($row->w === 4) {
                 if ($row->x !== 0 || !in_array($type, $wide[$row->h] ?? [], true)) $fail();

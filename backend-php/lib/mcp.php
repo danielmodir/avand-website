@@ -356,6 +356,11 @@ function tj_mcp_occurs(stdClass $it, string $kind, string $d): bool {
     }
     $date = (string)($it->date ?? '');
     if ($date === '') return false;
+    if ($kind === 'task' && !empty($it->carryOver) && !$mode) {
+        return !empty($it->done) || !empty($it->skipped)
+            ? $d === ($it->resolvedDate ?? $date)
+            : $d === tj_mcp_today() && $d >= $date;
+    }
     if (($it->timeMode ?? '') === 'range') {
         if ($d < $date || $d > (string)($it->endDate ?? $date)) return false;
         if (!$mode) return true;
@@ -650,6 +655,7 @@ function tj_mcp_call(int $userId, string $name, array $a): array {
                         foreach ((array)$parent->subtasks as $s) $all = $all && !empty($s->done);
                         $parent->done = $all;
                         if ($all) $parent->skipped = false;
+                        if (!empty($parent->carryOver)) $parent->resolvedDate = $all || !empty($parent->skipped) ? ($parent->resolvedDate ?? tj_mcp_today()) : null;
                     }
                     return ['updated' => tj_mcp_out($parent, 'task')];
                 }
@@ -662,6 +668,7 @@ function tj_mcp_call(int $userId, string $name, array $a): array {
                 }
                 $it->done = $status === 'done';
                 $it->skipped = $status === 'not_done';
+                if (!empty($it->carryOver)) $it->resolvedDate = $status === 'none' ? null : ($it->resolvedDate ?? tj_mcp_today());
                 foreach ((array)($it->subtasks ?? []) as $s) if ($s instanceof stdClass) { $s->done = $it->done; $s->skipped = $it->skipped; }
                 return ['updated' => tj_mcp_out($it, 'task')];
             });

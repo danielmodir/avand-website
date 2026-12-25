@@ -251,13 +251,13 @@
   var children = {};       // parent task id -> [subtask ids] on the server
   var attachments = {};    // task id -> { file_id: true }
   var photoFiles = {};     // object URL / data URL -> file id
-  var categories = {};     // name -> category id
+  var categories = Object.create(null);     // name -> category id
   var meVersions = { profile: 0, settings: 0 };
   var avatarFileId = null;
   var queues = {};
 
   function resetCaches() {
-    versions = {}; statuses = {}; logValues = {}; children = {}; attachments = {}; photoFiles = {}; categories = {};
+    versions = {}; statuses = {}; logValues = {}; children = {}; attachments = {}; photoFiles = {}; categories = Object.create(null);
     meVersions = { profile: 0, settings: 0 }; avatarFileId = null; queues = {};
     dashboardBase = null; dashboardOwner = null;
   }
@@ -367,8 +367,10 @@
     });
 
     function oneOffState(row) {
-      var st = (occ[row.id] || {})[row.start_date];
-      return { done: st === 'done', skipped: st === 'not_done' };
+      var dates = occ[row.id] || {};
+      var day = row.carry_over ? Object.keys(dates).sort().pop() : row.start_date;
+      var st = dates[day];
+      return { done: st === 'done', skipped: st === 'not_done', resolvedDate: row.carry_over ? day || null : null };
     }
 
     var byParent = {};
@@ -383,7 +385,7 @@
       children[row.id] = subs.map(function (s) { return s.id; });
       return Object.assign({
         id: row.id, title: row.title, sticker: row.sticker || '', priority: row.priority || 4, category: catNames[row.category_id] || '', description: row.description || '',
-        photos: [], photoFileIds: photosByTask[row.id] || [], pinned: row.pinned,
+        photos: [], photoFileIds: photosByTask[row.id] || [], pinned: row.pinned, carryOver: !!row.carry_over, sortOrder: row.sort_order || undefined,
         timeMode: row.end_date ? 'range' : 'single', date: row.start_date, endDate: row.end_date,
         startTime: row.start_time ? row.start_time.slice(0, 5) : null, endTime: row.end_time ? row.end_time.slice(0, 5) : null,
         recurrence: recurrence, notification: reminderFromApi(row),
@@ -411,6 +413,7 @@
       var own = logs[row.id] || [];
       return {
         id: row.id, title: row.title, sticker: row.sticker || '', priority: row.priority || 4, description: row.description || '', startDate: row.start_date, endDate: row.end_date || null,
+        category: catNames[row.category_id] || '', sortOrder: row.sort_order || undefined,
         recurrence: recurrenceFromApi(row), notification: reminderFromApi(row),
         subhabits: row.subhabits || [], tracker: row.tracker || null, goal: row.goal || null, progress: progress[row.id] || {},
         completedDates: own.filter(function (l) { return l.status === 'done'; }).map(function (l) { return l.log_date; }),
@@ -555,7 +558,8 @@
       var categoryId = await ensureCategory(task.category);
       await putVersioned('tasks', task.id, Object.assign({
         parent_id: null, category_id: categoryId, title: task.title, sticker: task.sticker || '', priority: task.priority || 4, description: task.description || '',
-        pinned: !!task.pinned, start_time: task.startTime || null, end_time: task.endTime || null,
+        pinned: !!task.pinned, carry_over: !!task.carryOver, sort_order: task.sortOrder || 0,
+        start_time: task.startTime || null, end_time: task.endTime || null,
       }, datesToApi(task), recurrenceToApi(task.recurrence, true), reminderToApi(task.notification)));
 
       if (task.recurrence && task.recurrence.mode) {
@@ -564,6 +568,14 @@
         Object.keys(statuses).forEach(function (k) { if (k.indexOf(task.id + '|') === 0) known[k.split('|')[1]] = true; });
         Object.keys(byDate).forEach(function (d) { known[d] = true; });
         for (var d in known) await syncStatus(task.id, d, byDate[d]);
+      } else if(task.carryOver) {
+        var resolved = task.done || task.skipped ? task.resolvedDate || task.date : null;
+        if(resolved) await syncStatus(task.id, resolved, task.done ? 'done' : 'not_done');
+        for(var key of Object.keys(statuses)) {
+          if(key.startsWith(task.id + '|') && key.slice(task.id.length+1)!==resolved) {
+            await syncStatus(task.id, key.slice(task.id.length+1), null);
+          }
+        }
       } else {
         await syncStatus(task.id, task.date, task.done ? 'done' : task.skipped ? 'not_done' : null);
       }
@@ -592,7 +604,8 @@
 
   function saveHabit(habit) {
     return enqueue('habit:' + habit.id, async function () {
-      await putVersioned('habits', habit.id, Object.assign({ title: habit.title, sticker: habit.sticker || '', priority: habit.priority || 4, description: habit.description || '', start_date: habit.startDate, end_date: habit.endDate || null, subhabits: habit.subhabits || [], tracker: habit.tracker || null, goal: habit.goal || null },
+      var categoryId = await ensureCategory(habit.category);
+      await putVersioned('habits', habit.id, Object.assign({ title: habit.title, sticker: habit.sticker || '', priority: habit.priority || 4, category_id: categoryId, sort_order: habit.sortOrder || 0, description: habit.description || '', start_date: habit.startDate, end_date: habit.endDate || null, subhabits: habit.subhabits || [], tracker: habit.tracker || null, goal: habit.goal || null },
         recurrenceToApi(habit.recurrence, false), reminderToApi(habit.notification)));
       var values = habit.progress || {};
       var want = {};
@@ -756,6 +769,8 @@
     var out = {};
     Object.keys(p).forEach(function (k) { out[k.replace(/[A-Z]/g, function (c) { return '_' + c.toLowerCase(); })] = typeof p[k] === 'string' ? p[k] : !!p[k]; }); // prayerCity is text
     if (Object.prototype.hasOwnProperty.call(p, 'mainDashboard')) out.main_dashboard = JSON.parse(JSON.stringify(p.mainDashboard));
+    if (Array.isArray(p.taskCategories)) out.task_categories = p.taskCategories.slice();
+    if (Array.isArray(p.habitCategories)) out.habit_categories = p.habitCategories.slice();
     if (Object.prototype.hasOwnProperty.call(p, 'occasionStars')) out.occasion_stars = JSON.parse(JSON.stringify(p.occasionStars));
     if (p.occasionCountdowns) out.occasion_countdowns = Object.assign({}, p.occasionCountdowns);
     if (Object.prototype.hasOwnProperty.call(p, 'occasionCountdownLimit')) out.occasion_countdown_limit = p.occasionCountdownLimit;

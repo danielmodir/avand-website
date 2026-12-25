@@ -1271,7 +1271,8 @@ const FinanceDesk = (function () {
     rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));return rows;
   }
   function renderDeskLedger(){
-    const rows=deskLedgerRows();
+    const range = state.workspaceRange;
+    const rows=deskLedgerRows().filter(row=>!range || (row.date && row.date>=range.start && row.date<=range.end));
     return `<section class="finance-ledger"><div class="section-title">${t('financeTransactions')}</div>${rows.length?rows.slice(0,ledgerLimit).map(r=>`<button type="button" class="finance-ledger-row" data-finance-record-kind="${r.kind}" data-finance-record-id="${escapeAttr(r.id)}"><span class="finance-ledger-copy"><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.meta)}</small>${r.date?`<small dir="auto">${escapeHtml(typeof formatDateLabel==='function'?formatDateLabel(r.date):r.date)}</small>`:''}</span><span class="finance-ledger-type">${t(r.installmentPayment?'financeInstallmentPayment':'financeEntry'+(r.debtKind||r.transactionKind))}</span></button>`).join(''):`<p class="finance-hint">${t('financeNoTransactions')}</p>`}${transactionBefore||rows.length>ledgerLimit?`<button type="button" class="btn btn-outline finance-more" data-action="finance-more-transactions" ${transactionsLoading?'disabled aria-busy="true"':''}>${t('loadMore')}</button>`:''}</section>`;
   }
   document.addEventListener('click',e=>{

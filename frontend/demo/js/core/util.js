@@ -70,7 +70,7 @@ function setPref(key, value){
   // account the server copy wins on the next load.
   try{
     const devicePrefs=Object.assign({},state.settings.prefs);
-    if(!REAL_LOGIN_DISABLED) ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk'].forEach(key=>delete devicePrefs[key]);
+    if(!REAL_LOGIN_DISABLED) ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk','taskCategories','habitCategories'].forEach(key=>delete devicePrefs[key]);
     localStorage.setItem('toojibee-prefs', JSON.stringify(devicePrefs));
   }catch(e){}
   cloudSync(() => Cloud.saveSettings(state.settings));
@@ -78,7 +78,7 @@ function setPref(key, value){
 function loadLocalPrefs(){
   try{
     const devicePrefs=JSON.parse(localStorage.getItem('toojibee-prefs') || '{}');
-    if(!REAL_LOGIN_DISABLED) ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk'].forEach(key=>delete devicePrefs[key]);
+    if(!REAL_LOGIN_DISABLED) ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk','taskCategories','habitCategories'].forEach(key=>delete devicePrefs[key]);
     Object.assign(state.settings.prefs,devicePrefs);
   }catch(e){}
 }

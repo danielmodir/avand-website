@@ -113,7 +113,7 @@ class TaskSerializer(OwnedSerializer):
     class Meta:
         model = Task
         fields = SYNC_FIELDS + ["parent_id", "category_id", "title", "description", "sticker", "priority", "pinned", "sort_order", "start_date", "end_date",
-                                "start_time", "end_time"] \
+                                "start_time", "end_time", "carry_over"] \
             + RECURRENCE_FIELDS + REMINDER_FIELDS + ["reminder_date", "origin_task_id", "origin_date"]
         read_only_fields = READ_ONLY
 
@@ -139,6 +139,9 @@ class TaskSerializer(OwnedSerializer):
             raise ApiError("end_before_start")
 
         parent_id = merged(attrs, self.instance, "parent_id")
+        if merged(attrs, self.instance, "carry_over") and (parent_id or merged(attrs, self.instance, "end_date")
+                or merged(attrs, self.instance, "rec_mode", "none") != "none"):
+            raise ApiError("invalid_carry_over")
         if parent_id is not None:
             if self.instance is not None and parent_id == self.instance.pk:
                 raise ApiError("task.subtask_depth")

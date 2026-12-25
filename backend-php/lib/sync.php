@@ -48,6 +48,16 @@ function tj_validate_reminder_windows(array $data): void {
 function tj_validate_desk_preferences($data): void {
     $prefs = $data->settings->prefs ?? null;
     if (!($prefs instanceof stdClass)) return;
+    foreach (['taskCategories', 'habitCategories'] as $key) {
+        if (!property_exists($prefs, $key)) continue;
+        $names = $prefs->$key;
+        if (!is_array($names) || count($names)>40) tj_fail(400, 'validation_error', ['field'=>$key]);
+        $seen = [];
+        foreach ($names as $name) {
+            if (!is_string($name) || !trim($name) || mb_strlen($name)>40 || in_array($name,$seen,true)) tj_fail(400, 'validation_error', ['field'=>$key]);
+            $seen[] = $name;
+        }
+    }
     if (property_exists($prefs,'setupCompleted') && !is_bool($prefs->setupCompleted)) tj_fail(400,'validation_error');
     if (property_exists($prefs,'setupReferral') && !in_array($prefs->setupReferral,['','telegram','instagram','friends','sms','google','other'],true)) tj_fail(400,'validation_error');
     if (property_exists($prefs,'setupAge') && (!is_string($prefs->setupAge) || !preg_match('/^(?:[1-9][0-9]?|10[0-9]|110)?$/D',$prefs->setupAge))) tj_fail(400,'validation_error');

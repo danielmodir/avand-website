@@ -1,5 +1,6 @@
 """Planning write paths shared by the views, plus the account purge."""
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 from apps.common.api import check_version
@@ -77,6 +78,11 @@ def set_status(row_model, parent_field, parent, day, status, user_id, allowed, d
     if row_model is TaskOccurrence:
         values["completed_at"] = timezone.now() if status == done_value else None
     with transaction.atomic(using=DB):
+        if row_model is TaskOccurrence and parent.carry_over and status != TaskOccurrence.Status.PENDING:
+            Task.objects.select_for_update().get(pk=parent.pk)
+            row_model.objects.filter(task=parent).exclude(occurrence_date=day).exclude(
+                status=TaskOccurrence.Status.PENDING,
+            ).update(status=TaskOccurrence.Status.PENDING, completed_at=None, version=F("version")+1, updated_at=timezone.now())
         row = row_model.objects.select_for_update().filter(**{parent_field: parent, date_field: day}).first()
         if row is None:
             return row_model.objects.create(**{parent_field: parent, date_field: day, "user_id": user_id}, **values)

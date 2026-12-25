@@ -33,13 +33,14 @@ function fixture(base='/api/v1', options={}){
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 
-test('market uses the newer same-origin quote and keeps its stale indication',async()=>{
+test('market uses the newer same-origin quote and shows its currency without the status footer',async()=>{
   const f=fixture();
   f.c.live.render('W12');
   await settle();
   const html=f.c.live.render('W12');
   assert.match(html,/1,234/);
-  assert.match(html,/liveStaleShort/);
+  assert.match(html,/live-market-symbol[^>]*>\$/);
+  assert.doesNotMatch(html,/live-status|market-next/);
   assert.deepEqual(f.calls,[published,origin+'/api/v1/public/market']);
 });
 test('foreign or unconfigured APIs use only the published snapshot and select the current forecast hour',async()=>{

@@ -81,6 +81,12 @@ function setPageHtml(id, html){
    the desk under it (that day's items) — not the whole page, so nothing
    flashes or restarts (the calendars, their scroll and animations stay). */
 function selectDay(d){
+  if(state.workspaceRange){
+    state.workspaceRange = null;
+    state.selectedDate = state.homeDate = d;
+    render();
+    return;
+  }
   const selectionOrigins = new Map();
   document.querySelectorAll('#cal-month-grid, #home-cal-grid').forEach(grid => {
     const cell = grid.querySelector('.day-cell.selected');

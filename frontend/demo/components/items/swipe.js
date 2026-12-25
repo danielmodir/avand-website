@@ -21,7 +21,7 @@ function attachSwipeToComplete(container){
     });
     const bg = wrap.querySelector('.swipe-delete-bg');
     fg.addEventListener('pointermove', e => {
-      if(!dragging) return;
+      if(!dragging || fg.classList.contains('workspace-dragging')) return;
       const ddx = e.clientX - startX;
       const ddy = e.clientY - startY;
       if(!decided && (Math.abs(ddx) > 6 || Math.abs(ddy) > 6)){

@@ -47,7 +47,7 @@ test('habit desk shows only the selected day without All habits or progress-cale
     dateKey:()=> '2026-11-22', t:key=>key, dig:String,
     habitRow:(h,d)=>{assert.ok(d instanceof Date); return `<habit-row>${h.id}</habit-row>`;},
     habitGoalStats:()=>({currentStreak:2,bestStreak:4,successRate:0.75,totalDone:8,current:{done:2,target:3}}),habitTracker:()=>null,
-    escapeAttr:String, escapeHtml:String,
+    escapeAttr:String, escapeHtml:String, ICONS:{chevronDown:''},
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/demo/js/core/desk-settings.js'),'utf8'),context);
   vm.runInContext(source, context);

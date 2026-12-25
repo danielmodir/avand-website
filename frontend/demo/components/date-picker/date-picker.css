@@ -26,6 +26,11 @@
 .dp-grid .day-cell.dp-off{ opacity:.18; cursor:default; }
 .dp-grid .day-cell.dp-between .day-cell-bg{ opacity:1; transform:translate(-50%,-50%) scale(1); background:var(--primary-soft); }
 .dp-hint{ text-align:center; font-size:11px; color:var(--text-muted); margin-top:8px; }
+.dp-manual-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin-block:var(--space-3)}
+.dp-manual-fields label{min-width:0}
+.dp-manual-fields input{display:block;width:100%;margin-block-start:var(--space-1)}
+.dp-range-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-2);margin-block-start:var(--space-2)}
+.dp-range-actions .dp-done{margin:0;width:auto}
 .dp-pick-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
 .dp-pick-grid.dp-years{ max-height:244px; overflow-y:auto; scrollbar-width:none; }
 .dp-pick-grid.dp-years::-webkit-scrollbar{ display:none; }

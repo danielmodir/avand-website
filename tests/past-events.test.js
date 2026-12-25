@@ -29,6 +29,7 @@ test('ordinary events can be created and edited in the past with their original 
 
 test('existing task restriction is preserved',async()=>{
   const {c,saved,messages}=form('task');
+  vm.runInContext('formDraft.dateSelected=true',c);
   await c.submitPopup();
   assert.equal(saved.length,0);
   assert.deepEqual(messages,['pastDateNotAllowed']);

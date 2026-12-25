@@ -27,6 +27,7 @@ function openDatePicker(opts){
   dp = {
     title: opts.title || '', range: !!opts.range, min, max, onPick: opts.onPick,
     value, end: opts.range ? (opts.end || value) : '',
+    manual: null,
     cursor: new Date(start + 'T00:00:00'), view: opts.view === 'years' ? 'years' : 'days',
     time: opts.time ? { start: opts.time.start || '', end: opts.time.end || '', hasEnd: !!opts.time.end } : null,
   };
@@ -54,6 +55,14 @@ function closeDatePicker(){
 }
 
 function dpFinish(){
+  if(dp.manual){
+    const start = parseManualCalendarDate(dp.manual.start, primarySystem());
+    const end = parseManualCalendarDate(dp.manual.end, primarySystem());
+    if(!start || !end || start < dp.min || end > dp.max){ showToast(t('manualDateInvalid')); return; }
+    if(end < start){ showToast(t('dateRangeOrder')); return; }
+    dp.value = start;
+    dp.end = end;
+  }
   const { onPick, value, end, range, time } = dp;
   let picked = null;
   if(time){
@@ -65,6 +74,29 @@ function dpFinish(){
   }
   closeDatePicker();
   if(onPick && value) onPick(value, range ? (end || value) : value, picked);
+}
+
+function parseManualCalendarDate(text, system){
+  const ascii = text.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
+  const value = ascii.trim();
+  const match = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(value) || /^(\d{4})(\d{2})(\d{2})$/.exec(value);
+  if(!match) return '';
+  const [y,m,d] = match.slice(1).map(Number);
+  if(y<1 || m<1 || m>12 || d<1 || d>31) return '';
+  try {
+    const g = system==='jalali' ? toGregorian(y,m,d) : system==='hijri' ? hijriToGregorian(y,m,d) : {gy:y,gm:m,gd:d};
+    const day = new Date(0);
+    day.setFullYear(g.gy,g.gm-1,g.gd);
+    day.setHours(0,0,0,0);
+    const check = calendarParts(day,system);
+    return check.y===y && check.m===m && check.d===d ? dateKey(day) : '';
+  } catch(_) { return ''; }
+}
+
+function manualCalendarDate(value){
+  if(!value) return '';
+  const {y,m,d} = calendarParts(parseDateKey(value),primarySystem());
+  return [String(y).padStart(4,'0'),String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('/');
 }
 
 function dpTimeHtml(){
@@ -107,7 +139,12 @@ function renderDatePicker(){
   const prevOff = dateKey(monthStart) <= dp.min;
   const nextOff = dateKey(stepMonth(dp.cursor, 1)) > dp.max;
   let body;
-  if(dp.view === 'months'){
+  if(dp.manual){
+    body = `<div class="dp-manual-fields">
+      <label>${t('dateRangeStart')} <input data-dp-manual="start" type="text" inputmode="numeric" dir="ltr" placeholder="YYYY/MM/DD" value="${escapeAttr(dp.manual.start)}"></label>
+      <label>${t('dateRangeEnd')} <input data-dp-manual="end" type="text" inputmode="numeric" dir="ltr" placeholder="YYYY/MM/DD" value="${escapeAttr(dp.manual.end)}"></label>
+      </div>${dp.time ? dpTimeHtml() : ''}`;
+  } else if(dp.view === 'months'){
     const cur = primaryMonthOf(dp.cursor);
     body = `<div class="dp-pick-grid">${Array.from({length:12}, (_, i) => `<button type="button" class="${i + 1 === cur ? 'active' : ''}" data-dp-month="${i}">${monthNameFor(i)}</button>`).join('')}</div>`;
   } else if(dp.view === 'years'){
@@ -126,14 +163,15 @@ function renderDatePicker(){
         <span class="dp-title">${escapeHtml(dp.title)}</span>
         <button type="button" class="popup-close dp-x" data-dp="close" aria-label="${t('closeBtn')}">${ICONS.close}</button>
       </div>
-      <div class="cal-topbar dp-topbar">
+      ${dp.manual?'':`<div class="cal-topbar dp-topbar">
         <button type="button" class="cal-corner-arrow ${fa ? 'right' : 'left'}" data-dp="prev" ${prevOff ? 'disabled' : ''} aria-label="${t('prev')}">${fa ? ICONS.chevronRight : ICONS.chevronLeft}</button>
         <button type="button" class="cal-label ${dp.view === 'months' ? 'on' : ''}" data-dp="months">${disp.monthLabel}</button>
         <button type="button" class="cal-label ${dp.view === 'years' ? 'on' : ''}" data-dp="years">${disp.yearLabel}</button>
         <button type="button" class="cal-corner-arrow ${fa ? 'left' : 'right'}" data-dp="next" ${nextOff ? 'disabled' : ''} aria-label="${t('next')}">${fa ? ICONS.chevronLeft : ICONS.chevronRight}</button>
-      </div>
+      </div>`}
       ${body}
-      ${dp.range && dp.view === 'days' ? `<button type="button" class="btn btn-primary dp-done" data-dp="done" ${dp.value ? '' : 'disabled'}>${t('dpDone')}</button>` : ''}
+      ${dp.range ? `<div class="dp-range-actions"><button type="button" class="btn btn-outline btn-small" data-dp="manual">${t(dp.manual?'dateRangeCalendar':'dateRangeManual')}</button>
+      ${dp.view === 'days' ? `<button type="button" class="btn btn-primary dp-done" data-dp="done" ${dp.value || dp.manual ? '' : 'disabled'}>${t('dpDone')}</button>` : ''}</div>` : ''}
     </div>`;
   if(dp.view === 'years') el.querySelector('.dp-years .active')?.scrollIntoView({ block:'center' });
 }
@@ -149,6 +187,13 @@ function wireDatePicker(el){
     const act = b.dataset.dp;
     if(act === 'close'){ closeDatePicker(); return; }
     if(act === 'done'){ dpFinish(); return; }
+    if(act === 'manual'){
+      dp.manual = dp.manual ? null : { start:manualCalendarDate(dp.value),end:manualCalendarDate(dp.end || dp.value) };
+      dp.view = 'days';
+      renderDatePicker();
+      el.querySelector('[data-dp-manual="start"]')?.focus();
+      return;
+    }
     if(act === 'prev' || act === 'next'){ dp.cursor = stepMonth(dp.cursor, act === 'prev' ? -1 : 1); dp.view = 'days'; }
     else if(act === 'months' || act === 'years'){ dp.view = dp.view === act ? 'days' : act; }
     else if(b.dataset.dpMonth !== undefined){ dp.cursor = setMonthOf(dp.cursor, Number(b.dataset.dpMonth)); dp.view = 'days'; }
@@ -189,6 +234,7 @@ function wireDatePicker(el){
   });
   // Time fields (dp.time): kept in dp so re-renders of the grid keep them.
   el.addEventListener('input', e => {
+    if(dp?.manual && e.target.dataset.dpManual) dp.manual[e.target.dataset.dpManual] = e.target.value;
     if(!dp || !dp.time) return;
     if(e.target.id === 'dp-start') dp.time.start = e.target.value;
     else if(e.target.id === 'dp-end') dp.time.end = e.target.value;

@@ -213,7 +213,13 @@ class Planner:
         return {"task": self.top_tasks(), "habit": self.habits, "event": self.events}
 
     def occurs(self, row, d):
+        if isinstance(row, Task) and row.carry_over:
+            resolved = self.resolved_day(row)
+            return d == resolved if resolved else d == today() and d >= row.start_date
         return occurs(row, d, self.cals, self.skipped.get(row.id, ()))
+
+    def resolved_day(self, row):
+        return max((day for (task,day),status in self.task_status.items() if task==row.id and status in ("done","not_done")),default=None)
 
     def find(self, item_id):
         """(kind, row, parent task or None), or a ToolError."""
@@ -241,7 +247,7 @@ class Planner:
                 return None
             st = self.task_status.get((row.id, day))
         else:
-            st = self.task_status.get((row.id, row.start_date))
+            st = self.task_status.get((row.id, self.resolved_day(row) if row.carry_over else row.start_date))
         return st if st in ("done", "not_done") else None
 
     def out(self, kind, row, day=None):
@@ -549,7 +555,8 @@ def call(user_id, name, a):
                 p = Planner(user_id)
                 all_done = all(p.status("task", x, None) == "done" for x in p.subtasks(parent))
                 if all_done or p.status("task", parent, None) == "done":
-                    set_task_status(user_id, parent, parent.start_date, "done" if all_done else "none")
+                    parent_day = (p.resolved_day(parent) or today()) if parent.carry_over else parent.start_date
+                    set_task_status(user_id, parent, parent_day, "done" if all_done else "none")
             p = Planner(user_id)
             return {"updated": p.out("task", p.find(str(parent.id))[1])}
         if row.rec_mode != "none":
@@ -557,7 +564,8 @@ def call(user_id, name, a):
                 raise ToolError(f"This repeating task isn't on {day.isoformat()}.")
             set_task_status(user_id, row, day, status)
             return {"updated": Planner(user_id).out("task", row, day)}
-        set_task_status(user_id, row, row.start_date, status)
+        task_day = (p.resolved_day(row) or today()) if row.carry_over else row.start_date
+        set_task_status(user_id, row, task_day, status)
         for sub in p.subtasks(row):
             set_task_status(user_id, sub, sub.start_date, status)
         p = Planner(user_id)

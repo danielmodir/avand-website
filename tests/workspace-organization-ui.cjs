@@ -1,0 +1,177 @@
+const assert = require('node:assert/strict');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'C:/Users/Top/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+
+async function exerciseRegistration(browser){
+  const page=await browser.newPage({viewport:{width:360,height:900}});
+  const email='demo-signup@example.test', password='DemoSignup!823';
+  const profile={version:1,public_id:'SIGNUP01',email,first_name:'',last_name:'',username:'demo_signup'};
+  const settings={version:1,language:'fa',calendar_primary:'jalali',preferences:{}};
+  const calls=[];
+  await page.route('**/demo/js/config.js*',route=>route.fulfill({
+    contentType:'application/javascript',body:"window.TOOJIBEE_CONFIG={apiBase:'/api-test',backend:'django'};"
+  }));
+  await page.route('**/api-test/**',route=>{
+    const request=route.request(),path=new URL(request.url()).pathname.slice('/api-test'.length);
+    if(path==='/auth/register'){
+      const body=request.postDataJSON();
+      assert.equal(body.email,email);
+      assert.equal(Object.hasOwn(body,'gender')||Object.hasOwn(body,'birth_date'),false);
+      calls.push('register');
+      return route.fulfill({json:{verify_required:true,email}});
+    }
+    if(path==='/auth/email/code'){
+      assert.equal(request.postDataJSON().code,'234567');
+      calls.push('verify');
+      return route.fulfill({json:{access_token:'test-access',refresh_token:'test-refresh',user_id:'signup-test'}});
+    }
+    if(path==='/me')return route.fulfill({json:{profile,settings}});
+    if(path==='/planning/sync')return route.fulfill({json:Object.fromEntries(['categories','task_occurrences','task_attachments','tasks','habit_logs','habits','events'].map(key=>[key,[]]))});
+    if(path==='/me/settings'){
+      Object.assign(settings,request.postDataJSON(),{version:2});
+      return route.fulfill({json:settings});
+    }
+    return route.fulfill({status:404,json:{error:'fixture_not_available'}});
+  });
+  await page.goto(process.env.DASHBOARD_TEST_URL || 'http://127.0.0.1:8873/demo/');
+  await page.waitForFunction(()=>typeof openAuth==='function'&&state.guest);
+  await page.evaluate(()=>openAuth('signup'));
+  for(const [field,value] of Object.entries({username:'demo_signup',email,password,'password-confirm':password})){
+    await page.locator('#auth-'+field).fill(value);
+  }
+  await page.locator('#auth-screen [data-action="auth-submit"]').click();
+  await page.locator('#auth-code').waitFor();
+  assert.equal(await page.locator('.profile-setup, #tour-root').count(),0);
+  await page.locator('#auth-code').fill('234567');
+  await page.locator('dialog.profile-setup[open]').waitFor();
+  assert.equal(await page.locator('#tour-root').count(),0);
+  assert.deepEqual(calls,['register','verify']);
+  await page.evaluate(()=>saveProfileSetup(null));
+  await page.locator('#tour-root').waitFor();
+  await page.close();
+}
+
+async function exercise(browser,width,language,theme){
+  const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(process.env.DASHBOARD_TEST_URL || 'http://127.0.0.1:8873/demo/');
+  await page.locator('#device').waitFor();
+  await page.locator('dialog.profile-setup[open]').waitFor();
+  assert.equal(await page.locator('#tour-root').count(),0);
+  await page.evaluate(()=>saveProfileSetup(null));
+  await page.locator('#tour-root').waitFor();
+  await page.evaluate(()=>endTour(true));
+  await page.evaluate(({language,theme})=>{
+    state.settings.language=language;state.settings.theme=theme;state.settings.calendarSystem='gregorian';
+    Object.assign(state.settings.prefs,{planningDeskEnabled:true,habitsDeskEnabled:true,planningShowCompleted:true,habitsShowCompleted:true});
+    state.homeDate=new Date(today);
+    state.activeDesktopIndex=deskKeys().indexOf('planning');
+    render();
+  },{language,theme});
+  const planning = page.locator('.desktop-pane[data-desk="planning"]');
+  const habits = page.locator('.desktop-pane[data-desk="habitsDesktop"]');
+  const pickDate = async locator=>{
+    await locator.click();
+    await page.locator('[data-dp="manual"]').click();
+  };
+  const submitRange = async (start,end)=>{
+    await page.locator('[data-dp-manual="start"]').fill(start);
+    await page.locator('[data-dp-manual="end"]').fill(end);
+    await page.locator('[data-dp="done"]').click();
+  };
+  const range = await page.evaluate(()=>[0,2].map(n=>dateKey(addDays(today,n)).replaceAll('-','/')));
+  const addCategory = async (pane,name)=>{
+    await pane.locator('[data-action="workspace-new-category"]').click();
+    const form=pane.locator('.workspace-category-form');
+    await form.locator('input').fill(name);
+    await form.locator('button').click();
+    await pane.locator('[data-workspace-category="'+name+'"]').first().waitFor();
+  };
+  const addItem = async (kind,title,category,dates)=>{
+    await page.evaluate(kind=>openPopup(kind,null,null),kind);
+    await page.locator('#f-title').fill(title);
+    if(category) await page.locator('#f-category').selectOption(category);
+    if(dates){await pickDate(page.locator('#add-popup [data-sub="calendar"]'));await submitRange(...dates);}
+    await page.locator('#popup-submit').click();
+    return page.evaluate(({kind,title})=>state[kind+'s'].find(row=>row.title===title).id,{kind,title});
+  };
+  await addCategory(planning,'First');
+  await addCategory(planning,'Second');
+  const first = await addItem('task','First item','First');
+  const second = await addItem('task','Second item','First');
+  const dateTask = await addItem('task','Date range task','',range);
+  assert.equal(await page.evaluate(id=>state.tasks.find(row=>row.id===id).timeMode,dateTask),'range');
+
+  const row = id=>planning.locator('[data-select-type="task"][data-select-id="'+id+'"]');
+  const drag = async (from,to)=> {
+    await to.scrollIntoViewIfNeeded();
+    const box=await from.locator('.workspace-drag-handle').boundingBox();
+    const target=await to.boundingBox();
+    assert.ok(box && target);
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.mouse.down();
+    await page.waitForTimeout(510);
+    await page.mouse.move(target.x+target.width/2,target.y+4,{steps:10});
+    await page.mouse.up();
+  };
+  await drag(row(second),row(first));
+  const firstCategory = planning.locator('[data-workspace-category="First"] [data-select-type="task"]');
+  assert.equal(await firstCategory.first().getAttribute('data-select-id'),second);
+  await drag(row(second),planning.locator('[data-workspace-category="Second"] .section-title'));
+  await page.locator('#app-confirm-overlay [data-ok="0"]').click();
+  assert.equal(await firstCategory.first().getAttribute('data-select-id'),second);
+  await drag(row(second),planning.locator('[data-workspace-category="Second"] .section-title'));
+  await page.locator('#app-confirm-overlay [data-ok="1"]').click();
+  assert.equal(await planning.locator('[data-workspace-category="Second"] [data-select-type="task"]').first().getAttribute('data-select-id'),second);
+  await page.evaluate(()=>{
+    state.groups.push({id:'group-on-test',name:'Shared work',members:[],role:'reader',color:'#abcdef'});
+    state.tasks.push({id:'shared-drop-test',groupId:'group-on-test',title:'Shared work',date:dateKey(today),recurrence:{mode:null},done:false});
+    render();
+  });
+  await drag(row(second),planning.locator('.shared-workspace-section [data-select-id="shared-drop-test"]'));
+  assert.equal(await page.locator('#app-confirm-overlay').count(),0);
+  assert.equal(await page.evaluate(id=>state.tasks.find(task=>task.id===id).category,second),'Second');
+
+  const rollover=await page.evaluate(id=>{
+    const task=state.tasks.find(row=>row.id===id);
+    const start=new Date(today);
+    today.setTime(addDays(start,1).getTime());
+    const moved=occursOnDate(task,today)&&!occursOnDate(task,start);
+    setTaskStatusOn(task,dateKey(today),'done');
+    const completed=new Date(today);
+    today.setTime(addDays(start,2).getTime());
+    const stops=!occursOnDate(task,today)&&occursOnDate(task,completed);
+    today.setTime(start.getTime());
+    return [task.carryOver,moved,stops];
+  },first);
+  assert.deepEqual(rollover,[true,true,true]);
+  // Keep the remaining date checks centered on the current calendar day.
+  await page.evaluate(id=>{setTaskStatusOn(findItem('task',id),dateKey(today),null);render();},first);
+  await pickDate(page.locator('[data-action="workspace-date-range"]:visible').first());
+  await submitRange(range[1],range[0]);
+  assert.equal(await page.locator('[data-dp-manual="start"]').count(),1);
+  await submitRange(...range);
+  assert.equal(await planning.locator('[data-workspace-day]').count(),3);
+  assert.equal(await planning.locator('[data-select-type="task"][data-select-id="'+dateTask+'"]').count(),3);
+  await page.evaluate(()=>{state.activeDesktopIndex=deskKeys().indexOf('habitsDesktop');render();});
+  await addCategory(habits,'Routine');
+  const habit = await addItem('habit','Habit per day','Routine',range);
+  const dayRows=habits.locator('[data-workspace-day] [data-select-type="habit"][data-select-id="'+habit+'"]');
+  assert.equal(await dayRows.count(),3);
+  assert.equal(new Set(await dayRows.locator('.checkbox').evaluateAll(rows=>rows.map(row=>row.dataset.date))).size,3);
+  await page.reload();
+  await page.waitForFunction(id=>state.habits.some(row=>row.id===id),habit);
+  assert.equal(await page.evaluate(id=>state.habits.find(row=>row.id===id).category,habit),'Routine');
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    await exerciseRegistration(browser);
+    await exercise(browser,360,'fa','dark');
+    await exercise(browser,1280,'en','light');
+    console.log('Verified onboarding, rollover, date ranges, categories, and drag-and-drop on mobile and desktop.');
+  }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -171,7 +171,8 @@ function attachDayCellGestures(gridEl, isHome){
       longFired = true;
       btn.classList.remove('press');
       haptic(15);
-      const d = new Date(btn.dataset.date);
+      const d = parseDateKey(btn.dataset.date);
+      state.workspaceRange = null;
       state.selectedDate = d;
       state.homeDate = d;
       if(!isHome){ state.daySheetDate = d; state.daySheetOpen = true; }
@@ -187,8 +188,9 @@ function attachDayCellGestures(gridEl, isHome){
     const btn = pressEl;
     clearPress();
     if(longFired || moved) return;
-    const d = new Date(btn.dataset.date);
+    const d = parseDateKey(btn.dataset.date);
     if(btn.classList.contains('other-month')){
+      state.workspaceRange = null;
       if(isHome) state.homeDate = d; else state.calCursor = d;
       render(); // another month: the calendar itself changes
     } else {

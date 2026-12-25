@@ -26,12 +26,16 @@ function tourReady(){
     !document.querySelector('#bday-overlay, #app-confirm-overlay');
 }
 function pendingTour(){
-  if(!tourReady() || tour || state.popupOpen || state.menuPanelOpen || profileSetup) return '';
+  if(state.guest || !tourReady() || tour || state.popupOpen || state.menuPanelOpen || profileSetup || profileSetupNeeded()) return '';
   const owner=tourOwner();
   return !tourSeen('general') && !shownTours.has(owner+':general') ? 'general' : '';
 }
 function tourWatch(){
-  if(profileSetupWatch()) return;
+  if(profileSetupWatch()){
+    clearTimeout(tourTimer);
+    queuedTour='';
+    return;
+  }
   const target=pendingTour();
   if(target===queuedTour) return;
   clearTimeout(tourTimer);
@@ -124,6 +128,7 @@ function endTour(markDone){
   if(markDone) {
     markTourSeen(id,owner);
     trackEvent('onboarding_done',true);
+    if(typeof welcomeChain==='function') welcomeChain();
   }
   queueBackSync();
 }

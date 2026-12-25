@@ -20,6 +20,7 @@ const DashboardData = (function(){
     const key=dateKey(d);
     const source=item.friendActivity ? globalThis.FriendActivity?.peer(item) : (state.groups||[]).find(group=>group.id===item.groupId)?.name;
     return {id:item.id,kind,title:String(item.title||''),date:key,time:item.startTime||'',endTime:item.endTime||'',allDay:!item.startTime,color:item.color||'',recurring:!!item.recurrence?.mode,
+      activityId:item.friendActivity?item.activityId:null,
       source,friendId:item.friendActivity?item.friendId:null,meta:[key,item.startTime||''].filter(Boolean).join(' · ')};
   }
   function range(settings){
@@ -73,7 +74,10 @@ const DashboardData = (function(){
       const untimed=timeline.tasks.slice().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||Number(taskStatusOn(a,dateKey(today))==='done')-Number(taskStatusOn(b,dateKey(today))==='done'));
       rows=timeline.timed.map(r=>r.item).concat(untimed);
     }
-    return result(rows.slice(0,size==='large'?8:3).map(item=>({...view(item,'task',today),done:taskStatusOn(item,dateKey(today))==='done',pinned:!!item.pinned})),{total:rows.length});
+    return result(rows.slice(0,size==='large'?8:3).map(item=>{
+      const status=item.friendActivity?(item.done?'done':null):taskStatusOn(item,dateKey(today));
+      return {...view(item,'task',today),done:status==='done',skipped:status==='not_done',groupProgress:!!item.groupProgress,pinned:!!item.pinned};
+    }),{total:rows.length});
   }
   function taskReport(settings){
     const bounds=range(settings),seen=new Set();let done=0,total=0,progress=0;
@@ -101,7 +105,7 @@ const DashboardData = (function(){
     const rows=deskHabitItems(rowsOn('habit',today),today);
     return result(rows.slice(0,size==='large'?8:3).map(h=>{
       const progress=goalProgress(h,today),tracker=typeof habitTracker==='function'?habitTracker(h):null;
-      const snapshot={...view(h,'habit',today),...progress,done:(h.completedDates||[]).includes(dateKey(today))};
+      const snapshot={...view(h,'habit',today),...progress,done:(h.completedDates||[]).includes(dateKey(today)),skipped:(h.skippedDates||[]).includes(dateKey(today))};
       if(tracker){
         const raw=habitValue(h,dateKey(today));
         snapshot.value=tracker.kind==='counter'?raw:Math.round(raw/60*10)/10;
@@ -135,7 +139,7 @@ const DashboardData = (function(){
     return {status:'ready',day,cycleDay:day,cycleLength:length,percent:Math.round(day/length*100),phase,phaseLabelKey,phaseLabel:t(phaseLabelKey),segments:periodCycleSegments(pd).segments.map(s=>({...s})),daysUntilNext:length-day+1,estimated:true};
   }
   function get(type,settings,size){
-    settings=settings||{};size=({S:'small',M:'medium',L:'medium',W:'medium',H:'large',X:'large'})[size]||String(size||'medium').toLowerCase();const source=sources[type];
+    settings=settings||{};size=({S:'small',M:'medium',L:'medium',W:'medium',H:'large',V:'large',Q:'large',B:'large',J:'large',K:'large',X:'large'})[size]||String(size||'medium').toLowerCase();const source=sources[type];
     if(!source)return {status:'error'};
     if(['W12','W13'].includes(type))return {status:'empty',source};
     if(pref(flags[source])===false)return {status:'disabled',source};

@@ -41,7 +41,7 @@ function refreshTodayIfDayChanged(){
   if(now.getTime() === today.getTime()) return;
   const oldKey = dateKey(today);
   today.setTime(now.getTime());
-  if(dateKey(state.homeDate) === oldKey) state.homeDate = new Date(today);
+  if(!state.workspaceRange && dateKey(state.homeDate) === oldKey) state.homeDate = new Date(today);
   if(dateKey(state.calCursor) === oldKey) state.calCursor = new Date(today);
   render();
 }
@@ -83,7 +83,7 @@ function enterGuestMode(){
   GoogleCalendar.clear();
   state.guest = true;
   if(state.settings.prefs){
-    ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk'].forEach(key=>delete state.settings.prefs[key]);
+    ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk','taskCategories','habitCategories'].forEach(key=>delete state.settings.prefs[key]);
   }
   state.authScreen = false;
   state.tasks = []; state.habits = []; state.events = [];
@@ -96,6 +96,8 @@ function enterGuestMode(){
   resetProfileSetup();
   state.profile = Object.assign({}, state.profile, { name:'', firstName:'', lastName:'', username:'', email:'', phone:'', gender:'', dob:'', photo:null });
   state.activeDesktopIndex = 0;
+  state.workspaceRange = null;
+  state.workspaceRangePage = 0;
   state.selection = null;
 }
 
@@ -134,6 +136,7 @@ async function handleEmailLink(){
 
 /* Birthday greetings and notices remain available without first-run questions. */
 function welcomeChain(){
+  if(state.guest || profileSetup || profileSetupNeeded() || tour || pendingTour()) return;
   maybeShowBirthday();
   if(!document.getElementById('bday-overlay')) setTimeout(() => { maybeShowNotice().catch(() => false); }, 400);
 }

@@ -133,6 +133,7 @@ class Task(UserOwnedSyncModel, Recurrence, Reminder):
     priority = models.PositiveSmallIntegerField(default=4, validators=[MinValueValidator(1), MaxValueValidator(4)])
     description = models.TextField(blank=True)
     pinned = models.BooleanField(default=False)
+    carry_over = models.BooleanField(default=False)
     sort_order = models.IntegerField(default=0)
     start_date = models.DateField()
     end_date = models.DateField(null=True, blank=True, help_text="Deadline; empty = single day.")

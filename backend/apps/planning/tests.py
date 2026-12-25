@@ -81,6 +81,18 @@ class PlanningTests(ApiTestCase):
         sync = self.client.get("/api/v1/planning/sync").json()
         self.assertEqual([o["occurrence_date"] for o in sync["task_occurrences"]], ["2026-10-15"])
 
+    def test_carried_task_syncs_its_most_recent_resolution_date(self):
+        tid = new_id()
+        created = self.put("tasks", tid, {"title": "Unscheduled", "start_date": "2026-10-15", "carry_over": True})
+        self.assertEqual(created.status_code, 201, created.content)
+        for day, status in [("2026-10-16", "done"), ("2026-10-18", "not_done")]:
+            marked = self.client.put(f"/api/v1/planning/tasks/{tid}/occurrences/{day}", {"status": status}, format="json")
+            self.assertEqual(marked.json()["status"], status)
+        payload = self.client.get("/api/v1/planning/sync").json()
+        self.assertTrue(payload["tasks"][0]["carry_over"])
+        resolutions = [(row["occurrence_date"], row["status"]) for row in payload["task_occurrences"] if row["status"] != "pending"]
+        self.assertEqual(resolutions, [("2026-10-18", "not_done")])
+
     def test_incremental_sync_carries_changes_and_deletions(self):
         keep, gone = new_id(), new_id()
         self.put("tasks", keep, {"title": "Keep", "start_date": "2026-10-15"})

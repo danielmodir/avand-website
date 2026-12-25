@@ -28,6 +28,14 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Registration, workspace organization and dashboard widgets — app assets 2026-12-21.21
+
+- Gate the tutorial until the signed-in profile questionnaire is completed or skipped. Open the questionnaire after account activation and postpone welcome overlays until the guide is done.
+- A new unscheduled personal one-off task stays on the current day until marked done or skipped and then appears on its resolution date. Existing scheduled tasks retain their dates. Django planning migration 0018 adds the carry-over flag and uses the occurrence log for the resolution date.
+- The date picker accepts manual dates in the active calendar, including Persian and Arabic digits. A range selected on the main calendar shows daily task, event, habit and occasion sections in their desks and filters dated finance ledger entries. Ranges page every 14 days.
+- Create personal categories in the task and habit desks. Saved ordering comes from each item's sort order. Long-press drag reorders or offers a confirmation before category reassignment. Shared rows stay outside the personal drop targets.
+- The dashboard editor shows faint dotted grid lines. Tasks and habits use their workspace checkboxes in fixed tiles from two to four rows and columns. Habit reports progress from a ring to a short summary to the weekly view as width increases. The exchange-rate tile rotates through quotes with symbols, swipe gestures and page dots.
+
 ## Shared schedules, bounded repeats, and account purge — app assets 2026-12-21.20
 
 - Friend and group threads display dated and undated records together, prioritize today's work and upcoming deadlines, and show selected dates. Direct shared habits use the normal habit card and support daily completion from their details.

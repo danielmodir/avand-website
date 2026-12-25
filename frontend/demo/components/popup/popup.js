@@ -33,7 +33,7 @@ function resetFormDraft(type, existing){
     location: existing ? (existing.location || '') : '',
     meetingUrl: existing ? (existing.meetingUrl || '') : '',
     description: existing ? (existing.description || '') : '',
-    dateSelected: !!(existing?.date || existing?.startDate),
+    dateSelected: !existing?.carryOver && !!(existing?.date || existing?.startDate),
     timeMode: existing ? (type === 'habit' && existing.endDate ? 'range' : existing.timeMode || 'single') : 'single',
     // A new item goes on the day picked in the calendar (homeDate), not today.
     date: existing ? (existing.date || existing.startDate) : dateKey(state.homeDate || today),
@@ -336,6 +336,12 @@ function subtaskEditRowHtml(s,i){
 
 function formBody(type){
   const parts = [popupIconRow(type), itemPriorityField()];
+  if((type==='task'||type==='habit') && !state.editingParentId && !formDraft.groupId && typeof workspaceCategories==='function'){
+    const categories = workspaceCategories(type);
+    if(categories.length) parts.push(`<label class="workspace-category-field">${t('workspaceCategoryName')}
+      <select id="f-category"><option value="">${t('workspaceNoCategory')}</option>${categories.map(name=>
+        `<option value="${escapeAttr(name)}" ${formDraft.category===name?'selected':''}>${escapeHtml(name)}</option>`).join('')}</select></label>`);
+  }
   if(type === 'task') parts.push(descriptionBlock());
   if(type === 'habit') parts.push(descriptionBlock(false));
   if(type === 'event'){ parts.unshift(eventKindRow()); parts.push(eventColorRow(), eventVisibilityRow(), eventLocationRow(), descriptionBlock(false)); } // events: a kind, a description, no photos
@@ -694,6 +700,7 @@ function renderPopupBody(){
     ${state.popupType === 'task' && !state.editingParentId && formDraft.endTime ? `<label class="field-label"><input type="checkbox" id="f-end-alarm" ${formDraft.endAlarm ? 'checked' : ''}> ${t('taskEndAlarm')}</label>` : ''}
   `;
     wireMainFormInteractivity();
+    body.querySelector('#f-category')?.addEventListener('change',e=>{formDraft.category=e.target.value;});
   }
   // The Save button always sits at the bottom; it only works with a title.
   const titleInput = document.getElementById('f-title');
@@ -1077,7 +1084,7 @@ async function submitPopup(){
   }
   // Events may record past activity; birthdays still repeat every year.
   if(type === 'event' && formDraft.kind === 'birthday'){ recurrence.mode = 'yearly'; recurrence.interval = 1; recurrence.anchor = formDraft.date; recurrence.cal = recurrence.cal || (isHijriPrimary() ? 'jalali' : primarySystem()); }
-  if(!state.editingId && type === 'task' && formDraft.date < dateKey(today)){ showToast(t('pastDateNotAllowed')); haptic(20); return; }
+  if(!state.editingId && type === 'task' && (formDraft.dateSelected || recurrence.mode || formDraft.groupId) && formDraft.date < dateKey(today)){ showToast(t('pastDateNotAllowed')); haptic(20); return; }
   const notification = { ...formDraft.notification };
   if(notification.type === 'repeat' && notification.windowEnd && !reminderWindowSpec(notification)){ showToast(t('reminderWindowInvalid')); return; }
   if(notification.type === 'repeat' && notification.windowEnd){
@@ -1118,7 +1125,9 @@ async function submitPopup(){
     }
   } else if(type === 'task'){
     const existing = state.editingId ? findItem('task', state.editingId) : null;
-    const naming = existing ? {title,renames:[]} : planTaskName({...formDraft,title,recurrence},state.tasks);
+    const carryOver = !formDraft.dateSelected && !formDraft.groupId && !recurrence.mode && formDraft.timeMode !== 'range';
+    const draftDate = carryOver ? existing?.date || dateKey(today) : formDraft.date;
+    const naming = existing ? {title,renames:[]} : planTaskName({...formDraft,date:draftDate,carryOver,title,recurrence},state.tasks);
     if(naming.error){ showToast(t(naming.error)); return; }
     const obj = {
       id: state.editingId || uid(),
@@ -1128,12 +1137,15 @@ async function submitPopup(){
       description: (formDraft.description||'').trim(),
       photos: [...formPhotos],
       pinned: existing ? existing.pinned : false,
+      sortOrder: existing?.sortOrder,
+      carryOver,
+      resolvedDate: existing?.resolvedDate || null,
       done: existing ? existing.done : false,
       skipped: existing ? !!existing.skipped : false,
       statusByDate: existing ? { ...(existing.statusByDate || {}) } : {},
-      subtasks: formSubtasks.filter(s => subTitle(s).trim()).map(s => normalizeSubtask(s, { date: formDraft.date })),
+      subtasks: formSubtasks.filter(s => subTitle(s).trim()).map(s => normalizeSubtask(s, { date: draftDate })),
       timeMode: formDraft.timeMode,
-      date: formDraft.date,
+      date: draftDate,
       endDate: formDraft.timeMode==='range' ? formDraft.endDate : null,
       ...times,
       endAlarm: formDraft.endAlarm,
@@ -1141,6 +1153,7 @@ async function submitPopup(){
     };
     // A new, unticked subtask makes a finished parent unfinished again.
     if(obj.subtasks.length && !obj.recurrence.mode){ obj.done = obj.subtasks.every(s => s.done); if(obj.done) obj.skipped = false; }
+    if(obj.carryOver) obj.resolvedDate = obj.done || obj.skipped ? obj.resolvedDate || dateKey(today) : null;
     const group = groupById(formDraft.groupId);
     if(group?.supergroup && !REAL_LOGIN_DISABLED){
       if(!group.members.some(m => String(m.id) === formDraft.groupAssignee)){
@@ -1172,6 +1185,8 @@ async function submitPopup(){
       id: state.editingId || uid(),
       priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
       title,
+      category: (formDraft.category||'').trim(),
+      sortOrder: state.editingId ? findItem('habit', state.editingId)?.sortOrder : undefined,
       description: (formDraft.description || '').trim(),
       recurrence, notification,
       // A new habit starts on the day picked in the calendar.

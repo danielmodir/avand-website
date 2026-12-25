@@ -471,6 +471,8 @@ async function enterSignedIn(){
   GoogleCalendar.check();
   state.authOpen = false;
   state.authScreen = false;
+  state.menuPanelOpen = false;
+  state.menuSubView = null;
   authDraft = { ...EMPTY_AUTH_DRAFT };
   authErrors = { ...EMPTY_AUTH_ERRORS };
   render();

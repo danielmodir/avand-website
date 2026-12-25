@@ -154,6 +154,12 @@ class SettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"Unknown keys: {', '.join(unknown)}.")
         defaults = UserSettings.PREFERENCE_DEFAULTS
         for k, v in value.items():
+            if k in ("task_categories", "habit_categories"):
+                if not isinstance(v, list) or len(v) > 40 or any(
+                    not isinstance(name, str) or not name.strip() or len(name) > 40 for name in v
+                ) or len(set(v)) != len(v):
+                    raise serializers.ValidationError("Invalid workspace categories.")
+                continue
             if k == "setup_referral" and v not in ("", "telegram", "instagram", "friends", "sms", "google", "other"):
                 raise serializers.ValidationError("Invalid referral source.")
             if k == "setup_age" and (not isinstance(v, str) or v and not re.fullmatch(r"[1-9][0-9]?|10[0-9]|110", v)):

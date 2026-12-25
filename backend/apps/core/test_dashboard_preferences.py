@@ -80,9 +80,9 @@ class DashboardValidationTests(SimpleTestCase):
     def test_every_registry_size_matches_server_rules(self):
         small = {"W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W11", "W12", "W13"}
         wide = {1: {"W01", "W02", "W03", "W04", "W05", "W07", "W09", "W10"},
-                2: {"W08", "W12", "W13"}, 4: {"W04", "W05", "W07"}}
+                2: {"W05", "W07", "W08", "W12", "W13"}, 3: {"W05", "W07"}, 4: {"W04", "W05", "W07"}}
         for n in range(1, 14):
-            for w, h in ((1, 1), (2, 1), (2, 2), (4, 1), (4, 2), (4, 4)):
+            for w, h in ((1, 1), (2, 1), *((w, h) for w in range(2, 5) for h in range(2, 5)), (4, 1)):
                 value = dashboard()
                 kind = f"W{n:02}"
                 value["widgets"][0]["type"] = kind
@@ -92,7 +92,10 @@ class DashboardValidationTests(SimpleTestCase):
                     value["layouts"]["shared"][0]["x"] = 1
                     self.assertFalse(self.valid(value))
                     continue
-                self.assertEqual(self.valid(value), (w != 1 or kind in small) and (h != 2 or kind != "W09") and (kind != "W13" or (w, h) != (2, 1)))
+                if w == 3 or h > 2:
+                    self.assertEqual(self.valid(value), kind in {"W05", "W07"} or (kind == "W08" and (w, h) == (3, 2)))
+                else:
+                    self.assertEqual(self.valid(value), (w != 1 or kind in small) and (h != 2 or kind != "W09") and (kind != "W13" or (w, h) != (2, 1)))
 
     def test_stars_preserve_legacy_titles_and_reject_private_records(self):
         key = "jalali:1:1:Nowruz"

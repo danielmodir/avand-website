@@ -46,7 +46,7 @@ test('each desk renders only its visible events while retaining the same records
     sortEvents: x => x, eventCard: e => `<event id="${e.id}"></event>`,
     renderItemSections: (_tasks, _habits, events) => events.map(e => `<plan id="${e.id}"></plan>`).join(''),
     renderDayStatsCard: () => '', renderHomeCalWidget: () => '', countdownsHtml: () => '', renderOccasionCountdowns: () => '', deskPlanningTasks: x=>x, deskHabitItems:x=>x, prayerBlockHtml: () => '', shareCardBtn: () => '',
-    syncPeriodDeskOnCalendar(){}, t: key => key, dig: String, escapeAttr: String, ICONS: {chevronLeft:'',chevronRight:''} });
+    syncPeriodDeskOnCalendar(){}, dateKey:()=>'2026-11-17', t: key => key, dig: String, escapeAttr: String, escapeHtml: String, ICONS: {chevronLeft:'',chevronRight:'',chevronDown:''} });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../frontend/demo/components/workspace/workspace.js'), 'utf8'), c);
   const events = [{id:'both'}, {id:'planning-only',showInOccasions:false}, {id:'occasions-only',showInPlanning:false}];
   const html = c.renderDesktops(new Date(2026,10,17), {tasks:[],habits:[],events});

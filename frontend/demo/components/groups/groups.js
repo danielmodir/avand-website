@@ -388,7 +388,7 @@ function appConfirm(text, okLabel, danger){
         <button type="button" class="btn btn-outline" data-ok="0">${t('groupCancel')}</button>
         <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-ok="1">${escapeHtml(okLabel || t('groupConfirm'))}</button>
       </div></div>`;
-    const done = v => { el.remove(); document.removeEventListener('keydown', keys, true); resolve(v); };
+    const done = v => { el.remove(); document.removeEventListener('keydown', keys, true); queueBackSync(); resolve(v); };
     const keys = e => { if(e.key === 'Escape'){ e.stopPropagation(); done(false); } };
     el.addEventListener('click', e => {
       if(e.target === el) return done(false);
@@ -397,6 +397,7 @@ function appConfirm(text, okLabel, danger){
     });
     document.addEventListener('keydown', keys, true);
     document.getElementById('device').appendChild(el);
+    queueBackSync();
     el.querySelector('[data-ok="1"]').focus({preventScroll:true});
   });
 }

@@ -29,11 +29,15 @@ const SETUP_REFERRALS=['telegram','instagram','friends','sms','google','other'];
 let profileSetup=null;
 const setupDismissed=new Set();
 
+function profileSetupNeeded(){
+  return !state.guest && !state.settings.prefs?.setupCompleted
+    && (REAL_LOGIN_DISABLED || Cloud.hasSession()) && !setupDismissed.has(tourOwner());
+}
+
 function profileSetupWatch(){
   if(profileSetup) return true;
-  if(!tourReady() || state.guest || state.popupOpen || state.menuPanelOpen || tour || state.settings.prefs?.setupCompleted || (!REAL_LOGIN_DISABLED && !Cloud.hasSession())) return false;
+  if(!tourReady() || state.popupOpen || state.menuPanelOpen || tour || !profileSetupNeeded()) return false;
   const owner=tourOwner();
-  if(setupDismissed.has(owner)) return false;
   openProfileSetup(owner);
   return true;
 }
@@ -46,6 +50,7 @@ function closeProfileSetup(){
   dialog.remove();
   queueBackSync();
   tourWatch();
+  if(typeof welcomeChain==='function') welcomeChain();
 }
 function resetProfileSetup(){
   if(profileSetup?.dialog.contains(document.getElementById('date-picker'))) closeDatePicker();
