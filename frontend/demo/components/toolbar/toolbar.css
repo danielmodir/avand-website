@@ -5,16 +5,15 @@
    place, never hidden — the only way into Profile/Management/Add. */
 .toolbar{
   position:fixed; z-index:50; display:flex; align-items:center; gap:10px;
-  bottom:28px; left:50%; transform:translateX(-50%);
+  bottom:28px; left:50%; transform:translateX(-50%);pointer-events:none;
 }
 .toolbar-pill{
   display:flex; align-items:center;
   background:var(--card); border:1px solid var(--border); border-radius:999px;
-  box-shadow:var(--shadow); overflow:hidden;
+  pointer-events:auto;
 }
 .toolbar-avatar-btn{
-  /* 40 + 5 + 5 = the pill's 50px inside: exactly centered, with an even
-     gap from the pill's edge (it used to sit 4px low against the edge). */
+  /* Match the workspace circle and start the pill at its edge. */
   position:relative; flex:0 0 auto; width:40px; height:40px; border-radius:50%; border:none;
   margin:5px;
   background-color:var(--primary); background-size:cover; background-position:center;
@@ -33,7 +32,7 @@
 .toolbar-admin-btn:hover{ background:rgba(255,255,255,0.14); color:var(--primary-text); }
 /* ===== floating add button (replaces the old hold-to-open bottom nav) ===== */
 .fab-add{
-  flex:0 0 auto; z-index:50; width:46px; height:46px;
+  flex:0 0 auto; z-index:50; width:46px; pointer-events:auto; height:46px;
   border-radius:50%; background:var(--primary); color:var(--on-primary); border:none;
   box-shadow:0 6px 18px color-mix(in srgb, var(--primary) 45%, transparent); display:flex; align-items:center;
   justify-content:center; cursor:pointer; transition:transform .28s cubic-bezier(.4,0,.2,1), opacity .28s ease;
@@ -50,7 +49,7 @@
 .fab-menu.labels-hidden .nav-add-item{ justify-content:center; width:44px; padding:11px; }
 .fab-menu.labels-hidden .nav-add-item span{ display:none; }
 .nav-add-item{ position:relative; z-index:2; width:100%; display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:14px; padding:4px 14px; color:var(--text); cursor:pointer; }
-.nav-add-item svg{width:16px; height:16px; fill:var(--primary);}
+.nav-add-item svg{width:16px; height:16px; color:var(--primary);}
 .nav-add-item span{font-size:13px; font-weight:600;}
 /* Opening the add menu: the items rise in one after another with a soft
    spring, the closest to the + first; closing is quick and all at once.
@@ -103,13 +102,14 @@
 .search-bar{
   position:fixed; z-index:52; bottom:28px; left:50%; width:46px; height:50px;
   transform:translateX(-50%) scale(.9); opacity:0; pointer-events:none;
+  border:0; background:transparent; box-shadow:none;
   transition:width .42s cubic-bezier(.22,1,.36,1), opacity .2s ease, transform .42s cubic-bezier(.22,1,.36,1);
 }
 .search-bar.open{ width:min(560px, calc(100vw - 32px)); opacity:1; transform:translateX(-50%) scale(1); pointer-events:auto; }
 .search-bar-inner{
   display:flex; align-items:center; gap:6px; height:100%; padding:0 6px 0 14px;
   background:var(--surface-solid, var(--card)); border:1px solid var(--edge-strong, var(--border));
-  border-radius:999px; box-shadow:var(--shadow-soft-lg, var(--shadow)), var(--edge-highlight, 0 0 0 transparent); overflow:hidden;
+  border-radius:var(--radius-full); box-shadow:var(--shadow-soft-lg, var(--shadow)), var(--edge-highlight, 0 0 0 transparent); overflow:hidden;
 }
 .search-bar.open .search-bar-inner{ border-color:color-mix(in srgb, var(--primary) 55%, var(--border)); }
 .search-bar-icon{ flex:0 0 auto; display:flex; color:var(--primary-text); }
@@ -126,7 +126,7 @@
 }
 .search-bar-close:hover{ background:var(--primary-soft); color:var(--primary-text); }
 .search-bar-close:active{ transform:scale(.9); }
-.search-bar-close svg{ width:16px; height:16px; }
+.search-bar-close svg{ width:19px; height:19px; }
 
 .search-results{
   position:absolute; left:0; right:0; bottom:calc(100% + 10px); max-height:min(52vh, 380px); overflow-y:auto;
@@ -136,15 +136,18 @@
 }
 .search-results.show{ opacity:1; transform:none; pointer-events:auto; }
 .search-result{
-  display:flex; align-items:center; gap:10px; width:100%; border:none; background:transparent; color:var(--text);
+  display:grid; grid-template-columns:minmax(45px, auto) minmax(0, 1fr); direction:ltr; align-items:center; gap:10px; width:100%; border:none; background:transparent; color:var(--text);
   font:inherit; text-align:start; padding:10px 12px; border-radius:14px; cursor:pointer;
 }
 .search-result:hover, .search-result:focus-visible{ background:var(--bg-soft); outline:none; }
-.search-kind{ width:9px; height:9px; border-radius:50%; flex:0 0 auto; background:var(--text-muted); }
+.search-kind{ grid-column:1; font-size:11px; font-weight:700; color:var(--text-muted); max-width:90px; overflow-wrap:anywhere; text-align:center; }
+.search-kind{display:flex;flex-direction:column;gap:var(--space-1)}
+.search-kind b{font-weight:600}
+.search-kind small{font-size:inherit;font-weight:400;line-height:var(--line-height-tight)}
 .search-kind-event{ background:var(--event-color, var(--primary)); }
 .search-kind-occasion{ background:var(--primary); }
-.search-result.holiday .search-kind{ background:var(--danger); }
-.search-result-main{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.search-result.holiday .search-kind{ color:var(--danger); }
+.search-result-main{ grid-column:2; display:flex; flex-direction:column; gap:2px; min-width:0; }
 .search-result-title{ font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .search-result.holiday .search-result-title{ color:var(--danger); }
 .search-result-meta{ font-size:11.5px; color:var(--text-muted); }
@@ -157,3 +160,29 @@
 @media (prefers-reduced-motion:reduce){
   .search-bar, .search-results, .toolbar > *{ transition:opacity .15s ease !important; }
 }
+
+@media (max-width:959px){
+  .toolbar, .search-bar{ bottom:calc(env(safe-area-inset-bottom, 0px) + 4px); }
+  .toolbar-avatar-btn{ width:37.06px; height:37.06px; margin:4.65px; }
+  .toolbar-admin-btn{ width:40.92px; height:40.92px; flex:0 0 auto; margin:2.72px; padding:0; }
+  .toolbar-admin-btn svg{ width:19px; height:19px; }
+  .fab-add{ width:42.78px; height:42.78px; }
+  .fab-add svg{ width:20px; height:20px; }
+}
+.fab-add.active svg{ transform:rotate(180deg); }
+.fab-menu{ max-height:60vh; overflow-y:auto; }
+.fab-menu .nav-add-item{ justify-content:center; font:inherit; }
+.fab-menu .nav-add-item[aria-pressed="true"]{ border-color:var(--primary); background:var(--primary-soft); }
+@media (max-width:959px){
+  .toolbar{ left:0; right:0; transform:none; justify-content:center; }
+  .toolbar .fab-add{ position:absolute; right:var(--space-4); }
+  .fab-menu, .fab-menu.show{
+    position:fixed; right:var(--space-4); left:auto;
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 62px);
+    transform:translateY(0);
+  }
+  .fab-menu:not(.show){ transform:translateY(var(--space-2)); }
+}
+
+.fab-add{ padding:0; line-height:0; }
+.fab-add svg{ display:block; flex:0 0 auto; }

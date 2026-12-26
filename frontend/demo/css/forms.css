@@ -14,7 +14,7 @@
   background-color:var(--bg-soft); color:var(--text); border:1px solid var(--border);
   border-radius:10px; padding:8px 30px 8px 12px; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer;
   appearance:none; -webkit-appearance:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20color%3D%22%238a93a6%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22M19%209L12%2015L5%209%22%2F%3E%3C%2Fsvg%3E");
   background-repeat:no-repeat; background-position:right 8px center; background-size:16px;
   transition:border-color .2s ease, box-shadow .2s ease;
 }
@@ -81,6 +81,6 @@
 .tj-menu-empty{ font-size:12.5px; color:var(--text-muted); padding:10px; max-width:240px; line-height:1.7; }
 .tj-check .tj-checkbox{ width:18px; height:18px; border-radius:6px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
 .tj-check.active .tj-checkbox{ background:var(--primary); border-color:var(--primary); }
-.tj-check .tj-checkbox svg{ width:12px; height:12px; fill:var(--on-primary); }
+.tj-check .tj-checkbox svg{ width:12px; height:12px; color:var(--on-primary); }
 .tj-option svg{ width:15px; height:15px; flex:0 0 auto; }
 .tj-time-head span{ flex:1; text-align:center; }

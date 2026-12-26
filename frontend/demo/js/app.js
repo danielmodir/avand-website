@@ -23,6 +23,9 @@ window.addEventListener('resize', () => {
       wasDesktopLayout = isDesktop;
       state.daySheetOpen = false;
       render();
+    } else if(!isDesktop){
+      positionHomeCalGrid();
+      clampDropdowns();
     }
     updateNav();
   }, 120);
@@ -38,7 +41,7 @@ function refreshTodayIfDayChanged(){
   if(now.getTime() === today.getTime()) return;
   const oldKey = dateKey(today);
   today.setTime(now.getTime());
-  if(dateKey(state.homeDate) === oldKey) state.homeDate = new Date(today);
+  if(!state.workspaceRange && dateKey(state.homeDate) === oldKey) state.homeDate = new Date(today);
   if(dateKey(state.calCursor) === oldKey) state.calCursor = new Date(today);
   render();
 }
@@ -57,15 +60,31 @@ async function loadFromCloud(){
   state.tasks = data.tasks.map(t => ({ ...t, subtasks: (t.subtasks || []).map(s => normalizeSubtask(s, t)) }));
   state.habits = data.habits;
   state.events = data.events;
+  MainDashboard.restoreDefault();
 }
 
 let sessionJustExpired = false; // set true for the duration of a boot() that onSessionExpired fired during
+
+// Persistent sessions are shared across tabs. Clear the old owner's UI as soon
+// as another tab signs out or changes account; token rotation keeps the view.
+window.addEventListener('storage', event => {
+  if(event.key!=='toojibee_session')return;
+  let before=null,after=null;
+  try{before=JSON.parse(event.oldValue);after=JSON.parse(event.newValue);}catch(e){}
+  if(before?.user_id===after?.user_id)return;
+  enterGuestMode();render();
+  if(after?.user_id)boot().then(()=>GoogleCalendar.check());
+});
 
 /* Signed out with a backend available: browse the calendar and the
    occasions; everything else asks for an account (GUEST_ACTIONS in
    js/core/events.js). No sample data, nothing personal on screen. */
 function enterGuestMode(){
+  GoogleCalendar.clear();
   state.guest = true;
+  if(state.settings.prefs){
+    ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk','taskCategories','habitCategories'].forEach(key=>delete state.settings.prefs[key]);
+  }
   state.authScreen = false;
   state.tasks = []; state.habits = []; state.events = [];
   state.connections = [];
@@ -73,9 +92,12 @@ function enterGuestMode(){
   state.mcpLink = null;
   state.sharedPeriods = []; state.periodShares = null; state.periodViewIndex = 0;
   clearGroupsState();
-  tourAutoSession = null; // the next account decides its own (tour.js)
+  resetTours();
+  resetProfileSetup();
   state.profile = Object.assign({}, state.profile, { name:'', firstName:'', lastName:'', username:'', email:'', phone:'', gender:'', dob:'', photo:null });
   state.activeDesktopIndex = 0;
+  state.workspaceRange = null;
+  state.workspaceRangePage = 0;
   state.selection = null;
 }
 
@@ -89,9 +111,9 @@ Cloud.onSessionExpired = () => {
 // Private photos arrive after loadAll(), once fetched with the user's token.
 Cloud.onPhotoLoaded = (itemId, url) => {
   const { item } = findTaskOrSub(itemId);
-  if(item){ item.photos = [...(item.photos || []), url]; render(); }
+  if(item){ item.photos = [...(item.photos || []), url]; scheduleRender(); }
 };
-Cloud.onAvatarLoaded = url => { state.profile.photo = url; render(); };
+Cloud.onAvatarLoaded = url => { state.profile.photo = url; scheduleRender(); };
 
 /* No backend configured (js/config.js apiBase empty, as on GitHub Pages)
    = local demo: no sign-in at all, the placeholder profile and sample data
@@ -112,27 +134,24 @@ async function handleEmailLink(){
   catch(err){ showToast(authErrorMessage(err)); }
 }
 
-/* On entering the app, at most one thing on top of it, in this order: a
-   birthday greeting, a message from the team, the gentle period question,
-   the first-visit tour. */
+/* Birthday greetings and notices remain available without first-run questions. */
 function welcomeChain(){
+  if(state.guest || profileSetup || profileSetupNeeded() || tour || pendingTour()) return;
   maybeShowBirthday();
-  if(document.getElementById('bday-overlay')) return;
-  setTimeout(() => {
-    maybeShowNotice().catch(() => false).then(shown => {
-      if(shown) return;
-      maybeAskPeriod();
-      if(!document.getElementById('period-ask-overlay')) maybeStartFirstTour();
-    });
-  }, 400);
+  if(!document.getElementById('bday-overlay')) setTimeout(() => { maybeShowNotice().catch(() => false); }, 400);
 }
 
-async function boot(){
+async function boot(redirectResult){
   if(REAL_LOGIN_DISABLED){
     // No backend (the live site today): this device's own saved data, no
     // sample person or sample tasks.
     state.authScreen = false;
     loadLocalData();
+    MainDashboard.restoreDefault();
+    state.connections = ['sara.demo', 'ali.demo', 'nika.demo', 'armin.demo'].map((username, index) => ({
+      id: 'demo-friend-' + (index + 1), name: '@' + username, username,
+      userId: 'TJ-DEMO000' + (index + 1), status: 'accepted'
+    }));
     // Local testing only (never the live site, which has a backend): cycles
     // "shared with me" from localStorage, to try the partner view offline.
     if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
@@ -143,8 +162,10 @@ async function boot(){
     welcomeChain();
     return;
   }
-  try{ await Cloud.consumeOAuthRedirect(); }  // back from Google: #login_code -> tokens
-  catch(err){ enterGuestMode(); openAuth('login'); authErrors.general = authErrorMessage(err); }
+  if(redirectResult){
+    const failure = await redirectResult;
+    if(failure){ enterGuestMode(); openAuth('login'); authErrors.general = authErrorMessage(failure); }
+  }
   state.booting = Cloud.hasSession();
   state.bootError = null;
   sessionJustExpired = false;
@@ -170,7 +191,7 @@ async function boot(){
   }
   handleEmailLink();
   openAuthFromLink();
-  if(!state.guest && !state.bootError){ acceptPendingInvite(); loadGroups().then(joinPendingGroup); loadSharedPeriods(); startReminders(); takeReminderFromLink(); refreshContactUnread(); welcomeChain(); takeItemFromLink(); }
+  if(!state.guest && !state.bootError){ acceptPendingInvite(); FriendActivity.refresh(); loadGroups().then(joinPendingGroup); loadSharedPeriods(); startReminders(); takeReminderFromLink(); refreshContactUnread(); welcomeChain(); takeItemFromLink(); }
   else if(state.guest && (pendingInvite() || pendingGroup()) && !state.authOpen) openAuth('signup', pendingInvite() ? 'inviteSignInFirst' : 'groupSignInFirst');
   trackReturn(); // opt-in anonymous "came back on day 1/7/30" (js/core/stats.js)
   // The installable web app's offline copy (sw.js); the Android app has its own files.
@@ -275,17 +296,28 @@ function loadSiteContent(){
     applyBanner();
   }).catch(() => { /* offline: keep the plain banner */ });
   if(Cloud.featuredArticles){
-    Cloud.featuredArticles().then(a => { SITE_ARTICLES = a || {}; render(); }).catch(() => {});
+    Cloud.featuredArticles().then(a => { SITE_ARTICLES = a || {}; scheduleRender(); }).catch(() => {});
   }
 }
 
 async function start(){
   // Last palette/mode used on this device, until the account's settings load.
-  state.settings.palette = document.documentElement.getAttribute('data-palette') === 'classic' ? 'classic' : 'toojibee';
+  const appearance = AppThemes.read();
+  state.settings.palette = appearance.id;
+  state.settings.theme = appearance.appearance;
   loadLocalPrefs();
   try{ const l = localStorage.getItem('toojibee-lang'); if(l === 'fa' || l === 'en') state.settings.language = l; }catch(e){}
   applyAppearance();
   initCrashScreen();
+  // Exchange the short-lived code while partials load. Defer error UI until the DOM exists.
+  let redirectResult;
+  if(!REAL_LOGIN_DISABLED){
+    if(/[#&]login_(code|error)=/.test(location.hash)){
+      redirectResult = Cloud.consumeOAuthRedirect().then(() => null, err => err);
+    }else if(!Cloud.hasSession()){
+      refreshAuthProviders();
+    }
+  }
   try{
     await loadComponents();
   }catch(err){
@@ -295,6 +327,7 @@ async function start(){
     return;
   }
   initFabAndMenuInteractions();
+  initInputViewport();
   initHomeScrollExpand();
   initCalendarWheelSwipe();
   attachItemSelection();
@@ -303,32 +336,40 @@ async function start(){
   attachMenuSwipeClose();
   attachAuthPopupDismiss();
   initConnectionWatch();
-  boot();
+  await boot(redirectResult);
+  GoogleCalendar.takeRedirect();
+  GoogleCalendar.check();
+  if(window.TOOJIBEE_EXAMPLES){
+    try{ await seedExampleData(); }
+    catch(error){ console.error('Toojibee sample data',error); }
+    const removed = new Set(removedLocalFriendIds());
+    state.connections = state.connections.filter(c => !removed.has(String(c.id)));
+    render();
+  }
   loadSiteContent();
   loadOccasionsData();
+  window.addEventListener('online',loadOccasionsData);
   hideSplash();
 }
-
-/* The inline splash in index.html (styled there, before any CSS). */
-const SPLASH_MIN_MS = 450; // long enough to read as a deliberate intro, not a flicker
-const splashShownAt = performance.now();
 
 function hideSplash(){
   const el = document.getElementById('app-splash');
   if(!el) return;
-  const wait = Math.max(0, SPLASH_MIN_MS - (performance.now() - splashShownAt));
-  setTimeout(() => {
-    el.classList.add('done');
-    setTimeout(() => el.remove(), 450);
-  }, wait);
+  el.classList.add('done');
+  el.inert = true;
+  el.setAttribute('aria-hidden', 'true');
+  setTimeout(() => el.remove(), 180);
 }
 
 function showSplashError(kind){
   const el = document.getElementById('app-splash');
   if(!el) return;
   el.setAttribute('dir', lang() === 'fa' ? 'rtl' : 'ltr');
+  el.classList.add('splash-error');
   el.innerHTML = renderErrorScreen(kind, `<button type="button" class="btn btn-primary" onclick="location.reload()">${t('reloadBtn')}</button>`);
   el.removeAttribute('role');
+  el.removeAttribute('aria-label');
+  el.removeAttribute('aria-busy');
 }
 
 start();

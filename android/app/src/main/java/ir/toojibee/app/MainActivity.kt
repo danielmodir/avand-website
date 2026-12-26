@@ -19,7 +19,9 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.KeyEvent
 import android.webkit.JavascriptInterface
+import android.webkit.GeolocationPermissions
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -35,15 +37,18 @@ import org.json.JSONObject
  * (frontend/demo/js/core/android.js), for what a WebView can't do itself.
  */
 class MainActivity : Activity() {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        AlarmDelivery.stopForVolume(this, event) || super.dispatchKeyEvent(event)
+
     companion object {
         const val ACTION_REMINDER = "ir.toojibee.app.REMINDER"
         private const val REQ_FILE = 1
         private const val REQ_NOTIFY = 2
         private const val REQ_LOCK = 3
         private const val REQ_SAVE = 4
+        private const val REQ_WEATHER_LOCATION = 6
         private const val LOCK_AFTER_MS = 60_000L
         private const val MAX_SAVE = 8_000_000 // characters of a saved file
-        private const val RELOAD_AFTER_MS = 10 * 60_000L
         /** The open app, if any (PhoneActions applies ticks through it). */
         @Volatile var current: java.lang.ref.WeakReference<MainActivity>? = null
     }
@@ -53,9 +58,31 @@ class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     /** A file waiting for the Save screen's answer (saveFile). */
     private var pendingSave: String? = null
+    private var pendingGeolocation: Pair<String, GeolocationPermissions.Callback>? = null
     private var pageReady = false
     private var pageVisible = false
     private var canvas = 0 // the theme's background color (status bar, splash, behind the page)
+    private var canRefresh = false
+    private var specialLaunch = false
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        canRefresh = false
+    }
+
+    private fun refreshIfIdle() {
+        if (!canRefresh || isFinishing || isDestroyed || !WebFiles.updateWaiting()) return
+        web.evaluateJavascript("""
+            !location.hash && !(typeof authBusy !== 'undefined' && authBusy) &&
+            !document.querySelector('input:focus,textarea:focus,[contenteditable]:focus,dialog[open]') &&
+            !Array.from(document.querySelectorAll('input:not([type]),input[type=text],input[type=email],input[type=password],textarea')).some(e => e.value)
+        """.trimIndent()) { idle ->
+            if (idle == "true" && canRefresh && !isFinishing && !isDestroyed && WebFiles.activate()) {
+                web.loadUrl(WebFiles.START)
+            }
+        }
+    }
+
     private var leftAt = 0L
     private val prefs by lazy { getSharedPreferences("app", Context.MODE_PRIVATE) }
 
@@ -63,6 +90,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WebFiles.init(this)
+        specialLaunch = intent?.data != null || intent?.action == ACTION_REMINDER || intent?.action == Widgets.ADD
         // Splash: the logo on the app's last theme color (the theme's own
         // splash, drawable/splash.xml, covers the moment before this), shown
         // through the WebView until the page paints its first frame.
@@ -80,6 +108,8 @@ class MainActivity : Activity() {
         web.settings.offscreenPreRaster = true
         if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
         AppWeb.setup(web)
+        // The visible app may request approximate weather location. Hidden PhoneActions pages stay disabled.
+        web.settings.setGeolocationEnabled(true)
         web.addJavascriptInterface(Bridge(), "ToojibeeAndroid")
         current = java.lang.ref.WeakReference(this)
         web.webViewClient = Client()
@@ -113,6 +143,8 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        canRefresh = false
+        specialLaunch = intent.data != null || intent.action == ACTION_REMINDER || intent.action == Widgets.ADD
         val data = intent.data
         when {
             intent.action == Widgets.ADD -> if (pageReady) web.evaluateJavascript(openAddJs, null) else pendingJs = openAddJs
@@ -143,22 +175,28 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        AppWeb.applyTextScale(web)
         if (leftAt > 0 && System.currentTimeMillis() - leftAt > LOCK_AFTER_MS) unlocked = false
         if (lockOn() && !unlocked) askUnlock()
         Reminders.appOnScreen = true
         web.onResume()
         web.resumeTimers()
-        // A newer copy of the app's files came in while it was away a while: start it fresh.
-        if (leftAt > 0 && System.currentTimeMillis() - leftAt > RELOAD_AFTER_MS && WebFiles.updateWaiting()) {
-            WebFiles.activate()
-            web.loadUrl(WebFiles.START)
-        }
         leftAt = 0
-        WebFiles.checkForUpdate()
+        canRefresh = !specialLaunch
+        specialLaunch = false
+        refreshIfIdle()
+        WebFiles.checkForUpdate { ui.post { refreshIfIdle() } }
+        AlarmDelivery.showControls(this)
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppWeb.applyTextScale(web)
     }
 
     override fun onPause() {
         super.onPause()
+        canRefresh = false
         Reminders.appOnScreen = false
         // Reminders due so far were the web app's (it checks every 30 s).
         Reminders.markHandled(this, System.currentTimeMillis() - 30_000)
@@ -171,6 +209,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         if (current?.get() === this) current = null
+        cancelGeolocation()
         web.destroy()
         super.onDestroy()
     }
@@ -219,7 +258,10 @@ class MainActivity : Activity() {
         }
 
         // Which page is open decides whether the bridge answers (AppWeb.trustedPage).
-        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) { AppWeb.pageChanged(url) }
+        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+            cancelGeolocation()
+            AppWeb.pageChanged(url)
+        }
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) { AppWeb.pageChanged(url) }
 
         override fun onPageFinished(view: WebView, url: String) {
@@ -244,6 +286,21 @@ class MainActivity : Activity() {
     }
 
     private inner class Chrome : WebChromeClient() {
+        override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+            cancelGeolocation()
+            if (origin.trimEnd('/') != "https://toojibee.ir" || !AppWeb.trustedPage || (lockOn() && !unlocked)) {
+                callback.invoke(origin, false, false); return
+            }
+            if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                callback.invoke(origin, true, false)
+            } else {
+                pendingGeolocation = origin to callback
+                requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), REQ_WEATHER_LOCATION)
+            }
+        }
+
+        override fun onGeolocationPermissionsHidePrompt() { pendingGeolocation = null }
+
         // <input type="file"> (profile photo, attachments)
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
             fileCallback?.onReceiveValue(null)
@@ -254,6 +311,11 @@ class MainActivity : Activity() {
                 fileCallback = null; false
             }
         }
+    }
+
+    private fun cancelGeolocation() {
+        val pending = pendingGeolocation; pendingGeolocation = null
+        pending?.second?.invoke(pending.first, false, false)
     }
 
     @Deprecated("Activity's own result callback; no AndroidX here")
@@ -274,6 +336,12 @@ class MainActivity : Activity() {
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_WEATHER_LOCATION) {
+            val pending = pendingGeolocation; pendingGeolocation = null
+            val allowed = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED && AppWeb.trustedPage && (!lockOn() || unlocked)
+            pending?.second?.invoke(pending.first, allowed, false)
+        }
         if (requestCode == REQ_NOTIFY) answerPermission()
     }
 
@@ -296,6 +364,29 @@ class MainActivity : Activity() {
     private inner class Bridge {
         private val ok get() = AppWeb.trustedPage
 
+        @JavascriptInterface fun haptic(ms: Int) {
+            if (!ok) return
+            ui.post {
+                if (!ok || isFinishing || !web.hasWindowFocus()) return@post
+                if (android.provider.Settings.System.getInt(contentResolver, android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return@post
+                try {
+                    val vibrator = getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
+                    if (vibrator.hasVibrator()) {
+                        val duration = ms.coerceIn(1, 200).toLong()
+                        if (android.os.Build.VERSION.SDK_INT >= 26) vibrator.vibrate(android.os.VibrationEffect.createOneShot(duration, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                        else @Suppress("DEPRECATION") vibrator.vibrate(duration)
+                    }
+                } catch (_: Exception) { }
+            }
+        }
+
+
+        @JavascriptInterface fun financeSeal(uid: String?, plain: String?): String =
+            if (ok) FinanceCrypto.seal(uid, plain) else ""
+
+        @JavascriptInterface fun financeOpen(uid: String?, sealed: String?): String =
+            if (ok) FinanceCrypto.open(uid, sealed) else ""
+
         @JavascriptInterface fun permission(): String = if (ok) notifyPermission() else "denied"
 
         @JavascriptInterface fun requestPermission() { if (!ok) return; ui.post {
@@ -314,6 +405,25 @@ class MainActivity : Activity() {
             Reminders.show(this@MainActivity, AppWeb.text(title, 300), AppWeb.text(body, 1000), AppWeb.text(tag, 300),
                 AppWeb.kind(kind), AppWeb.text(id, 100), AppWeb.text(date, 10))
         }
+
+        @JavascriptInterface fun showAlarm(title: String?, body: String?, slot: String?, kind: String?, id: String?, date: String?) {
+            if (!ok) return
+            val r = JSONObject().put("title", AppWeb.text(title, 300)).put("body", AppWeb.text(body, 1000))
+                .put("slot", AppWeb.text(slot, 300)).put("kind", AppWeb.kind(kind)).put("id", AppWeb.text(id, 100))
+                .put("date", AppWeb.text(date, 10)).put("delivery", "alarm").put("at", System.currentTimeMillis())
+            ui.post { if (ok && web.hasWindowFocus()) Reminders.showAlarm(this@MainActivity, r) }
+        }
+
+        @JavascriptInterface fun setAlarmContext(json: String?) {
+            if (ok) AppWeb.json(json)?.let { try { AlarmDelivery.setContext(this@MainActivity, JSONObject(it)) } catch (_: Exception) {} }
+        }
+
+        @JavascriptInterface fun openAlarmSettings() { if (!ok) return; ui.post {
+            if (!ok || !web.hasWindowFocus()) return@post
+            val action = if (Build.VERSION.SDK_INT >= 34) android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT
+                else android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            try { startActivity(Intent(action, Uri.parse("package:$packageName"))) } catch (_: ActivityNotFoundException) {}
+        } }
 
         @JavascriptInterface fun share(title: String?, text: String?) { if (!ok) return; ui.post {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, AppWeb.text(title, 300)).putExtra(Intent.EXTRA_TEXT, AppWeb.text(text))

@@ -1,88 +1,3 @@
-/* ============ QUICK START (first run) ============
-   Three short steps instead of the long tours: 1. what you want (calendar,
-   habits, planning, period desk) → 2. your first item → 3. a home-screen
-   widget (the app) or installing the web app. Skippable; if the app closes
-   midway it resumes at that step (this device). The full tutorials stay in
-   Profile → Tutorials. Finishing or skipping counts as the general tour seen. */
-const ONBOARD_KEY = 'toojibee-onboard-v1';
-let onboard = null; // { step, picks: [] } while it's open
-
-function onboardSaved(){ try{ return JSON.parse(localStorage.getItem(ONBOARD_KEY)) || null; }catch(e){ return null; } }
-function onboardSave(){ try{ localStorage.setItem(ONBOARD_KEY, JSON.stringify(onboard)); }catch(e){} }
-
-function onboardPickList(){
-  const list = [['calendar', 'obCalendar'], ['habits', 'obHabits'], ['planning', 'obPlanning']];
-  if(typeof periodEligible === 'function' ? periodEligible() : state.profile.gender === 'female') list.push(['period', 'obPeriod']);
-  return list;
-}
-
-function startQuickStart(force){
-  if(onboard) return;
-  onboard = (!force && onboardSaved()) || { step: 1, picks: [] };
-  renderQuickStart();
-}
-
-function endQuickStart(){
-  onboard = null;
-  try{ localStorage.removeItem(ONBOARD_KEY); }catch(e){}
-  document.getElementById('onboard-root')?.remove();
-  markTourSeen('general');
-}
-
-function onboardNext(){
-  if(onboard.step === 1){
-    // What was picked is switched on; the first pick's desk comes first.
-    const p = onboard.picks;
-    if(p.includes('calendar')) setPref('occasionsEnabled', true);
-    if(p.includes('planning') || p.includes('habits')){ state.settings.planningEnabled = true; cloudSync(() => Cloud.saveSettings(state.settings)); }
-    if(p.includes('period') && !state.period.enabled){ state.period.enabled = true; savePeriodSetup(); }
-  }
-  if(onboard.step >= 3){ endQuickStart(); render(); return; }
-  onboard.step++;
-  onboardSave();
-  render();
-  renderQuickStart();
-}
-
-function renderQuickStart(){
-  if(!onboard) return;
-  let root = document.getElementById('onboard-root');
-  if(!root){
-    root = document.createElement('div');
-    root.id = 'onboard-root'; root.className = 'onboard-root';
-    document.getElementById('device').appendChild(root);
-    root.addEventListener('click', e => {
-      const b = e.target.closest('[data-ob]'); if(!b) return;
-      const a = b.dataset.ob;
-      if(a === 'skip'){ endQuickStart(); return; }
-      if(a === 'next'){ onboardNext(); return; }
-      if(a === 'pick'){ const k = b.dataset.k, i = onboard.picks.indexOf(k); if(i >= 0) onboard.picks.splice(i, 1); else onboard.picks.push(k); onboardSave(); renderQuickStart(); return; }
-      if(a === 'add'){ onboard.step = 3; onboardSave(); root.remove(); openPopup(b.dataset.k); return; } // back after saving (render → resume)
-      if(a === 'install'){ promptInstall(); return; }
-    });
-  }
-  const s = onboard.step, fa = lang() === 'fa';
-  const body = s === 1
-    ? `<div class="onboard-chips">${onboardPickList().map(([k, l]) => `<button type="button" class="tracker-chip ${onboard.picks.includes(k) ? 'active' : ''}" data-ob="pick" data-k="${k}" aria-pressed="${onboard.picks.includes(k)}">${t(l)}</button>`).join('')}</div>`
-    : s === 2
-    ? `<div class="onboard-chips">${['task', 'habit', 'event'].map(k => `<button type="button" class="tracker-chip" data-ob="add" data-k="${k}">${t('new' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>`
-    : `<p class="onboard-text">${t(androidApp ? 'obWidgetApp' : 'obWidgetWeb')}</p>${!androidApp && installReady() ? `<button type="button" class="btn btn-primary btn-small" data-ob="install">${t('pwaInstall')}</button>` : ''}`;
-  root.innerHTML = `<div class="onboard-card" role="dialog" aria-modal="true" dir="${fa ? 'rtl' : 'ltr'}">
-    <div class="onboard-steps">${[1, 2, 3].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div>
-    <h3>${t('obTitle' + s)}</h3><p class="onboard-text">${t('obSub' + s)}</p>
-    ${body}
-    <div class="onboard-actions">
-      <button type="button" class="btn btn-outline btn-small" data-ob="skip">${t('tourSkip')}</button>
-      <button type="button" class="btn btn-primary btn-small" data-ob="next">${t(s === 3 ? 'tourDone' : 'tourNext')}</button>
-    </div></div>`;
-}
-
-/* After a form that step 2 opened is closed (render runs), the card comes back. */
-function onboardResume(){
-  if(!onboard && onboardSaved() && !tourSeen('general') && tourAllowed() && !state.popupOpen) startQuickStart();
-  else if(onboard && !document.getElementById('onboard-root') && !state.popupOpen) renderQuickStart();
-}
-
 /* ============ INSTALL THE WEB APP (PWA) ============
    The browser's own "install" offer is kept for later and only offered
    once the person has made something (a task, habit or event), never in
@@ -98,7 +13,7 @@ function promptInstall(){
   installEvent.userChoice.finally(() => { installEvent = null; document.getElementById('install-bar')?.remove(); });
 }
 function maybeOfferInstall(){
-  if(!installReady() || onboard || document.getElementById('install-bar')) return;
+  if(!installReady() || tour || document.getElementById('install-bar')) return;
   if(!(state.tasks.length + state.habits.length + state.events.length)) return;
   try{ if(localStorage.getItem(INSTALL_KEY)) return; }catch(e){ return; }
   const bar = document.createElement('div');
@@ -107,4 +22,207 @@ function maybeOfferInstall(){
   bar.querySelector('.btn').addEventListener('click', promptInstall);
   bar.querySelector('.icon-btn-sm').addEventListener('click', () => { try{ localStorage.setItem(INSTALL_KEY, '1'); }catch(e){} bar.remove(); });
   document.getElementById('device').appendChild(bar);
+}
+/* Optional first-entry preferences are private account settings. */
+const SETUP_DESKS={occasions:'occasionsEnabled',planning:'planningDeskEnabled',habits:'habitsDeskEnabled',finance:'financeDeskEnabled',university:'universityDeskEnabled',period:'periodDeskEnabled'};
+const SETUP_REFERRALS=['telegram','instagram','friends','sms','google','other'];
+let profileSetup=null;
+const setupDismissed=new Set();
+
+function profileSetupNeeded(){
+  return !state.guest && !state.settings.prefs?.setupCompleted
+    && (REAL_LOGIN_DISABLED || Cloud.hasSession()) && !setupDismissed.has(tourOwner());
+}
+
+function profileSetupWatch(){
+  if(profileSetup) return true;
+  if(!tourReady() || state.popupOpen || state.menuPanelOpen || tour || !profileSetupNeeded()) return false;
+  const owner=tourOwner();
+  openProfileSetup(owner);
+  return true;
+}
+function closeProfileSetup(){
+  if(!profileSetup || profileSetup.saving) return;
+  const {dialog,owner}=profileSetup;
+  setupDismissed.add(owner);
+  profileSetup=null;
+  dialog.close();
+  dialog.remove();
+  queueBackSync();
+  tourWatch();
+  if(typeof welcomeChain==='function') welcomeChain();
+}
+function resetProfileSetup(){
+  if(profileSetup?.dialog.contains(document.getElementById('date-picker'))) closeDatePicker();
+  profileSetup?.dialog.remove();
+  profileSetup=null;
+}
+function openProfileSetup(owner){
+  const copy=STRINGS[lang()].profileSetup;
+  const dialog=document.createElement('dialog');
+  dialog.className='profile-setup';
+  dialog.dir=lang()==='fa'?'rtl':'ltr';
+  dialog.setAttribute('aria-labelledby','profile-setup-title');
+  const birthDate=state.profile.dob || '';
+  const choices=Object.keys(SETUP_DESKS).filter(key=>key!=='university'||UNIVERSITY_DESK_AVAILABLE);
+  const questions=[
+    [t('gender'),`<input type="hidden" name="gender" value="${escapeAttr(state.profile.gender || '')}">
+      <div class="profile-setup-choices profile-setup-gender" role="group" aria-labelledby="profile-setup-question">
+        ${['female','male'].map(key=>`<button type="button" class="setup-choice" data-setup-gender="${key}" aria-pressed="${state.profile.gender===key}" ${state.profile.gender?'disabled':''}>${t(key)}</button>`).join('')}
+      </div>${state.profile.gender?'':`<small>${copy.genderHint}</small>`}`],
+    [t('dateOfBirth'),`<input type="hidden" name="birthDate" value="${escapeAttr(birthDate)}">
+      <button type="button" class="setup-choice setup-date" data-setup-birth>${dobLabel({dob:birthDate})}</button>`],
+    [copy.referral,`<select class="settings-select" name="referral" aria-labelledby="profile-setup-question"><option value="" selected hidden>${copy.chooseReferral}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
+    [copy.goals,`<div class="profile-setup-choices" role="group" aria-labelledby="profile-setup-question">
+      ${choices.map(key=>`<button type="button" class="setup-choice" data-setup-goal="${key}" aria-pressed="false">${copy.desks[key]}</button>`).join('')}
+    </div>`],
+  ];
+  dialog.innerHTML=`
+    <form>
+      <div class="profile-setup-heading"><span id="profile-setup-title">${copy.title}</span><span data-setup-count aria-live="polite"></span></div>
+      <div class="profile-setup-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${questions.length}" aria-labelledby="profile-setup-title"><span></span></div>
+      <div class="profile-setup-body">
+        <h2 id="profile-setup-question" tabindex="-1"></h2>
+        <p data-setup-intro>${copy.intro}</p>
+        ${questions.map(([,control])=>`<div class="profile-setup-step" hidden>${control}</div>`).join('')}
+        <p class="profile-setup-error" role="alert" hidden></p>
+      </div>
+      <div class="tour-actions"><button type="submit" class="btn btn-primary"></button><button type="button" class="btn btn-outline" data-setup-back hidden>${t('tourBack')}</button><button type="button" class="tour-skip" data-setup-skip>${copy.skip}</button></div>
+    </form>`;
+  const steps=[...dialog.querySelectorAll('.profile-setup-step')];
+  const question=dialog.querySelector('#profile-setup-question');
+  const submit=dialog.querySelector('[type=submit]');
+  const back=dialog.querySelector('[data-setup-back]');
+  const alert=dialog.querySelector('[role=alert]');
+  const progress=dialog.querySelector('.profile-setup-progress');
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const setup={dialog,owner,saving:false,step:-1};
+  let stepAnimations=[];
+  function showStep(index){
+    if(dialog.contains(tjMenuOwner)) closeTjMenu();
+    const previous=setup.step;
+    setup.step=index;
+    steps.forEach((step,i)=>{step.hidden=i!==index;});
+    question.textContent=questions[index][0];
+    progress.setAttribute('aria-valuenow',String(index+1));
+    progress.style.setProperty('--setup-progress',String((index+1)/steps.length));
+    dialog.querySelector('[data-setup-count]').textContent=copy.step.replace('{current}',dig(index+1)).replace('{total}',dig(steps.length));
+    dialog.querySelector('[data-setup-intro]').hidden=index!==0;
+    back.hidden=index===0;
+    submit.textContent=t(index===steps.length-1?'saveChanges':'tourNext');
+    alert.hidden=true;
+    question.focus({preventScroll:true});
+    stepAnimations.forEach(animation=>animation.cancel());
+    stepAnimations=[];
+    if(!motion.matches && typeof question.animate==='function'){
+      const direction=(index<previous?-1:1)*(dialog.dir==='rtl'?-1:1);
+      const intro=dialog.querySelector('[data-setup-intro]');
+      [question,...(intro.hidden?[]:[intro]),steps[index]].forEach((el,i)=>{
+        stepAnimations.push(el.animate([
+          {opacity:.25,transform:`translate(${direction*24}px, 9px)`},
+          {opacity:1,transform:'none'},
+        ],{duration:320,delay:i*55,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+      });
+    }
+  }
+  setup.showStep=showStep;
+  profileSetup=setup;
+  dialog.addEventListener('cancel',e=>{e.preventDefault();profileSetupBack();});
+  dialog.querySelector('[data-setup-skip]').onclick=()=>saveProfileSetup(null);
+  back.onclick=()=>showStep(setup.step-1);
+  const birthButton=dialog.querySelector('[data-setup-birth]');
+  const birthInput=dialog.querySelector('[name=birthDate]');
+  birthButton.onclick=()=>openDatePicker({
+    host:dialog, title:t('dateOfBirth'), value:birthInput.value, view:birthInput.value?'days':'years',
+    min:dateYearsAgo(110), max:dateYearsAgo(9),
+    onPick(value){
+      birthInput.value=value;
+      birthButton.innerHTML=dobLabel({dob:value});
+      birthButton.focus({preventScroll:true});
+    },
+  });
+  const genderButtons=dialog.querySelectorAll('[data-setup-gender]');
+  const genderInput=dialog.querySelector('[name=gender]');
+  genderButtons.forEach(button=>{
+    button.onclick=()=>{
+      const selected=button.dataset.setupGender;
+      genderInput.value=genderInput.value===selected?'':selected;
+      genderButtons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.dataset.setupGender===genderInput.value)));
+    };
+  });
+  const goalButtons=dialog.querySelectorAll('[data-setup-goal]');
+  goalButtons.forEach(button=>{
+    button.onclick=()=>button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+  });
+  dialog.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    if(setup.step<steps.length-1) showStep(setup.step+1);
+    else {
+      const form=new FormData(e.currentTarget);
+      goalButtons.forEach(button=>{
+        if(button.getAttribute('aria-pressed')==='true') form.append('goal',button.dataset.setupGoal);
+      });
+      saveProfileSetup(form);
+    }
+  };
+  document.getElementById('device').appendChild(dialog);
+  dialog.showModal();
+  trackEvent('setup_open');
+  showStep(0);
+  queueBackSync();
+}
+async function saveProfileSetup(form){
+  const setup=profileSetup;
+  if(!setup || setup.saving || setup.owner!==tourOwner()) return;
+  const {dialog}=setup, alert=dialog.querySelector('[role=alert]');
+  setup.saving=true;
+  if(dialog.contains(tjMenuOwner)) closeTjMenu();
+  const buttons=[...dialog.querySelectorAll('button:not(:disabled)')];
+  buttons.forEach(button=>button.disabled=true);
+  const oldPrefs=state.settings.prefs, {gender,dob}=state.profile;
+  const nextGender=form?.get('gender'), nextBirth=form?.get('birthDate');
+  const profileAnswers={};
+  if(!gender && ['female','male'].includes(nextGender)) profileAnswers.gender=nextGender;
+  if(nextBirth && nextBirth!==dob) profileAnswers.dob=nextBirth;
+  try {
+    if(Object.keys(profileAnswers).length){
+      if(!REAL_LOGIN_DISABLED) await Cloud.saveProfile({...state.profile,...profileAnswers});
+      if(setup!==profileSetup || setup.owner!==tourOwner()) return;
+      Object.assign(state.profile,profileAnswers);
+    }
+    const referral=form?.get('referral');
+    const goals=[...new Set(form?.getAll('goal')||[])].filter(key=>Object.prototype.hasOwnProperty.call(SETUP_DESKS,key));
+    const prefs={...state.settings.prefs,setupCompleted:true};
+    if(SETUP_REFERRALS.includes(referral)) prefs.setupReferral=referral;
+    if(nextBirth) delete prefs.setupAge;
+    if(goals.length){
+      prefs.setupGoals=goals.join(',');
+      for(const [key,prefKey] of Object.entries(SETUP_DESKS)) prefs[prefKey]=goals.includes(key);
+    }
+    state.settings.prefs=prefs;
+    if(REAL_LOGIN_DISABLED){
+      if(!saveLocalData()) throw new Error('save_failed');
+    }else await Cloud.saveSettings(state.settings);
+    if(setup!==profileSetup || setup.owner!==tourOwner()) return;
+    setup.saving=false;
+    trackEvent(form?'setup_complete':'setup_skip');
+    closeProfileSetup();
+    render();
+  }catch{
+    if(setup!==profileSetup || setup.owner!==tourOwner()) return;
+    state.settings.prefs=oldPrefs;
+    if(REAL_LOGIN_DISABLED) Object.assign(state.profile,{gender,dob});
+    setup.saving=false;
+    if(!form){closeProfileSetup();return;}
+    buttons.forEach(button=>button.disabled=false);
+    alert.textContent=t('saveFailed');alert.hidden=false;
+  }
+}
+function profileSetupBack(){
+  const setup=profileSetup;
+  if(!setup || setup.saving) return;
+  if(setup.step>0){
+    setup.showStep(setup.step-1);
+    queueBackSync();
+  }else saveProfileSetup(null);
 }

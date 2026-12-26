@@ -1,0 +1,150 @@
+[
+  {
+    "zone": "Asia/Tehran",
+    "dates": [
+      {
+        "key": "2026-03-08",
+        "parsed": "2026-03-08",
+        "next": "2026-03-09",
+        "reminderDate": "2026-03-08",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-03-29",
+        "parsed": "2026-03-29",
+        "next": "2026-03-30",
+        "reminderDate": "2026-03-29",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-11-01",
+        "parsed": "2026-11-01",
+        "next": "2026-11-02",
+        "reminderDate": "2026-11-01",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-12-14",
+        "parsed": "2026-12-14",
+        "next": "2026-12-15",
+        "reminderDate": "2026-12-14",
+        "hour": 9,
+        "minute": 30
+      }
+    ]
+  },
+  {
+    "zone": "America/Los_Angeles",
+    "dates": [
+      {
+        "key": "2026-03-08",
+        "parsed": "2026-03-08",
+        "next": "2026-03-09",
+        "reminderDate": "2026-03-08",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-03-29",
+        "parsed": "2026-03-29",
+        "next": "2026-03-30",
+        "reminderDate": "2026-03-29",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-11-01",
+        "parsed": "2026-11-01",
+        "next": "2026-11-02",
+        "reminderDate": "2026-11-01",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-12-14",
+        "parsed": "2026-12-14",
+        "next": "2026-12-15",
+        "reminderDate": "2026-12-14",
+        "hour": 9,
+        "minute": 30
+      }
+    ]
+  },
+  {
+    "zone": "Europe/Berlin",
+    "dates": [
+      {
+        "key": "2026-03-08",
+        "parsed": "2026-03-08",
+        "next": "2026-03-09",
+        "reminderDate": "2026-03-08",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-03-29",
+        "parsed": "2026-03-29",
+        "next": "2026-03-30",
+        "reminderDate": "2026-03-29",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-11-01",
+        "parsed": "2026-11-01",
+        "next": "2026-11-02",
+        "reminderDate": "2026-11-01",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-12-14",
+        "parsed": "2026-12-14",
+        "next": "2026-12-15",
+        "reminderDate": "2026-12-14",
+        "hour": 9,
+        "minute": 30
+      }
+    ]
+  },
+  {
+    "zone": "Pacific/Kiritimati",
+    "dates": [
+      {
+        "key": "2026-03-08",
+        "parsed": "2026-03-08",
+        "next": "2026-03-09",
+        "reminderDate": "2026-03-08",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-03-29",
+        "parsed": "2026-03-29",
+        "next": "2026-03-30",
+        "reminderDate": "2026-03-29",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-11-01",
+        "parsed": "2026-11-01",
+        "next": "2026-11-02",
+        "reminderDate": "2026-11-01",
+        "hour": 9,
+        "minute": 30
+      },
+      {
+        "key": "2026-12-14",
+        "parsed": "2026-12-14",
+        "next": "2026-12-15",
+        "reminderDate": "2026-12-14",
+        "hour": 9,
+        "minute": 30
+      }
+    ]
+  }
+]

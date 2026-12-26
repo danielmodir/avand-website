@@ -27,7 +27,8 @@ function openDatePicker(opts){
   dp = {
     title: opts.title || '', range: !!opts.range, min, max, onPick: opts.onPick,
     value, end: opts.range ? (opts.end || value) : '',
-    cursor: new Date(start + 'T00:00:00'), view: 'days',
+    manual: null,
+    cursor: new Date(start + 'T00:00:00'), view: opts.view === 'years' ? 'years' : 'days',
     time: opts.time ? { start: opts.time.start || '', end: opts.time.end || '', hasEnd: !!opts.time.end } : null,
   };
   let el = document.getElementById('date-picker');
@@ -35,9 +36,10 @@ function openDatePicker(opts){
     el = document.createElement('div');
     el.id = 'date-picker';
     el.className = 'dp-overlay';
-    document.getElementById('device').appendChild(el);
     wireDatePicker(el);
   }
+  const host = opts.host || document.getElementById('device');
+  if(el.parentElement !== host) host.appendChild(el);
   renderDatePicker();
   queueBackSync(); // Back closes the picker (js/core/back-nav.js)
   requestAnimationFrame(() => { if(dp) el.classList.add('show'); }); // not if closed in the meantime
@@ -48,20 +50,53 @@ function closeDatePicker(){
   if(!dp || !el) return;
   dp = null;
   el.classList.remove('show');
+  if(el.parentElement?.matches('dialog')) document.getElementById('device').appendChild(el);
   queueBackSync();
 }
 
 function dpFinish(){
+  if(dp.manual){
+    const start = parseManualCalendarDate(dp.manual.start, primarySystem());
+    const end = parseManualCalendarDate(dp.manual.end, primarySystem());
+    if(!start || !end || start < dp.min || end > dp.max){ showToast(t('manualDateInvalid')); return; }
+    if(end < start){ showToast(t('dateRangeOrder')); return; }
+    dp.value = start;
+    dp.end = end;
+  }
   const { onPick, value, end, range, time } = dp;
   let picked = null;
   if(time){
     picked = { start: time.start || '', end: time.hasEnd ? (time.end || '') : '' };
+    if(time.hasEnd && !picked.start){ showToast(t('startTimeRequired')); return; }
     if(time.hasEnd && !picked.end){ showToast(t('endTimeRequired')); return; }
     // Same day: the end can't come before the start.
     if(picked.start && picked.end && (!range || (end || value) === value) && picked.end <= picked.start){ showToast(t('endBeforeStart')); return; }
   }
   closeDatePicker();
   if(onPick && value) onPick(value, range ? (end || value) : value, picked);
+}
+
+function parseManualCalendarDate(text, system){
+  const ascii = text.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
+  const value = ascii.trim();
+  const match = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(value) || /^(\d{4})(\d{2})(\d{2})$/.exec(value);
+  if(!match) return '';
+  const [y,m,d] = match.slice(1).map(Number);
+  if(y<1 || m<1 || m>12 || d<1 || d>31) return '';
+  try {
+    const g = system==='jalali' ? toGregorian(y,m,d) : system==='hijri' ? hijriToGregorian(y,m,d) : {gy:y,gm:m,gd:d};
+    const day = new Date(0);
+    day.setFullYear(g.gy,g.gm-1,g.gd);
+    day.setHours(0,0,0,0);
+    const check = calendarParts(day,system);
+    return check.y===y && check.m===m && check.d===d ? dateKey(day) : '';
+  } catch(_) { return ''; }
+}
+
+function manualCalendarDate(value){
+  if(!value) return '';
+  const {y,m,d} = calendarParts(parseDateKey(value),primarySystem());
+  return [String(y).padStart(4,'0'),String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('/');
 }
 
 function dpTimeHtml(){
@@ -87,11 +122,10 @@ function dpCellHtml(d){
   const off = key < dp.min || key > dp.max;
   const inMonth = cellInCurrentMonth(d, dp.cursor);
   const lo = dp.value, hi = dp.range ? (dp.end || dp.value) : dp.value;
-  const isEdge = key === lo || key === hi;
-  const between = dp.range && lo && hi && key > lo && key < hi;
-  const cls = ['day-cell', inMonth ? '' : 'other-month', sameDay(d, today) ? 'today' : '', isEdge ? 'selected' : '',
-    between ? 'dp-between' : '', off ? 'dp-off' : ''].join(' ');
-  return `<button type="button" class="${cls}" data-dp-date="${key}" ${off ? 'disabled' : ''} aria-label="${dayLabel(d)}" aria-pressed="${isEdge}">
+  const selection=calendarRangeCellClass(key,lo,hi);
+  const cls = ['day-cell', inMonth ? '' : 'other-month', sameDay(d, today) ? 'today' : '', selection,
+    off ? 'dp-off' : '', isWeekendOn(d) ? 'weekend' : ''].join(' ');
+  return `<button type="button" class="${cls}" data-dp-date="${key}" ${off ? 'disabled' : ''} aria-label="${calendarDayAriaLabel(d)}" aria-pressed="${selection==='selected'}">
     <span class="day-cell-bg" aria-hidden="true"></span>${dayCellDateHtml(d)}</button>`;
 }
 
@@ -104,7 +138,12 @@ function renderDatePicker(){
   const prevOff = dateKey(monthStart) <= dp.min;
   const nextOff = dateKey(stepMonth(dp.cursor, 1)) > dp.max;
   let body;
-  if(dp.view === 'months'){
+  if(dp.manual){
+    body = `<div class="dp-manual-fields">
+      <label>${t('dateRangeStart')} <input data-dp-manual="start" type="text" inputmode="numeric" dir="ltr" placeholder="YYYY/MM/DD" value="${escapeAttr(dp.manual.start)}"></label>
+      <label>${t('dateRangeEnd')} <input data-dp-manual="end" type="text" inputmode="numeric" dir="ltr" placeholder="YYYY/MM/DD" value="${escapeAttr(dp.manual.end)}"></label>
+      </div>${dp.time ? dpTimeHtml() : ''}`;
+  } else if(dp.view === 'months'){
     const cur = primaryMonthOf(dp.cursor);
     body = `<div class="dp-pick-grid">${Array.from({length:12}, (_, i) => `<button type="button" class="${i + 1 === cur ? 'active' : ''}" data-dp-month="${i}">${monthNameFor(i)}</button>`).join('')}</div>`;
   } else if(dp.view === 'years'){
@@ -112,7 +151,7 @@ function renderDatePicker(){
     body = `<div class="dp-pick-grid dp-years">${dpYears().map(y => `<button type="button" class="${y === cur ? 'active' : ''}" data-dp-year="${y}">${toSysDigits(y, primarySystem())}</button>`).join('')}</div>`;
   } else {
     body = `
-      <div class="weekday-header">${weekdayOrder().map(i => `<span>${weekdayShort(i)}</span>`).join('')}</div>
+      <div class="weekday-header">${weekdayOrder().map(calendarWeekdayHeader).join('')}</div>
       <div class="month-grid dp-grid" id="dp-grid">${monthMatrix(dp.cursor).map(dpCellHtml).join('')}</div>
       ${dp.range ? `<div class="dp-hint">${t('tapOrDrag')}</div>` : ''}
       ${dp.time ? dpTimeHtml() : ''}`;
@@ -123,27 +162,37 @@ function renderDatePicker(){
         <span class="dp-title">${escapeHtml(dp.title)}</span>
         <button type="button" class="popup-close dp-x" data-dp="close" aria-label="${t('closeBtn')}">${ICONS.close}</button>
       </div>
-      <div class="cal-topbar dp-topbar">
+      ${dp.manual?'':`<div class="cal-topbar dp-topbar">
         <button type="button" class="cal-corner-arrow ${fa ? 'right' : 'left'}" data-dp="prev" ${prevOff ? 'disabled' : ''} aria-label="${t('prev')}">${fa ? ICONS.chevronRight : ICONS.chevronLeft}</button>
         <button type="button" class="cal-label ${dp.view === 'months' ? 'on' : ''}" data-dp="months">${disp.monthLabel}</button>
         <button type="button" class="cal-label ${dp.view === 'years' ? 'on' : ''}" data-dp="years">${disp.yearLabel}</button>
         <button type="button" class="cal-corner-arrow ${fa ? 'left' : 'right'}" data-dp="next" ${nextOff ? 'disabled' : ''} aria-label="${t('next')}">${fa ? ICONS.chevronLeft : ICONS.chevronRight}</button>
-      </div>
+      </div>`}
       ${body}
-      ${dp.range && dp.view === 'days' ? `<button type="button" class="btn btn-primary dp-done" data-dp="done" ${dp.value ? '' : 'disabled'}>${t('dpDone')}</button>` : ''}
+      ${dp.range ? `<div class="dp-range-actions"><button type="button" class="btn btn-outline btn-small" data-dp="manual">${t(dp.manual?'dateRangeCalendar':'dateRangeManual')}</button>
+      ${dp.view === 'days' ? `<button type="button" class="btn btn-primary dp-done" data-dp="done" ${dp.value || dp.manual ? '' : 'disabled'}>${t('dpDone')}</button>` : ''}</div>` : ''}
     </div>`;
   if(dp.view === 'years') el.querySelector('.dp-years .active')?.scrollIntoView({ block:'center' });
 }
 
 function wireDatePicker(el){
+  let gesture = null, suppressClick = false;
   el.addEventListener('click', e => {
     if(!dp) return;
+    if(suppressClick && e.detail){ suppressClick = false; e.preventDefault(); return; }
     if(e.target === el){ closeDatePicker(); return; } // the dimmed backdrop
     const b = e.target.closest('[data-dp], [data-dp-month], [data-dp-year], [data-dp-date]');
     if(!b || b.disabled) return;
     const act = b.dataset.dp;
     if(act === 'close'){ closeDatePicker(); return; }
     if(act === 'done'){ dpFinish(); return; }
+    if(act === 'manual'){
+      dp.manual = dp.manual ? null : { start:manualCalendarDate(dp.value),end:manualCalendarDate(dp.end || dp.value) };
+      dp.view = 'days';
+      renderDatePicker();
+      el.querySelector('[data-dp-manual="start"]')?.focus();
+      return;
+    }
     if(act === 'prev' || act === 'next'){ dp.cursor = stepMonth(dp.cursor, act === 'prev' ? -1 : 1); dp.view = 'days'; }
     else if(act === 'months' || act === 'years'){ dp.view = dp.view === act ? 'days' : act; }
     else if(b.dataset.dpMonth !== undefined){ dp.cursor = setMonthOf(dp.cursor, Number(b.dataset.dpMonth)); dp.view = 'days'; }
@@ -160,7 +209,13 @@ function wireDatePicker(el){
     return cell && !cell.disabled ? cell.dataset.dpDate : null;
   };
   el.addEventListener('pointerdown', e => {
-    if(!dp || !dp.range) return;
+    if(!dp || e.button !== 0 || !e.isPrimary) return;
+    suppressClick = false;
+    if(!dp.range && dp.view === 'days' && e.target.closest('.dp-grid, .dp-topbar')){
+      gesture = {pointer:e.pointerId,x:e.clientX,y:e.clientY};
+      return;
+    }
+    if(!dp.range) return;
     const key = e.target.closest('[data-dp-date]:not([disabled])')?.dataset.dpDate;
     if(!key) return;
     anchor = key; dp.value = key; dp.end = key;
@@ -178,6 +233,7 @@ function wireDatePicker(el){
   });
   // Time fields (dp.time): kept in dp so re-renders of the grid keep them.
   el.addEventListener('input', e => {
+    if(dp?.manual && e.target.dataset.dpManual) dp.manual[e.target.dataset.dpManual] = e.target.value;
     if(!dp || !dp.time) return;
     if(e.target.id === 'dp-start') dp.time.start = e.target.value;
     else if(e.target.id === 'dp-end') dp.time.end = e.target.value;
@@ -190,13 +246,29 @@ function wireDatePicker(el){
     if(dp.time.hasEnd) document.getElementById('dp-end')?.focus();
   });
 
-  const end = () => { anchor = null; };
+  const end = e => {
+    anchor = null;
+    const start = gesture;
+    gesture = null;
+    if(!dp || !start || start.pointer !== e.pointerId || e.type !== 'pointerup') return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if(Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy)*1.3) return;
+    suppressClick = true;
+    const dir = calDragDir(dx);
+    const arrow = el.querySelector(`[data-dp="${dir > 0 ? 'next' : 'prev'}"]`);
+    if(!arrow || arrow.disabled) return;
+    dp.cursor = stepMonth(dp.cursor, dir);
+    renderDatePicker();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      el.querySelector('.dp-grid')?.animate([{opacity:0.35,transform:`translateX(${dx > 0 ? -16 : 16}px)`},{opacity:1,transform:'none'}],{duration:190,easing:'ease-out'});
+    }
+  };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
 
   // Esc closes only the picker, not the popup under it.
   document.addEventListener('keydown', e => {
-    if(dp && e.key === 'Escape'){ e.stopImmediatePropagation(); closeDatePicker(); }
+    if(dp && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); closeDatePicker(); }
   }, true);
 }
 

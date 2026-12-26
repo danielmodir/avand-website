@@ -20,26 +20,21 @@
 .pop-field:focus{ outline:none; border-color:var(--primary); box-shadow:0 0 0 5px var(--primary-soft); }
 .pop-submit{ position:absolute; left:50%; bottom:24px; transform:translate(-50%,140%); opacity:0; transition:transform .3s cubic-bezier(.2,.8,.2,1), opacity .22s ease; pointer-events:none; background:var(--primary); color:var(--on-primary); border:none; border-radius:999px; padding:11px 27px; font-size:11px; font-weight:700; font-family:inherit; cursor:pointer; }
 .pop-submit.visible{ transform:translate(-50%,0); opacity:1; pointer-events:auto; }
-/* Plain underline instead of a filled, bordered box — no color change
-   on focus (the border stays the same muted color always), repo
-   owner's request. */
-.float-field{ position:relative; margin-bottom:14px; }
-.float-field input{ width:100%; background:transparent; border:none; border-bottom:2px solid var(--border); border-radius:0; padding:20px 2px 10px 2px; font-size:16px; color:var(--text); font-family:inherit; text-align:center; transition:text-align .2s ease, padding .2s ease, border-color .2s ease, color .2s ease; }
-.float-field input:focus{ outline:none; text-align:left; padding:24px 2px 6px 2px; border-bottom-color:var(--primary); color:var(--primary-text); }
-.float-field input:not(:placeholder-shown){ text-align:left; padding:24px 2px 6px 2px; }
-.float-field label{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:15px; color:var(--text-muted); pointer-events:none; transition:all .2s ease; }
+.float-field{position:relative;margin:0}
+.float-field input{
+  width:100%;background:transparent;border:0;border-bottom:2px solid var(--border);border-radius:0;
+  padding:var(--space-5) var(--space-1) var(--space-2);color:var(--text);font:inherit;text-align:start;
+}
+.float-field input:focus{outline:none;border-bottom-color:var(--primary);color:var(--primary-text)}
+.float-field label{
+  position:absolute;inset-inline-start:var(--space-1);top:50%;transform:translateY(-50%);
+  color:var(--text-muted);pointer-events:none;transition:top .2s ease, font-size .2s ease, transform .2s ease;
+}
 .float-field input:focus + label,
-.float-field input:not(:placeholder-shown) + label{ top:-2px; left:2px; transform:translate(0,0); font-size:10px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:var(--text-muted); }
-.float-field input:focus + label{ color:var(--primary-text); }
-/* Typed titles are Persian in fa mode — force-left-aligning them (the
-   base rule above) scrolls RTL text oddly as you type, so mirror both
-   the text and the floated label for this language, same pattern as
-   the other .lang-fa overrides in this file. */
-.device.lang-fa .float-field input{ text-align:right; direction:rtl; }
-.device.lang-fa .float-field input:focus,
-.device.lang-fa .float-field input:not(:placeholder-shown){ text-align:right; direction:rtl; }
-.device.lang-fa .float-field input:focus + label,
-.device.lang-fa .float-field input:not(:placeholder-shown) + label{ left:auto; right:2px; }
+.float-field input:not(:placeholder-shown) + label{top:0;transform:none;font-size:var(--font-size-xs)}
+.float-field input:focus + label{color:var(--primary-text)}
+@media(prefers-reduced-motion:reduce){.float-field label{transition:none}}
+
 .weekday-picker{ display:flex; gap:5px; justify-content:space-between; }
 .weekday-picker button{ width:34px; height:34px; border-radius:50%; border:1px solid var(--border); background:var(--bg-soft); color:var(--text-muted); font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; }
 .weekday-picker button.active{ background:var(--primary); color:var(--on-primary); border-color:var(--primary); }
@@ -48,21 +43,47 @@
 .subtask-edit-row:last-child:not(:focus-within){ border-bottom:none; padding-bottom:0; }
 .subtask-edit-row:focus-within{ border-bottom:1px solid var(--primary); padding-bottom:5px; }
 .device.lang-fa .subtask-edit-row input{ text-align:right; direction:rtl; padding-right:20px; }
-.remove-x{ order:-1; width:19px; height:19px; border-radius:0; border:none; background:transparent; color:#D98B8B; cursor:pointer; flex:0 0 auto; font-size:11px; }
+.remove-x{ order:-1; width:19px; height:19px; border-radius:0; border:none; background:transparent; color:var(--error); cursor:pointer; flex:0 0 auto; font-size:11px; }
 .add-ghost-btn{ display:block; width:100%; text-align:center; border:none; background:transparent; color:var(--primary-text); padding:6px 2px; font-size:10px; font-weight:700; cursor:pointer; font-family:inherit; }
 .add-ghost-btn.plus-only{ font-size:18px; }
+.add-ghost-btn[hidden]{display:none}
+.add-ghost-btn:not([hidden]){animation:subtask-action-enter .24s var(--ease-standard) both}
+@keyframes subtask-action-enter{
+  from{opacity:0;transform:translateY(calc(-1 * var(--space-2)))}
+  to{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){.add-ghost-btn:not([hidden]){animation:none}}
+.device #add-popup .subtask-edit-row input[type="text"]{font-size:var(--font-size-xs);font-weight:400}
 .photo-add-row{ display:flex; gap:8px; flex-wrap:wrap; }
 .photo-thumb{ position:relative; width:56px; height:56px; }
 .photo-thumb img{ width:100%; height:100%; object-fit:cover; border-radius:10px; border:1px solid var(--border); }
-.photo-thumb .rm{ position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:#D98B8B; color:#1B262C; border:none; font-size:11px; cursor:pointer; line-height:1; }
+.photo-thumb .rm{ position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:var(--error); color:var(--on-error); border:none; font-size:11px; cursor:pointer; line-height:1; }
 .device.lang-fa .photo-thumb .rm{ right:auto; left:-6px; }
+.photo-thumb.document-thumb{width:auto;max-width:100%;height:auto;min-width:0}
+.task-document-link{
+  display:flex;align-items:center;gap:var(--space-2);min-width:0;
+  padding:var(--space-2) var(--space-3);border:1px solid var(--border);
+  border-radius:var(--radius-full);color:var(--primary-text);font-size:var(--font-size-sm);
+}
+.task-document-link svg{width:var(--space-4);height:var(--space-4);flex-shrink:0}
+.task-document-link span{overflow-wrap:anywhere;min-width:0}
 .photo-add-btn{ width:56px; height:56px; border-radius:10px; border:1.5px dashed var(--border); background:var(--bg-soft); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-muted); }
 .photo-add-btn svg{ width:18px; height:18px; }
 /* popup icon row + subviews */
-.popup-icon-row{ display:flex; justify-content:center; gap:4px; margin-bottom:14px; }
-.popup-icon-btn{ flex:0 0 auto; width:46px; height:46px; border-radius:14px; background:transparent; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-muted); }
-.popup-icon-btn svg{ width:18px; height:18px; }
-.popup-icon-btn.set{ color:var(--primary-text); background:transparent; border-color:transparent; }
+.popup-icon-row{ display:flex; flex-wrap:wrap; justify-content:center; gap:var(--space-2); margin-bottom:var(--space-4); }
+.event-visibility-row{ display:flex; gap:10px; flex-wrap:wrap; border:1px solid var(--border); border-radius:var(--radius-md); padding:8px 12px 12px; margin:0 0 14px; color:var(--text); }
+.event-visibility-row legend{ color:var(--text-muted); font-size:12px; font-weight:700; padding:0 4px; }
+.event-visibility-row label{ display:flex; align-items:center; gap:6px; min-height:44px; font-size:13px; cursor:pointer; }
+.event-visibility-row input{ accent-color:var(--primary); width:18px; height:18px; }
+.event-location-row{ display:grid; gap:var(--space-2); margin-bottom:var(--space-4); }
+.event-location-row label{ color:var(--text-muted); font-size:12px; font-weight:700; }
+.event-location-row input{ width:100%; min-width:0; min-height:44px; padding:var(--space-2) var(--space-3); border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--card); color:var(--text); font:inherit; }
+.event-location-row input:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.details-row a{ color:var(--primary-text); text-decoration:underline; overflow-wrap:anywhere; }
+.popup-icon-btn{ flex:0 0 auto; width:auto; min-height:calc(var(--space-7) - var(--space-1)); max-width:100%; padding:var(--space-2) var(--space-3); gap:var(--space-2); border-radius:var(--radius-full); background:var(--bg-soft); border:1px solid var(--border); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-muted); font:inherit; font-size:var(--font-size-xs); line-height:var(--line-height-normal); }
+.popup-icon-btn svg{ width:var(--space-4); height:var(--space-4); flex-shrink:0; }
+.popup-icon-btn.set{ color:var(--primary-text); border-color:var(--primary); }
+.popup-icon-btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
 .popup-icon-btn.disabled{ color:var(--text-muted); opacity:.45; }
 .popup-subview-header{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
 .popup-back{ width:32px; height:32px; border-radius:50%; background:var(--bg-soft); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text); flex:0 0 auto; }
@@ -90,10 +111,10 @@
 /* Save button: always at the bottom of the box, centred, never moving
    (it used to be absolutely placed, and the shared hover rule moved it
    sideways); without a title it looks muted and asks for one. */
-.pop-submit-bar{ flex:0 0 auto; display:flex; justify-content:center; padding:10px 22px calc(16px + env(safe-area-inset-bottom)); border-top:1px solid var(--border); background:var(--card); }
+.pop-submit-bar{ flex:0 0 auto; display:flex; justify-content:center; padding:10px 22px calc(16px + env(safe-area-inset-bottom)); border:0; background:none; box-shadow:none; }
 .pop-submit-bar .pop-submit{
-  position:static; transform:none; opacity:1; pointer-events:auto; width:100%; max-width:360px;
-  display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 20px; font-size:14px;
+  position:static; transform:none; opacity:1; pointer-events:auto; width:auto; min-width:120px; min-height:44px; max-width:100%;
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); padding:var(--space-2) var(--space-5); font-size:14px;
 }
 .pop-submit-bar .pop-submit:hover{ transform:translateY(-1px); }
 .pop-submit-bar .pop-submit:active{ transform:scale(.98); }
@@ -115,7 +136,12 @@
 .rec-remove{ width:100%; margin-top:10px; }
 
 /* Details of an item. */
-.item-details .details-title{ margin:4px 0 14px; font-size:20px; font-weight:800; line-height:1.5; }
+.item-details .details-title{margin:var(--space-1) 0 var(--space-3);font-size:var(--font-size-md);font-weight:650;line-height:1.5}
+.details-status-actions,.details-edit-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.details-status-actions{margin-block:var(--space-4)}
+.details-status-actions .btn,.details-edit-actions .btn{width:auto;border-radius:var(--radius-full)}
+.details-status-actions [aria-pressed=true]{border-color:var(--primary);color:var(--primary-text)}
+.details-edit-actions [data-action=detail-item-delete]{color:var(--danger)}
 .details-rows{ display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
 .details-row{ display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--text); background:var(--bg-soft); border-radius:12px; padding:10px 12px; }
 .details-row svg{ width:16px; height:16px; flex:0 0 auto; color:var(--primary-text); fill:currentColor; }
@@ -132,3 +158,41 @@
 .tracker-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
 .tracker-chip{ border:1px solid var(--border); background:var(--bg-soft); color:var(--text); font:inherit; font-size:12.5px; font-weight:700; padding:6px 12px; border-radius:999px; cursor:pointer; }
 .tracker-chip.active{ background:var(--primary); color:var(--on-primary); border-color:var(--primary); }
+/* Custom interval fields remain readable and touchable in a narrow popup. */
+.window-interval{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-2); }
+.window-interval .field-label{ grid-column:1 / -1; }
+.window-interval label{ display:grid; gap:var(--space-1); min-width:0; }
+.rec-block.window-interval input[type="number"]{ width:100%; min-width:0; min-height:44px; padding:var(--space-2); font:inherit; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--card); color:var(--text); }
+
+
+/* Keep longer task checklists inside their own three-row viewport. */
+.subtasks-list{max-height:calc(3 * (var(--space-7) - var(--space-1)) + var(--space-3));overflow-y:auto;overscroll-behavior:contain}
+.subtask-edit-row{min-height:calc(var(--space-7) - var(--space-1));flex-shrink:0}
+.details-subtasks{max-height:calc(3 * 1.9em);overflow-y:auto;overscroll-behavior:contain}
+#add-popup[data-compact-selects] .tj-select{
+  width:100%;max-width:100%;min-width:0;min-height:calc(var(--space-6) + var(--space-2));
+  justify-self:start;align-self:start;gap:var(--space-2);padding:var(--space-1) var(--space-3);
+  border-radius:var(--radius-full);font-size:var(--font-size-xs);line-height:1.35;
+  background:var(--surface-2,var(--card));border-color:var(--divider);
+}
+#add-popup[data-compact-selects] .tj-select .tj-chevron{width:var(--space-3);height:var(--space-3);transition:transform .18s ease}
+#add-popup[data-compact-selects] .tj-select:is(:hover,:focus-visible,[aria-expanded=true]){border-color:var(--primary);box-shadow:none}
+.tj-menu.popup-select-menu{
+  --popup-menu-shift:calc(-1 * var(--space-2));max-width:min(20rem,calc(100vw - 2 * var(--space-2)));padding:var(--space-1);
+  border-radius:var(--radius-lg);background:var(--surface-solid,var(--card));border-color:var(--divider);
+  transform-origin:top center;animation:popup-select-in .18s ease-out both;
+}
+.tj-menu.popup-select-menu.above-anchor{--popup-menu-shift:var(--space-2);transform-origin:bottom center}
+.device .popup-select-menu .tj-option{border:1px solid transparent;border-radius:var(--radius-full);font-size:var(--font-size-xs);line-height:1.35;padding:var(--space-1) var(--space-3);min-height:var(--space-5)}
+.popup-select-menu [hidden]{display:none}
+.device .popup-select-menu .tj-option.active{background:var(--primary-soft);color:var(--primary-text);border-color:var(--primary)}
+.device .popup-select-menu .tj-option:focus-visible{outline:none;border-color:var(--focus-ring)}
+.tj-menu.popup-select-closing{pointer-events:none;animation:popup-select-out .15s ease-in both}
+@keyframes popup-select-in{from{opacity:0;transform:translateY(var(--popup-menu-shift)) scale(.97)}to{opacity:1;transform:none}}
+@keyframes popup-select-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(var(--popup-menu-shift)) scale(.97)}}
+@media(prefers-reduced-motion:reduce){.tj-menu.popup-select-menu{animation:none}#add-popup[data-compact-selects] .tj-chevron{transition:none}}
+
+.photo-thumb .rm svg,.remove-x svg,.workspace-category-add svg,
+.popup-body :is([data-step],[data-hstep],[data-tstep],[data-mstep]) svg{
+  width:1em; height:1em; vertical-align:middle;
+}

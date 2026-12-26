@@ -1,0 +1,17 @@
+.app-alarm-layer{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;overflow-y:auto;padding:var(--space-6);background:var(--bg);color:var(--text);font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;animation:alarm-enter .32s ease-out}
+.app-alarm-content{width:min(100%,480px);text-align:center;display:grid;justify-items:center;gap:var(--space-4)}
+.app-alarm-kicker{color:var(--primary-text);font-size:14px;font-weight:600}
+.app-alarm-mark{position:relative;display:grid;place-items:center;width:calc(var(--space-8) * 2);height:calc(var(--space-8) * 2);margin:var(--space-6);border-radius:var(--radius-full);background:var(--bg-soft);box-shadow:var(--shadow-soft-lg)}
+.app-alarm-mark:before,.app-alarm-mark:after{content:'';position:absolute;inset:0;border:2px solid var(--primary);border-radius:inherit;animation:alarm-ring 2.4s ease-out infinite;pointer-events:none}
+.app-alarm-mark:after{animation-delay:1.2s}
+.app-alarm-mark img{width:var(--space-8);height:var(--space-8);object-fit:contain;animation:alarm-breathe 2.4s ease-in-out infinite}
+.app-alarm-content h1{font-size:clamp(24px,6vw,36px);line-height:1.5;margin:0;overflow-wrap:anywhere}
+.app-alarm-content p{margin:0;color:var(--text-muted);line-height:1.7;overflow-wrap:anywhere}
+.app-alarm-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3);margin-block-start:var(--space-4)}
+.app-alarm-actions .btn{min-height:var(--space-7);padding-inline:var(--space-6);font:inherit;border-radius:var(--radius-full)}
+.app-alarm-sound{border:0;background:transparent;color:var(--primary-text);font:inherit;min-height:var(--space-7);padding:var(--space-2) var(--space-4);cursor:pointer}
+.app-alarm-layer button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:var(--space-1)}
+@keyframes alarm-ring{from{transform:scale(.9);opacity:.5}to{transform:scale(1.7);opacity:0}}
+@keyframes alarm-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes alarm-enter{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.app-alarm-layer,.app-alarm-mark:before,.app-alarm-mark:after,.app-alarm-mark img{animation:none}.app-alarm-mark:before,.app-alarm-mark:after{display:none}}

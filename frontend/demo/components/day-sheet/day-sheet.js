@@ -1,10 +1,15 @@
 function renderDaySheet(){
   const sheet = document.getElementById('day-sheet');
+  if(!sheet) return;
   /* Mobile no longer has a separate Calendar page to peek from — the
      merged widget's own month grid updates state.homeDate directly (see
      'pick-home-day'), so the day-sheet modal is desktop-only now, for
      the standalone #page-calendar column. */
   const show = state.daySheetOpen && window.innerWidth >= 960;
+  if(window.innerWidth < 960) state.daySheetOpen = false;
+  sheet.hidden = !show;
+  sheet.inert = !show;
+  sheet.setAttribute('aria-hidden',String(!show));
   sheet.classList.toggle('show', show);
   if(!show) return;
   const d = state.daySheetDate;
@@ -15,10 +20,11 @@ function renderDaySheet(){
   sheet.querySelector('[data-action="close-day-sheet"]').setAttribute('aria-label', t('close'));
   // Empty sections are hidden, so a free day said nothing at all.
   // The day in every enabled calendar (Hijri from the official month table, components/workspace).
-  document.getElementById('day-sheet-body').innerHTML = `<div class="day-sheet-cals">${escapeHtml(dayAllCalendarsLine(d))}</div>` + ((tasks.length || habits.length || events.length)
-    ? renderItemSections(tasks, habits, events, d)
+  const body = document.getElementById('day-sheet-body');
+  const html = `<div class="day-sheet-cals">${escapeHtml(dayAllCalendarsLine(d))}</div>` + ((tasks.length || habits.length || events.length)
+    ? renderItemSections(tasks, habits, events, d, 'day-sheet')
     : `<div class="empty-hint">${t('nothingPlanned')}</div>`) + prayerBlockHtml(d); // the day's prayer times (components/workspace)
-  attachSwipeToDelete(document.getElementById('day-sheet-body'));
+  if(updateRenderedContent(body, html)) attachSwipeToComplete(body);
 }
 
 function attachDaySheetDrag(){

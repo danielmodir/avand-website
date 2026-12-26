@@ -1,5 +1,85 @@
 # /demo/ — app prototype
 
+## Personalization (2026-12-15.12 / Android1.5.1)
+
+Main-host release includes compact-calendar title overflow and profile-menu
+navigation fixes. Android1.5.1/code17 embeds the same verified app-file hashes.
+
+Profile is the first animated pane, without calendar or navigation dot; `profileAsDesk:false` restores
+the previous overlay. The same widget document is rendered once. W12 (market
+carousel, S/M) and W13 (opt-in city weather, S) extend the library to thirteen;
+native launcher widgets remain W01–W11. `personalization.js` and its CSS own
+record stickers/priorities, per-task/event calendar rings and reversible display
+preferences. `live-widgets.js` calls only own-origin public server routes and
+never stores location in preferences. Django core0014/planning0016 and PHP JSON
+validation support the new fields. See `docs/qa/personalization-2026-12-15.fa.md`
+and the API interaction contract. Loopback preview with public-data proxies:
+`python deploy/preview-demo.py 8743`. No host/APK release was performed.
+
+Calendar Settings can hide equivalent dates below both the title and day numbers.
+Management cards keep two columns, separate gutters and a128px minimum height.
+
+## Google and PWA (2026-12-15.4)
+
+Web/PWA sessions now persist across closes; temporary refresh failures retain the
+session and supported browsers serialize rotation across tabs. Google login uses
+the existing server redirect flow, with short-lived verifier recovery. The
+read-only primary Google Calendar overlay lives in `js/core/google-calendar.js`;
+never add it to personal `state.events`, sync documents or backups. `itemsForDate`,
+search and event widgets project it separately. `sw.js` prepares the first-install
+offline shell; bump its shell version alongside index/include asset versions.
+Provider configuration, cron, private data handling and physical-iPhone limits:
+`docs/GOOGLE-INTEGRATION.md`. No real Google integration or host release was run.
+
+## Visual quality (2026-12-15.3)
+
+The app's sharing metadata is generic and static; keep noindex and never inject
+private record/profile values. refinements.css shares form gutters and preserves
+keyboard focus on compound searches. themes.js derives shadow ink from the active
+palette. vh/svh/dvh fallbacks preserve dynamic input viewport behavior. Code-only
+system monospace is an explicit exception to the Baloo interface font, with no
+font download. See `docs/qa/design-quality-2026-12-15.fa.md` and the linked skill.
+
+## UI robustness (2026-12-15.2)
+
+`initInputViewport` in util.js follows focused text fields and visual-viewport
+keyboard changes while allowing pinch zoom. Form sizing/reflow lives in
+refinements.css. local-store.js flushes initialized offline state on suspension
+and keeps its startup preference copy aligned with direct widget edits. Unknown
+auth/group/wallet errors map to safe local text. Coverage and remaining device
+limits: `docs/qa/usability-2026-12-15.fa.md`; reusable owner requirements live in
+`skills/toojibee-ui/references/usability.md`.
+
+## Performance (2026-12-15)
+
+Finance state uses bounded date/ID cursor pages and batched ledger entries on
+both APIs. The UI initially renders 100 history rows and offers Load more.
+Request deadlines include response parsing; keep existing durable write IDs
+after a timeout. Background render requests coalesce and date filtering is
+memoized only for the active render pass. Optional `js/core/performance.js` is
+loaded separately after statistics consent, included in the OTA manifest, and
+never added to the initial bundle. See `docs/qa/performance-2026-12-15.fa.md`.
+
+## Request policy (2026-12-14)
+
+`js/services/request-policy.js` loads before both API clients. It shares pending
+requests by owner/session, caches only public calendar references, and defines
+transport JSON/empty-date semantics. See `docs/API-INTERACTION-CONTRACT.md` for
+route coverage and durable backend operation IDs; do not cache private GETs or
+replace backend transactions with a frontend button lock.
+
+## Profile widgets (2026-12-11)
+
+The full widget system inside Profile uses `js/core/dashboard-model.js`,
+`dashboard-adapters.js` and `components/dashboard/dashboard.js/.css`. It stores
+display preferences only in `settings.prefs.mainDashboard`; source records stay
+in their existing modules. Source Settings switches and the dashboard library
+share the same eleven-type registry. There is no separate dashboard workspace.
+Existing documents/layouts are retained; legacy profile choices migrate once.
+See `docs/main-dashboard/README.md` for the
+architecture, sync rules, size matrix, data decisions and tests, and
+`docs/main-dashboard/REPORT.fa.md` for the Persian handoff and release status.
+
 Plain HTML/CSS/JS, no build step. `index.html` is only a shell: it links
 the stylesheets, holds `<div data-include="...">` placeholders and loads
 the scripts in order.
@@ -42,5 +122,45 @@ demo/
   for the partials. Bump it (one find-and-replace across both files) with
   each change, or phones keep the old files for up to 10 minutes after a
   GitHub Pages deploy.
+- Public occasion reminders are opt-in plans in `settings.prefs.occasionReminders`.
+  `js/core/occasions.js` gives each calendar rule a stable key and emits
+  slots from its current date; `js/core/notify.js` feeds the same slots to
+  browser, push and Android schedules. Django stores the plans in the
+  existing settings JSON; PHP keeps them in the synced document.
+- Events can carry optional `location` and `meetingUrl` text from the
+  existing popup. The Django adapter maps them to `location` and
+  `meeting_url`; PHP sync keeps the additive event fields as JSON.
+- The Habit Tracker pane is rendered in `components/workspace/workspace.js`.
+  It reuses `state.habits`, `habitRow()` and the existing detail editor;
+  Planning no longer renders habit rows or includes them in its progress card.
+  `js/core/habit-goals.js` calculates period goals, streaks and success rates
+  from those daily logs in the selected calendar and week-start setting.
+- The Finance pane is rendered by `js/core/finance.js` inside the existing
+  workspace. `js/core/finance-vault.js` stores only AES-GCM ciphertext in a
+  separate per-user key. New web wallets keep a generated unlock secret with the sealed payload and open without a password. Legacy password wallets are retained as per-user archive entries before a fresh password-free wallet opens, while the Android
+  bridge uses Keystore. Pending account and transaction writes are sealed
+  before sending to `/finance/*` and use idempotency keys on retry. The
+  general `local-store.js` and `/sync` document do not contain finance data.
+- Finance categories and budgets use the same encrypted queue. Budget periods
+  are calculated from expenses, with optional unused rollover; the Android
+  bridge offers bank SMS drafts only after opt-in and explicit confirmation.
+- The University pane uses `js/core/university.js` and `university-gpa.js`.
+  Academic dossiers, terms, course attempts and links are stored separately
+  per owner for offline use and synced through `/university/*` when available.
+  Class/exam/assignment links point to existing events or tasks.
 - Partials are fetched at runtime, so open the demo over HTTP
   (`npx http-server frontend`), not from `file://`.
+
+## Application themes (2026-11-16)
+
+The six replacement palettes and their twelve schemes are centralized in
+`js/core/themes.js`, loaded synchronously in the head before first paint.
+Theme palette and light/dark/system appearance are independent; settings
+previews and accessible component states live in `css/themes.css`. Shared
+spacing/radius tokens come from `../assets/css/tokens.css`. No old palette
+stylesheet or accent override should be reintroduced. See
+`../../docs/theme-system/README.md` for storage migration, contrast and tests.
+
+## Desk refinements (2026-12-04)
+
+Finance keeps account editing/archiving and entry forms in its wallet capsule; archived ledgers are retained. The API account PATCH and occasion countdown preference support must be deployed with the PHP host. Habit reports use recorded completions and shared scheduling helpers. Occasion descriptions load once on first detail view from the local `assets/data/occasion-descriptions.json`; citations are navigation links, never background third-party fetches. See `docs/occasion-description-sources.md` for source limitations.

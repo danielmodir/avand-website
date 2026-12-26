@@ -120,8 +120,16 @@ class Group(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
     name = models.CharField(max_length=60)
+    photo = models.TextField(blank=True, default="")
     owner_user_id = models.UUIDField(db_index=True)
+    supergroup = models.BooleanField(default=False)
     invite_token = models.CharField(max_length=20, unique=True)
+    creation_client_id = models.CharField(max_length=80, null=True, blank=True)
+    creation_hash = models.CharField(max_length=64, default="", blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["owner_user_id", "creation_client_id"], name="social_group_creation_uq")]
+
     created_at = models.DateTimeField(default=timezone.now, editable=False)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -157,6 +165,13 @@ class GroupItem(models.Model):
     kind = models.CharField(max_length=8, choices=Kind.choices)
     data = models.JSONField(default=dict)
     done_mode = models.CharField(max_length=8, choices=DoneMode.choices, default=DoneMode.EACH)
+    class Progress(models.TextChoices):
+        NOT_STARTED = "not_started"
+        IN_PROGRESS = "in_progress"
+        DONE = "done"
+
+    assignee = models.ForeignKey(GroupMember, null=True, blank=True, on_delete=models.SET_NULL)
+    progress = models.CharField(max_length=12, choices=Progress.choices, default=Progress.NOT_STARTED)
     created_by = models.UUIDField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now, editable=False)
     updated_at = models.DateTimeField(auto_now=True)
@@ -174,3 +189,84 @@ class GroupMark(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["item", "user_id", "key"], name="social_group_mark_uq")]
+
+class TaskGrant(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    connection = models.ForeignKey(Connection, on_delete=models.CASCADE)
+    owner = models.UUIDField(db_index=True)
+    recipient = models.UUIDField(db_index=True)
+    task_id = models.UUIDField()
+    role = models.CharField(max_length=6, choices=[("viewer", "Viewer"), ("editor", "Editor")])
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["owner", "recipient", "task_id"], name="social_task_grant_uq")]
+
+class FriendActivity(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    connection = models.ForeignKey(Connection, on_delete=models.CASCADE)
+    sender = models.UUIDField()
+    client_id = models.CharField(max_length=80)
+    kind = models.CharField(max_length=10)
+    title = models.CharField(max_length=2000)
+    date = models.DateField(null=True)
+    completed_dates = models.JSONField(default=list)
+    amount = models.PositiveBigIntegerField(default=0)
+    done = models.BooleanField(default=False)
+    debt_status = models.CharField(max_length=8, default="pending")
+    debt_direction = models.CharField(max_length=9, default="recipient")
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["connection", "sender", "client_id"], name="social_activity_client_uq")]
+
+
+class AcceptedDebt(models.Model):
+    """Durable social approval outbox, independent of the friendship lifetime."""
+    id = models.UUIDField(primary_key=True)
+    direction = models.CharField(max_length=9, default="recipient")
+    sender = models.UUIDField(db_index=True)
+    recipient = models.UUIDField(db_index=True)
+    sender_name = models.CharField(max_length=100)
+    recipient_name = models.CharField(max_length=100)
+    subject = models.CharField(max_length=160)
+    amount = models.PositiveBigIntegerField()
+    due_date = models.DateField(null=True)
+
+
+class GroupSplit(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name="splits")
+    sender = models.UUIDField()
+    client_id = models.CharField(max_length=80)
+    title = models.CharField(max_length=160)
+    amount = models.PositiveBigIntegerField()
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["group", "sender", "client_id"], name="social_split_client_uq")]
+
+
+class GroupSplitShare(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    split = models.ForeignKey(GroupSplit, on_delete=models.CASCADE, related_name="shares")
+    recipient = models.UUIDField()
+    name = models.CharField(max_length=100)
+    amount = models.PositiveBigIntegerField()
+    status = models.CharField(max_length=8, default="pending")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["split", "recipient"], name="social_split_recipient_uq")]
+
+
+class GroupMessage(models.Model):
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name="messages")
+    sender_id = models.UUIDField()
+    client_id = models.CharField(max_length=80)
+    text = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["group", "sender_id", "client_id"], name="social_group_message_client"),
+        ]
+        indexes = [models.Index(fields=["group", "id"], name="social_group_message_feed")]

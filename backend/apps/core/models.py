@@ -15,6 +15,16 @@ LANG_CHOICES = [("fa", "فارسی"), ("en", "English")]
 CALENDAR_CHOICES = [("jalali", "Jalali"), ("gregorian", "Gregorian"), ("hijri", "Hijri")]
 
 
+class GoogleCalendarConnection(models.Model):
+    user = models.OneToOneField("User", primary_key=True, on_delete=models.CASCADE)
+    generation = models.CharField(max_length=64)
+    token_enc = models.BinaryField(default=bytes)
+    events_enc = models.BinaryField(default=bytes)
+    synced_at = models.DateTimeField(null=True)
+    sync_until = models.DateTimeField(null=True)
+    error_code = models.CharField(max_length=60, blank=True)
+
+
 # ── accounts ─────────────────────────────────────────────────────────────
 
 class UserManager(BaseUserManager):
@@ -73,7 +83,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def is_active(self):
         # Used by Django's auth backends and the admin login.
-        return self.status != self.Status.SUSPENDED
+        return self.status == self.Status.ACTIVE
 
     @property
     def can_use_api(self):
@@ -167,6 +177,7 @@ class AuthToken(models.Model):
     services/accounts.py). A code dies after CODE_TRIES wrong attempts."""
 
     class Purpose(models.TextChoices):
+        GOOGLE_LOGIN = "google_login"
         VERIFY_EMAIL = "verify_email"
         RESET_PASSWORD = "reset_password"
         CHANGE_EMAIL = "change_email"
@@ -314,26 +325,79 @@ class UserSettings(models.Model):
         LIGHT = "light"
 
     class Palette(models.TextChoices):
-        TOOJIBEE = "toojibee", "Toojibee (olive / orange)"
-        CLASSIC = "classic", "Classic (navy / orange)"
+        TANGERINE = "sustainable-tangerine", "Sustainable Tangerine"
+        EMERALD = "emerald-nature", "Emerald Nature"
+        OCEAN = "ocean-contrast", "Ocean Contrast"
+        EARTHY = "earthy-harmony", "Earthy Harmony"
+        APRICOT = "organic-apricot", "Organic Apricot"
+        MIDNIGHT = "midnight-luxe", "Midnight Luxe"
+        CLASSIC1 = "classic-1", "Classic 1"
+        CLASSIC2 = "classic-2", "Classic 2"
 
     # Per-desktop display options (the gear on each Management card).
     # Stored as one JSON object so a new switch needs no migration; only
     # these keys are accepted (SettingsSerializer.validate_preferences)
     # and missing keys read as these defaults.
     PREFERENCE_DEFAULTS = {
+        'calendar_item_rings': True,
+        'calendar_secondary_dates': True,
+        'item_priority_colors': True,
+        'event_right_border': True,
+        'collapsible_sections': True,
+        'profile_as_desk': True,
+        'installment_ring': True,
+        'finance_in_rial': False,
+        'widget_frames': False,
+        'widget_source_titles': True,
+
+        # Display-only weekend selection, independent of week_start/scheduling.
+        "weekend_sunday": False, "weekend_monday": False, "weekend_tuesday": False,
+        "weekend_wednesday": False, "weekend_thursday": False,
+        "weekend_friday": False, "weekend_saturday": False,
         "planning_day_summary": True,       # the "Day summary" progress card
         "planning_calendar_dots": True,     # dot under days that have plans
         "planning_show_events": True,
         "planning_show_habits": True,
+        "planning_show_completed": True,
+        "planning_sort_by_title": False,
+        "habits_show_completed": True,
+        "habits_show_report": True,
+        "finance_show_combined_savings": True,
+        "finance_sort_accounts_by_name": False,
+        "finance_show_net_capsule": True,
+        "finance_show_debt_capsule": True,
+        "finance_show_receivable_capsule": True,
+        "finance_show_installment_capsule": True,
+        "groups_sort_by_name": False,
+        "groups_show_member_count": True,
+        "habit_desk_view": "daily",
         "occasions_enabled": True,          # the Occasions desktop itself
         "occasions_jalali": True,           # Iranian (solar) occasions
         "occasions_hijri": True,            # religious (lunar) occasions
         "occasions_gregorian": True,        # international days
+        "occasions_iranian": True,
+        "form_option_hints": True,
+        "haptics_enabled": True,
+        "period_calendar_mode": "desk",
+        "occasions_international": True,
+        "occasions_ancient": True,
+        "occasions_religious": True,
         "occasions_holidays_only": False,
         "occasions_mark_holidays": True,    # holidays in red on the calendar
         "occasions_show_events": True,      # my events under the occasions
+        "occasion_reminders": {},            # opt-in per-rule plans, no reminders by default
+        "occasion_countdowns": {},           # opt-in per-rule countdown titles
+        "occasion_countdown_limit": 5,        # visible occasion countdown cards, 1..7
+        "occasion_stars": {},                # display selection and star time only
+        "main_dashboard_desk_enabled": True,
+        "main_dashboard": {"schemaVersion": 1, "onboardingCompleted": False,
+                           "widgets": [], "layouts": {}, "updatedAt": "1970-01-01T00:00:00.000Z"},
         "notify_overdue": True,             # a reminder when a task turns "not done"
+        "planning_desk_enabled": True,
+        "habits_desk_enabled": True,
+        "finance_desk_enabled": True,
+        "university_desk_enabled": True,
+        "period_desk_enabled": True,
         "groups_enabled": True,             # the Group planning desktop
         "ongoing_notification": True,       # Android app: today's date and what's left, always in the notification shade
         "invite_approve": False,            # invite-link openers send a request instead of becoming friends at once
@@ -351,6 +415,13 @@ class UserSettings(models.Model):
         "tour_add_task": False, "tour_add_habit": False, "tour_add_event": False,
         "tour_repeat": False, "tour_reminder": False, "tour_groups": False,
         "tour_auto_used": False,  # tours start by themselves only in the first session
+        "setup_completed": False, "setup_referral": "", "setup_age": "", "setup_goals": "",
+        "task_categories": [], "habit_categories": [],
+        **dict.fromkeys(("guide2026_" + topic for topic in (
+            "general", "calendar", "profile", "planning", "habits", "occasions", "finance",
+            "period", "university", "search", "manage", "friends", "groups", "tools",
+            "add_task", "add_habit", "add_event", "repeat", "reminder",
+        )), False),
     }
 
     user = models.OneToOneField(User, primary_key=True, on_delete=models.CASCADE, related_name="settings")
@@ -360,7 +431,7 @@ class UserSettings(models.Model):
     calendars_enabled = models.CharField(max_length=40, default="jalali,gregorian,hijri")
     week_start = models.CharField(max_length=10, choices=WeekStart.choices, default=WeekStart.SATURDAY)
     theme = models.CharField(max_length=10, choices=Theme.choices, default=Theme.SYSTEM)
-    palette = models.CharField(max_length=10, choices=Palette.choices, default=Palette.TOOJIBEE)
+    palette = models.CharField(max_length=24, choices=Palette.choices, default=Palette.TANGERINE)
     preferences = models.JSONField(default=dict, blank=True)
     # Color of tasks / habits / events (ticks, day summary, chart):
     # {"task": "#RRGGBB" | null, ...}; null or missing = the default.
@@ -380,7 +451,10 @@ class UserSettings(models.Model):
     @property
     def effective_preferences(self):
         prefs = dict(self.PREFERENCE_DEFAULTS)
-        prefs.update({k: v for k, v in (self.preferences or {}).items() if k in self.PREFERENCE_DEFAULTS})
+        saved = self.preferences or {}
+        prefs.update({k: v for k, v in saved.items() if k in self.PREFERENCE_DEFAULTS})
+        if "finance_show_net_capsule" not in saved:
+            prefs["finance_show_net_capsule"] = prefs["finance_show_debt_capsule"] or prefs["finance_show_receivable_capsule"]
         return prefs
 
 

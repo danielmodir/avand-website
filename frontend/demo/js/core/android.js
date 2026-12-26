@@ -46,7 +46,7 @@ async function applyPhoneActions(){
   list.forEach(a => {
     if(a.kind === 'task'){
       const task = state.tasks.find(x => x.id === a.id);
-      if(!task) return;
+      if(!task || task.groupProgress) return;
       setTaskStatusOn(task, a.date, a.done ? 'done' : null);
       if(!isRecurringTask(task)) (task.subtasks || []).forEach(s => { s.done = !!a.done; s.skipped = false; });
       if(task.groupId) groupMarkTask(task, a.date); else cloudSync(() => Cloud.saveTask(task));
@@ -79,9 +79,24 @@ async function applyPhoneActions(){
    without the app being opened. Sent when it changes (after each render,
    at most every few seconds); APK 1.1+ (setWidgets).
    Colors are the app's theme colors, as #AARRGGBB. */
-let widgetSent = '', widgetTimer = null;
+let widgetSent = '', widgetTimer = null, widgetOwner = null;
 function scheduleWidgetData(){
-  if(!androidApp || typeof androidApp.setWidgets !== 'function' || state.booting) return;
+  if(!androidApp || typeof androidApp.setWidgets !== 'function') return;
+  const owner = state.guest ? '' : String(state.profile.userId || 'offline');
+  if(!state.booting && typeof androidApp.setAlarmContext === 'function'){
+    try{
+      const color = name => cssColorHex(`var(${name})`);
+      androidApp.setAlarmContext(JSON.stringify({owner, reducedMotion:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+        colors:{bg:color('--bg'),text:color('--text'),primary:color('--primary'),onPrimary:color('--on-primary')}}));
+    }catch(e){}
+  }
+  // Clear synchronously before debounce/boot: logout and account switches must
+  // never leave the previous account's launcher snapshot visible.
+  if(widgetOwner !== owner){
+    widgetOwner = owner; widgetSent = ''; clearTimeout(widgetTimer);
+    try{ androidApp.setWidgets(JSON.stringify({v:2,lang:lang(),owner:state.booting?undefined:owner,periodDesk:false,ongoing:{on:false},dashboard:{}})); }catch(e){}
+  }
+  if(state.booting) return;
   clearTimeout(widgetTimer);
   widgetTimer = setTimeout(() => {
     const send = () => {
@@ -117,7 +132,7 @@ function widgetData(){
   const color = name => cssColorHex(`var(${name})`);
   const keyOf = d => dateKey(d);
   const data = {
-    v: 1, lang: lang(), built: keyOf(today), weeks: null,
+    v: 2, lang: lang(), owner: state.guest ? '' : String(state.profile.userId || 'offline'), built: keyOf(today), weeks: null,
     colors: {
       bg: color('--bg'), card: color('--card'), text: color('--text'), muted: color('--text-muted'),
       primary: color('--primary'), onPrimary: color('--on-primary'), border: color('--border'),
@@ -200,7 +215,7 @@ function widgetData(){
   for(let i = 0; i < 7; i++){
     const d = addDays(today, i), key = keyOf(d);
     const items = [];
-    state.tasks.filter(x => occursOnDate(x, d)).forEach(x => items.push({ kind: 'task', id: x.id, title: x.title, time: x.startTime || '', color: cssColorHex(x.color || itemColor('task') || 'var(--primary)'), done: taskStatusOn(x, key) === 'done' }));
+    state.tasks.filter(x => occursOnDate(x, d)).forEach(x => items.push({ kind: 'task', id: x.id, title: x.title, time: x.startTime || '', color: cssColorHex(x.color || itemColor('task') || 'var(--primary)'), done: taskStatusOn(x, key) === 'done', tick: !x.groupProgress }));
     // tick: false — a counting/timed habit ticks itself (trackers.js): no checkbox on the widget.
     state.habits.filter(x => habitOccursOnDate(x, d)).forEach(x => items.push({ kind: 'habit', id: x.id, title: x.title, time: x.startTime || '', color: cssColorHex(x.color || itemColor('habit')), done: x.completedDates.includes(key), tick: !habitTracker(x) }));
     state.events.filter(x => occursOnDate(x, d)).forEach(x => items.push({ kind: 'event', id: x.id, title: x.title, time: x.startTime || '', color: cssColorHex(x.color || itemColor('event')), done: false }));
@@ -216,7 +231,7 @@ function widgetData(){
     data.plan[key] = {
       events: sortEvents(events).map(x => ({ id: x.id, title: x.title, time: x.startTime ? itemTimeLabel(x) : (eventTime(x) ? dig(eventTime(x)) : '') })),
       tasks: [...tasks].sort((a, b) => (b.pinned - a.pinned) || (isDone(a) - isDone(b))).map(x => ({ id: x.id, title: x.title, time: itemTimeLabel(x),
-        state: taskStatusOn(x, key) || '', pinned: !!x.pinned })),
+        state: taskStatusOn(x, key) || '', pinned: !!x.pinned, tick: !x.groupProgress })),
       habits: habits.map(x => ({ id: x.id, title: x.title,
         state: x.completedDates.includes(key) ? 'done' : (x.skippedDates || []).includes(key) ? 'not_done' : '', tick: !habitTracker(x) })),
     };
@@ -235,7 +250,10 @@ function widgetData(){
   // The period ring (her own cycle), worked out for each of the next days
   // by the desk's own code (it reads `today`, set for each day in turn).
   const pd = state.period;
-  if(pd && pd.enabled && pd.step === 'done' && pd.lastStart && state.profile.gender === 'female' && !periodAbnormal(pd)){
+  const cycleSetting = state.settings.prefs?.mainDashboard?.widgets?.find(w=>w.type==='W11')?.settings || {};
+  const cyclePrivate = state.guest || pd?.discreet || cycleSetting.hidden !== false ||
+    (typeof appLockOn === 'function' && appLockOn()) || !data.periodDesk;
+  if(!cyclePrivate && pd && pd.enabled && pd.step === 'done' && pd.lastStart && state.profile.gender === 'female' && !periodAbnormal(pd)){
     const real = today.getTime();
     const { len, segments } = periodCycleSegments(pd);
     const arcs = segments.map(s => ({ start: s.start, len: s.len, color: cssColorHex(PERIOD_PHASE_COLOR[s.cat]), label: t(PERIOD_PHASE_LABEL[s.cat]) }));
@@ -254,5 +272,44 @@ function widgetData(){
     } finally { today.setTime(real); }
     data.period = { len, arcs, days, title: pd.discreet ? t('discreetCycle') : t('periodDesktop') };
   }
+  data.dashboard = widgetDashboardData();
   return data;
+}
+
+/* Native providers render text and progress only. Source selection, totals,
+   permission checks and date calculations all belong to DashboardData. Saved
+   Profile settings are reused, independently of whether that type is placed. */
+function widgetDashboardData(){
+  if(typeof DashboardModel === 'undefined' || typeof DashboardData === 'undefined') return {};
+  const saved = DashboardModel.normalize(state.settings.prefs?.mainDashboard);
+  const out = {};
+  DashboardModel.registry.forEach(spec=>{
+    const settings = saved.widgets.find(w=>w.type===spec.type)?.settings || {};
+    const privateCycle = spec.type==='W11' && (state.period?.discreet || (typeof appLockOn==='function' && appLockOn()));
+    const hidden = spec.sensitive && settings.hidden !== false;
+    const result = state.guest ? {status:'restricted'} : hidden || privateCycle
+      ? {status:'restricted',masked:true} : DashboardData.get(spec.type,settings,'L');
+    const snapshot = {title:t(spec.titleKey),status:result.status,summary:'',rows:[]};
+    if(result.masked){ snapshot.summary = '•••• · '+t('dashHidden'); }
+    else if(result.status !== 'ready'){ snapshot.summary = t('dashState_'+(result.status || 'empty')); }
+    else if(['W06','W08'].includes(spec.type)){
+      snapshot.percent = result.percent;
+      snapshot.summary = dig(result.percent ?? '—')+'% · '+t('dashCompletedCount').replace('{done}',dig(result.done ?? 0)).replace('{total}',dig(result.total ?? 0))+' · '+t('dashPeriod_'+(settings.period || 'daily'));
+    }else if(spec.type==='W09'){
+      snapshot.summary = (result.formattedValue ?? dig(Number(result.value).toLocaleString('en-US')))+' '+t('financeToman');
+    }else if(spec.type==='W10'){
+      snapshot.summary = t('dashReceivable')+': '+dig(Number(result.receivable).toLocaleString('en-US'))+' '+t('financeToman')+'\n'+t('dashDebt')+': '+dig(Number(result.debt).toLocaleString('en-US'))+' '+t('financeToman');
+    }else if(spec.type==='W11'){
+      snapshot.percent = result.percent;
+      snapshot.summary = t('dashCycleDay').replace('{day}',dig(result.cycleDay)).replace('{length}',dig(result.cycleLength))+' · '+result.phaseLabel+'\n'+t('dashCycleEstimate');
+    }else{
+      snapshot.rows = (result.rows || []).slice(0,8).map(row=>({
+        title:String(row.title || ''),kind:row.kind || '',id:String(row.id || ''),date:row.date || dateKey(today),
+        meta:[row.days!=null?daysLeftLabel(row.days):'', row.time || '',row.target!=null?dig(row.value)+' / '+dig(row.target)+(row.unit?' '+row.unit:''):'',row.done!=null?t(row.done?'dashDone':'dashPending'):''].filter(Boolean).join(' · ') || row.meta || '',
+        percent:row.percent,
+      }));
+    }
+    out[spec.type] = snapshot;
+  });
+  return out;
 }

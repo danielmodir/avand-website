@@ -78,7 +78,7 @@ TOOLS = [
          "end_date": _date("Last day, for a task that spans several days."),
          "start_time": _time("Start time."), "end_time": _time("End time."),
          "description": {"type": "string"}, "category": {"type": "string"},
-         "subtasks": {"type": "array", "items": {"type": "string"}, "maxItems": 3, "description": "Up to 3 subtask titles."},
+         "subtasks": {"type": "array", "items": {"type": "string"}, "maxItems": 10, "description": "Up to 10 subtask titles."},
          "pinned": {"type": "boolean"}, "repeat": REPEAT, "reminder_time": REMINDER,
      }, "required": ["title"]}, "annotations": RW},
     {"name": "add_habit", "title": "Add a habit",
@@ -116,7 +116,7 @@ TOOLS = [
 TOOL_NAMES = {t["name"] for t in TOOLS}
 
 INSTRUCTIONS = (
-    "Toojibee is this person's planner: tasks (one-off or repeating, up to 3 subtasks), habits (ticked per day) and events. "
+    "Toojibee is this person's planner: tasks (one-off or repeating, up to 10 subtasks), habits (ticked per day) and events. "
     "Start with get_day (today by default) or list_items; every change needs an id from them. "
     "Dates are Gregorian YYYY-MM-DD and times HH:MM, in Iran time; the reply of get_day also gives the Jalali (Persian) date. "
     "Weekdays are numbers, 0 = Sunday … 6 = Saturday. Write titles in the language the person uses."
@@ -172,7 +172,7 @@ def occurs(row, d, cals, skipped_days=()):
     """Same as occursOnDate() / habitOccursOnDate() in state.js, plus the
     series' end (rec_until) and days taken out of it (exceptions)."""
     start, mode = row.start_date, row.rec_mode
-    if d < start or (row.rec_until and d > row.rec_until) or d in skipped_days:
+    if d < start or (row.end_date and d > row.end_date) or (row.rec_until and d > row.rec_until) or d in skipped_days:
         return False
     if mode == "none":
         return start <= d <= row.end_date if row.end_date else d == start
@@ -213,7 +213,13 @@ class Planner:
         return {"task": self.top_tasks(), "habit": self.habits, "event": self.events}
 
     def occurs(self, row, d):
+        if isinstance(row, Task) and row.carry_over:
+            resolved = self.resolved_day(row)
+            return d == resolved if resolved else d == today() and d >= row.start_date
         return occurs(row, d, self.cals, self.skipped.get(row.id, ()))
+
+    def resolved_day(self, row):
+        return max((day for (task,day),status in self.task_status.items() if task==row.id and status in ("done","not_done")),default=None)
 
     def find(self, item_id):
         """(kind, row, parent task or None), or a ToolError."""
@@ -241,7 +247,7 @@ class Planner:
                 return None
             st = self.task_status.get((row.id, day))
         else:
-            st = self.task_status.get((row.id, row.start_date))
+            st = self.task_status.get((row.id, self.resolved_day(row) if row.carry_over else row.start_date))
         return st if st in ("done", "not_done") else None
 
     def out(self, kind, row, day=None):
@@ -468,8 +474,8 @@ def call(user_id, name, a):
             p = Planner(user_id)
             return {"added": p.out("event", p.find(row["id"])[1])}
         subs = a.get("subtasks") or []
-        if not isinstance(subs, list) or len(subs) > 3 or any(not isinstance(x, str) or not x.strip() or len(x) > 300 for x in subs):
-            raise ToolError('"subtasks" is a list of at most 3 titles (1 to 300 characters each).')
+        if not isinstance(subs, list) or len(subs) > 10 or any(not isinstance(x, str) or not x.strip() or len(x) > 300 for x in subs):
+            raise ToolError('"subtasks" is a list of at most 10 titles (1 to 300 characters each).')
         data.update(pinned=bool(bool_arg(a, "pinned")), category_id=category_id(p, text_arg(a, "category", 40)))
         row = save(Task, s.TaskSerializer, user_id, uuid7(), data)
         for i, title in enumerate(subs):
@@ -549,7 +555,8 @@ def call(user_id, name, a):
                 p = Planner(user_id)
                 all_done = all(p.status("task", x, None) == "done" for x in p.subtasks(parent))
                 if all_done or p.status("task", parent, None) == "done":
-                    set_task_status(user_id, parent, parent.start_date, "done" if all_done else "none")
+                    parent_day = (p.resolved_day(parent) or today()) if parent.carry_over else parent.start_date
+                    set_task_status(user_id, parent, parent_day, "done" if all_done else "none")
             p = Planner(user_id)
             return {"updated": p.out("task", p.find(str(parent.id))[1])}
         if row.rec_mode != "none":
@@ -557,7 +564,8 @@ def call(user_id, name, a):
                 raise ToolError(f"This repeating task isn't on {day.isoformat()}.")
             set_task_status(user_id, row, day, status)
             return {"updated": Planner(user_id).out("task", row, day)}
-        set_task_status(user_id, row, row.start_date, status)
+        task_day = (p.resolved_day(row) or today()) if row.carry_over else row.start_date
+        set_task_status(user_id, row, task_day, status)
         for sub in p.subtasks(row):
             set_task_status(user_id, sub, sub.start_date, status)
         p = Planner(user_id)

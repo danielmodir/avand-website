@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "100 then 200 history rows",
+    "8 language/theme/viewport combinations",
+    "accessible reduced-motion skeleton",
+    "no diagnostics by default",
+    "one lazy same-origin diagnostics module after opt-in",
+    "allowlisted aggregate event only",
+    "opt-out stops collection"
+  ],
+  "errors": [],
+  "external": []
+}

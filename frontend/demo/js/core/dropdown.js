@@ -8,9 +8,25 @@
    the code reading it works exactly as before.
    tjMenu() is also used directly, e.g. the period-sharing friend picker. */
 let tjMenuEl = null, tjMenuOwner = null;
+function editingMenuCategory(){
+  return tjMenuEl?.classList.contains('workspace-category-menu')&&tjMenuEl.contains(document.activeElement)&&document.activeElement?.id==='popup-category-name';
+}
+function placeEditingMenuCategory(){
+  tjPlaceMenu();
+  tjMenuEl.scrollTop=tjMenuEl.scrollHeight;
+}
 
 function closeTjMenu(){
-  if(tjMenuEl){ tjMenuEl.remove(); tjMenuEl = null; }
+  if(tjMenuEl){
+    const menu=tjMenuEl;
+    tjMenuEl=null;
+    if(menu.classList.contains('popup-select-menu')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      menu.inert=true;
+      menu.setAttribute('aria-hidden','true');
+      menu.classList.add('popup-select-closing');
+      setTimeout(()=>menu.remove(),160);
+    }else menu.remove();
+  }
   if(tjMenuOwner){ tjMenuOwner.setAttribute('aria-expanded', 'false'); tjMenuOwner = null; }
 }
 
@@ -19,15 +35,31 @@ function closeTjMenu(){
 function tjMenu(anchor, html, cls){
   closeTjMenu();
   const device = document.getElementById('device');
+  device.querySelectorAll('.popup-select-closing').forEach(menu=>menu.remove());
+  const modal = anchor.closest('dialog[open]');
   const m = document.createElement('div');
   m.className = 'tj-menu' + (cls ? ' ' + cls : '');
+  if(anchor.matches('.tj-select')&&anchor.closest('#add-popup[data-compact-selects]')){
+    m.classList.add('popup-select-menu');
+    m.addEventListener('keydown',e=>{
+      const options=[...m.querySelectorAll('[role="option"]:not(:disabled)')];
+      const index=options.indexOf(e.target);
+      if(index<0)return;
+      const next={ArrowDown:Math.min(index+1,options.length-1),ArrowUp:Math.max(index-1,0),Home:0,End:options.length-1}[e.key];
+      if(next===undefined)return;
+      e.preventDefault();
+      options[next].focus();
+    });
+  }
   m.setAttribute('dir', lang() === 'fa' ? 'rtl' : 'ltr');
   m.innerHTML = html;
-  device.appendChild(m);
+  if(modal) m.style.position = 'fixed';
+  (modal || device).appendChild(m);
   tjMenuEl = m; tjMenuOwner = anchor;
   anchor.setAttribute('aria-expanded', 'true');
   tjPlaceMenu();
-  m.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+  const active=m.querySelector('.active');
+  if(active)m.scrollTop=Math.max(0,active.offsetTop+active.offsetHeight-m.clientHeight);
   return m;
 }
 
@@ -36,14 +68,30 @@ function tjPlaceMenu(){
   if(!m || !anchor) return;
   const dev = document.getElementById('device').getBoundingClientRect();
   const r = anchor.getBoundingClientRect();
-  m.style.minWidth = Math.max(r.width, 150) + 'px';
+  const sticker = m.classList.contains('sticker-popover');
+  const compact=m.classList.contains('popup-select-menu');
+  const viewportTop=compact?(window.visualViewport?.offsetTop||0):0;
+  const viewportBottom=viewportTop+(compact?(window.visualViewport?.height||innerHeight):innerHeight);
+  if(compact)m.style.maxHeight=Math.min(260,Math.max(60,viewportBottom-viewportTop-16))+'px';
+  m.style.minWidth = Math.max(r.width, compact?132:150) + 'px';
   const h = m.offsetHeight, w = m.offsetWidth;
   const below = r.bottom + 6;
-  const top = below + h <= window.innerHeight - 8 ? below : Math.max(8, r.top - 6 - h);
-  let left = lang() === 'fa' ? r.right - w : r.left;
-  left = Math.min(Math.max(8, left), window.innerWidth - w - 8);
-  m.style.top = (top - dev.top) + 'px';
-  m.style.left = (left - dev.left) + 'px';
+  const bottomEdge = sticker ? Math.min(dev.bottom, viewportBottom) : viewportBottom;
+  const minimumTop=sticker?dev.top+8:viewportTop+8;
+  let top = below + h <= bottomEdge - 8 ? below : Math.max(minimumTop, r.top - 6 - h);
+  if(compact)top=Math.min(top,Math.max(minimumTop,bottomEdge-8-h));
+  const leftEdge = sticker ? Math.max(dev.left, 0) : 0;
+  const rightEdge = sticker ? Math.min(dev.right, window.innerWidth) : window.innerWidth;
+  let left = sticker || lang() === 'fa' ? r.right - w : r.left;
+  left = Math.min(Math.max(leftEdge + 8, left), rightEdge - w - 8);
+  const inDialog = !!m.closest('dialog');
+  m.style.top = (inDialog ? top : top - dev.top) + 'px';
+  m.style.left = (inDialog ? left : left - dev.left) + 'px';
+  if(compact)m.classList.toggle('above-anchor',top<r.top);
+  if(sticker){
+    m.classList.toggle('above-anchor', top < r.top);
+    m.style.setProperty('--sticker-tip-x', Math.min(w - 12, Math.max(12, r.left + r.width / 2 - left)) + 'px');
+  }
 }
 
 // Closes on a press outside, Esc, resize, or scrolling the page under it.
@@ -51,12 +99,28 @@ document.addEventListener('pointerdown', e => {
   if(tjMenuEl && !tjMenuEl.contains(e.target) && !(tjMenuOwner && tjMenuOwner.contains(e.target))) closeTjMenu();
 }, true);
 document.addEventListener('keydown', e => {
-  if(tjMenuEl && e.key === 'Escape'){ e.stopImmediatePropagation(); closeTjMenu(); }
+  if(tjMenuEl && e.key === 'Escape'){
+    e.stopImmediatePropagation();
+    const anchor = tjMenuEl.matches('.sticker-popover, .popup-select-menu, dialog .tj-menu') ? tjMenuOwner : null;
+    if(tjMenuEl.closest('dialog')) e.preventDefault();
+    closeTjMenu();
+    anchor?.focus({preventScroll:true});
+  }
 }, true);
-document.addEventListener('scroll', e => { if(tjMenuEl && !tjMenuEl.contains(e.target)) closeTjMenu(); }, true);
-window.addEventListener('resize', closeTjMenu);
+document.addEventListener('scroll', e => {
+  if(!tjMenuEl || tjMenuEl.contains(e.target)) return;
+  if(editingMenuCategory()){placeEditingMenuCategory();return;}
+  if(tjMenuEl.matches('.sticker-popover,.popup-select-menu') && tjMenuOwner?.isConnected){
+    const anchor = tjMenuOwner.getBoundingClientRect();
+    const body = tjMenuOwner.closest('.popup-body')?.getBoundingClientRect();
+    if(body && anchor.bottom > body.top && anchor.top < body.bottom){ tjPlaceMenu(); return; }
+  }
+  closeTjMenu();
+}, true);
+window.addEventListener('resize', ()=>{if(editingMenuCategory())placeEditingMenuCategory();else closeTjMenu();});
+window.visualViewport?.addEventListener('resize',()=>{if(editingMenuCategory())placeEditingMenuCategory();});
 
-const TJ_CHEVRON = '<svg class="tj-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const TJ_CHEVRON = appIcon('chevronDown', 'tj-chevron');
 
 /* ---- <select class="settings-select"> ---- */
 function enhanceSelect(sel){
@@ -67,6 +131,7 @@ function enhanceSelect(sel){
   btn.className = 'tj-select';
   btn.setAttribute('aria-haspopup', 'listbox');
   btn.setAttribute('aria-expanded', 'false');
+  if(sel.hasAttribute('aria-labelledby')) btn.setAttribute('aria-labelledby',sel.getAttribute('aria-labelledby'));
   if(sel.style.width) btn.style.width = sel.style.width;
   const paint = () => {
     const o = sel.options[sel.selectedIndex];
@@ -78,12 +143,15 @@ function enhanceSelect(sel){
   sel.addEventListener('change', paint);
   btn.addEventListener('click', () => {
     if(tjMenuOwner === btn){ closeTjMenu(); return; }
-    const m = tjMenu(btn, `<div role="listbox">${[...sel.options].map((o, i) => `
+    const m = tjMenu(btn, `<div role="listbox">${[...sel.options].map((o, i) => o.hidden ? '' : `
       <button type="button" class="tj-option ${i === sel.selectedIndex ? 'active' : ''}" role="option" aria-selected="${i === sel.selectedIndex}" data-i="${i}" ${o.disabled ? 'disabled' : ''}>${escapeHtml(o.text)}</button>`).join('')}</div>`);
+    const moveFocus=btn.closest('dialog')||m.classList.contains('popup-select-menu');
+    if(moveFocus)(m.querySelector('.active:not(:disabled)') || m.querySelector('.tj-option:not(:disabled)'))?.focus({preventScroll:true});
     m.addEventListener('click', e => {
       const b = e.target.closest('.tj-option');
       if(!b || b.disabled) return;
       closeTjMenu();
+      if(moveFocus)btn.focus({preventScroll:true});
       if(sel.selectedIndex === Number(b.dataset.i)) return;
       sel.selectedIndex = Number(b.dataset.i);
       paint();

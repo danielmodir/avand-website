@@ -4,7 +4,7 @@ from apps.core.services.purge import purge_due_accounts
 
 
 class Command(BaseCommand):
-    help = "Permanently delete accounts whose 30-day grace period is over (run daily)."
+    help = "Retry incomplete account purges without a grace period (run regularly)."
 
     def handle(self, *args, **options):
         self.stdout.write(f"purged={purge_due_accounts()}")

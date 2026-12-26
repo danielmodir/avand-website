@@ -78,6 +78,8 @@
 .group-role input{ width:11px; height:11px; margin:0; accent-color:var(--primary); cursor:pointer; }
 .group-friend-name{ flex:1; font-weight:600; font-size:14px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .group-friend-sub{ font-size:11px; color:var(--text-muted); }
+.group-friend [data-group-member-role]{min-width:0;max-width:40%;flex:none}
+@media(max-width:480px){.group-friend{flex-wrap:wrap}.group-friend-sub{flex-basis:100%;order:1}}
 .group-member-list{ display:flex; flex-wrap:wrap; gap:6px; }
 .group-member{ font-size:12.5px; padding:4px 10px; border-radius:999px; background:var(--bg-soft); }
 .group-member.owner{ font-weight:700; }
@@ -93,21 +95,18 @@
   .group-dialog-overlay{ position:fixed; }
 }
 
-/* The desk: square tiles, two to a row. */
-.groups-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
-.group-tile{
-  aspect-ratio:1; min-width:0; display:flex; flex-direction:column; gap:4px; padding:14px; cursor:pointer; user-select:none; -webkit-user-select:none;
-  background:color-mix(in srgb, var(--group-c, var(--primary)) 12%, var(--card)); border:1px solid color-mix(in srgb, var(--group-c, var(--primary)) 35%, transparent);
-  border-radius:20px; transition:transform .15s ease;
-}
-.device.lang-fa .group-tile{ direction:rtl; }
-.group-tile:active{ transform:scale(.97); }
-.group-tile.is-selected{ box-shadow:0 0 0 3px color-mix(in srgb, var(--group-c, var(--primary)) 45%, transparent); }
-.group-tile-dot{ width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:auto;
-  background:var(--group-c, var(--primary)); color:var(--card); }
-.group-tile-dot svg{ width:20px; height:20px; }
-.group-tile-name{ font-size:15px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.group-tile-meta, .group-tile-count{ font-size:11.5px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Same contiguous avatar/name hierarchy as Friends, in both languages. */
+.groups-list{ display:flex; flex-direction:column; min-width:0; }
+.group-person{ display:flex; align-items:center; gap:var(--space-3); min-height:var(--space-8); width:100%; min-width:0; padding:0 var(--space-2); margin:0; border:0; border-bottom:1px solid var(--border); border-radius:0; background:transparent; color:var(--text); box-shadow:none; direction:ltr; text-align:start; font:inherit; cursor:pointer; }
+.group-person-avatar{ display:grid; place-items:center; flex:0 0 var(--space-7); width:var(--space-7); height:var(--space-7); border-radius:var(--radius-full); background:var(--primary); color:var(--on-primary); }
+.group-person-avatar svg{ width:var(--space-5); height:var(--space-5); }
+.group-person-info{ display:block; min-width:0; text-align:start; }
+.device.lang-fa .group-person-info{ direction:rtl; }
+.group-person-info b,.group-person-info small{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.group-person-info b{ font-size:15px; }
+.group-person-info small{ font-size:12px; color:var(--text-muted); }
+.group-person:hover,.group-person.is-selected{ background:var(--bg-soft); }
+.group-person:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; }
 
 /* A group's own page. */
 .group-view .popup-topbar-title{ display:inline-flex; align-items:center; gap:8px; }
@@ -119,6 +118,37 @@
 .group-view-actions .btn svg{ width:16px; height:16px; }
 .group-member.lead{ font-weight:700; background:color-mix(in srgb, var(--group-c, var(--primary)) 20%, transparent); }
 .group-member svg{ width:12px; height:12px; vertical-align:-1px; margin-inline-end:3px; }
+
+/* A real group thread: the banner stays visible, content scrolls above
+   the compact creation dock. Nested editors retain their existing forms. */
+#group-view-overlay{ inset:var(--group-thread-top,0px) 0 0; z-index:74; padding:0; display:block; background:var(--card); }
+#group-view-overlay .group-view{ width:100%; height:100%; max-height:none; border-radius:0; box-shadow:none; transform:none; padding:var(--space-4) var(--space-4) calc(var(--space-2) + env(safe-area-inset-bottom,0px)); }
+.group-thread-header{ flex:0 0 auto; display:flex; align-items:center; gap:var(--space-2); margin-bottom:var(--space-3); }
+.group-thread-back,.group-thread-more{ display:grid; place-items:center; flex:0 0 auto; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-full); background:transparent; color:var(--text); cursor:pointer; }
+.group-thread-back svg,.group-thread-more svg{ width:var(--space-5); height:var(--space-5); }
+.device.lang-fa .group-thread-back svg{ transform:rotate(180deg); }
+.group-thread-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:18px; font-weight:700; }
+.group-thread-back:hover,.group-thread-more:hover{ background:var(--bg-soft); }
+.group-thread-back:focus-visible,.group-thread-more:focus-visible,.group-view-actions .btn:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+#group-view-overlay .group-view-body{ flex:1; min-height:0; padding:0; gap:var(--space-2); overscroll-behavior:contain; }
+.group-thread-members{ padding-bottom:var(--space-3); border-bottom:1px solid var(--border); }
+#group-view-overlay .group-view-day{ margin:0; font-size:12px; font-weight:400; }
+.group-view-actions{ flex:0 0 auto; display:flex; flex-wrap:nowrap; gap:var(--space-2); overflow-x:auto; margin-top:var(--space-2); padding:var(--space-1); border:1px solid var(--border); border-radius:var(--radius-full); background:var(--surface-panel); scrollbar-width:thin; }
+.group-view-actions .btn{ position:relative; flex:0 0 auto; width:auto; min-height:36px; padding:var(--space-1) var(--space-3); border:1px solid var(--border); border-radius:var(--radius-full); font-size:13px; white-space:nowrap; }
+.group-view-actions .btn::after{ content:''; position:absolute; inset:calc(-1 * var(--space-1)) 0; }
+.group-thread-menu .tj-option{ display:flex; align-items:center; gap:var(--space-2); }
+.group-thread-menu .tj-option svg{ width:var(--space-4); height:var(--space-4); }
+.group-thread-open #group-dialog-overlay{ z-index:77; }
+.group-thread-open #popup-overlay{ z-index:80; }
+.group-thread-open #add-popup{ z-index:81; }
+.connections-page #group-view-overlay{inset:0;width:100%;max-width:none;border-radius:0;box-shadow:none}
+#group-split-overlay .group-split-form{border:0;border-radius:0;background:transparent;margin:0}
+#group-split-overlay .group-split-form fieldset{border:0;padding:0}
+@media(min-width:960px){
+  #group-view-overlay{ position:fixed; top:calc(var(--space-6) + var(--space-2)); bottom:calc(var(--space-6) + var(--space-2)); right:calc(var(--space-3) + var(--space-1)/2); left:auto; width:420px; max-width:90vw; border-radius:var(--radius-lg); box-shadow:var(--shadow); }
+  #group-view-overlay .group-view{ border-radius:inherit; padding:var(--space-5) var(--space-5) var(--space-2); }
+}
+@media(prefers-reduced-motion:reduce){ #group-view-overlay,#group-view-overlay .group-view{ transition:none; } }
 
 /* Who did it (item details): a ring and names. */
 .group-done{ display:flex; align-items:center; gap:16px; padding:12px; border-radius:16px; background:var(--bg-soft); margin-bottom:6px; }
@@ -139,6 +169,7 @@
 .app-confirm p{ margin:0 0 16px; font-size:14.5px; line-height:1.8; }
 .app-confirm-btns{ display:flex; gap:8px; }
 .app-confirm-btns .btn{ flex:1; width:auto; }
+.app-confirm-btns.app-confirm-choices{flex-direction:column}
 .app-confirm .btn-danger{ background:var(--danger); color:var(--on-primary); }
 @media (min-width:960px){ .app-confirm-overlay{ position:fixed; } }
 /* A group habit's challenge (js/core/challenge.js): each member's progress. */
@@ -148,3 +179,44 @@
 .challenge-bar{ flex:1; height:8px; border-radius:999px; background:var(--border); overflow:hidden; }
 .challenge-bar i{ display:block; height:100%; background:var(--primary); border-radius:inherit; }
 .challenge-row .num{ font-weight:700; min-width:44px; text-align:center; }
+
+.group-progress{ max-width:45%; flex:0 1 auto; font-size:inherit; color:var(--text); }
+.group-assignee{ color:var(--text-muted); overflow-wrap:anywhere; }
+/* Equal bill proposals use the same compact capsule geometry as Finance. */
+.group-thread-tabs{display:flex;gap:var(--space-2);padding:var(--space-2) var(--space-4);flex-shrink:0}
+.group-thread-tabs .btn{flex:1;border-radius:var(--radius-full)}
+.group-thread-tabs .btn[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+.group-splits{display:grid;gap:var(--space-4);min-width:0;padding-block-start:var(--space-2)}
+.group-split-capsule,.group-split-form{position:relative;min-width:0;border:2px solid var(--border);border-radius:var(--radius-xl);background:var(--bg-soft);padding:var(--space-3)}
+.group-split-capsule h3{position:absolute;inset-block-start:calc(-1 * var(--space-2));inset-inline-start:var(--space-5);max-width:calc(100% - 2 * var(--space-5));margin:0;padding-inline:var(--space-1);background:linear-gradient(to bottom,var(--card) 0 var(--space-2),var(--bg-soft) var(--space-2) 100%);color:var(--text-muted);font-size:var(--font-size-xs);line-height:var(--space-4);overflow-wrap:anywhere}
+.group-split-total,.group-split-share{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);min-width:0}
+.group-split-total{padding-block-end:var(--space-2);font-size:.9rem}
+.group-split-share{padding-block:var(--space-2);border-top:1px solid var(--divider)}
+.group-split-share>span{min-width:0;overflow-wrap:anywhere}
+.group-split-share small{display:block;color:var(--text-muted)}
+.group-split-share b{font-size:.9rem}
+.group-split-buttons{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.group-split-buttons .btn{border-radius:var(--radius-full);padding:var(--space-1) var(--space-3)}
+.group-split-form{display:grid;gap:var(--space-3);margin-block-end:var(--space-2)}
+.group-split-form fieldset{margin:0;padding:var(--space-2);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.group-split-pick{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1);overflow-wrap:anywhere}
+.group-split-pick input{accent-color:var(--primary)}
+
+.group-view-actions{border:0;background:transparent;}
+
+/* Group creation actions share the friend thread's bottom dock. */
+.group-thread-dock{flex:0 0 auto;min-height:0;display:flex;flex-direction:column;gap:var(--space-2);}
+.group-thread-dock .group-view-actions{margin-top:0;padding:var(--space-1);border:0;background:transparent;}
+.group-thread-dock .group-view-actions .btn{flex:0 0 auto;min-height:36px;padding:var(--space-1) var(--space-3);border:1px solid var(--border);background:var(--primary);color:var(--on-primary);}
+.group-thread-dock .group-view-actions [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--text);}
+.group-thread-dock .group-split-form{max-height:55dvh;overflow-y:auto;margin:0;border:1px solid var(--divider);border-radius:var(--radius-xl);padding:var(--space-3);}
+.group-thread-dock .group-split-form input:not([type=checkbox]){border-radius:var(--radius-full);}
+.group-thread-dock .group-split-form fieldset{border:0;padding:0;}
+.group-thread-dock .group-split-pick{border-bottom:1px solid var(--divider);padding-block:var(--space-2);}
+.group-thread-dock .group-split-form{animation:anchor-item .2s ease-out;}
+.group-splits:empty{display:none;}
+@media(prefers-reduced-motion:reduce){.group-thread-dock .group-split-form{animation:none;}}
+
+.group-person-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.group-thread-header .group-person-avatar{width:var(--space-7);height:var(--space-7);flex:none}
+.group-photo-edit{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}

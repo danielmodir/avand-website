@@ -6,7 +6,12 @@ declare(strict_types=1);
 
 require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/auth.php';
+require __DIR__ . '/../lib/auth-email.php';
+require __DIR__ . '/../lib/google_oauth.php';
+require __DIR__ . '/../lib/google-calendar.php';
+require __DIR__ . '/../lib/account-activity.php';
 require __DIR__ . '/../lib/sync.php';
+require __DIR__ . '/../lib/task-shares.php';
 require __DIR__ . '/../lib/mail.php';
 require __DIR__ . '/../lib/admin.php';
 require __DIR__ . '/../lib/admin_users.php';
@@ -15,13 +20,23 @@ require __DIR__ . '/../lib/admin_system.php';
 require __DIR__ . '/../lib/content.php';
 require __DIR__ . '/../lib/articles.php';
 require __DIR__ . '/../lib/calendar.php';
+require __DIR__ . '/../lib/public-widgets.php';
 require __DIR__ . '/../lib/social.php';
+require __DIR__ . '/../lib/friend-activities.php';
 require __DIR__ . '/../lib/push.php';
 require __DIR__ . '/../lib/support.php';
 require __DIR__ . '/../lib/notices.php';
 require __DIR__ . '/../lib/groups.php';
+require __DIR__ . '/../lib/group-splits.php';
+require __DIR__ . '/../lib/group-messages.php';
 require __DIR__ . '/../lib/mcp.php';
 require __DIR__ . '/../lib/stats.php';
+require __DIR__ . '/../lib/finance.php';
+require __DIR__ . '/../lib/finance-installments.php';
+require __DIR__ . '/../lib/finance-savings.php';
+require __DIR__ . '/../lib/finance-recurrences.php';
+require __DIR__ . '/../lib/finance-debts.php';
+require __DIR__ . '/../lib/university.php';
 
 set_exception_handler(function (Throwable $e) {
     error_log('[toojibee-api] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
@@ -33,9 +48,20 @@ $path = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PAT
 $path = preg_replace('#^.*?/api/v1#', '', $path) ?: '/';
 
 $routes = [
+    'GET /public/market' => 'tj_public_market',
+    'GET /public/weather' => 'tj_public_weather',
+    'GET /integrations/google-calendar' => 'tj_gcal_get',
+    'POST /integrations/google-calendar/connect' => 'tj_gcal_connect',
+    'GET /integrations/google-calendar/callback' => 'tj_gcal_callback',
+    'POST /integrations/google-calendar/sync' => 'tj_gcal_sync',
+    'DELETE /integrations/google-calendar' => 'tj_gcal_disconnect',
     'GET /health'               => function () { tj_db(); tj_json(['ok' => true, 'backend' => 'php']); },
+    'GET /university/state'     => 'tj_university_state',
     'POST /stats'               => 'tj_stats_post',        // anonymous, opt-in counts (lib/stats.php)
-    'GET /auth/providers'       => function () { tj_json(['password' => true, 'google' => false]); },
+    'GET /auth/providers'       => function () { tj_json(['password' => true, 'google' => tj_google_enabled()]); },
+    'GET /auth/google/start'    => 'tj_google_start',
+    'GET /auth/google/callback' => 'tj_google_callback',
+    'POST /auth/google/exchange' => 'tj_google_exchange',
     'POST /auth/register'       => 'tj_register',
     'POST /auth/login'          => 'tj_login',
     'POST /auth/refresh'        => 'tj_refresh',
@@ -48,15 +74,21 @@ $routes = [
     'POST /auth/email/code/resend' => 'tj_email_code_resend',
     'GET /me'                   => 'tj_me',
     'PATCH /me'                 => 'tj_update_me',
+    'POST /me/email/request'     => 'tj_change_email_request',
+    'POST /me/email/confirm'     => 'tj_change_email_confirm',
     'POST /me/delete'           => 'tj_delete_me',
     'POST /me/heartbeat'        => 'tj_heartbeat',
     'POST /me/password'         => 'tj_change_password',
     'GET /me/profile/username-available' => 'tj_username_available',
     'GET /social/search'        => 'tj_social_search',
     'GET /social/connections'   => 'tj_social_list',
+    'GET /social/friend-activities' => 'tj_friend_activities_list',
+    'POST /social/friend-activities' => 'tj_friend_activity_create',
     'GET /social/invite'        => 'tj_social_invite',
     'POST /social/invite/reset' => 'tj_social_invite_reset',
     'POST /social/invite/accept'=> 'tj_social_invite_accept',
+    'GET /social/task-shares' => 'tj_task_shares_list',
+    'POST /social/task-shares' => 'tj_task_shares_save',
     'GET /groups'               => 'tj_groups_list',
     'POST /groups'              => 'tj_group_create',
     'POST /groups/join'         => 'tj_group_join',
@@ -82,6 +114,27 @@ $routes = [
     'DELETE /me/mcp'            => 'tj_mcp_link_delete',
     'GET /sync'                 => 'tj_sync_get',
     'PUT /sync'                 => 'tj_sync_put',
+    'GET /finance/state'        => 'tj_finance_state',
+    'POST /finance/accounts'    => 'tj_finance_account_create',
+    'POST /finance/categories'  => 'tj_finance_category_create',
+    'GET /finance/budgets'      => 'tj_finance_budget_list',
+    'POST /finance/budgets'     => 'tj_finance_budget_create',
+    'GET /finance/savings'      => 'tj_savings_list',
+    'POST /finance/savings'     => 'tj_savings_goal_create',
+    'POST /finance/savings/movements' => 'tj_savings_movement_create',
+    'GET /finance/recurrences'   => 'tj_recurrence_list',
+    'POST /finance/recurrences'  => 'tj_recurrence_create',
+    'POST /finance/recurrences/pause' => 'tj_recurrence_pause',
+    'POST /finance/recurrences/confirm' => 'tj_recurrence_confirm',
+    'GET /finance/installments' => 'tj_installment_list',
+    'POST /finance/installments' => 'tj_installment_create',
+    'POST /finance/installments/update' => 'tj_installment_update',
+    'POST /finance/installments/pay' => 'tj_installment_pay',
+    'GET /finance/debts'        => 'tj_finance_debts_list',
+    'POST /finance/debts'       => 'tj_finance_debt_create',
+    'POST /finance/debts/settlements' => 'tj_finance_debt_settle',
+    'POST /finance/transactions'=> 'tj_finance_transaction_create',
+    'POST /finance/transactions/correct' => 'tj_finance_transaction_correct',
     // Admin panel (lib/admin.php): 404 unless the X-TJ-Panel header
     // carries the panel's secret address.
     'GET /admin/state'          => 'tj_admin_state',
@@ -157,14 +210,38 @@ if (preg_match('#^/social/(connections|blocks)/([a-f0-9]{32})(?:/(request|respon
     tj_fail(405, 'method_not_allowed');
 }
 
+if (preg_match('#^/social/friend-activities/([a-f0-9]{32})$#', $path, $m)) {
+    if ($method === 'PATCH') tj_friend_activity_update($m[1]);
+    tj_fail(405, 'method_not_allowed');
+}
+
+if (preg_match('#^/social/task-shares/([a-f0-9]{32})$#', $path, $m)) {
+    if ($method === 'PATCH') tj_task_share_edit($m[1]);
+    if ($method === 'DELETE') tj_task_share_revoke($m[1]);
+    tj_fail(405, 'method_not_allowed');
+}
+
+if (preg_match('#^/groups/([a-f0-9]{32})/messages$#', $path, $m)) {
+    if ($method === 'GET') tj_group_messages_list($m[1]);
+    if ($method === 'POST') tj_group_message_create($m[1]);
+}
+
+if (preg_match('#^/groups/([a-f0-9]{32})/splits(?:/shares/([a-f0-9]{32}))?$#', $path, $m)) {
+    if (!empty($m[2]) && $method === 'PATCH') tj_group_split_decide($m[1], $m[2]);
+    if (empty($m[2]) && $method === 'GET') tj_group_splits_list($m[1]);
+    if (empty($m[2]) && $method === 'POST') tj_group_split_create($m[1]);
+    tj_fail(405, 'method_not_allowed');
+}
+
 // Group planning (lib/groups.php): /groups/<id>[/leave|/invite/reset] and
 // /groups/<id>/items/<item id>[/marks].
-if (preg_match('#^/groups/([a-f0-9]{32})(?:/(leave|invite/reset)|/items/([A-Za-z0-9-]{8,64})(/marks)?)?$#', $path, $m)) {
-    $act = $m[2] ?? ''; $item = $m[3] ?? ''; $marks = !empty($m[4]);
+if (preg_match('#^/groups/([a-f0-9]{32})(?:/(leave|invite/reset)|/items/([A-Za-z0-9-]{8,64})(/marks|/progress)?)?$#', $path, $m)) {
+    $act = $m[2] ?? ''; $item = $m[3] ?? ''; $suffix = $m[4] ?? '';
     if ($item !== '') {
-        if ($marks && $method === 'PUT') tj_group_item_mark($m[1], $item);
-        if (!$marks && $method === 'PUT') tj_group_item_put($m[1], $item);
-        if (!$marks && $method === 'DELETE') tj_group_item_delete($m[1], $item);
+        if ($suffix === '/progress' && $method === 'PUT') tj_group_item_progress($m[1], $item);
+        if ($suffix === '/marks' && $method === 'PUT') tj_group_item_mark($m[1], $item);
+        if ($suffix === '' && $method === 'PUT') tj_group_item_put($m[1], $item);
+        if ($suffix === '' && $method === 'DELETE') tj_group_item_delete($m[1], $item);
     } elseif ($act === 'leave') {
         if ($method === 'POST') tj_group_leave($m[1]);
     } elseif ($act === 'invite/reset') {
@@ -191,6 +268,14 @@ if (preg_match('#^/notifications/subscriptions/([a-f0-9]{32})$#', $path, $m)) {
 if (preg_match('#^/mcp/u/([A-Za-z0-9_-]{8,100})$#', $path, $m)) tj_mcp_handle($m[1]);
 if ($path === '/mcp') tj_mcp_handle();
 
+if (preg_match('#^/finance/accounts/([1-9][0-9]*)$#', $path, $m)) {
+    if ($method === 'PATCH') tj_finance_account_update((int)$m[1]);
+    tj_fail(405, 'method_not_allowed');
+}
+
+foreach (TJ_UNIVERSITY_KINDS as $kind) {
+    $routes["POST /university/$kind"] = static fn() => tj_university_save($kind);
+}
 $handler = $routes["$method $path"] ?? null;
 if ($handler === null) {
     $known = array_filter(array_keys($routes), function ($r) use ($path) { return substr($r, strpos($r, ' ') + 1) === $path; });

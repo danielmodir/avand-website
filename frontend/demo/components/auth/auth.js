@@ -9,18 +9,56 @@
    go to verify-code first: the code signs in (the owner's request,
    2026-10-25). Everything talks to the real API through Cloud.*; nothing
    here is simulated. */
-/* Sign-up asks for a username (not a real name), email, password, gender
-   and date of birth — all required. The API checks the same rules. */
-const EMPTY_AUTH_DRAFT = { username:'', email:'', password:'', gender:'', dob:'' };
-const EMPTY_AUTH_ERRORS = { username:'', email:'', password:'', gender:'', dob:'', code:'', general:'' };
+const EMPTY_AUTH_DRAFT = { identifier:'', username:'', email:'', password:'', passwordConfirm:'' };
+const EMPTY_AUTH_ERRORS = { identifier:'', username:'', email:'', password:'', passwordConfirm:'', code:'', general:'' };
 let authDraft = { ...EMPTY_AUTH_DRAFT };
 
 let authErrors = { ...EMPTY_AUTH_ERRORS };
 
 const USERNAME_RE = /^[a-z0-9_.]{3,30}$/;   // same as the Django model / PHP API
-const MIN_SIGNUP_AGE = 9;
+const AUTH_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-let authBusy = false;
+let authBusy = false; // false, true for form submission, or 'google' during navigation
+window.addEventListener('pageshow', event => {
+  // Returning from Google's page via iOS/browser Back can restore this page
+  // from BFCache with the old redirect button still disabled.
+  if(event.persisted && authBusy){authBusy=false;renderAuth();}
+});
+// Android delivers an App Link to the existing WebView. A fragment-only
+// navigation keeps the current document alive, so start() won't run again.
+if(window.ToojibeeAndroid){
+  let exchanging = false;
+  async function resumeGoogleLogin(){
+    if(exchanging || !/[#&]login_(code|error)=/.test(location.hash)) return;
+    exchanging = true;
+    authBusy = 'google';
+    try{
+      if(await Cloud.consumeOAuthRedirect()){
+        // Reuse the normal signed-in boot path, including session recovery.
+        location.reload();
+        return;
+      }
+    }catch(error){
+      authBusy = false;
+      openAuth('login');
+      authErrors.general = authErrorMessage(error);
+      renderAuth();
+    }finally{
+      exchanging = false;
+    }
+  }
+  window.addEventListener('hashchange', resumeGoogleLogin);
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden || authBusy !== 'google') return;
+    // Allow onNewIntent to arrive after onResume. A cancelled browser must
+    // also release the button without discarding the pending verifier.
+    setTimeout(() => {
+      if(document.hidden || exchanging || authBusy !== 'google') return;
+      if(/[#&]login_(code|error)=/.test(location.hash)) resumeGoogleLogin();
+      else { authBusy = false; renderAuth(); }
+    }, 1200);
+  });
+}
 let authNotice = '';            // green confirmation line (reset link sent, password changed…)
 let authResetToken = null;      // set while the "choose a new password" view is open
 let authCode = '';              // what's typed in a code view
@@ -29,27 +67,61 @@ let authResendAt = 0;           // "send again" waits until then (ms)
 let authResendTimer = null;
 const AUTH_RESEND_WAIT = 60000;
 const CODE_TABS = ['forgot-code', 'verify-code'];
-let authProviders = null;       // { google: bool } from the server, fetched once
+let authProviders = null;
+let authProvidersRequest = null;
 
 const MIN_PASSWORD = 8;         // same rule as the API's validators
 
+let googleReadyUntil = 0;
+function refreshAuthProviders(){
+  if(Date.now() < googleReadyUntil) return;
+  if(Cloud.isConfigured() && !authProvidersRequest){
+    authProvidersRequest = Cloud.authProviders()
+      .then(providers => {
+        authProviders = { google: providers?.google === true };
+        googleReadyUntil = authProviders.google ? Date.now() + 60000 : 0;
+      })
+      .catch(() => { authProviders = { google:false }; })
+      .finally(() => {
+        authProvidersRequest = null;
+        if(state.authOpen) renderAuth();
+      });
+  }
+}
+
 function openAuth(tab, reason){
-  state.authTab = tab || state.authTab || 'login';
+  setAuthTab(tab || state.authTab || 'login');
   state.authOpen = true;
   state.authReason = reason || null;
   authErrors = { ...EMPTY_AUTH_ERRORS };
   authNotice = '';
   state.navExpanded = false;
-  if(authProviders === null && Cloud.isConfigured()){
-    Cloud.authProviders().then(p => { authProviders = p; renderAuth(); }).catch(() => { authProviders = { google:false }; });
-  }
+  refreshAuthProviders();
   render();
-  setTimeout(() => document.getElementById(state.authTab === 'signup' ? 'auth-username' : 'auth-email')?.focus(), 80);
+  setTimeout(focusAuthField, 80);
+}
+
+function setAuthTab(tab){
+  if(tab !== state.authTab){
+    authDraft.password = '';
+    authDraft.passwordConfirm = '';
+  }
+  if(tab === 'forgot' && AUTH_EMAIL_RE.test(authDraft.identifier.trim())){
+    authDraft.email = authDraft.identifier.trim();
+  }
+  state.authTab = tab;
+}
+
+function focusAuthField(){
+  const firstField = { signup:'auth-username', login:'auth-identifier', forgot:'auth-email', reset:'auth-password' };
+  document.getElementById(firstField[state.authTab] || 'auth-code')?.focus();
 }
 
 function closeAuth(){
   if(authBusy) return;
   state.authOpen = false;
+  authDraft.password = '';
+  authDraft.passwordConfirm = '';
   authResetToken = null;
   if(['reset', 'forgot', 'forgot-code', 'verify-code'].includes(state.authTab)) state.authTab = 'login';
   render();
@@ -99,11 +171,16 @@ function validateAuth(){
   }
   if(tab === 'signup'){
     if(!USERNAME_RE.test(d.username.trim().toLowerCase())) errs.username = t('usernameInvalid');
-    if(!d.gender) errs.gender = t('genderRequired');
-    if(!d.dob) errs.dob = t('dobRequired');
-    else if(d.dob > dateYearsAgo(MIN_SIGNUP_AGE)) errs.dob = t('dobTooYoung');
+    if(!d.passwordConfirm) errs.passwordConfirm = t('passwordConfirmRequired');
+    else if(d.passwordConfirm !== d.password) errs.passwordConfirm = t('passwordMismatch');
   }
-  if(tab !== 'reset' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) errs.email = t('emailInvalid');
+  if(tab === 'signup' || tab === 'forgot'){
+    if(!AUTH_EMAIL_RE.test(d.email.trim())) errs.email = t('emailInvalid');
+  }
+  if(tab === 'login'){
+    const identifier = d.identifier.trim();
+    if(!AUTH_EMAIL_RE.test(identifier) && !USERNAME_RE.test(identifier.toLowerCase())) errs.identifier = t('loginIdentifierInvalid');
+  }
   if(tab === 'login'){ if(d.password.length < MIN_PASSWORD) errs.password = t('passwordTooShort'); }
   else if(tab !== 'forgot') errs.password = passwordProblem(d.password);
   authErrors = errs;
@@ -112,7 +189,8 @@ function validateAuth(){
 
 /* Server error codes (apps/common/exceptions.py) -> friendly text. */
 function authErrorMessage(err){
-  if(!err || err.status === undefined) return t('errNetwork');   // fetch failed: server unreachable
+  if(err?.code==='request_timeout')return t('requestTimedOut');
+  if(!err) return t('errNetwork');
   const byCode = {
     invalid_credentials: 'errInvalidCredentials',
     email_taken: 'errEmailTaken',
@@ -124,21 +202,28 @@ function authErrorMessage(err){
     throttled: 'errTooManyTries',
     google_sign_in_disabled: 'errGoogleDisabled',
     google_cancelled: 'errGoogleCancelled',
+    google_account_exists: 'errGoogleAccountExists',
   };
-  if(err.code === 'weak_password' && err.body?.reasons?.length) return err.body.reasons.join(' ');
+  if(err.code === 'weak_password') return t('errWeakPassword');
   if(byCode[err.code]) return t(byCode[err.code]);
-  return err.status >= 500 ? t('errServer') : (err.message || t('errServer'));
+  if(err.status === undefined) return t('errNetwork');
+  if(err.status === 0)return t('errNetwork');
+  return err.status >= 500 ? t('errServer') : t('validation_error');
 }
 
 function renderAuthScreen(){
   const tab = state.authTab;
   const errClass = f => authErrors[f] ? 'field has-error' : 'field';
-  const errMsg = f => authErrors[f] ? `<div class="auth-field-error">${authErrors[f]}</div>` : '';
+  const errMsg = f => authErrors[f] ? `<div class="auth-field-error" id="auth-error-${f}">${authErrors[f]}</div>` : '';
   const input = (id, type, key, field, autocomplete) =>
-    `<div class="${errClass(field)}"><input type="${type}" id="${id}" placeholder="${t(key)}" value="${escapeAttr(authDraft[field])}" autocomplete="${autocomplete}" ${type === 'email' || field === 'username' ? 'dir="ltr" autocapitalize="off" spellcheck="false"' : ''}>${errMsg(field)}</div>`;
+    `<div class="${errClass(field)}"><input type="${type}" id="${id}" placeholder="${t(key)}" aria-label="${t(key)}" value="${type === 'password' ? '' : escapeAttr(authDraft[field])}" autocomplete="${autocomplete}" ${type !== 'password' ? 'dir="ltr" autocapitalize="off" spellcheck="false"' : ''} ${authErrors[field] ? `aria-invalid="true" aria-describedby="auth-error-${field}"` : ''}>${errMsg(field)}</div>`;
   const general = authErrors.general ? `<div class="auth-alert error" role="alert">${escapeHtml(authErrors.general)}</div>` : '';
   const notice = authNotice ? `<div class="auth-alert ok" role="status">${escapeHtml(authNotice)}</div>` : '';
-  const submit = (labelKey) => `<button class="btn btn-primary auth-submit" data-action="auth-submit" ${authBusy?'disabled':''}>${authBusy ? t('authSubmitting') : t(labelKey)}</button>`;
+  const compactSubmit = tab === 'login' || tab === 'signup';
+  const loading = authBusy === true && compactSubmit;
+  const googleLoading = authBusy === 'google';
+  const busyAttrs = 'aria-busy="true" aria-label="' + escapeAttr(t('authSubmitting')) + '"';
+  const submit = (labelKey) => `<button class="btn btn-primary auth-submit${compactSubmit ? ' auth-submit-compact' : ''}${loading ? ' auth-loading' : ''}" data-action="auth-submit" ${authBusy?'disabled':''} ${loading ? busyAttrs : ''}>${loading ? '' : authBusy === true ? t('authSubmitting') : t(labelKey)}</button>`;
 
   let body;
   if(CODE_TABS.includes(tab)){
@@ -176,8 +261,13 @@ function renderAuthScreen(){
       <div class="auth-form">${input('auth-password', 'password', 'newPassword', 'password', 'new-password')}${submit('setNewPassword')}</div>`;
   } else {
     const isLogin = tab === 'login';
-    const google = authProviders?.google ? `
-      <button type="button" class="auth-google" data-action="auth-google">${GOOGLE_G_ICON}${t('continueWithGoogle')}</button>
+    const googleReady = authProviders?.google === true;
+    const googleStatus = !googleReady && !isLogin
+      ? `<p class="auth-google-status" id="auth-google-status" role="status">${t(authProviders ? 'errGoogleSignupDisabled' : 'authSubmitting')}</p>`
+      : '';
+    const google = googleReady || (!isLogin && Cloud.isConfigured()) ? `
+      <button type="button" class="auth-google${googleLoading ? ' auth-loading' : ''}" ${googleLoading ? busyAttrs : ''} data-action="auth-google"  ${authBusy || !googleReady ? 'disabled' : ''} ${googleStatus ? 'aria-describedby="auth-google-status"' : ''}>${googleLoading ? '' : GOOGLE_G_ICON + t(isLogin ? 'continueWithGoogle' : 'signUpWithGoogle')}</button>
+      ${googleStatus}
       <div class="auth-divider">${t('authOr')}</div>` : '';
     body = `
       <div class="auth-title">${t('welcomeTitle')}</div>
@@ -188,18 +278,10 @@ function renderAuthScreen(){
       </div>
       ${google}${general}${notice}
       <div class="auth-form">
-        ${!isLogin ? input('auth-username', 'text', 'username', 'username', 'username') : ''}
-        ${input('auth-email', 'email', 'email', 'email', 'email')}
+        ${isLogin ? input('auth-identifier', 'text', 'loginIdentifier', 'identifier', 'username')
+          : input('auth-username', 'text', 'username', 'username', 'username') + input('auth-email', 'email', 'email', 'email', 'email')}
         ${input('auth-password', 'password', 'password', 'password', isLogin ? 'current-password' : 'new-password')}
-        ${!isLogin ? `
-          <div class="${errClass('gender')}">
-            <div class="auth-choice" role="radiogroup" aria-label="${t('gender')}">
-              ${['female','male'].map(g => `<button type="button" role="radio" aria-checked="${authDraft.gender===g}" class="${authDraft.gender===g?'active':''}" data-gender="${g}">${t(g)}</button>`).join('')}
-            </div>${errMsg('gender')}
-          </div>
-          <div class="${errClass('dob')}">
-            <button type="button" class="date-field-btn ${authDraft.dob?'':'empty'}" id="auth-dob">${authDraft.dob ? formatDateLabel(authDraft.dob) : t('dateOfBirth')}${ICONS.calendarIcon}</button>${errMsg('dob')}
-          </div>` : ''}
+        ${!isLogin ? input('auth-password-confirm', 'password', 'passwordConfirm', 'passwordConfirm', 'new-password') : ''}
         ${submit(isLogin ? 'logInBtn' : 'createAccountBtn')}
       </div>
       ${isLogin ? `<button type="button" class="auth-link" data-action="auth-tab" data-val="forgot">${t('forgotPassword')}</button>` : ''}
@@ -208,7 +290,7 @@ function renderAuthScreen(){
   return `
     <div class="auth-card" dir="${lang()==='fa'?'rtl':'ltr'}" role="dialog" aria-modal="true" aria-label="${t('loginSignup')}">
       <button type="button" class="auth-close" data-action="close-auth" aria-label="${t('closeBtn')}">${ICONS.close}</button>
-      <div class="auth-logo"><img src="../assets/icons/logo.svg?v=tj5" alt=""></div>
+      <div class="auth-logo"><img src="../assets/icons/logo.svg?v=tj9" alt=""></div>
       ${body}
     </div>`;
 }
@@ -217,25 +299,34 @@ function renderAuthScreen(){
    password the three rules (passwordProblem) ticked off while typing,
    instead of only failing after "Create account". Added to the field once
    it's on the page (renderAuth keeps the same field while the HTML stays). */
-function enhancePasswordField(){
-  const inp = document.getElementById('auth-password');
+function enhancePasswordField(id, showRules){
+  const inp = document.getElementById(id);
   if(!inp || inp.dataset.enhanced) return;
   inp.dataset.enhanced = '1';
   const field = inp.closest('.field');
-  field.classList.add('pw-field');
+  const control = document.createElement('div');
+  control.className = 'pw-field';
+  inp.before(control);
   const eye = document.createElement('button');
   eye.type = 'button';
   eye.className = 'pw-eye';
+  eye.setAttribute('aria-controls', id);
+  eye.innerHTML = appIcon('eyeOff', 'pw-eye-closed') + appIcon('eye', 'pw-eye-open');
   const paintEye = () => {
     const shown = inp.type === 'text';
-    eye.innerHTML = shown ? ICONS.eyeOff : ICONS.eye;
     eye.setAttribute('aria-label', t(shown ? 'hidePassword' : 'showPassword'));
     eye.setAttribute('aria-pressed', String(shown));
   };
   paintEye();
   eye.addEventListener('click', () => { inp.type = inp.type === 'password' ? 'text' : 'password'; paintEye(); inp.focus(); });
-  inp.after(eye);
-  if(state.authTab !== 'signup' && state.authTab !== 'reset') return;
+  inp.addEventListener('input', () => {
+    if(!inp.value && inp.type === 'text'){
+      inp.type = 'password';
+      paintEye();
+    }
+  });
+  control.append(inp, eye);
+  if(!showRules) return;
   const rules = document.createElement('ul');
   rules.className = 'pw-rules';
   rules.setAttribute('aria-live', 'polite');
@@ -253,9 +344,19 @@ function enhancePasswordField(){
 }
 
 function wireAuthInteractivity(){
-  const bind = (id, field) => document.getElementById(id)?.addEventListener('input', e => { authDraft[field] = e.target.value; });
-  bind('auth-username', 'username'); bind('auth-email', 'email'); bind('auth-password', 'password');
-  enhancePasswordField();
+  const bind = (id, field) => {
+    const input = document.getElementById(id);
+    if(!input) return;
+    input.value = authDraft[field];
+    input.addEventListener('input', () => { authDraft[field] = input.value; });
+  };
+  bind('auth-identifier', 'identifier');
+  bind('auth-username', 'username');
+  bind('auth-email', 'email');
+  bind('auth-password', 'password');
+  bind('auth-password-confirm', 'passwordConfirm');
+  enhancePasswordField('auth-password', state.authTab === 'signup' || state.authTab === 'reset');
+  enhancePasswordField('auth-password-confirm', false);
   const code = document.getElementById('auth-code');
   code?.addEventListener('input', () => {
     const clean = cleanCode(code.value);
@@ -264,13 +365,6 @@ function wireAuthInteractivity(){
     // All six typed (or pasted): confirm without another tap.
     if(clean.length === 6 && !authBusy) submitAuth();
   });
-  document.querySelectorAll('#auth-screen [data-gender]').forEach(b => b.addEventListener('click', () => {
-    authDraft.gender = b.dataset.gender; authErrors.gender = ''; renderAuth();
-  }));
-  document.getElementById('auth-dob')?.addEventListener('click', () => openDatePicker({
-    title: t('dateOfBirth'), value: authDraft.dob, max: dateYearsAgo(MIN_SIGNUP_AGE), min: dateYearsAgo(110),
-    onPick: v => { authDraft.dob = v; authErrors.dob = ''; renderAuth(); },
-  }));
   document.querySelectorAll('#auth-screen input').forEach(inp => inp.addEventListener('keydown', e => {
     if(e.key === 'Enter') document.querySelector('#auth-screen [data-action="auth-submit"]')?.click();
   }));
@@ -323,15 +417,16 @@ async function submitAuth(){
       authNotice = t('passwordChanged');
     } else {
       if(tab === 'login'){
-        try{ await Cloud.signIn(email, password); }
+        const identifier = authDraft.identifier.trim().toLowerCase();
+        try{ await Cloud.signIn(identifier, password); }
         catch(err){
           // Email not confirmed yet: the server just sent a code.
-          if(err && err.code === 'email_not_verified'){ goVerifyCode(err.body?.email || email); return; }
+          if(err && err.code === 'email_not_verified'){ goVerifyCode(err.body?.email || identifier); return; }
           throw err;
         }
         await enterSignedIn();
       } else {
-        const r = await Cloud.signUp({ email, password, username: authDraft.username.trim().toLowerCase(), gender: authDraft.gender, dob: authDraft.dob });
+        const r = await Cloud.signUp({ email, password, username: authDraft.username.trim().toLowerCase() });
         if(r && r.verify_required){ goVerifyCode(r.email || email); return; }
         await enterSignedIn();
       }
@@ -339,9 +434,9 @@ async function submitAuth(){
   }catch(err){
     // Field rules the server rejected (PHP: fields, Django: detail).
     const fields = err && (err.body?.fields || err.body?.detail);
-    const fieldMsg = { username:'usernameInvalid', gender:'genderRequired', birth_date:'dobTooYoung' };
+    const fieldMsg = tab === 'login' ? { username:'loginIdentifierInvalid', email:'loginIdentifierInvalid' } : { username:'usernameInvalid', email:'emailInvalid' };
     const hits = fields && typeof fields === 'object' ? Object.keys(fieldMsg).filter(k => fields[k]) : [];
-    if(hits.length && err.code !== 'weak_password') hits.forEach(k => { authErrors[k === 'birth_date' ? 'dob' : k] = t(fieldMsg[k]); });
+    if(hits.length && err.code !== 'weak_password') hits.forEach(k => { authErrors[tab === 'login' ? 'identifier' : k] = t(fieldMsg[k]); });
     else authErrors.general = authErrorMessage(err);
   }finally{
     authBusy = false;
@@ -352,8 +447,7 @@ async function submitAuth(){
 /* The code to confirm `email` is on its way: ask for it. */
 function goVerifyCode(email){
   authCodeEmail = email; authCode = '';
-  authDraft.password = '';
-  state.authTab = 'verify-code';
+  setAuthTab('verify-code');
   authNotice = t('verifyCodeSent');
   startResendWait();
   setTimeout(() => document.getElementById('auth-code')?.focus(), 80);
@@ -361,15 +455,19 @@ function goVerifyCode(email){
 
 /* After any successful sign-in: load the account and leave guest mode. */
 async function enterSignedIn(){
+  GoogleCalendar.clear();
   await loadFromCloud();
   state.guest = false;
+  GoogleCalendar.check();
   state.authOpen = false;
   state.authScreen = false;
+  state.menuPanelOpen = false;
+  state.menuSubView = null;
   authDraft = { ...EMPTY_AUTH_DRAFT };
   authErrors = { ...EMPTY_AUTH_ERRORS };
   render();
   acceptPendingInvite(); // opened a friend's invite link before signing in (app.js)
-  loadGroups().then(joinPendingGroup); // ... or a group's link (js/core/groups.js)
+  FriendActivity.refresh(); loadGroups().then(joinPendingGroup); // ... or a group's link (js/core/groups.js)
   loadSharedPeriods();
   startReminders();
   refreshContactUnread();
@@ -400,6 +498,19 @@ function renderBootError(){
 function renderBootScreen(){
   const el = document.getElementById('boot-screen');
   if(!el) return;
-  el.innerHTML = state.bootError ? renderBootError() : renderBootSkeleton();
-  el.classList.toggle('hidden', !(state.booting || state.bootError));
+  const visible = !!(state.booting || state.bootError);
+  el.classList.toggle('hidden', !visible);
+  el.inert = !visible;
+  el.setAttribute('aria-hidden', String(!visible));
+  if(!visible){ updateRenderedContent(el, ''); return; }
+  updateRenderedContent(el, state.bootError ? renderBootError() : renderBootSkeleton());
+  if(state.bootError){
+    el.removeAttribute('role');
+    el.removeAttribute('aria-label');
+    el.removeAttribute('aria-busy');
+  }else{
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-label', t('dashState_loading'));
+    el.setAttribute('aria-busy', 'true');
+  }
 }

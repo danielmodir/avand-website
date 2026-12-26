@@ -32,6 +32,17 @@ Copy-Item -Recurse -Force (Join-Path $repo 'backend-php\*') $api
 Get-ChildItem (Join-Path $repo 'backend-php') -Force -Filter '.htaccess' | Copy-Item -Destination $api -Force
 Get-ChildItem $stage -Recurse -Force -File | Where-Object { $_.Name -eq 'config.php' -or $_.FullName -match '\\tests\\' -or $_.Name -like '_*.html' } | Remove-Item -Force
 
+# Only the active, OFL-licensed font family is shipped. Historical source files stay in frontend/.
+$fontRoot = [IO.Path]::GetFullPath((Join-Path $stage 'assets\fonts'))
+$stageAbsolute = [IO.Path]::GetFullPath($stage)
+if (-not $fontRoot.StartsWith($stageAbsolute + [IO.Path]::DirectorySeparatorChar)) { throw 'Unsafe staged font root' }
+if ((Get-Item -LiteralPath $fontRoot).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Linked staged font root' }
+Get-ChildItem -LiteralPath $fontRoot -Directory | Where-Object { $_.Name -ne 'baloo-bhaijaan-2' } | ForEach-Object {
+  $fontPath = [IO.Path]::GetFullPath($_.FullName)
+  if (-not $fontPath.StartsWith($fontRoot + [IO.Path]::DirectorySeparatorChar) -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Unsafe staged font directory' }
+  Remove-Item -LiteralPath $fontPath -Recurse -Force
+}
+
 # 2. Minify JS and CSS in place (stage only).
 Push-Location $stage
 try {
@@ -65,7 +76,16 @@ $html = [regex]::Replace($html, '\s*<link rel="preload" href="components/[^"]+\.
 #     font paths stay right; component CSS has no url()s.
 $ver = ([regex]::Match($html, 'css/base\.css\?v=([^"]+)')).Groups[1].Value
 $cssFiles = [regex]::Matches($html, '<link rel="stylesheet" href="([^"?]+\.css)\?v=[^"]*">') | ForEach-Object { $_.Groups[1].Value }
-$css = ($cssFiles | ForEach-Object { [IO.File]::ReadAllText((Join-Path (Join-Path $stage 'demo') ($_ -replace '/', '\'))).Trim() }) -join "`n"
+$css = ($cssFiles | ForEach-Object {
+  $sheet = [IO.File]::ReadAllText((Join-Path (Join-Path $stage 'demo') ($_ -replace '/', '\'))).Trim()
+  if ($_ -eq '../assets/css/tokens.css') {
+    # Keep shared spacing/radii and app summary tokens (including the habit
+    # completion outline); leave marketing colors/font URLs out of this bundle.
+    $declarations = [regex]::Matches($sheet, '--(?:space-[0-9]+|radius-[a-z]+|(?:desk|finance|habit)-[a-z-]+|period-chart-red)\s*:\s*[^;{}]+(?=;|})') | ForEach-Object { $_.Value.Trim() + ';' }
+    if ($declarations.Count -lt 10) { throw 'App layout tokens are missing' }
+    ':root{' + ($declarations -join '') + '}'
+  } else { $sheet }
+}) -join "`n"
 [IO.File]::WriteAllText((Join-Path $stage 'demo\css\bundle.css'), $css, (New-Object Text.UTF8Encoding $false))
 # Fallbacks for phones with an old WebView/Chrome (inset, dvh, color-mix):
 # a current browser still applies the original declarations.
@@ -77,12 +97,16 @@ $html = [regex]::Replace($html, '<link rel="stylesheet" href="[^"?]+\.css\?v=[^"
   if ($script:first) { $script:first = $false; return "<link rel=`"stylesheet`" href=`"css/bundle.css?v=$ver`">`n" }
   ''
 })
-$jsFiles = [regex]::Matches($html, '<script src="([^"?]+\.js)\?v=[^"]*"></script>') | ForEach-Object { $_.Groups[1].Value }
+# Keep early head scripts before first paint. Combining body scripts at the
+# first head script would run their DOM listeners before the app markup exists.
+$earlyJs = @([regex]::Matches(($html -split '</head>')[0], '<script src="([^"?]+\.js)\?v=[^"]*"></script>') | ForEach-Object { $_.Groups[1].Value })
+$jsFiles = [regex]::Matches($html, '<script src="([^"?]+\.js)\?v=[^"]*"></script>') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $earlyJs -notcontains $_ }
 $js = ($jsFiles | ForEach-Object { ";`n" + [IO.File]::ReadAllText((Join-Path (Join-Path $stage 'demo') ($_ -replace '/', '\'))).Trim() }) -join "`n"
 [IO.File]::WriteAllText((Join-Path $stage 'demo\js\bundle.js'), $js, (New-Object Text.UTF8Encoding $false))
 $first = $true
-$html = [regex]::Replace($html, '<script src="[^"?]+\.js\?v=[^"]*"></script>\r?\n?', {
+$html = [regex]::Replace($html, '<script src="([^"?]+\.js)\?v=[^"]*"></script>\r?\n?', {
   param($m)
+  if ($earlyJs -contains $m.Groups[1].Value) { return $m.Value }
   if ($script:first) { $script:first = $false; return "<script src=`"js/bundle.js?v=$ver`"></script>`n" }
   ''
 })
@@ -94,12 +118,27 @@ if ($cssFiles.Count -lt 10 -or $jsFiles.Count -lt 20) { throw "bundling found to
 #     same as WebFiles.kt), so an installed app downloads only the files
 #     that changed. deploy/build-android.ps1 puts the same files in the APK.
 $appFiles = @(
-  'demo/index.html', 'demo/css/bundle.css', 'demo/js/bundle.js',
+  'demo/index.html', 'demo/css/bundle.css', 'demo/js/bundle.js', 'demo/js/core/performance.js',
   'assets/fonts/baloo-bhaijaan-2/BalooBhaijaan2-Arabic-VF.woff2',
   'assets/fonts/baloo-bhaijaan-2/BalooBhaijaan2-Latin-VF.woff2',
-  'assets/data/occasions.json', 'assets/data/hijri-months.json',
-  'assets/icons/logo.svg', 'assets/icons/icon-192.png', 'assets/icons/favicon-48.png'
+  'assets/data/occasions.json', 'assets/data/hijri-months.json', 'assets/data/public-widgets.json',
+  'assets/icons/logo.svg', 'assets/icons/icon-192.png', 'assets/icons/favicon-48.png',
+  'assets/icons/logo-sustainable-tangerine-light.svg', 'assets/icons/logo-sustainable-tangerine-dark.svg',
+  'assets/icons/logo-emerald-nature-light.svg', 'assets/icons/logo-emerald-nature-dark.svg',
+  'assets/icons/logo-ocean-contrast-light.svg', 'assets/icons/logo-ocean-contrast-dark.svg',
+  'assets/icons/logo-earthy-harmony-light.svg', 'assets/icons/logo-earthy-harmony-dark.svg',
+  'assets/icons/logo-organic-apricot-light.svg', 'assets/icons/logo-organic-apricot-dark.svg',
+  'assets/icons/logo-midnight-luxe-light.svg', 'assets/icons/logo-midnight-luxe-dark.svg',
+  'assets/icons/logo-sustainable-tangerine-light-banner.svg', 'assets/icons/logo-sustainable-tangerine-dark-banner.svg',
+  'assets/icons/logo-emerald-nature-light-banner.svg', 'assets/icons/logo-emerald-nature-dark-banner.svg',
+  'assets/icons/logo-ocean-contrast-light-banner.svg', 'assets/icons/logo-ocean-contrast-dark-banner.svg',
+  'assets/icons/logo-earthy-harmony-light-banner.svg', 'assets/icons/logo-earthy-harmony-dark-banner.svg',
+  'assets/icons/logo-organic-apricot-light-banner.svg', 'assets/icons/logo-organic-apricot-dark-banner.svg',
+  'assets/icons/logo-midnight-luxe-light-banner.svg', 'assets/icons/logo-midnight-luxe-dark-banner.svg'
 )
+$appFiles += @($earlyJs | ForEach-Object { 'demo/' + $_ })
+$appFiles += @(Get-ChildItem (Join-Path $stage 'assets/img/widget-previews') -File -Filter '*.webp' |
+  ForEach-Object { 'assets/img/widget-previews/' + $_.Name })
 $hashes = [ordered]@{}
 foreach ($f in $appFiles) {
   $p = Join-Path $stage ($f -replace '/', '\')

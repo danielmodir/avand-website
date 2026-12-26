@@ -1,3 +1,4 @@
+import hashlib
 import re
 from datetime import timedelta
 from unittest import mock
@@ -10,9 +11,10 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.common.testing import PASSWORD, ApiTestCase
-from apps.core.models import AuthSession, EmailOutbox, User
+from apps.core.models import AuthEvent, AuthSession, EmailOutbox, User, UserPurgeTask
 from apps.core.services.purge import purge_due_accounts
 from apps.planning.models import Task
+from apps.social.models import Group, GroupItem, GroupMessage
 
 
 class ErrorPageTests(ApiTestCase):
@@ -69,21 +71,17 @@ class AuthFlowTests(ApiTestCase):
         self.assertEqual(weak.status_code, 400)
         self.assertEqual(weak.json()["error"], "weak_password")
 
-    def test_signup_requires_username_gender_and_an_age_of_nine(self):
-        from datetime import date
-
+    def test_signup_requires_username_and_leaves_profile_details_optional(self):
+        registration = {"email": "c@example.com", "password": PASSWORD, "username": "sara_95"}
         def attempt(**over):
-            body = {"email": "c@example.com", "password": PASSWORD, "username": "sara_95", "gender": "female", "birth_date": "1995-05-20", **over}
-            return APIClient().post("/api/v1/auth/register", body, format="json")
+            return APIClient().post("/api/v1/auth/register", {**registration, **over}, format="json")
 
-        for missing in ("username", "gender", "birth_date"):
-            body = {"email": "c@example.com", "password": PASSWORD, "username": "sara_95", "gender": "female", "birth_date": "1995-05-20"}
-            del body[missing]
-            self.assertEqual(APIClient().post("/api/v1/auth/register", body, format="json").status_code, 400, missing)
+        missing_username = {"email": registration["email"], "password": PASSWORD}
+        self.assertEqual(APIClient().post("/api/v1/auth/register", missing_username, format="json").status_code, 400)
         self.assertEqual(attempt(username="sara 95").status_code, 400)
         self.assertEqual(attempt(username="سارا").status_code, 400)
         self.assertEqual(attempt(gender="other").status_code, 400)
-        self.assertEqual(attempt(birth_date=date.today().replace(year=date.today().year - 8).isoformat()).status_code, 400)
+        self.assertEqual(attempt(birth_date="2100-01-01").status_code, 400)
         letters_only = attempt(password="abcdefghij")
         self.assertEqual(letters_only.json()["error"], "weak_password")
         ok = attempt(username="Sara_95")
@@ -93,21 +91,39 @@ class AuthFlowTests(ApiTestCase):
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access_token']}")
         profile = client.get("/api/v1/me").json()["profile"]
-        self.assertEqual((profile["username"], profile["gender"], profile["birth_date"]), ("sara_95", "female", "1995-05-20"))
+        self.assertEqual((profile["username"], profile["gender"], profile["birth_date"]), ("sara_95", None, None))
         taken = attempt(email="d@example.com", username="SARA_95")
         self.assertEqual((taken.status_code, taken.json()["error"]), (409, "username_taken"))
 
-    def test_gender_and_birth_date_are_fixed_after_sign_up(self):
+    def test_birth_date_and_name_are_editable_but_gender_remains_fixed(self):
         client = self.register()
         version = client.get("/api/v1/me/profile").json()["version"]
         changed = client.patch("/api/v1/me/profile", {"gender": "female", "version": version}, format="json")
         self.assertEqual(changed.status_code, 400)
         changed = client.patch("/api/v1/me/profile", {"birth_date": "2001-01-01", "version": version}, format="json")
-        self.assertEqual(changed.status_code, 400)
-        same = client.patch("/api/v1/me/profile", {"gender": "male", "birth_date": "1995-05-20", "first_name": "Sam", "version": version}, format="json")
+        self.assertEqual(changed.status_code, 200, changed.content)
+        self.assertEqual(changed.json()["birth_date"], "2001-01-01")
+        same = client.patch("/api/v1/me/profile", {"gender": "male", "birth_date": "1995-05-20", "first_name": "Sam", "version": changed.json()["version"]}, format="json")
         self.assertEqual(same.status_code, 200, same.content)
         bad_username = client.patch("/api/v1/me/profile", {"username": "with space", "version": same.json()["version"]}, format="json")
         self.assertEqual(bad_username.status_code, 400)
+
+    def test_profile_birth_date_validation_email_identity_and_owner_isolation(self):
+        client = self.register()
+        other = self.register(email="other@example.com")
+        url = "/api/v1/me/profile"
+        current = client.get(url).json()
+        for value in ("invalid", "2000-02-30", "2999-01-01", "1800-01-01"):
+            invalid = client.patch(url, {"birth_date": value, "version": current["version"]}, format="json")
+            self.assertEqual(invalid.status_code, 400, invalid.content)
+        response = client.patch(url, {"birth_date": "1992-02-29", "first_name": "Updated", "last_name": "Name",
+                                      "email": "hijacked@example.com", "version": current["version"]}, format="json")
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["first_name"], "Updated")
+        self.assertEqual(response.json()["birth_date"], "1992-02-29")
+        self.assertEqual(response.json()["email"], "user@example.com")
+        self.assertTrue(response.json()["email_verified"])
+        self.assertEqual(other.get(url).json()["birth_date"], "1995-05-20")
 
     def test_login_failure_does_not_reveal_whether_the_email_exists(self):
         self.register()
@@ -174,6 +190,9 @@ class AuthFlowTests(ApiTestCase):
         # Not confirmed: signing in sends no session (the code was just sent, not again within a minute).
         login = APIClient().post("/api/v1/auth/login", {"email": "new@example.com", "password": PASSWORD}, format="json")
         self.assertEqual((login.status_code, login.json()["error"]), (403, "email_not_verified"))
+        by_username = APIClient().post("/api/v1/auth/login", {"username": "NEW_ONE", "password": PASSWORD}, format="json")
+        self.assertEqual(by_username.status_code, 403)
+        self.assertEqual(by_username.json()["email"], "new@example.com")
         self.assertEqual(EmailOutbox.objects.filter(template="verify_email").count(), 1)
         code = EmailOutbox.objects.get(template="verify_email").payload["code"]
         wrong = APIClient().post("/api/v1/auth/email/code", {"email": "new@example.com", "code": "000000" if code != "000000" else "111111"}, format="json")
@@ -183,6 +202,9 @@ class AuthFlowTests(ApiTestCase):
         self.assertIn("access_token", ok.json())
         login = APIClient().post("/api/v1/auth/login", {"email": "new@example.com", "password": PASSWORD}, format="json")
         self.assertEqual(login.status_code, 200)
+        by_username = APIClient().post("/api/v1/auth/login", {"username": "NEW_ONE", "password": PASSWORD}, format="json")
+        self.assertEqual(by_username.status_code, 200)
+        self.assertIn("access_token", by_username.json())
         # Resending never reveals whether an address exists.
         self.assertEqual(APIClient().post("/api/v1/auth/email/code/resend", {"email": "ghost@example.com"}, format="json").status_code, 204)
 
@@ -213,15 +235,16 @@ class ProfileAndSettingsTests(ApiTestCase):
     def test_palette_and_preferences_merge_and_validate(self):
         client = self.register()
         first = client.get("/api/v1/me/settings").json()
-        self.assertEqual(first["palette"], "toojibee")
+        self.assertEqual(first["palette"], "sustainable-tangerine")
         self.assertTrue(first["preferences"]["planning_day_summary"])  # defaults are filled in
-        ok = client.patch("/api/v1/me/settings", {"palette": "classic", "preferences": {"occasions_hijri": False}, "version": first["version"]}, format="json")
+        ok = client.patch("/api/v1/me/settings", {"palette": "midnight-luxe", "theme": "dark", "preferences": {"occasions_hijri": False}, "version": first["version"]}, format="json")
         self.assertEqual(ok.status_code, 200)
-        ok2 = client.patch("/api/v1/me/settings", {"preferences": {"planning_day_summary": False}, "version": ok.json()["version"]}, format="json")
+        ok2 = client.patch("/api/v1/me/settings", {"theme": "system", "preferences": {"planning_day_summary": False}, "version": ok.json()["version"]}, format="json")
         prefs = ok2.json()["preferences"]
         self.assertFalse(prefs["occasions_hijri"])  # the earlier switch is kept
         self.assertFalse(prefs["planning_day_summary"])
-        self.assertEqual(ok2.json()["palette"], "classic")
+        self.assertEqual(ok2.json()["palette"], "midnight-luxe")
+        self.assertEqual(client.get("/api/v1/me/settings").json()["theme"], "system")
         v = ok2.json()["version"]
         self.assertEqual(client.patch("/api/v1/me/settings", {"preferences": {"nope": True}, "version": v}, format="json").status_code, 400)
         self.assertEqual(client.patch("/api/v1/me/settings", {"preferences": {"occasions_hijri": "no"}, "version": v}, format="json").status_code, 400)
@@ -245,26 +268,73 @@ class ProfileAndSettingsTests(ApiTestCase):
 
 
 class AccountDeletionTests(ApiTestCase):
-    def test_deletion_signs_out_then_purges_every_database_after_grace(self):
+    def test_deletion_signs_out_and_purges_immediately(self):
         client = self.register()
+        owner = client.tokens['user_id']
         task_id = "0192f3a0-0c00-7000-8000-000000000101"
         client.put(f"/api/v1/planning/tasks/{task_id}", {"title": "t", "start_date": "2026-10-15"}, format="json")
-        self.assertEqual(client.post("/api/v1/auth/account/deletion").status_code, 202)
+        # Contributions in another user's group have no FK to the deleting account.
+        group = Group.objects.create(name="Shared", owner_user_id="0192f3a0-0c00-7000-8000-000000000102", invite_token="purge-shared")
+        GroupItem.objects.create(group=group, item_id="owned-item", kind="task", created_by=owner)
+        GroupItem.objects.create(group=group, item_id="other-item", kind="task", created_by=group.owner_user_id)
+        GroupMessage.objects.create(group=group, sender_id=owner, client_id="message", text="private")
+        EmailOutbox.objects.create(user_id=owner, to_email=User.objects.get(pk=owner).email, template="verify_email", lang="en")
+        result = client.post("/api/v1/auth/account/deletion")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json(), {"deleted": True, "deletion_pending": False})
         self.assertEqual(client.get("/api/v1/me").status_code, 401)
+        self.assertFalse(User.objects.filter(pk=owner).exists())
+        self.assertFalse(Task.objects.filter(user_id=owner).exists())
+        self.assertFalse(AuthEvent.objects.exists())
+        self.assertFalse(EmailOutbox.objects.exists())
+        self.assertFalse(UserPurgeTask.objects.filter(user_id=owner).exists())
+        self.assertFalse(GroupMessage.objects.filter(sender_id=owner).exists())
+        self.assertEqual(list(GroupItem.objects.values_list("item_id",flat=True)),["other-item"])
+        self.assertEqual(purge_due_accounts(), 0)
+        self.assertFalse(EmailOutbox.objects.filter(template='account_deletion_scheduled').exists())
 
-        user = User.objects.get(email="user@example.com")
-        self.assertEqual(purge_due_accounts(), 0)  # still inside the grace period
-        User.objects.filter(pk=user.pk).update(deletion_requested_at=timezone.now() - timedelta(days=31))
-        self.assertEqual(purge_due_accounts(), 1)
-        self.assertFalse(User.objects.filter(pk=user.pk).exists())
-        self.assertFalse(Task.objects.filter(user_id=user.pk).exists())
-
-    def test_signing_in_during_grace_period_cancels_deletion(self):
+    def test_failed_module_stays_blocked_and_retries_without_grace(self):
+        from apps.core.services.purge import purge_module_data
+        def partial_failure(owner, module):
+            if module == 'planning':
+                raise RuntimeError('test module unavailable')
+            return purge_module_data(owner, module)
         client = self.register()
-        client.post("/api/v1/auth/account/deletion")
+        owner = client.tokens['user_id']
+        with mock.patch('apps.core.services.purge.purge_module_data', side_effect=partial_failure):
+            result = client.post("/api/v1/auth/account/deletion")
+        self.assertEqual(result.status_code, 202)
+        self.assertEqual(result.json(), {"deleted": False, "deletion_pending": True})
+        self.assertFalse(User.objects.get(pk=owner).is_active)
+        self.assertEqual(client.get('/api/v1/me').status_code, 401)
         login = APIClient().post("/api/v1/auth/login", {"email": "user@example.com", "password": PASSWORD}, format="json")
-        self.assertEqual(login.status_code, 200)
-        self.assertEqual(User.objects.get(email="user@example.com").status, "active")
+        self.assertEqual(login.status_code, 403)
+        self.assertEqual(User.objects.get(pk=owner).status, 'pending_deletion')
+        self.assertEqual(purge_due_accounts(), 1)
+        self.assertFalse(User.objects.filter(pk=owner).exists())
+
+    def test_core_cleanup_failure_does_not_restore_account(self):
+        client = self.register()
+        with mock.patch('apps.core.services.purge.purge_user', side_effect=RuntimeError('test file unavailable')):
+            result = client.post('/api/v1/auth/account/deletion')
+        self.assertEqual(result.status_code, 202)
+        self.assertTrue(result.json()['deletion_pending'])
+        self.assertEqual(User.objects.get().status, 'pending_deletion')
+        self.assertEqual(purge_due_accounts(), 1)
+
+    def test_google_cannot_reactivate_pending_account(self):
+        from django.test import RequestFactory
+        from apps.core.models import OAuthAccount
+        from apps.core.services.accounts import google_sign_in
+        from apps.common.exceptions import ApiError
+        client = self.register()
+        user = User.objects.get()
+        OAuthAccount.objects.create(user=user, provider='google', provider_user_id='delete-test', provider_email=user.email)
+        with mock.patch('apps.core.services.purge.purge_user', return_value=False):
+            client.post('/api/v1/auth/account/deletion')
+        with self.assertRaises(ApiError):
+            google_sign_in(RequestFactory().get('/'), {'sub':'delete-test'})
+        self.assertEqual(User.objects.get().status, 'pending_deletion')
 
 
 class AdminDeviceTests(ApiTestCase):
@@ -288,25 +358,49 @@ class AdminDeviceTests(ApiTestCase):
                    GOOGLE_REDIRECT_URI="https://api.example/api/v1/auth/google/callback",
                    CORS_ALLOWED_ORIGINS=["http://localhost:8080"])
 class GoogleRedirectFlowTests(ApiTestCase):
+    def test_existing_email_link(self):
+        from django.test import RequestFactory
+        from apps.common.exceptions import ApiError
+        from apps.core.services.accounts import google_sign_in
+        request = RequestFactory().get("/")
+        for email, extra in [("owner@gmail.com", {}), ("work@example.org", {"hd": "example.org"})]:
+            user = User.objects.create_user(email, PASSWORD, email_verified_at=timezone.now())
+            claims = {"sub": email, "email": email.upper(), "email_verified": True, **extra}
+            with self.assertRaises(ApiError):
+                google_sign_in(request, {**claims, "email_verified": False})
+            if extra:
+                with self.assertRaises(ApiError):
+                    google_sign_in(request, {**claims, "hd": ""})
+            self.assertEqual(google_sign_in(request, claims).pk, user.pk)
+            self.assertEqual(google_sign_in(request, claims).pk, user.pk)
+            with self.assertRaises(ApiError):
+                google_sign_in(request, {**claims, "sub": "different"})
+            user.refresh_from_db()
+            self.assertTrue(user.check_password(PASSWORD))
+        self.assertEqual(User.objects.count(), 2)
+
     def test_start_callback_exchange(self):
-        start = APIClient().get("/api/v1/auth/google/start", {"next": "http://localhost:8080/demo/"})
+        client = APIClient()
+        verifier = "a" * 64
+        challenge = hashlib.sha256(verifier.encode()).hexdigest()
+        start = client.get("/api/v1/auth/google/start", {"next": "http://localhost:8080/demo/", "challenge": challenge})
         self.assertEqual(start.status_code, 302)
         query = parse_qs(urlparse(start["Location"]).query)
         self.assertEqual(query["client_id"], ["web-client"])
 
         claims = {"sub": "g-123", "email": "g@example.com", "email_verified": True, "given_name": "Gol", "nonce": "x"}
         with mock.patch("apps.core.google_oauth.claims_from_code", return_value=claims):
-            back = APIClient().get("/api/v1/auth/google/callback", {"code": "c", "state": query["state"][0]})
+            back = client.get("/api/v1/auth/google/callback", {"code": "c", "state": query["state"][0]})
         self.assertEqual(back.status_code, 302)
         location = back["Location"]
         self.assertTrue(location.startswith("http://localhost:8080/demo/#login_code="))
         self.assertNotIn("access_token", location)  # tokens never travel in the URL
 
         code = location.split("login_code=")[1]
-        tokens = APIClient().post("/api/v1/auth/google/exchange", {"code": code}, format="json")
+        tokens = APIClient().post("/api/v1/auth/google/exchange", {"code": code, "verifier": verifier}, format="json")
         self.assertEqual(tokens.status_code, 200)
         self.assertIn("refresh_token", tokens.json())
-        again = APIClient().post("/api/v1/auth/google/exchange", {"code": code}, format="json")
+        again = APIClient().post("/api/v1/auth/google/exchange", {"code": code, "verifier": verifier}, format="json")
         self.assertEqual(again.status_code, 401)  # one-time code
         self.assertTrue(User.objects.filter(email="g@example.com", email_verified_at__isnull=False).exists())
 

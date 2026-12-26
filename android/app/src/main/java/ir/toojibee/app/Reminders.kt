@@ -46,8 +46,31 @@ object Reminders {
         scheduleNext(c)
     }
 
-    private fun load(c: Context): JSONArray =
-        try { JSONArray(listFile(c).readText()) } catch (e: Exception) { JSONArray() }
+    private fun load(c: Context): JSONArray {
+        val out = try { JSONArray(listFile(c).readText()) } catch (e: Exception) { JSONArray() }
+        val extra = AlarmDelivery.snoozes(c)
+        for (i in 0 until extra.length()) out.put(extra.getJSONObject(i))
+        return out
+    }
+
+    @Synchronized fun clear(c: Context) {
+        listFile(c).delete()
+        prefs(c).edit().clear().apply()
+        val nm = c.getSystemService(NotificationManager::class.java)
+        nm.activeNotifications.forEach { if (it.id == 1) nm.cancel(it.tag, it.id) }
+        scheduleNext(c)
+    }
+
+    /** The scheduler and foreground callbacks may race; claim each slot once. */
+    @Synchronized fun showAlarm(c: Context, r: JSONObject) {
+        val slot = r.optString("slot")
+        if (slot.isEmpty()) return
+        val shown = shownMap(c)
+        if (shown.has(slot)) return
+        shown.put(slot, System.currentTimeMillis())
+        prefs(c).edit().putString("shown", shown.toString()).commit()
+        AlarmDelivery.start(c, r)
+    }
 
     private fun shownMap(c: Context): JSONObject =
         try { JSONObject(prefs(c).getString("shown", "{}")!!) } catch (e: Exception) { JSONObject() }
@@ -80,10 +103,9 @@ object Reminders {
     }
 
     /** The alarm went off (or the phone restarted): show what's due, move on. */
-    fun fire(c: Context) {
+    @Synchronized fun fire(c: Context) {
         val now = System.currentTimeMillis()
-        if (appOnScreen) markHandled(c, now)
-        else {
+        run {
             val until = prefs(c).getLong("until", 0)
             val shown = shownMap(c)
             val items = load(c)
@@ -91,13 +113,25 @@ object Reminders {
                 val r = items.getJSONObject(i)
                 val at = r.optLong("at")
                 val slot = r.optString("slot")
-                if (at > now + 30_000 || at <= until || now - at > LATE_LIMIT_MS || shown.has(slot)) continue
-                show(c, r.optString("title"), r.optString("body"), slot, r.optString("kind"), r.optString("id"), r.optString("date"), at)
-                shown.put(slot, now)
+                if (at > now + 1000 || now - at > LATE_LIMIT_MS || shown.has(slot)) continue
+                if (r.optString("delivery") == "alarm") {
+                    if (at > until || appOnScreen) {
+                        if (now - at > AlarmDelivery.TIMEOUT) {
+                            // Catch-up after reboot/battery restrictions is a normal notice,
+                            // never a loud alarm for an item from hours ago.
+                            show(c, r.optString("title"), r.optString("body"), slot, r.optString("kind"), r.optString("id"), r.optString("date"), at)
+                            shown.put(slot, now)
+                        } else showAlarm(c, r)
+                    }
+                } else if (!appOnScreen && at > until) {
+                    show(c, r.optString("title"), r.optString("body"), slot, r.optString("kind"), r.optString("id"), r.optString("date"), at)
+                    shown.put(slot, now)
+                }
             }
-            val keys = shown.keys().asSequence().toList()
-            keys.forEach { if (now - shown.optLong(it) > SHOWN_KEEP_MS) shown.remove(it) }
-            prefs(c).edit().putString("shown", shown.toString()).putLong("until", now + 30_000).apply()
+            val merged = shownMap(c)
+            shown.keys().forEach { merged.put(it, shown.get(it)) }
+            merged.keys().asSequence().toList().forEach { if (now - merged.optLong(it) > SHOWN_KEEP_MS) merged.remove(it) }
+            prefs(c).edit().putString("shown", merged.toString()).putLong("until", now).apply()
         }
         scheduleNext(c)
     }
@@ -164,6 +198,7 @@ object Reminders {
     /** A deleted item's notifications leave the shade (every tag is the slot "type|kind|id|date|at"). */
     fun cancelItem(c: Context, kind: String, id: String) {
         if (kind.isEmpty() || id.isEmpty()) return
+        AlarmDelivery.cancelItem(c, kind, id)
         val nm = c.getSystemService(NotificationManager::class.java)
         nm.activeNotifications.forEach { if ((it.tag ?: "").contains("|$kind|$id|")) nm.cancel(it.tag, it.id) }
     }
@@ -179,6 +214,7 @@ object Reminders {
             .put("exact", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())
             .put("battery", pm.isIgnoringBatteryOptimizations(c.packageName))
             .put("notify", nm.areNotificationsEnabled())
+            .put("fullScreen", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent())
             .toString()
     }
 

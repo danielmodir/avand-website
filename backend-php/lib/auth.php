@@ -33,9 +33,9 @@ function tj_valid_username(string $u): bool {
     return (bool)preg_match('/^[a-z0-9_.]{3,30}$/', $u);
 }
 
-function tj_valid_birth_date(string $d): bool {
+function tj_valid_birth_date(string $d, int $minimumAge = TJ_MIN_AGE): bool {
     if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $d, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) return false;
-    $latest = gmdate('Y-m-d', strtotime('-' . TJ_MIN_AGE . ' years'));
+    $latest = gmdate('Y-m-d', strtotime('-' . $minimumAge . ' years'));
     return $d <= $latest && (int)$m[1] >= (int)gmdate('Y') - 120;
 }
 
@@ -150,8 +150,8 @@ function tj_register(): void {
     $errors = [];
     if (!tj_valid_email($email)) $errors['email'] = ['Enter a valid email address.'];
     if (!tj_valid_username($username)) $errors['username'] = ['invalid'];
-    if (!in_array($gender, ['female', 'male'], true)) $errors['gender'] = ['required'];
-    if (!tj_valid_birth_date($birth)) $errors['birth_date'] = ['invalid'];
+    if ($gender !== '' && !in_array($gender, ['female', 'male'], true)) $errors['gender'] = ['invalid'];
+    if ($birth !== '' && !tj_valid_birth_date($birth, 0)) $errors['birth_date'] = ['invalid'];
     $problems = tj_password_problems($password);
     if ($problems) tj_fail(400, 'weak_password', ['reasons' => $problems] + ($errors ? ['fields' => $errors] : []));
     if ($errors) tj_fail(400, 'validation_error', ['fields' => $errors]);
@@ -165,7 +165,7 @@ function tj_register(): void {
     if ($q->fetch()) tj_fail(409, 'username_taken');
 
     $db->prepare('INSERT INTO tj_users (email, password_hash, first_name, last_name, username, gender, birth_date, public_id, display_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        ->execute([$email, password_hash($password, PASSWORD_DEFAULT), tj_str($b, 'first_name', 60), tj_str($b, 'last_name', 60), $username, $gender, $birth,
+        ->execute([$email, password_hash($password, PASSWORD_DEFAULT), tj_str($b, 'first_name', 60), tj_str($b, 'last_name', 60), $username, $gender ?: null, $birth ?: null,
                    tj_new_public_id(), tj_new_display_id($db), tj_now(), tj_now()]);
     $userId = (int)$db->lastInsertId();
 
@@ -244,17 +244,24 @@ function tj_email_code_resend(): void {
 
 function tj_login(): void {
     $b = tj_body();
-    $email = strtolower(tj_str($b, 'email', 254));
+    $email = strtolower(tj_str($b, 'email', 255));
+    $username = strtolower(tj_str($b, 'username', 31));
     $password = is_string($b['password'] ?? null) ? $b['password'] : '';
-    // Per address and per IP, so one account can't be guessed at and one
-    // client can't sweep many accounts.
-    tj_throttle('login_email', $email, 10, 900);
     tj_throttle('login_ip', tj_client_ip(), 30, 900);
+    if ($email !== '' ? ($username !== '' || !tj_valid_email($email)) : !tj_valid_username($username)) {
+        $field = $email !== '' ? 'email' : 'username';
+        tj_fail(400, 'validation_error', ['fields' => [$field => ['invalid']]]);
+    }
 
-    $q = tj_db()->prepare('SELECT * FROM tj_users WHERE email = ?');
-    $q->execute([$email]);
+    $identifier = $email ?: $username;
+    $q = tj_db()->prepare($email !== ''
+        ? 'SELECT * FROM tj_users WHERE email = ?'
+        : 'SELECT * FROM tj_users WHERE username = ?');
+    $q->execute([$identifier]);
     $user = $q->fetch();
-    // Same answer (and similar time) whether or not the address exists.
+    // Both sign-in options share the same per-account limit.
+    tj_throttle('login_email', $user ? strtolower($user['email']) : $identifier, 10, 900);
+    // Same answer (and similar time) for an unknown account or wrong password.
     $hash = $user ? $user['password_hash'] : tj_dummy_hash();
     if (!password_verify($password, $hash) || !$user) tj_fail(401, 'invalid_credentials');
     if ($user['status'] !== 'active') tj_fail(403, 'account_suspended');
@@ -381,8 +388,8 @@ function tj_me(): void {
 
 /* PATCH /me: only the fields sent change.
  * - username: same rules as sign-up, and unique.
- * - gender, birth_date: can be set once (accounts made before sign-up
- *   asked for them); after that they're fixed and changes are refused.
+ * - gender: can be filled once, then stays fixed.
+ * - birth_date: editable, with the same valid-date/age rules as sign-up.
  * - first_name, last_name: free. Email can't be changed here. */
 function tj_update_me(): void {
     $u = tj_require_user();
@@ -406,7 +413,6 @@ function tj_update_me(): void {
     }
     if (array_key_exists('birth_date', $b)) {
         $d = tj_str($b, 'birth_date', 10);
-        if ($u['birth_date'] !== null && $u['birth_date'] !== '' && $d !== $u['birth_date']) tj_fail(409, 'locked', ['field' => 'birth_date']);
         if (!tj_valid_birth_date($d)) tj_fail(400, 'validation_error', ['fields' => ['birth_date' => ['invalid']]]);
         $set['birth_date'] = $d;
     }
@@ -434,13 +440,33 @@ function tj_change_password(): void {
     tj_json(['ok' => true]);
 }
 
-/* Deleting the account removes the user row; sessions, tokens and the
- * synced data go with it (ON DELETE CASCADE). Needs the password. */
+/* Remove author-owned group data and linked debts alongside the FK cascades.
+ * The counterpart's posted ledger transactions belong to their own account. */
+function tj_purge_user(array $user): void {
+    $db = tj_db();
+    tj_tx_begin($db);
+    try {
+        $db->prepare('DELETE FROM tj_group_items WHERE created_by = ?')->execute([$user['id']]);
+        $db->prepare('DELETE FROM tj_finance_debts WHERE friend_id = ? AND client_id LIKE ?')
+            ->execute([$user['public_id'], 'peer-%']);
+        $db->prepare("UPDATE tj_finance_debts SET friend_id = NULL, person = '' WHERE friend_id = ?")
+            ->execute([$user['public_id']]);
+        $db->prepare("UPDATE tj_admin_audit SET detail = '' WHERE action IN ('user_suspended','user_unsuspended','user_signed_out','user_deleted') AND detail = ?")
+            ->execute(['TJ-' . $user['display_id'] . ' ' . $user['email']]);
+        $db->prepare('DELETE FROM tj_users WHERE id = ?')->execute([$user['id']]);
+        tj_tx_commit($db);
+    } catch (Throwable $error) {
+        tj_tx_rollback($db);
+        throw $error;
+    }
+}
+
+/* Password confirmation is required for self-service deletion. */
 function tj_delete_me(): void {
     $u = tj_require_user();
     $b = tj_body();
     $password = is_string($b['password'] ?? null) ? $b['password'] : '';
     if (!password_verify($password, $u['password_hash'])) tj_fail(401, 'invalid_credentials');
-    tj_db()->prepare('DELETE FROM tj_users WHERE id = ?')->execute([$u['id']]);
+    tj_purge_user($u);
     tj_json(['ok' => true]);
 }

@@ -1,9 +1,15 @@
 from django.urls import path
 
 from . import mcp
+from . import google_calendar as gc
+from .email_change import EmailChangeConfirmView, EmailChangeRequestView
 from . import views as v
 
 urlpatterns = [
+    path('integrations/google-calendar', gc.CalendarView.as_view()),
+    path('integrations/google-calendar/connect', gc.ConnectView.as_view()),
+    path('integrations/google-calendar/callback', gc.CallbackView.as_view()),
+    path('integrations/google-calendar/sync', gc.SyncView.as_view()),
     # auth
     path("auth/providers", v.AuthProvidersView.as_view()),
     path("auth/register", v.RegisterView.as_view()),
@@ -29,6 +35,8 @@ urlpatterns = [
     path("auth/account/deletion", v.AccountDeletionView.as_view()),
     # me
     path("me", v.MeView.as_view()),
+    path("me/email/request", EmailChangeRequestView.as_view()),
+    path("me/email/confirm", EmailChangeConfirmView.as_view()),
     path("me/profile", v.ProfileView.as_view()),
     path("me/profile/username-available", v.UsernameAvailableView.as_view()),
     path("me/avatar", v.AvatarView.as_view()),

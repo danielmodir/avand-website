@@ -6,6 +6,7 @@ calendar, flagged as estimated.
 """
 from bisect import bisect_right
 from datetime import date, timedelta
+from math import ceil
 
 # ── Jalali (algorithm of jdf / Borkowski, valid for 1 – 3177 SH) ─────────
 
@@ -96,6 +97,30 @@ class HijriCalendar:
                 return hy, hm, offset + 1, False
         hy, hm, hd = _tabular_hijri(d)
         return hy, hm, hd, True
+
+    def convert_rule_day(self, d: date):
+        """Movable rules follow the frontend/PHP's boundary-shifted fallback.
+
+        Keep legacy fixed-date conversion unchanged outside published coverage.
+        """
+        if not self.rows:
+            return self.convert(d)
+
+        def tabular_start(year, month):
+            jdn = ceil(29.5 * (month - 1)) + (year - 1) * 354 + (3 + 11 * year) // 30 + 1948440
+            return date.fromordinal(jdn - 1721425)
+
+        index = bisect_right(self.dates, d) - 1
+        if index >= 0:
+            start, hy, hm = self.rows[index]
+            shift = (start - tabular_start(hy, hm)).days
+            next_start = self.dates[index + 1] if index + 1 < len(self.dates) else (
+                tabular_start(hy + 1 if hm == 12 else hy, 1 if hm == 12 else hm + 1) + timedelta(days=shift))
+            if (d - start).days < min((next_start - start).days, 30):
+                return hy, hm, (d - start).days + 1, False
+        anchor, hy, hm = self.rows[-1] if d >= self.dates[0] else self.rows[0]
+        shift = (anchor - tabular_start(hy, hm)).days
+        return (*_tabular_hijri(d - timedelta(days=shift)), True)
 
     @classmethod
     def from_db(cls):

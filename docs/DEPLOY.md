@@ -133,3 +133,45 @@ Settings → Pages، گزینه‌ی Source روی **GitHub Actions** باشه.
 **بک‌اند جنگو:** روی هاست اشتراکی فقط وقتی شدنیه که پنل بخش «Setup Python App»
 (Passenger) و «MySQL Databases» داشته باشه؛ وگرنه یه سرور مجازی لازمه.
 تا اون موقع `demo/js/config.js` با `apiBase` خالی می‌مونه و اپ آفلاین کار می‌کنه.
+
+
+## Capacity and real-user regression checks (2026-12-14)
+
+See `docs/qa/real-user-scenarios-2026-12-14.fa.md`. The loopback load profile and
+`tests/run-load-server.py` are test tools, never deployment entrypoints. The
+10,000-request result used at most 32 concurrent GETs, SQLite and locmem; it does
+not certify 10,000 simultaneous users or private writes. Preserve the failing
+default-server baseline when comparing results. Django documents `runserver`
+as unsuitable for production: https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/.
+
+Budget connections across all module databases and web workers. Set
+`DB_CONN_MAX_AGE` based on that budget (default 60 retained; 0 closes at request
+end); this is connection lifetime, not a connection pool. A multi-worker Django
+setup needs the already supported shared `REDIS_URL` cache for consistent rate
+limits/cache behavior. Re-test on the actual WSGI/ASGI server and MySQL limits
+before promising capacity; loopback throughput is not a production SLO.
+
+Reset mail must be tested with the configured provider, worker/cron, inbox and
+SPF/DKIM. A zero delivery result is an error/retry in Django. PHP mail() failure
+currently logs rather than queuing durable retries; that production gap remains
+explicit in the report. Apple relay sender registration is a separate deployment
+check, not email validation. No real mail or provider settings were changed in
+this audit. The owner subsequently approved immediate account deletion
+(2026-12-15): PHP already deletes immediately; Django now blocks access before
+purging all modules, with no grace/sign-in cancellation. Run `purge_accounts`
+regularly to retry partial failures; verify the job on the actual host. Backup
+retention remains unresolved and is not covered by an instant-erasure promise.
+# Performance deployment notes (2026-12-15)
+
+The Apache frontend configuration negotiates Brotli when installed, otherwise
+Deflate; GitHub Pages does not execute `.htaccess`. Django uses GZipMiddleware
+with private no-store/public-reference cache separation. Verify real response
+headers on the eventual host before claiming compression or immutable caching.
+
+Keep assets self-hosted. A same-origin infrastructure CDN is an optional future
+deployment choice, not permission to load third-party fonts/scripts. Redis needs
+an available service and the appropriate Python client dependency; existing
+configuration alone does not enable it. DB_CONN_MAX_AGE is a persistent connection
+lifetime, not a connection pool. Pooling, load balancing, tracing collectors and
+app/database placement need deployment-specific measurement and configuration.
+No production infrastructure was changed for the 2026-12-15 test release.

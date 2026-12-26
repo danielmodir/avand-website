@@ -6,8 +6,13 @@ name: Deploy frontend to GitHub Pages
 
 on:
   push:
-    branches: [master]
+    branches: [master, codex/phase2-development-2026-11-22]
   workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Optional reviewed commit SHA from this branch
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -19,16 +24,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  upload:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master' || contains(github.event.head_commit.message, '[pages-preview]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ inputs.source_commit != '' && '0' || '1' }}
+      - name: Select reviewed source commit
+        if: github.event_name == 'workflow_dispatch' && inputs.source_commit != ''
+        env:
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+        run: |
+          if [[ ! "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$SOURCE_COMMIT" HEAD; then
+            echo "::error::Select a full commit SHA from this branch's history."
+            exit 1
+          fi
+          git checkout --detach "$SOURCE_COMMIT"
+      - uses: actions/configure-pages@v5
+      - name: Refresh public widget snapshot
+        run: python3 deploy/build-public-widgets.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend
   deploy:
+    needs: upload
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: frontend
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

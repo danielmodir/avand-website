@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.APPDATA+'/npm/node_modules/@playwright/cli/node_modules/playwright');
+(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
+ const page=await browser.newPage({viewport:{width:360,height:589}}),errors=[],external=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:8742/'))external.push(r.url())});
+ await page.goto('http://127.0.0.1:8742/demo/?examples=1');await page.waitForFunction(()=>localStorage.getItem('examples-complete-v4')==='1');
+ await page.evaluate(()=>{resetProfileSetup(); setupDismissed.add(tourOwner()); resetTours(); Object.keys(TOUR_TOPICS).forEach(id=>shownTours.add(tourOwner()+':'+id));state.menuPanelOpen=false;state.calDensity='compact';state.homeDate=new Date(2026,11,25);state.activeDesktopIndex=0;state.events.push(...Array.from({length:20},(_,i)=>({id:'chrome-event-'+i,title:'Personal event '+i,date:dateKey(state.homeDate),description:'Description',timeMode:'single',startTime:'10:00',recurrence:{mode:null},notification:{type:null},showInOccasions:true})));render()});
+ assert.equal(await page.locator('#desktop-dots button').count(),await page.evaluate(()=>deskKeys().length));assert.equal(await page.locator('#desktop-dots [aria-current=page]').count(),1);
+ assert.ok(await page.evaluate(()=>document.getElementById('desktop-box-title').getBoundingClientRect().right>document.getElementById('desktop-dots').getBoundingClientRect().right));
+ const header=page.locator('.workspace-header'),before=await header.evaluate(e=>e.getBoundingClientRect().top);
+ await page.locator('[data-desk=occasionsDesktop]').evaluate(e=>{e.style.scrollBehavior='auto';e.scrollTop=300});
+ assert.ok(Math.abs((await header.evaluate(e=>e.getBoundingClientRect().top))-before)<1);
+ assert.equal(await page.locator('#page-home').evaluate(e=>getComputedStyle(e).backgroundColor),await page.locator('#page-menu').evaluate(e=>getComputedStyle(e).backgroundColor));
+ assert.equal(await page.locator('.home-cal-topbar').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.notEqual(await page.locator('#home-cal-widget').evaluate(e=>getComputedStyle(e,'::before').clipPath),'none');
+ const cards=await page.evaluate(()=>{const a=document.querySelector('[data-desk=occasionsDesktop] .occasion-card:not(.user-event-card)'),b=document.querySelector('[data-desk=occasionsDesktop] .user-event-card'),s=e=>{const c=getComputedStyle(e);return [c.backgroundColor,c.borderTopColor,c.borderRadius]};return {occasion:s(a),event:s(b),aFont:getComputedStyle(a.querySelector('.occasion-name')).fontSize,bFont:getComputedStyle(b.querySelector('.occasion-name')).fontSize}});
+ assert.deepEqual(cards.occasion,cards.event);assert.equal(cards.aFont,cards.bFont);
+ await page.locator('#desktop-dots button').nth(1).click();await page.waitForFunction(()=>state.activeDesktopIndex===1);assert.equal(await page.locator('#desktop-dots button').nth(1).getAttribute('aria-current'),'page');
+ await page.evaluate(()=>openPopup('habit'));const hint=page.locator('#habit-goal-help');await hint.waitFor();assert.ok((await hint.textContent()).includes('۷'));assert.equal(await page.locator('#f-habit-goal-target').getAttribute('aria-describedby'),'habit-goal-help');await page.evaluate(()=>closePopup());
+ assert.ok(await page.evaluate(()=>itemsForDate(today).tasks.length>=2&&itemsForDate(today).habits.length>=2));
+ assert.ok(await page.evaluate(()=>state.tasks.some(t=>t.groupId)&&state.habits.some(h=>h.groupId)&&state.events.some(e=>e.groupId)));
+ assert.ok(await page.evaluate(()=>state.profile.firstName&&state.profile.lastName&&state.profile.email));
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log(JSON.stringify({dotNavigation:true,fixedCaption:true,transparentCalendarChrome:true,personalEventMatchesOccasion:true,weeklyGoalHelp:true,populatedDemo:true,errors,external}));
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

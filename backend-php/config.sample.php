@@ -9,5 +9,12 @@ return [
     'db_user' => 'toojibee_app',
     'db_pass' => 'PUT-THE-DATABASE-PASSWORD-HERE',
     'app_url' => 'https://toojibee.ir/demo/',
+    // Commercial weather service key; server-only. Public previews use a separate loopback server.
+    'open_meteo_api_key' => '',
+    // OAuth web application, configured in Google Cloud; never expose the secret.
+    'google_client_id' => '',
+    'google_client_secret' => '',
+    'google_redirect_uri' => 'https://toojibee.ir/api/v1/auth/google/callback',
+    'google_calendar_redirect_uri' => 'https://toojibee.ir/api/v1/integrations/google-calendar/callback',
     'mail_from' => 'توجیبی Toojibee <support@toojibee.ir>',
 ];

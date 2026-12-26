@@ -11,13 +11,14 @@
   border-radius:20px; margin:0 0 14px 0; padding:14px 10px 10px 10px;
 }
 .home-cal-topbar{ margin-bottom:10px; }
+.home-cal-labels{ display:flex; align-items:center; gap:var(--space-2); }
 /* The grid owns its vertical drags (expand/collapse, week/month swipe):
    without touch-action:none a downward drag on a phone was taken by the
    browser's own pull-to-refresh/scroll and cancelled the pointer gesture,
    so the 1- and 2-week views could not be opened again by dragging. */
 /* Settling after a drag/tap: a soft spring-like ease (fast start, long
    gentle stop) instead of a stiff linear-ish one. */
-.home-cal-grid-clip{ overflow:hidden; transition:height .42s cubic-bezier(.22,1,.36,1); touch-action:none; }
+.home-cal-grid-clip{ overflow:hidden; touch-action:none; }
 #page-home{ overscroll-behavior-y:contain; }
 /* Every workspace desktop off (phone): the calendar is the whole page —
    always the full month, cells stretched to fill the screen height. */
@@ -25,13 +26,13 @@
 .home-cal-full .day-cell{ aspect-ratio:auto; height:max(46px, calc((100dvh - 330px) / 6)); border-radius:14px; }
 .home-cal-full .day-cell.today, .home-cal-full .day-cell.selected{ border-radius:14px; }
 .home-cal-full .day-cell-num{ font-size:17px; }
-#home-cal-grid{ transition:transform .42s cubic-bezier(.22,1,.36,1); }
+
 /* Separate from #home-cal-grid's own translateY (expand/collapse) —
    this wrapper only ever does the horizontal week/month-change slide,
    set/cleared by slideHomeCalDate() rather than a persistent class. */
 #home-cal-slide{ transform:translateX(0); opacity:1; }
 .home-cal-handle{ display:flex; justify-content:center; padding:8px 0 2px 0; cursor:grab; touch-action:none; }
-.home-cal-handle span{ width:36px; height:4px; border-radius:999px; background:var(--border); }
+.home-cal-handle span{ height:4px; }
 /* calendar */
 .cal-topbar{ position:relative; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:18px; padding:6px 0; }
 /* Mobile-only: sits just above the bottom bar (FAB/profile/capsule) —
@@ -46,7 +47,7 @@
   transition:transform .25s cubic-bezier(.4,0,.2,1), opacity .25s ease;
 }
 .back-today-btn.show{ transform:translate(-50%,0); opacity:1; pointer-events:auto; }
-.cal-label{ font-size:22px; font-weight:800; cursor:pointer; touch-action:none; user-select:none; padding:4px 6px; border-radius:10px; text-align:center; }
+.cal-label{ font-size:var(--font-size-md); font-weight:600; cursor:pointer; touch-action:none; user-select:none; padding:4px 6px; border-radius:10px; text-align:center; }
 .cal-label:active{ background:var(--bg-soft); }
 #cal-month-label, #home-cal-month-label{ min-width:130px; }
 #cal-year-label, #home-cal-year-label{ min-width:64px; }
@@ -95,6 +96,8 @@
 }
 .day-cell.today:not(.selected){ color:var(--primary-text); }
 .day-cell.selected{ color:var(--on-primary); }
+.workspace-range-drag,.workspace-range-drag .day-cell{touch-action:none;user-select:none;cursor:crosshair}
+.day-cell.calendar-range-between .day-cell-bg{opacity:1;transform:translate(-50%,-50%) scale(1);background:var(--primary-soft)}
 .day-cell.selected .day-cell-bg{
   opacity:1; transform:translate(-50%,-50%) scale(1);
   background:var(--primary); background-image:var(--gradient-brand, none);
@@ -103,15 +106,28 @@
 .day-cell.selected.today .day-cell-bg{ box-shadow:0 0 0 3px var(--primary-soft), 0 6px 16px -6px var(--primary); }
 .day-cell.selected .day-cell-sub{ opacity:.8; }
 @media (hover:hover){
-  .day-cell:not(.selected):not(.other-month):hover .day-cell-bg{ opacity:1; transform:translate(-50%,-50%) scale(.92); background:var(--primary-soft); }
+  .day-cell:not(.selected):not(.other-month):not(.calendar-range-between):hover .day-cell-bg{ opacity:1; transform:translate(-50%,-50%) scale(.92); background:var(--primary-soft); }
 }
 /* Public holidays (Occasions settings): the day number in red. */
 .day-cell.holiday:not(.selected) .day-cell-num{ color:var(--holiday, var(--danger)); }
 /* The person's own birthday (birthday.js): bold, with a small cake. */
-.day-cell.birthday .day-cell-num, .cf-cell.birthday .day-cell-num{ font-weight:900; }
+[data-calendar-desk="occasionsDesktop"] .birthday .day-cell-num{ font-weight:900; }
+.device:not([data-calendar-desk="occasionsDesktop"]) :is(.day-cell,.cf-head) :is(.bday-cake,.calendar-occasion-bookmark){display:none}
 .day-cell .bday-cake{ position:absolute; top:1px; inset-inline-end:2px; width:13px; height:13px; color:var(--primary-text); z-index:2; pointer-events:none; }
 .day-cell.birthday.selected .bday-cake, .day-cell.birthday.today .bday-cake{ color:var(--text); }
 .cf-head .bday-cake{ width:13px; height:13px; color:var(--primary-text); flex:0 0 auto; }
+.calendar-occasion-bookmark{
+  display:inline-flex; width:var(--space-3); height:var(--space-3);
+  color:var(--primary-text); pointer-events:none; animation:occasion-bookmark-bob 2.4s ease-in-out infinite;
+}
+.calendar-occasion-bookmark svg{ width:100%; height:100%; }
+.day-cell .calendar-occasion-bookmark{ position:absolute; inset-block-start:var(--space-1); inset-inline-start:var(--space-1); z-index:2; }
+.day-cell.selected .calendar-occasion-bookmark,.day-cell.today .calendar-occasion-bookmark{ color:var(--text); }
+@keyframes occasion-bookmark-bob{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(calc(-1 * var(--space-1))); }
+}
+@media(prefers-reduced-motion:reduce){ .calendar-occasion-bookmark{ animation:none; } }
 /* Press feedback: only the circle shrinks (the cell stays put, see theme.css). */
 .day-cell.press .day-cell-bg{ opacity:1; transform:translate(-50%,-50%) scale(.88); }
 .day-cell.press:not(.selected) .day-cell-bg{ background:var(--primary-soft); }
@@ -144,16 +160,6 @@
 [data-density="compact"] .cal-corner-arrow{ display:none; }
 [data-density="compact"] .month-grid{ gap:2px; }
 [data-density="compact"] .day-cell{ font-size:10.5px; border-radius:7px; }
-/* On wider phones/tablets a square cell is ~85px tall, so the 1- and 2-
-   week strips turned into tall, top-clipped blocks around the selected
-   day; the strips keep a fixed, compact cell height instead. */
-/* One fixed cell height at EVERY size of the phone widget: the drag
-   follows the finger row by row, so rows can't change height when the
-   size settles (that was the jump at the end of a resize). */
-@media (max-width:959px){
-  #page-home .home-cal-widget:not(.home-cal-full) .day-cell{ aspect-ratio:auto; height:46px; border-radius:12px; font-size:13px; }
-  #page-home .home-cal-widget:not(.home-cal-full) .month-grid{ gap:4px; }
-}
 [data-density="compact"] .day-dots{ display:none; }
 /* Out of the flow, pinned near the circle's bottom: in the flow it pushed
    the day number above the cell's centre, so numbers didn't sit in the
@@ -202,18 +208,20 @@
    Range and period capsules use the same height and end exactly on that
    circle's edge, so a capsule's rounded end and the circle line up. */
 .day-cell{ position:relative; isolation:isolate; --day-circle:min(42px, 94%); --day-circle-r:21px; }
-.day-cell.rng::before{
+[data-calendar-desk="planning"] .day-cell.rng::before{
   content:''; position:absolute; z-index:-2; top:calc(50% - var(--day-circle-r)); height:42px;
   inset-inline:-2px; background:var(--range-band); /* translucent: pieces meet exactly, no overlap */
 }
-.day-cell.rng-cap-s::before{ inset-inline-start:calc(50% - var(--day-circle-r)); border-start-start-radius:999px; border-end-start-radius:999px; }
-.day-cell.rng-cap-e::before{ inset-inline-end:calc(50% - var(--day-circle-r)); border-start-end-radius:999px; border-end-end-radius:999px; }
-.rng-dot{
+[data-calendar-desk="planning"] .day-cell.rng-cap-s::before{ inset-inline-start:calc(50% - var(--day-circle-r)); border-start-start-radius:999px; border-end-start-radius:999px; }
+[data-calendar-desk="planning"] .day-cell.rng-cap-e::before{ inset-inline-end:calc(50% - var(--day-circle-r)); border-start-end-radius:999px; border-end-end-radius:999px; }
+.rng-dot{display:none}
+[data-calendar-desk="planning"] .rng-dot{
+  display:block;
   position:absolute; z-index:-1; top:50%; left:50%; height:66%; aspect-ratio:1;
   transform:translate(-50%,-50%); border-radius:50%;
   background:var(--range-mark); box-shadow:0 4px 12px -4px var(--range-mark);
 }
-.day-cell.rng-mark:not(.selected){ color:var(--on-range-mark); }
+[data-calendar-desk="planning"] .day-cell.rng-mark:not(.selected){ color:var(--on-range-mark); }
 
 /* ---- period phases (periodPhaseClass in calendar.js) ----
    Same capsule shape as the task ranges, in the cycle ring's phase color
@@ -242,7 +250,7 @@
 .day-cell.ph-cap-e::after{ inset-inline-end:calc(50% - var(--day-circle-r)); border-start-end-radius:999px; border-end-end-radius:999px; }
 .period-desk-active .day-cell.ph::after{ opacity:1; }
 @media (prefers-reduced-motion:reduce){ .day-cell.ph::after{ transition:none; } }
-.day-cell.rng-mark .day-cell-sub{ opacity:.75; }
+[data-calendar-desk="planning"] .day-cell.rng-mark .day-cell-sub{ opacity:.75; }
 /* ===== full-screen month (calendar.js renderCalFull) =====
    Over the whole app like Google Calendar's month view: rows share the
    height, each day lists its occasions, events and tasks as chips. */
@@ -312,9 +320,141 @@
 @media (prefers-reduced-motion:reduce){ #cal-full-root.cf-enter .cal-full{ animation:none; } }
 /* Plan dots in each kind's color (dayDotsHtml); the full-screen chips too. */
 .day-dots span.dot-task{ background:var(--task-color, var(--primary)); }
-.day-dots span.dot-event{ background:var(--event-color, var(--primary)); }
 .day-cell.selected .day-dots span{ background:var(--on-primary); }
+.calendar-habit-progress{display:none;position:absolute;inset:0;pointer-events:none}
+[data-calendar-desk="habitsDesktop"] .calendar-habit-progress{display:block}
+.calendar-habit-progress svg{position:absolute;inset:50% auto auto 50%;width:var(--day-circle);height:var(--day-circle);transform:translate(-50%,-50%) rotate(-90deg);fill:none;stroke-width:3.2}
+.calendar-habit-value{stroke:var(--habit-color,var(--primary));stroke-linecap:round}
+.day-cell.selected .calendar-habit-value{stroke:var(--on-primary)}
 .cf-event{ background:var(--event-color); color:var(--event-on, var(--on-primary)); }
 .cf-task{ background:color-mix(in srgb, var(--task-color) 22%, transparent); box-shadow:inset 3px 0 0 var(--task-color); }
 .cal-full[dir="rtl"] .cf-task{ box-shadow:inset -3px 0 0 var(--task-color); }
 .cf-task.missed{ text-decoration:line-through; color:var(--danger); }
+.day-cell.weekend:not(.selected) .day-cell-num,
+.cf-cell.weekend:not(.today) .day-cell-num, .week-row.weekend .wd,
+.weekday-header .weekend-label{ color:var(--danger); }
+
+/* The compact heading sits in a real opening in the capsule outline. */
+@media (max-width:959px){
+  #page-home > .home-cal-widget:not(.home-cal-full){
+    position:relative; z-index:3; flex:0 0 auto;
+    margin:var(--space-4) var(--space-3);
+    --cal-open:1;
+    --cal-resize-time:.65s;
+    --cal-row-height:clamp(var(--space-5),var(--cal-fit-row,var(--space-7)),var(--space-7));
+    --cal-resize-ease:cubic-bezier(.22,1,.36,1);
+    --cal-title-right:calc(var(--space-3) + (50% - var(--space-3)) * var(--cal-open));
+    padding:0 var(--space-2) var(--space-1);
+    border:2px solid transparent; border-radius:var(--radius-xl);
+    background:transparent; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full)::before{
+    content:'';position:absolute;inset:-2px;pointer-events:none;
+    border:2px solid var(--border);border-radius:inherit;
+    --title-width:var(--cal-title-width,var(--space-9));
+    --gap-end:calc(100% - var(--space-2) - var(--cal-title-right) + var(--title-width) * .5 * var(--cal-open) + var(--space-1));
+    --gap-start:calc(var(--gap-end) - (var(--title-width) + var(--space-2)) * clamp(0,calc(1.7 - var(--cal-open) * 2.8),1));
+    clip-path:polygon(0 0,var(--gap-start) 0,var(--gap-start) var(--space-1),
+      var(--gap-end) var(--space-1),var(--gap-end) 0,100% 0,100% 100%,0 100%);
+    transition:clip-path var(--cal-resize-time) var(--cal-resize-ease);
+  }
+  #page-home[data-density="compact"] > .home-cal-widget:not(.home-cal-full){ --cal-open:0; }
+  #page-home > .home-cal-widget.cal-resizing{ --cal-resize-time:0s; }
+  #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-grid-clip{
+    transition:height var(--cal-resize-time) var(--cal-resize-ease);
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full) #home-cal-grid{
+    gap:var(--space-1);
+    transition:transform var(--cal-resize-time) var(--cal-resize-ease);
+  }
+  /* A row keeps the same dimensions from the start of the drag through the snap. */
+  #page-home > .home-cal-widget:not(.home-cal-full) .day-cell{
+    aspect-ratio:auto; height:var(--cal-row-height); border-radius:var(--radius-sm); font-size:var(--font-size-sm);
+    --day-circle-r:calc(min(42px,var(--cal-row-height) - 2px) / 2);
+    --day-circle:min(calc(2 * var(--day-circle-r)),94%);
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full) .day-cell.rng::before,
+  #page-home > .home-cal-widget:not(.home-cal-full) .day-cell.ph::after{
+    height:calc(2 * var(--day-circle-r));
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-topbar{
+    height:calc(var(--space-2) + var(--space-6) * var(--cal-open)); margin:0; padding:0;
+    z-index:2;
+    transition:height var(--cal-resize-time) var(--cal-resize-ease);
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-labels{
+    position:absolute;
+    top:calc(-1px + (var(--space-6) - var(--space-1) + 1px) * var(--cal-open));
+    right:var(--cal-title-right);
+    transform:translate(calc(50% * var(--cal-open)), -50%);
+    gap:calc(var(--space-2) * var(--cal-open));
+    white-space:nowrap;
+    transition:top var(--cal-resize-time) var(--cal-resize-ease),
+      right var(--cal-resize-time) var(--cal-resize-ease), transform var(--cal-resize-time) var(--cal-resize-ease),
+      gap var(--cal-resize-time) var(--cal-resize-ease);
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-labels .cal-label{
+    min-width:0;
+    font-size:calc(var(--font-size-xs) + (var(--font-size-md) - var(--font-size-xs)) * var(--cal-open));
+    line-height:1.2;
+    padding:var(--space-1);
+    transition:font-size var(--cal-resize-time) var(--cal-resize-ease);
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-details{
+    max-height:calc(var(--cal-details-height, var(--space-8)) * var(--cal-open));
+    overflow:hidden;
+    opacity:var(--cal-open);
+    transform:translateY(calc(-1 * var(--space-2) * (1 - var(--cal-open))));
+    transition:max-height var(--cal-resize-time) var(--cal-resize-ease),
+      opacity var(--cal-resize-time) var(--cal-resize-ease), transform var(--cal-resize-time) var(--cal-resize-ease);
+  }
+  .home-cal-details .cal-secondary-heading{ margin-block:0 var(--space-2); }
+  #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-topbar .cal-corner-arrow{
+    display:flex;
+    opacity:var(--cal-open);
+    transform:translateY(calc(-1 * var(--space-2) * (1 - var(--cal-open))));
+    transition:opacity var(--cal-resize-time) var(--cal-resize-ease),
+      transform var(--cal-resize-time) var(--cal-resize-ease), visibility 0s;
+  }
+  #page-home[data-density="compact"] > .home-cal-widget:not(.home-cal-full):not(.cal-resizing) .home-cal-topbar .cal-corner-arrow{
+    visibility:hidden;
+    pointer-events:none;
+    transition-delay:0s, 0s, var(--cal-resize-time);
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full) .weekday-header{margin-bottom:var(--space-1)}
+  #page-home > .home-cal-widget:not(.home-cal-full) .weekday-header span{font-size:var(--font-size-xs)}
+  #page-home[data-density="compact"] .day-cell.selected .day-cell-bg{
+    box-shadow:inset 0 1px 2px color-mix(in srgb, var(--on-primary) 24%, transparent), var(--shadow-soft-sm);
+    border:1px solid color-mix(in srgb, var(--on-primary) 12%, transparent);
+  }
+  #page-home > .home-cal-widget:not(.home-cal-full) .home-cal-handle{
+    position:absolute; inset-inline:var(--space-5); bottom:0;
+    height:var(--space-2); padding:0; z-index:1;
+  }
+}
+@media (max-width:959px){
+  #page-home{ background:var(--surface-solid); }
+  #page-home > .desktop-box{ background:var(--surface-solid); border-top:0; box-shadow:none; }
+}
+
+@media (max-width:959px){
+  #page-home > .home-cal-widget.home-cal-full{
+    border:2px solid var(--border); border-radius:var(--radius-xl);
+    margin:var(--space-4) var(--space-3); background:transparent; box-shadow:none;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #page-home > .home-cal-widget:not(.home-cal-full){ --cal-resize-time:0s; }
+}
+
+.home-cal-labels button,.home-cal-widget .cal-dropdown-item{
+  border:0;background:transparent;color:inherit;font-family:inherit;
+}
+.home-cal-labels button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:0}
+.home-cal-widget .cal-dropdown-item{display:block;width:100%;min-height:var(--space-7)}
+.home-cal-widget .cal-dropdown-item.active{color:var(--primary-text)}
+.home-cal-widget .cal-dropdown-item:hover,.home-cal-labels button:active{background:var(--bg-soft)}
+@media(max-width:959px){
+ .home-cal-widget.home-cal-menu-open{z-index:5}
+}

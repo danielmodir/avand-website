@@ -480,6 +480,307 @@ function tj_migrate(PDO $db): void {
         )$tail");
         $db->exec('INSERT INTO tj_schema (version) VALUES (24)');
     }
+    if ($v < 25) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_supergroups (
+            group_id $fk NOT NULL PRIMARY KEY,
+            FOREIGN KEY (group_id) REFERENCES tj_groups(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_group_task_workflows (
+            item_id $fk NOT NULL PRIMARY KEY,
+            assignee_id $fk NULL,
+            progress VARCHAR(12) NOT NULL DEFAULT 'not_started',
+            FOREIGN KEY (item_id) REFERENCES tj_group_items(id) ON DELETE CASCADE,
+            FOREIGN KEY (assignee_id) REFERENCES tj_users(id) ON DELETE SET NULL
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (25)');
+    }
+    if ($v < 27) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_task_grants (
+            id CHAR(32) PRIMARY KEY, connection_id $fk NOT NULL,
+            owner_id $fk NOT NULL, recipient_id $fk NOT NULL,
+            task_id VARCHAR(80) NOT NULL, role VARCHAR(6) NOT NULL,
+            UNIQUE(owner_id, recipient_id, task_id),
+            FOREIGN KEY(connection_id) REFERENCES tj_connections(id) ON DELETE CASCADE,
+            FOREIGN KEY(owner_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY(recipient_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (27)');
+    }
+    if ($v < 28) {
+        // One verified Google subject per account; existing users remain untouched.
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_google_accounts (
+            user_id $fk NOT NULL PRIMARY KEY,
+            subject_hash CHAR(64) NOT NULL UNIQUE,
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (28)');
+    }
+    if ($v < 29) {
+        // Private finance tables: never put money in tj_user_data. A card
+        // points to an account and therefore cannot add a second balance.
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_accounts (
+            id $id, user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL,
+            name VARCHAR(100) NOT NULL, kind VARCHAR(20) NOT NULL,
+            color VARCHAR(32) NOT NULL DEFAULT '', icon VARCHAR(40) NOT NULL DEFAULT '',
+            archived_at DATETIME NULL, created_at DATETIME NOT NULL,
+            UNIQUE(user_id, client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_cards (
+            id $id, user_id $fk NOT NULL, account_id $fk NOT NULL,
+            label VARCHAR(100) NOT NULL, masked_number VARCHAR(32) NOT NULL DEFAULT '',
+            archived_at DATETIME NULL,
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (account_id) REFERENCES tj_finance_accounts(id)
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_categories (
+            id $id, user_id $fk NOT NULL, parent_id $fk NULL,
+            name VARCHAR(100) NOT NULL, kind VARCHAR(10) NOT NULL,
+            color VARCHAR(32) NOT NULL DEFAULT '', icon VARCHAR(40) NOT NULL DEFAULT '',
+            archived_at DATETIME NULL,
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (parent_id) REFERENCES tj_finance_categories(id) ON DELETE SET NULL
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_transactions (
+            id $id, user_id $fk NOT NULL, request_id VARCHAR(80) NOT NULL,
+            payload_hash CHAR(64) NOT NULL, kind VARCHAR(16) NOT NULL,
+            amount_toman BIGINT NOT NULL, occurred_at DATETIME NOT NULL,
+            category_id $fk NULL, note $text NOT NULL, source_id VARCHAR(120) NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL,
+            UNIQUE(user_id, request_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (category_id) REFERENCES tj_finance_categories(id),
+            CHECK (amount_toman > 0)
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_entries (
+            id $id, user_id $fk NOT NULL, transaction_id $fk NOT NULL,
+            account_id $fk NOT NULL, amount_toman BIGINT NOT NULL,
+            UNIQUE(transaction_id, account_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (transaction_id) REFERENCES tj_finance_transactions(id),
+            FOREIGN KEY (account_id) REFERENCES tj_finance_accounts(id),
+            CHECK (amount_toman <> 0)
+        )$tail");
+        $db->exec('CREATE INDEX tj_finance_entries_owner_account ON tj_finance_entries (user_id, account_id)');
+        $db->exec('CREATE INDEX tj_finance_tx_owner_date ON tj_finance_transactions (user_id, occurred_at)');
+        $db->exec('INSERT INTO tj_schema (version) VALUES (29)');
+    }
+    if ($v < 30) {
+        // Stable client id for offline category creation and retries.
+        try { $db->exec('ALTER TABLE tj_finance_categories ADD COLUMN client_id VARCHAR(80) NULL'); }
+        catch (PDOException $e) {
+            if (!preg_match('/duplicate column/i', $e->getMessage())) throw $e;
+        }
+        try { $db->exec('CREATE UNIQUE INDEX tj_finance_category_client_once ON tj_finance_categories (user_id, client_id)'); }
+        catch (PDOException $e) {
+            if (!preg_match('/already exists|duplicate key name/i', $e->getMessage())) throw $e;
+        }
+        $db->exec('INSERT INTO tj_schema (version) VALUES (30)');
+    }
+    if ($v < 31) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_budgets (
+            id $id, user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL,
+            name VARCHAR(100) NOT NULL, amount_toman BIGINT NOT NULL,
+            category_id $fk NULL, period VARCHAR(7) NOT NULL,
+            start_date DATE NOT NULL, end_date DATE NULL, rollover SMALLINT NOT NULL DEFAULT 0,
+            UNIQUE(user_id, client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (category_id) REFERENCES tj_finance_categories(id) ON DELETE CASCADE,
+            CHECK (amount_toman > 0)
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (31)');
+    }
+    if ($v < 32) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_university_records (
+            id $id,
+            user_id $fk NOT NULL,
+            kind VARCHAR(16) NOT NULL,
+            client_id VARCHAR(80) NOT NULL,
+            data $text NOT NULL,
+            UNIQUE (user_id,kind,client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (32)');
+    }
+    if ($v < 33) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_debts (
+            id $id, user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL,
+            kind VARCHAR(10) NOT NULL, person VARCHAR(100) NOT NULL, subject VARCHAR(160) NOT NULL,
+            principal_toman BIGINT NOT NULL, due_date DATE NULL, remind SMALLINT NOT NULL,
+            friend_id CHAR(32) NULL, UNIQUE(user_id,client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            CHECK (principal_toman > 0)
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_debt_settlements (
+            id $id, debt_id $fk NOT NULL, transaction_id $fk NOT NULL UNIQUE,
+            FOREIGN KEY (debt_id) REFERENCES tj_finance_debts(id) ON DELETE CASCADE,
+            FOREIGN KEY (transaction_id) REFERENCES tj_finance_transactions(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (33)');
+    }
+    if ($v < 34) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_savings_goals (
+            id $id, user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL,
+            name VARCHAR(100) NOT NULL, target_toman BIGINT NOT NULL,
+            UNIQUE (user_id, client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            CHECK (target_toman > 0)
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_savings_movements (
+            id $id, user_id $fk NOT NULL, request_id VARCHAR(80) NOT NULL, account_id $fk NOT NULL,
+            source_goal_id $fk NULL, destination_goal_id $fk NULL, amount_toman BIGINT NOT NULL,
+            created_at DATETIME NOT NULL,
+            UNIQUE (user_id, request_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (account_id) REFERENCES tj_finance_accounts(id) ON DELETE CASCADE,
+            FOREIGN KEY (source_goal_id) REFERENCES tj_finance_savings_goals(id) ON DELETE CASCADE,
+            FOREIGN KEY (destination_goal_id) REFERENCES tj_finance_savings_goals(id) ON DELETE CASCADE,
+            CHECK (amount_toman > 0)
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (34)');
+    }
+    if ($v < 35) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_recurrences (
+            id $id, user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL,
+            name VARCHAR(100) NOT NULL, kind VARCHAR(7) NOT NULL, amount_toman BIGINT NOT NULL,
+            account_id $fk NOT NULL, frequency VARCHAR(7) NOT NULL, start_date DATE NOT NULL,
+            end_date DATE NULL, reminder_time VARCHAR(5) NOT NULL, paused TINYINT NOT NULL DEFAULT 0,
+            revision INT NOT NULL DEFAULT 0,
+            UNIQUE (user_id, client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (account_id) REFERENCES tj_finance_accounts(id) ON DELETE CASCADE,
+            CHECK (amount_toman > 0)
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_recurrence_occurrences (
+            id $id, user_id $fk NOT NULL, schedule_id $fk NOT NULL, due_date DATE NOT NULL,
+            transaction_id $fk NOT NULL UNIQUE, linked TINYINT NOT NULL DEFAULT 0,
+            UNIQUE (schedule_id, due_date),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (schedule_id) REFERENCES tj_finance_recurrences(id) ON DELETE CASCADE,
+            FOREIGN KEY (transaction_id) REFERENCES tj_finance_transactions(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (35)');
+    }
+    if ($v < 36) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_friend_activities (
+            id CHAR(32) PRIMARY KEY, connection_id $fk NOT NULL, sender_id $fk NOT NULL,
+            client_id VARCHAR(80) NOT NULL, kind VARCHAR(8) NOT NULL, title TEXT NOT NULL,
+            completed_dates TEXT NULL, activity_date DATE NULL, amount BIGINT NOT NULL DEFAULT 0, done TINYINT NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL, UNIQUE (connection_id, sender_id, client_id),
+            FOREIGN KEY (connection_id) REFERENCES tj_connections(id) ON DELETE CASCADE,
+            FOREIGN KEY (sender_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (36)');
+    }
+    if ($v < 37) {
+        // A pending change-email OTP belongs to both its owner and destination.
+        try { $db->exec("ALTER TABLE tj_tokens ADD COLUMN new_email VARCHAR(254) NOT NULL DEFAULT ''"); }
+        catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? null) !== 1060 && strpos(strtolower($e->getMessage()), 'duplicate column') === false) throw $e;
+        }
+        $db->exec('INSERT INTO tj_schema (version) VALUES (37)');
+    }
+    if ($v < 38) {
+        try { $db->exec("ALTER TABLE tj_friend_activities ADD COLUMN debt_direction VARCHAR(9) NOT NULL DEFAULT 'recipient'"); }
+        catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? null) !== 1060 && strpos(strtolower($e->getMessage()), 'duplicate column') === false) throw $e;
+        }
+        try { $db->exec("ALTER TABLE tj_friend_activities ADD COLUMN debt_status VARCHAR(8) NOT NULL DEFAULT 'pending'"); }
+        catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? null) !== 1060 && strpos(strtolower($e->getMessage()), 'duplicate column') === false) throw $e;
+        }
+        // Old generic completion ticks never constitute consent to a debt.
+        $db->exec("UPDATE tj_friend_activities SET done=0 WHERE kind='debt'");
+        // Historical shared titles allowed 2,000 characters; retain them whole.
+        if (!$sqlite) $db->exec('ALTER TABLE tj_finance_debts MODIFY COLUMN subject VARCHAR(2000) NOT NULL');
+        $db->exec('INSERT INTO tj_schema (version) VALUES (38)');
+    }
+    if ($v < 39) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_installments (
+            id $id, user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL, name VARCHAR(100) NOT NULL,
+            total_toman BIGINT NOT NULL, installment_count INTEGER NOT NULL, first_due_date DATE NOT NULL,
+            archived SMALLINT NOT NULL DEFAULT 0, revision INTEGER NOT NULL DEFAULT 0, UNIQUE(user_id,client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_installment_payments (
+            id $id, plan_id $fk NOT NULL, installment_index INTEGER NOT NULL, account_id $fk NOT NULL,
+            transaction_id $fk NOT NULL UNIQUE, UNIQUE(plan_id,installment_index),
+            FOREIGN KEY (plan_id) REFERENCES tj_finance_installments(id) ON DELETE CASCADE,
+            FOREIGN KEY (account_id) REFERENCES tj_finance_accounts(id) ON DELETE CASCADE,
+            FOREIGN KEY (transaction_id) REFERENCES tj_finance_transactions(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (39)');
+    }
+    if ($v < 40) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_group_splits (
+            id VARCHAR(32) PRIMARY KEY, group_id $fk NOT NULL, sender_id $fk NOT NULL,
+            client_id VARCHAR(80) NOT NULL, title VARCHAR(160) NOT NULL, amount BIGINT NOT NULL,
+            created_at DATETIME NOT NULL, UNIQUE(group_id,sender_id,client_id),
+            FOREIGN KEY(group_id) REFERENCES tj_groups(id) ON DELETE CASCADE,
+            FOREIGN KEY(sender_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_group_split_shares (
+            id VARCHAR(32) PRIMARY KEY, split_id VARCHAR(32) NOT NULL, recipient_id $fk NOT NULL,
+            name VARCHAR(100) NOT NULL, amount BIGINT NOT NULL, status VARCHAR(8) NOT NULL DEFAULT 'pending',
+            UNIQUE(split_id,recipient_id), FOREIGN KEY(split_id) REFERENCES tj_group_splits(id) ON DELETE CASCADE,
+            FOREIGN KEY(recipient_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (40)');
+    }
+    if ($v < 41) {
+        $db->exec('ALTER TABLE tj_groups ADD COLUMN creation_client_id VARCHAR(80) NULL');
+        $db->exec("ALTER TABLE tj_groups ADD COLUMN creation_hash VARCHAR(64) NOT NULL DEFAULT ''");
+        $db->exec('CREATE UNIQUE INDEX tj_group_creation_uq ON tj_groups(owner_id,creation_client_id)');
+        $db->exec('INSERT INTO tj_schema (version) VALUES (41)');
+    }
+    if ($v < 42) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_google_calendar (
+            user_id $fk NOT NULL PRIMARY KEY, generation VARCHAR(64) NOT NULL,
+            token_enc TEXT NOT NULL, events_enc $text NOT NULL, error_code VARCHAR(60) NOT NULL DEFAULT '',
+            synced_at VARCHAR(30) NULL, sync_until VARCHAR(30) NULL,
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE)$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (42)');
+    }
+    if ($v < 43) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_finance_transaction_changes (
+            user_id $fk NOT NULL, client_id VARCHAR(80) NOT NULL, transaction_id $fk NOT NULL,
+            previous_values $text NOT NULL, replacement_values $text NOT NULL,
+            PRIMARY KEY (user_id,client_id),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE,
+            FOREIGN KEY (transaction_id) REFERENCES tj_finance_transactions(id) ON DELETE CASCADE)$tail");
+        $db->exec('INSERT INTO tj_schema (version) VALUES (43)');
+    }
+    if ($v < 44) {
+        $db->exec("ALTER TABLE tj_groups ADD COLUMN photo $text NULL");
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_group_messages (
+            id $id, group_id $fk NOT NULL, sender_id $fk NOT NULL,
+            client_id VARCHAR(80) NOT NULL, message TEXT NOT NULL, created_at DATETIME NOT NULL,
+            UNIQUE(group_id,sender_id,client_id),
+            FOREIGN KEY(group_id) REFERENCES tj_groups(id) ON DELETE CASCADE,
+            FOREIGN KEY(sender_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        $db->exec('CREATE INDEX tj_group_message_feed ON tj_group_messages(group_id,id)');
+        $db->exec('INSERT INTO tj_schema (version) VALUES (44)');
+    }
+    if ($v < 45) {
+        $db->exec('ALTER TABLE tj_finance_installments ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0');
+        $db->exec('INSERT INTO tj_schema (version) VALUES (45)');
+    }
+    if ($v < 46) {
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_activity_window (
+            id INT NOT NULL PRIMARY KEY, started_at DATETIME NOT NULL, pruned_day DATE NULL
+        )$tail");
+        $db->prepare(($sqlite ? 'INSERT OR IGNORE' : 'INSERT IGNORE') . ' INTO tj_activity_window (id, started_at) VALUES (1, ?)')->execute([tj_now()]);
+        $db->exec("CREATE TABLE IF NOT EXISTS tj_account_activity (
+            user_id $fk NOT NULL, activity_day DATE NOT NULL, last_at DATETIME NOT NULL,
+            task_writes INT NOT NULL DEFAULT 0, habit_writes INT NOT NULL DEFAULT 0, event_writes INT NOT NULL DEFAULT 0,
+            PRIMARY KEY (user_id, activity_day),
+            FOREIGN KEY (user_id) REFERENCES tj_users(id) ON DELETE CASCADE
+        )$tail");
+        try { $db->exec('CREATE INDEX tj_account_activity_day ON tj_account_activity (activity_day, user_id)'); }
+        catch (PDOException $e) { /* already created by another migration request */ }
+        $db->exec('INSERT INTO tj_schema (version) VALUES (46)');
+    }
 }
 
 /* data/articles/*.md: a front matter block (lang, slug, title, summary,
