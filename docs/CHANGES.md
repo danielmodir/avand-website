@@ -32,6 +32,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 - Build the signed APK with web assets 2026-12-21.30 and update both language download pages. APK SHA-256 is `e1f448f1c669a1b37c655091b07e5b0aa0cead6ddd41efd52d6e30b1d972ef24`.
 - Package the web app, OTA manifest, download links, APK and PHP runtime changes for the primary site. The release package excludes configuration, databases and existing user uploads.
+- Published to `toojibee.ir` through cPanel. Verified both public download pages, the downloaded APK against the signed build, the public web shell and OTA bundle hashes, and the PHP health endpoint.
 
 ## Notice delivery, automatic shell checks and item editing — app assets 2026-12-21.30
 
