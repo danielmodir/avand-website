@@ -63,13 +63,18 @@ function pref(key){
   if(key==='financeShowNetCapsule' && !(key in p)) return p.financeShowDebtCapsule!==false || p.financeShowReceivableCapsule!==false;
   return key in p ? !!p[key] : DEFAULT_PREFS[key];
 }
+function withoutAccountOnboardingPrefs(prefs){
+  const copy = {...prefs};
+  for(const key of ['setupCompleted','setupReferral','setupAge','setupGoals','guide2026General']) delete copy[key];
+  return copy;
+}
 function setPref(key, value){
   state.settings.prefs = Object.assign({}, state.settings.prefs, { [key]: value });
   if(key==='statsOptIn'){if(value&&typeof loadPerformanceDiagnostics==='function')loadPerformanceDiagnostics(false);else window.PerformanceDiagnostics?.clearConsent()}
   // The offline demo (no backend) keeps them on this device; with an
   // account the server copy wins on the next load.
   try{
-    const devicePrefs=Object.assign({},state.settings.prefs);
+    const devicePrefs=REAL_LOGIN_DISABLED ? {...state.settings.prefs} : withoutAccountOnboardingPrefs(state.settings.prefs);
     if(!REAL_LOGIN_DISABLED) ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk','taskCategories','habitCategories'].forEach(key=>delete devicePrefs[key]);
     localStorage.setItem('toojibee-prefs', JSON.stringify(devicePrefs));
   }catch(e){}
@@ -77,7 +82,8 @@ function setPref(key, value){
 }
 function loadLocalPrefs(){
   try{
-    const devicePrefs=JSON.parse(localStorage.getItem('toojibee-prefs') || '{}');
+    const saved=JSON.parse(localStorage.getItem('toojibee-prefs') || '{}');
+    const devicePrefs=REAL_LOGIN_DISABLED ? {...saved} : withoutAccountOnboardingPrefs(saved);
     if(!REAL_LOGIN_DISABLED) ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk','taskCategories','habitCategories'].forEach(key=>delete devicePrefs[key]);
     Object.assign(state.settings.prefs,devicePrefs);
   }catch(e){}

@@ -54,7 +54,8 @@ async function loadFromCloud(){
   const data = await Cloud.loadAll();
   state.profile = Object.assign({}, state.profile, data.profile);
   syncProfileName();
-  state.settings = Object.assign({}, state.settings, data.settings);
+  const prefs = data.settings?.prefs ?? withoutAccountOnboardingPrefs(state.settings.prefs);
+  state.settings = {...state.settings, ...data.settings, prefs};
   if(data.period) state.period = Object.assign({}, state.period, data.period); // PHP backend syncs it with the account
   applyAppearance();
   state.tasks = data.tasks.map(t => ({ ...t, subtasks: (t.subtasks || []).map(s => normalizeSubtask(s, t)) }));
@@ -83,6 +84,7 @@ function enterGuestMode(){
   GoogleCalendar.clear();
   state.guest = true;
   if(state.settings.prefs){
+    state.settings.prefs = withoutAccountOnboardingPrefs(state.settings.prefs);
     ['mainDashboard','occasionStars','mainDashboardDeskEnabled','mainDesk','taskCategories','habitCategories'].forEach(key=>delete state.settings.prefs[key]);
   }
   state.authScreen = false;
@@ -176,6 +178,7 @@ async function boot(redirectResult){
       await loadFromCloud();
       state.guest = false;
       state.authScreen = false;
+      state.authOpen = false;
       loadGroupsCache(); // this device's last copy of the groups, until loadGroups() answers
     }catch(err){
       /* A 401 with a failed refresh already switched to guest mode and

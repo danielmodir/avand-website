@@ -200,8 +200,11 @@
     // the person made here becomes their account's starting data.
     var local = readLocalDeviceData();
     var adopt = (doc.version || 0) === 0 && isEmpty(data) && local && !isEmpty(local);
-    if (adopt) sourceDirty = true;
-    if (adopt) data = { profile: local.profile, settings: local.settings, tasks: local.tasks, habits: local.habits, events: local.events, period: local.period };
+    if (adopt) {
+      sourceDirty = true;
+      var localSettings = Object.assign({}, local.settings, { prefs: withoutAccountOnboardingPrefs(local.settings && local.settings.prefs) });
+      data = { profile: local.profile, settings: localSettings, tasks: local.tasks, habits: local.habits, events: local.events, period: local.period };
+    }
     if (displayPending) {
       var serverDashboard = ((data.settings || {}).prefs || {}).mainDashboard;
       data.settings = Object.assign({}, data.settings || {});

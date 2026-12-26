@@ -28,6 +28,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## First account setup after signup — app assets 2026-12-21.31
+
+- Read questionnaire and tutorial completion from the signed-in account. Keep those flags and answers out of generic device preferences and the offline preferences imported into a new account. Existing server completions remain valid.
+- Finish signed-in boot with the auth dialog closed so a new account can show the questions and then the tutorial. Regression coverage exercises email confirmation and the Google return on the PHP client, including offline data import and repeat visits.
+- Release through the primary site's Android web-file manifest and web/PWA assets. The installed Android 1.5.8 package receives this change without a new APK.
+
 ## Android 1.5.8 / version code 24 and primary site package
 
 - Build the signed APK with web assets 2026-12-21.30 and update both language download pages. APK SHA-256 is `e1f448f1c669a1b37c655091b07e5b0aa0cead6ddd41efd52d6e30b1d972ef24`.

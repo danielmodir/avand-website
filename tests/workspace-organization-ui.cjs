@@ -15,9 +15,9 @@ async function exerciseRegistration(browser){
     {id:popupId,title:'Popup only',popup:true,inbox:false},
     {id:pushId,title:'Notification only',popup:false,inbox:false},
   ].map(row=>({...row,body:'Test message',created_at:'2026-12-21',seen:false}));
-  await page.route('**/demo/js/config.js*',route=>route.fulfill({
-    contentType:'application/javascript',body:"window.TOOJIBEE_CONFIG={apiBase:'/api-test',backend:'django'};"
-  }));
+  await page.addInitScript(()=>{
+    Object.defineProperty(window,'TOOJIBEE_CONFIG',{get:()=>({apiBase:'/api-test',backend:'django'}),set:()=>{}});
+  });
   await page.route('**/api-test/**',route=>{
     const request=route.request(),url=new URL(request.url()),path=url.pathname.slice('/api-test'.length);
     if(path==='/auth/register'){
@@ -76,6 +76,87 @@ async function exerciseRegistration(browser){
   await page.evaluate(()=>history.back());
   await page.locator('#notice-overlay').waitFor({state:'detached'});
   await page.locator('.notice-card-head').getByText('Inbox only',{exact:true}).waitFor();
+  await page.close();
+}
+
+async function exercisePhpOnboarding(browser,method){
+  const page=await browser.newPage({viewport:{width:360,height:800}});
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const email=method+'@example.test';
+  const session={access_token:'test-access',refresh_token:'test-refresh',user_id:'php-'+method};
+  const calls=[];
+  let document={version:0,data:{}};
+  await page.addInitScript(({method})=>{
+    Object.defineProperty(window,'TOOJIBEE_CONFIG',{get:()=>({apiBase:'/api-test',backend:'php'}),set:()=>{}});
+    if(localStorage.getItem('onboarding-fixture'))return;
+    localStorage.setItem('onboarding-fixture','1');
+    const prefs={setupCompleted:true,guide2026General:true,setupGoals:'finance',setupReferral:'friends'};
+    localStorage.setItem('toojibee-prefs',JSON.stringify(prefs));
+    if(method==='google'){
+      const tasks=[{id:'offline-test',title:'Saved offline',date:'2026-12-26',recurrence:{mode:null}}];
+      localStorage.setItem('toojibee-local-data-v1',JSON.stringify({v:1,tasks,settings:{prefs}}));
+      localStorage.setItem('toojibee-google-verifier',JSON.stringify({verifier:'fixture-verifier',expires:Date.now()+60000}));
+    }
+  },{method});
+  await page.route('**/api-test/**',route=>{
+    const request=route.request(),path=new URL(request.url()).pathname.slice('/api-test'.length);
+    if(path==='/auth/register'){
+      assert.equal(request.postDataJSON().email,email);
+      calls.push('register');
+      return route.fulfill({json:{verify_required:true,email}});
+    }
+    if(path==='/auth/email/code'){
+      assert.equal(request.postDataJSON().code,'234567');
+      calls.push('verify');
+      return route.fulfill({json:session});
+    }
+    if(path==='/auth/google/exchange'){
+      assert.deepEqual(request.postDataJSON(),{code:'fixture-google',verifier:'fixture-verifier'});
+      calls.push('google');
+      return route.fulfill({json:session});
+    }
+    if(path==='/me')return route.fulfill({json:{display_id:method==='google'?'GOOGLE01':'EMAIL001',email,username:'php_user'}});
+    if(path==='/sync'){
+      if(request.method()==='PUT')document={version:document.version+1,data:request.postDataJSON().data};
+      return route.fulfill({json:document});
+    }
+    if(path==='/me/notices')return route.fulfill({json:[]});
+    if(path==='/auth/providers')return route.fulfill({json:{google:true}});
+    return route.fulfill({status:404,json:{error:'fixture_not_available'}});
+  });
+  const url=process.env.DASHBOARD_TEST_URL || 'http://127.0.0.1:8873/demo/';
+  await page.goto(url+(method==='google'?'#login_code=fixture-google':''));
+  await page.locator('#app-splash').waitFor({state:'hidden',timeout:15000});
+  if(method==='email'){
+    await page.evaluate(()=>openAuth('signup'));
+    for(const [field,value] of Object.entries({username:'php_user',email,password:'ExampleTest!28','password-confirm':'ExampleTest!28'})){
+      await page.locator('#auth-'+field).fill(value);
+    }
+    await page.locator('#auth-screen [data-action="auth-submit"]').click();
+    await page.locator('#auth-code').waitFor();
+    assert.equal(await page.locator('dialog.profile-setup[open], #tour-root').count(),0);
+    await page.locator('#auth-code').fill('234567');
+  }
+  await page.locator('dialog.profile-setup[open]').waitFor({timeout:8000});
+  assert.equal(await page.locator('#tour-root').count(),0);
+  assert.deepEqual(calls,method==='google'?['google']:['register','verify']);
+  const flags=await page.evaluate(()=>['setupCompleted','setupGoals','setupReferral','guide2026General'].map(key=>state.settings.prefs[key]));
+  assert.deepEqual(flags,[undefined,undefined,undefined,undefined]);
+  if(method==='google')assert.equal(await page.evaluate(()=>state.tasks.some(row=>row.id==='offline-test')),true);
+  await page.evaluate(()=>saveProfileSetup(null));
+  await page.locator('#tour-root').waitFor({timeout:5000});
+  await page.evaluate(()=>endTour(true));
+  await page.waitForResponse(response=>response.url().endsWith('/api-test/sync')&&response.request().method()==='PUT'&&
+    response.request().postDataJSON().data.settings.prefs?.guide2026General===true,{timeout:8000});
+  assert.equal(document.data.settings.prefs.setupCompleted,true);
+  assert.equal(document.data.settings.prefs.guide2026General,true);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toojibee-prefs')).guide2026General),undefined);
+  await page.reload();
+  await page.locator('#app-splash').waitFor({state:'hidden',timeout:15000});
+  assert.equal(await page.evaluate(()=>profileSetupNeeded()||!!pendingTour()),false);
+  assert.equal(await page.locator('dialog.profile-setup[open], #tour-root').count(),0);
+  assert.deepEqual(errors,[]);
   await page.close();
 }
 
@@ -300,6 +381,8 @@ async function exercise(browser,width,language,theme){
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try{
     await exerciseRegistration(browser);
+    await exercisePhpOnboarding(browser,'email');
+    await exercisePhpOnboarding(browser,'google');
     await exercise(browser,360,'fa','dark');
     await exercise(browser,1280,'en','light');
     console.log('Verified onboarding, rollover, date ranges, categories, and drag-and-drop on mobile and desktop.');
