@@ -28,6 +28,10 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## GitHub Pages demo release — app assets 2026-12-21.29
+
+- Use the Pages preview workflow to publish the reviewed task and habit UI from `98c9447`. This workflow uploads `frontend/`.
+
 ## Task and habit menus, category actions and dragging — app assets 2026-12-21.29
 
 - Task and habit form dropdowns span the form, with compact options and a transparent save area. New category names are entered inside the dropdown and saved with the item.
