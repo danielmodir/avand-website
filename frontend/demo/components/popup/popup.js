@@ -119,7 +119,12 @@ function openPopup(type, originEl, existing, context = {}){
   requestAnimationFrame(() => { if(state.popupOpen) popup.classList.add('show'); });
 
   renderPopupBody();
-  setTimeout(() => { if(!existing) document.getElementById('f-title')?.focus(); }, 200);
+  const openedDraft=formDraft;
+  if(!existing)setTimeout(()=>{
+    if(state.popupOpen&&formDraft===openedDraft&&!popup.contains(document.activeElement)&&!popup.contains(tjMenuOwner)){
+      document.getElementById('f-title')?.focus({preventScroll:true});
+    }
+  },200);
 }
 
 /* ---- details of a task, habit or event (tapping one) ----
@@ -338,12 +343,7 @@ function formBody(type){
   const parts = [popupIconRow(type), itemPriorityField()];
   if((type==='task'||type==='habit') && !state.editingParentId && !formDraft.groupId){
     parts.push(`<div class="workspace-category-field"><span id="popup-category-label">${t('workspaceCategory')}</span>
-      <button type="button" class="tj-select" id="f-category" aria-expanded="false" aria-labelledby="popup-category-label popup-category-value"><span id="popup-category-value" class="tj-select-label">${escapeHtml(formDraft.category||t('workspaceNoCategory'))}</span>${TJ_CHEVRON}</button>
-      <form class="workspace-category-form" hidden>
-        <label for="popup-category-name">${t('workspaceCategoryName')}</label><input id="popup-category-name" name="name" required maxlength="40">
-        <button class="btn btn-primary btn-small" type="submit">${t('add')}</button>
-        <p role="alert" hidden>${t('workspaceInvalidCategory')}</p>
-      </form></div>`);
+      <button type="button" class="tj-select" id="f-category" aria-expanded="false" aria-labelledby="popup-category-label popup-category-value"><span id="popup-category-value" class="tj-select-label">${escapeHtml(popupCategoryLabel())}</span>${TJ_CHEVRON}</button></div>`);
   }
   if(type === 'task') parts.push(descriptionBlock());
   if(type === 'habit') parts.push(descriptionBlock(false));
@@ -351,49 +351,57 @@ function formBody(type){
   return parts.join('');
 }
 
-function choosePopupCategory(button,name){
-  formDraft.category=name;
-  button.querySelector('.tj-select-label').textContent=name||t('workspaceNoCategory');
-  closeTjMenu();
-  button.focus({preventScroll:true});
+function popupCategoryLabel(){
+  if(formDraft.newCategory!==undefined)return formDraft.newCategory.trim()||t('workspaceNewCategory');
+  return formDraft.category||t('workspaceNoCategory');
 }
 
 function openPopupCategoryMenu(button){
   if(tjMenuOwner===button){closeTjMenu();return;}
-  const form=button.parentElement.querySelector('form');
-  form.hidden=true;
   const options=['',...workspaceCategories(state.popupType)];
+  const creating=formDraft.newCategory!==undefined;
+  const label=button.querySelector('.tj-select-label');
   const menu=tjMenu(button,`<div role="listbox" aria-label="${escapeAttr(t('workspaceCategory'))}">${options.map((name,i)=>{
-    const active=(formDraft.category||'')===name;
+    const active=!creating&&(formDraft.category||'')===name;
     return `<button type="button" class="tj-option ${active?'active':''}" role="option" aria-selected="${active}" data-category-option="${i}">${escapeHtml(name||t('workspaceNoCategory'))}</button>`;
   }).join('')}</div>
-  <button type="button" class="tj-option workspace-category-add" data-category-add><span aria-hidden="true">${ICONS.add}</span> ${t('workspaceNewCategory')}</button>`,'workspace-category-menu');
-  menu.querySelector('.active')?.focus({preventScroll:true});
+  <button type="button" class="tj-option workspace-category-add" data-category-add ${creating?'hidden':''}><span aria-hidden="true">${ICONS.add}</span> ${t('workspaceNewCategory')}</button>
+  <div class="workspace-category-inline" ${creating?'':'hidden'}><input id="popup-category-name" type="text" maxlength="40" autocomplete="off" aria-label="${escapeAttr(t('workspaceCategoryName'))}" placeholder="${escapeAttr(t('workspaceCategoryName'))}" value="${escapeAttr(formDraft.newCategory||'')}"></div>`,'workspace-category-menu');
+  const input=menu.querySelector('input');
+  function focusInput(){
+    tjPlaceMenu();
+    menu.scrollTop=menu.scrollHeight;
+    input.focus({preventScroll:true});
+  }
+  if(creating)focusInput();else menu.querySelector('.active')?.focus({preventScroll:true});
+  input.addEventListener('input',()=>{
+    formDraft.newCategory=input.value;
+    label.textContent=popupCategoryLabel();
+  });
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();closeTjMenu();button.focus({preventScroll:true});}
+  });
   menu.addEventListener('click',e=>{
     const option=e.target.closest('[data-category-option]');
-    if(option){choosePopupCategory(button,options[Number(option.dataset.categoryOption)]);return;}
-    if(e.target.closest('[data-category-add]')){
+    if(option){
+      delete formDraft.newCategory;
+      formDraft.category=options[Number(option.dataset.categoryOption)];
+      label.textContent=popupCategoryLabel();
       closeTjMenu();
-      form.hidden=false;
-      form.querySelector('[role=alert]').hidden=true;
-      form.elements.name.focus();
+      button.focus({preventScroll:true});
+      return;
+    }
+    const add=e.target.closest('[data-category-add]');
+    if(add){
+      formDraft.newCategory='';
+      menu.querySelector('.active')?.setAttribute('aria-selected','false');
+      menu.querySelector('.active')?.classList.remove('active');
+      add.hidden=true;
+      input.parentElement.hidden=false;
+      label.textContent=popupCategoryLabel();
+      focusInput();
     }
   });
-}
-
-function savePopupCategory(e){
-  e.preventDefault();
-  const form=e.currentTarget, kind=state.popupType;
-  const name=form.elements.name.value.trim(), key=kind+'Categories';
-  const existing=state.settings.prefs?.[key]||[];
-  if(!name||workspaceCategories(kind).includes(name)||existing.length>=40){
-    form.querySelector('[role=alert]').hidden=false;
-    return;
-  }
-  setPref(key,[...existing,name]);
-  form.reset();
-  form.hidden=true;
-  choosePopupCategory(form.parentElement.querySelector('#f-category'),name);
 }
 
 /* An event's kind (birthday: repeats every year; countdown: a days-left
@@ -750,7 +758,6 @@ function renderPopupBody(){
   `;
     wireMainFormInteractivity();
     body.querySelector('#f-category')?.addEventListener('click',e=>openPopupCategoryMenu(e.currentTarget));
-    body.querySelector('.workspace-category-form')?.addEventListener('submit',savePopupCategory);
   }
   // The Save button always sits at the bottom; it only works with a title.
   const titleInput = document.getElementById('f-title');
@@ -1118,6 +1125,17 @@ async function submitPopup(){
     finally{draft.savingAssignedTask=false;}
     return;
   }
+  const canCategorize=['task','habit'].includes(type)&&!formDraft.groupId&&!state.editingParentId;
+  const creatingCategory=canCategorize&&formDraft.newCategory!==undefined;
+  const category=canCategorize?(creatingCategory?formDraft.newCategory:formDraft.category||'').trim():'';
+  const categoryKey=type+'Categories';
+  const savedCategories=creatingCategory?(state.settings.prefs?.[categoryKey]||[]):[];
+  if(creatingCategory&&(!category||category.length>40||workspaceCategories(type).includes(category)||savedCategories.length>=40)){
+    showToast(t('workspaceInvalidCategory'));
+    const button=document.getElementById('f-category');
+    if(button&&tjMenuOwner!==button)openPopupCategoryMenu(button);
+    return;
+  }
   const rec = formDraft.recurrence;
   const quiet = formDraft.reminderQuiet;
   if(type === 'habit' && quiet.mode === 'quiet' && (!quiet.start || !quiet.end || quiet.start === quiet.end)){
@@ -1183,7 +1201,7 @@ async function submitPopup(){
       id: state.editingId || uid(),
       priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
       title: naming.title,
-      category: (formDraft.category||'').trim(),
+      category,
       description: (formDraft.description||'').trim(),
       photos: [...formPhotos],
       pinned: existing ? existing.pinned : false,
@@ -1235,7 +1253,7 @@ async function submitPopup(){
       id: state.editingId || uid(),
       priority: formDraft.priority || 4, sticker: formDraft.sticker || '',
       title,
-      category: (formDraft.category||'').trim(),
+      category,
       sortOrder: state.editingId ? findItem('habit', state.editingId)?.sortOrder : undefined,
       description: (formDraft.description || '').trim(),
       recurrence, notification,
@@ -1251,7 +1269,7 @@ async function submitPopup(){
       challenge: formDraft.groupId && formDraft.challenge ? { days: formDraft.challenge, start: state.editingId ? findItem('habit', state.editingId).startDate : dateKey(state.homeDate || today) } : null,
       progress: state.editingId ? (findItem('habit', state.editingId).progress || {}) : {},
     };
-    upsert('habits', obj);
+    if(!upsert('habits', obj))return;
     if(!state.editingId) trackEvent('first_habit', true);
   } else if(type === 'event'){
     const meetingUrl = (formDraft.meetingUrl || '').trim();
@@ -1275,6 +1293,7 @@ async function submitPopup(){
     };
     upsert('events', obj);
   }
+  if(creatingCategory)setPref(categoryKey,[...savedCategories,category]);
   if(!state.editingId && ['task','habit','event'].includes(type)) trackEvent(type+'_create');
   if(notification.type) trackEvent('reminder_save');
   closePopup();

@@ -169,6 +169,7 @@
 .app-confirm p{ margin:0 0 16px; font-size:14.5px; line-height:1.8; }
 .app-confirm-btns{ display:flex; gap:8px; }
 .app-confirm-btns .btn{ flex:1; width:auto; }
+.app-confirm-btns.app-confirm-choices{flex-direction:column}
 .app-confirm .btn-danger{ background:var(--danger); color:var(--on-primary); }
 @media (min-width:960px){ .app-confirm-overlay{ position:fixed; } }
 /* A group habit's challenge (js/core/challenge.js): each member's progress. */

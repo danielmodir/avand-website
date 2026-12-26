@@ -28,6 +28,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Task and habit menus, category actions and dragging — app assets 2026-12-21.29
+
+- Task and habit form dropdowns span the form, with compact options and a transparent save area. New category names are entered inside the dropdown and saved with the item.
+- Custom categories offer cancel, remove the category while keeping its items, or remove the category with its items. The operation applies to private items on all dates.
+- Hold a task or habit row to lift and drag it without a separate handle. The workspace scrolls during a drag only near the edge. Tasks are slightly shorter, and selection and focus feedback use the component's existing edge.
+
 ## Solar Linear app icons — app assets 2026-12-21.28
 
 - The web app uses local Solar Linear SVGs from the shared registry in `frontend/demo/js/core/icons.js`. Static partials use the same registry through `include.js`. Android receives the interface icons through its existing web asset update path. The native home-screen widgets also use Solar Linear for arrows, check, close, add, and star when built into an APK.

@@ -144,6 +144,36 @@ function orderedWorkspaceItems(rows){
   return rows.slice().sort((a,b)=>(a.sortOrder ?? Number.MAX_SAFE_INTEGER)-(b.sortOrder ?? Number.MAX_SAFE_INTEGER));
 }
 
+async function removeWorkspaceCategory(kind,category){
+  if(!['task','habit'].includes(kind)||!category||!workspaceCategories(kind).includes(category))return;
+  const owner=state.profile.userId;
+  const choice=await appConfirm(t('workspaceDeleteCategoryConfirm').replace('{name}',category),
+    t('workspaceDeleteCategoryWithItems'),true,t('workspaceDeleteCategoryKeepItems'));
+  if(!choice||state.guest||state.profile.userId!==owner||!workspaceCategories(kind).includes(category))return;
+  const rows=state[kind==='task'?'tasks':'habits'].filter(item=>!item.groupId&&!item.friendActivity&&item.category===category);
+  if(choice==='alternate'){
+    rows.forEach(item=>{item.category='';delete item.sortOrder;});
+    cloudSync(async()=>{
+      for(const item of rows)await (kind==='task'?Cloud.saveTask(item):Cloud.saveHabit(item));
+    });
+  }else{
+    rows.forEach(item=>{
+      const key=kind+':'+item.id;
+      const pending=pendingItemDeletes.get(key);
+      if(pending){clearTimeout(pending.timer);pendingItemDeletes.delete(key);}
+      deleteItem(kind,item.id);
+    });
+    paintItemUndo();
+  }
+  const key=kind+'Categories';
+  setPref(key,(state.settings.prefs?.[key]||[]).filter(name=>name!==category));
+  delete state.sectionCollapsed[kind+':'+category];
+  clearSelection();
+  syncAndroidSchedule(false);
+  syncPushSchedule(false);
+  render();
+}
+
 function workspaceCategorySections(kind, rows, day, scope){
   const categories = workspaceCategories(kind);
   const key = dateKey(day);
@@ -156,6 +186,7 @@ function workspaceCategorySections(kind, rows, day, scope){
     const collapsed = !!state.sectionCollapsed?.[section];
     return `<section class="workspace-category" data-workspace-drop="${kind}" data-workspace-category="${escapeAttr(category)}">
       <div class="section-title">${escapeHtml(title)} <span class="count">${dig(items.length)}</span>
+      ${category?`<button type="button" class="workspace-category-remove" data-action="workspace-delete-category" aria-label="${escapeAttr(t('workspaceDeleteCategory')+' '+category)}">${ICONS.trash}</button>`:''}
       <button type="button" class="section-toggle ${collapsed?'':'open'}" data-action="toggle-section" data-section="${escapeAttr(section)}" aria-expanded="${!collapsed}" aria-label="${escapeAttr(title)}">${ICONS.chevronDown}</button></div>
       ${collapsed?'':items.map(row).join('')}</section>`;
   }).join('');

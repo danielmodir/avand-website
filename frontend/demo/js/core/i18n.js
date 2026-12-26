@@ -1300,6 +1300,10 @@ Object.assign(STRINGS.fa,{
   manualDateInvalid:'تاریخ معتبر را به صورت سال/ماه/روز وارد کن.',dateRangeOrder:'تاریخ پایان باید بعد از شروع یا همان روز باشد.',
   workspaceDateRange:'بازهٔ تاریخ',workspaceNewCategory:'دستهٔ جدید',
   workspaceCategory:'دسته‌بندی',
+  workspaceDeleteCategory:'حذف دستهٔ',
+  workspaceDeleteCategoryConfirm:'دستهٔ «{name}» حذف شود؟',
+  workspaceDeleteCategoryKeepItems:'حذف دسته و نگه‌داشتن آیتم‌ها',
+  workspaceDeleteCategoryWithItems:'حذف دسته و آیتم‌ها',
   workspaceCategoryName:'نام دسته',workspaceNoCategory:'بدون دسته',workspaceInvalidCategory:'نام یکتا وارد کن. حداکثر ۴۰ دسته می‌توان ساخت.',
   workspaceMoveCategory:'این مورد به دستهٔ «{name}» منتقل شود؟',workspaceMove:'جابه‌جایی',workspaceDrag:'برای جابه‌جایی نگه دار و بکش'
 });
@@ -1308,6 +1312,10 @@ Object.assign(STRINGS.en,{
   manualDateInvalid:'Enter a valid date as year/month/day.',dateRangeOrder:'The end date must be on or after the start date.',
   workspaceDateRange:'Date range',workspaceNewCategory:'New category',
   workspaceCategory:'Category',
+  workspaceDeleteCategory:'Delete category',
+  workspaceDeleteCategoryConfirm:'Delete the “{name}” category?',
+  workspaceDeleteCategoryKeepItems:'Delete category and keep items',
+  workspaceDeleteCategoryWithItems:'Delete category and items',
   workspaceCategoryName:'Category name',workspaceNoCategory:'Uncategorized',workspaceInvalidCategory:'Enter a unique name. You can create up to 40 categories.',
   workspaceMoveCategory:'Move this item to “{name}”?',workspaceMove:'Move',workspaceDrag:'Hold and drag to reorder'
 });

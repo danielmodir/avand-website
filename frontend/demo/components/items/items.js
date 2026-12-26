@@ -176,7 +176,6 @@ function taskRow(task, key, scope='items'){
       </div>
       ${task.pinned && !task.groupId ? `<span class="task-pin" role="img" aria-label="${escapeAttr(t('taskPinned'))}">${taskPushpinIcon()}</span>` : ''}
       ${subs.length ? checklistToggleHtml('task',task.id,open,revealId) : ''}
-      ${scope==='home-planning'&&!task.groupId ? workspaceDragHandle() : ''}
     </div>
     ${subs.length ? checklistRevealHtml(revealId,open,`<div class="subtask-children" role="group" aria-label="${t('subtasksLabel')}">${subs.map(s => subtaskRow(task, s)).join('')}</div>`) : ''}
   </div>`;
@@ -203,13 +202,12 @@ function habitRow(h, date, scope='items'){
   const checkbox = shared ? FriendActivity.completionButton(h, key) : itemCheckbox('habit',h,key,checked,skipped);
   return `<div class="swipe-wrap ${hasChildren?'task-checklist-capsule':''} ${hasChildren&&state.expandedHabits?.[h.id]?'subs-open':''} ${isSelected('habit', h.id)?'is-selected':''}" ${shared?'':`data-swipe-type="habit" data-swipe-id="${h.id}"`}${groupStyleAttr(h, itemPriorityCss(h,'habit'))}>
     <div class="swipe-delete-bg swipe-bg-done" aria-hidden="true"></div>
-    <div class="item-card ${shared?'friend-activity-card':''} ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" ${shared?'':`data-select-type="habit" data-select-id="${h.id}"`}>
+    <div class="item-card ${shared?'friend-activity-card':''} ${hasChildren?'has-checklist':''} ${checked?'done':''} ${skipped?'skipped':''} ${isSelected('habit', h.id)?'is-selected':''}" ${shared?'':`data-select-type="habit" data-select-id="${h.id}" tabindex="0" aria-haspopup="menu"`}>
       ${checkbox}
       <${titleTag} ${shared?'type="button"':''} class="item-title" data-action="view-item" data-type="habit" data-id="${h.id}" data-date="${key}" style="cursor:pointer;">${itemStickerHtml(h)}${escapeHtml(h.title)}${shared?(scope==='friend'?'':FriendActivity.sourceBadge(h)):groupRowBadge(h, key)}${(h.subhabits||[]).length?checklistBar(habitProgressFraction(h,key)):''}</${titleTag}>
       ${scope==='group'||scope==='friend'?sharedThreadDateHtml(shared?{date:h.date}:h):''}
       ${(h.subhabits||[]).length?'':trackerHtml(h, key)}
       ${hasChildren?checklistToggleHtml('habit',h.id,!!state.expandedHabits?.[h.id],revealId):''}
-      ${scope==='home-habits'&&!h.groupId&&!shared ? workspaceDragHandle() : ''}
     </div>${subhabitsHtml(h,key,revealId)}
   </div>`;
 }
@@ -751,10 +749,6 @@ function deleteItem(type, id){
   }
 }
 
-function workspaceDragHandle(){
-  return `<button type="button" class="workspace-drag-handle" aria-label="${escapeAttr(t('workspaceDrag'))}" title="${escapeAttr(t('workspaceDrag'))}">${ICONS.moreVertical || '⋮'}</button>`;
-}
-
 async function moveWorkspaceItem(kind,id,category,targetId,before){
   const rows = state[kind==='task'?'tasks':'habits'];
   const item = rows.find(row=>row.id===id&&!row.groupId);
@@ -796,27 +790,68 @@ function attachItemSelection(){
     drag?.drop?.section.classList.remove('workspace-drop-active');
     drag?.drop?.target?.classList.remove('workspace-drop-before','workspace-drop-after');
   }
-  root.addEventListener('touchmove',e=>{if(drag?.armed && e.cancelable)e.preventDefault();},{passive:false,capture:true});
-  const cancel = () => { clearTimeout(timer); timer = null; };
+  function paintDrop(){
+    unpaintDrop();
+    drag.drop=dragTarget(drag.x,drag.y);
+    drag.drop?.section.classList.add('workspace-drop-active');
+    drag.drop?.target?.classList.add(drag.drop.before?'workspace-drop-before':'workspace-drop-after');
+  }
+  function liftRow(){
+    const row=drag.element, rect=row.getBoundingClientRect();
+    const copy=row.cloneNode(true);
+    copy.classList.remove('workspace-pressed','is-selected');
+    copy.classList.add('workspace-drag-preview');
+    copy.removeAttribute('data-select-id');
+    copy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+    copy.inert=true;
+    copy.setAttribute('aria-hidden','true');
+    Object.assign(copy.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',transition:'',transform:'scale(1.02)'});
+    root.appendChild(copy);
+    row.classList.remove('workspace-pressed');
+    row.classList.add('workspace-dragging');
+    drag.preview=copy;
+    drag.pane=row.closest('.desktop-pane');
+  }
+  function scrollAtEdge(){
+    drag.frame=0;
+    if(!drag.pane||!drag.moved)return;
+    const rect=drag.pane.getBoundingClientRect();
+    const top=Math.max(0,rect.top),bottom=Math.min(innerHeight,rect.bottom);
+    const delta=drag.y<top+40?-12:drag.y>bottom-40?12:0;
+    if(!delta)return;
+    const before=drag.pane.scrollTop;
+    drag.pane.scrollTop+=delta;
+    if(drag.pane.scrollTop!==before){
+      paintDrop();
+      drag.frame=requestAnimationFrame(scrollAtEdge);
+    }
+  }
+  root.addEventListener('touchmove',e=>{
+    if(!drag?.armed)return;
+    if(e.cancelable)e.preventDefault();
+    e.stopPropagation();
+  },{passive:false,capture:true});
+  const cancel = () => { clearTimeout(timer); timer = null; pressedEl?.classList.remove('workspace-pressed'); };
 
   root.addEventListener('pointerdown', e => {
     if(e.target.closest('.row-context-menu')) return;
     const el = selectableFrom(e.target);
     if(!el || !el.classList.contains('is-selected')) clearSelection();
     if(!el || e.button !== 0 || !e.isPrimary) return;
-    pressedEl = el; startX = e.clientX; startY = e.clientY;
     cancel();
+    pressedEl = el; startX = e.clientX; startY = e.clientY;
     const area = el.closest('[data-workspace-drop]');
     const kind = el.dataset.selectType;
     drag = area?.dataset.workspaceDrop===kind && !e.target.closest('.checkbox,[data-action^="toggle-"]')
       ? {element:el,kind,pointer:e.pointerId,armed:false,moved:false,drop:null} : null;
+    if(drag)el.classList.add('workspace-pressed');
     timer = setTimeout(() => {
       timer = null;
       swallowClick = true; // the click after this release must not toggle or open the editor
       lastLongPress = Date.now();
       if(drag){
         drag.armed = true;
-        drag.element.classList.add('workspace-dragging');
+        liftRow();
         haptic(15);
       }else selectItem(pressedEl, null);
     }, LONG_PRESS_MS);
@@ -825,21 +860,20 @@ function attachItemSelection(){
     const moved = Math.hypot(e.clientX-startX,e.clientY-startY)>8;
     if(timer && moved){ cancel(); drag=null; return; }
     if(!drag?.armed || drag.pointer!==e.pointerId || !moved) return;
+    e.stopPropagation();
     drag.moved = true;
-    unpaintDrop();
-    drag.drop = dragTarget(e.clientX,e.clientY);
-    drag.drop?.section.classList.add('workspace-drop-active');
-    drag.drop?.target?.classList.add(drag.drop.before?'workspace-drop-before':'workspace-drop-after');
-    const pane = drag.element.closest('.desktop-pane');
-    const rect = pane?.getBoundingClientRect();
-    if(rect && e.clientY<rect.top+40) pane.scrollTop -= 14;
-    else if(rect && e.clientY>rect.bottom-40) pane.scrollTop += 14;
+    drag.x=e.clientX;drag.y=e.clientY;
+    drag.preview.style.transform=`translate3d(${drag.x-startX}px,${drag.y-startY}px,0) scale(1.02)`;
+    paintDrop();
+    if(!drag.frame)drag.frame=requestAnimationFrame(scrollAtEdge);
   }, true);
   const release = e => {
     if(drag && drag.pointer!==e.pointerId) return;
     if(drag?.armed){
       const drop = drag.moved && e.type==='pointerup' ? dragTarget(e.clientX,e.clientY) : null;
       unpaintDrop();
+      if(drag.frame)cancelAnimationFrame(drag.frame);
+      drag.preview.remove();
       drag.element.classList.remove('workspace-dragging');
       if(drag.moved){
         blockDragClick = true;
@@ -874,21 +908,19 @@ function attachItemSelection(){
     selectItem(el, { x: e.clientX, y: e.clientY });
   });
   root.addEventListener('keydown', e => {
-    const handle = e.target.closest('.workspace-drag-handle');
-    if(handle && ['ArrowUp','ArrowDown'].includes(e.key) && e.altKey){
-      const el = selectableFrom(handle);
-      const section = el.closest('[data-workspace-drop]');
+    const el = selectableFrom(e.target);
+    const section = el?.closest('[data-workspace-drop]');
+    if(section?.dataset.workspaceDrop===el?.dataset.selectType && e.target===el && ['ArrowUp','ArrowDown'].includes(e.key) && e.altKey){
       const rows = [...section.querySelectorAll(`[data-select-type="${el.dataset.selectType}"]`)];
       const before = e.key==='ArrowUp';
       const target = rows[rows.indexOf(el)+(before?-1:1)];
       e.preventDefault();
       if(target) moveWorkspaceItem(el.dataset.selectType,el.dataset.selectId,section.dataset.workspaceCategory,target.dataset.selectId,before).then(()=>{
-        document.querySelector(`[data-workspace-drop] [data-select-id="${CSS.escape(el.dataset.selectId)}"] .workspace-drag-handle`)?.focus();
+        document.querySelector(`[data-workspace-drop] [data-select-id="${CSS.escape(el.dataset.selectId)}"]`)?.focus({preventScroll:true});
       });
       return;
     }
     if(e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return;
-    const el = selectableFrom(e.target);
     if(el){ e.preventDefault(); selectItem(el, null); }
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') clearSelection(); });

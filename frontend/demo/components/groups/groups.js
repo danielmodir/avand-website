@@ -374,16 +374,17 @@ function leaveGroupAsk(g){
 
 /* The app's own yes/no box: the browser's confirm() is blocked in some
    places the app runs (an embedded browser, the Android app). */
-function appConfirm(text, okLabel, danger){
+function appConfirm(text, okLabel, danger, alternateLabel){
   return new Promise(resolve => {
     document.getElementById('app-confirm-overlay')?.remove();
     const el = document.createElement('div');
     el.id = 'app-confirm-overlay';
     el.className = 'app-confirm-overlay';
-    el.innerHTML = `<div class="app-confirm" role="alertdialog" aria-modal="true" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">
-      <p>${escapeHtml(text)}</p>
-      <div class="app-confirm-btns">
+    el.innerHTML = `<div class="app-confirm" role="alertdialog" aria-modal="true" aria-labelledby="app-confirm-message" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">
+      <p id="app-confirm-message">${escapeHtml(text)}</p>
+      <div class="app-confirm-btns ${alternateLabel?'app-confirm-choices':''}">
         <button type="button" class="btn btn-outline" data-ok="0">${t('groupCancel')}</button>
+        ${alternateLabel?`<button type="button" class="btn btn-outline" data-ok="alternate">${escapeHtml(alternateLabel)}</button>`:''}
         <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-ok="1">${escapeHtml(okLabel || t('groupConfirm'))}</button>
       </div></div>`;
     const done = v => { el.remove(); document.removeEventListener('keydown', keys, true); queueBackSync(); resolve(v); };
@@ -391,12 +392,12 @@ function appConfirm(text, okLabel, danger){
     el.addEventListener('click', e => {
       if(e.target === el) return done(false);
       const b = e.target.closest('[data-ok]');
-      if(b) done(b.dataset.ok === '1');
+      if(b) done(b.dataset.ok==='alternate'?'alternate':b.dataset.ok==='1');
     });
     document.addEventListener('keydown', keys, true);
     document.getElementById('device').appendChild(el);
     queueBackSync();
-    el.querySelector('[data-ok="1"]').focus({preventScroll:true});
+    el.querySelector(danger?'[data-ok="0"]':'[data-ok="1"]').focus({preventScroll:true});
   });
 }
 

@@ -80,7 +80,10 @@ async function exercise(browser,width,language,theme){
   await priority.click();
   const priorityMenu=page.locator('.popup-select-menu');
   assert.equal(await priorityMenu.evaluate(node=>getComputedStyle(node).animationName),'popup-select-in');
-  assert.equal(await priority.evaluate(node=>node.getBoundingClientRect().width<node.parentElement.clientWidth),true);
+  assert.equal(await priority.evaluate(node=>Math.abs(node.getBoundingClientRect().width-node.parentElement.clientWidth)<2),true);
+  assert.equal(await priority.evaluate(node=>node.getBoundingClientRect().height>=38),true);
+  assert.equal(await priorityMenu.locator('[data-i="0"]').evaluate(node=>node.getBoundingClientRect().height<36),true);
+  assert.equal(await page.locator('#add-popup .pop-submit-bar').evaluate(node=>getComputedStyle(node).backgroundColor),'rgba(0, 0, 0, 0)');
   await priorityMenu.locator('[data-i="0"]').click();
   assert.equal(await page.locator('#f-priority').inputValue(),'1');
   await priorityMenu.waitFor({state:'detached'});
@@ -99,10 +102,11 @@ async function exercise(browser,width,language,theme){
   const addCategory = async name=>{
     await page.locator('#f-category').click();
     await page.locator('[data-category-add]').click();
-    const form=page.locator('.workspace-category-form');
-    await form.locator('input').fill(name);
-    await form.locator('button').click();
+    const input=page.locator('.workspace-category-menu #popup-category-name');
+    await input.fill(name);
+    await input.press('Enter');
     await page.waitForFunction(value=>document.getElementById('popup-category-value')?.textContent===value,name,{timeout:5000});
+    assert.equal(await page.evaluate(name=>workspaceCategories(state.popupType).includes(name),name),false);
   };
   const addItem = async (kind,title,category,dates,createCategory=false)=>{
     await page.evaluate(kind=>openPopup(kind,null,null),kind);
@@ -124,25 +128,42 @@ async function exercise(browser,width,language,theme){
   assert.equal(await page.locator('[data-action="workspace-new-category"]').count(),0);
   const first = await addItem('task','First item','First',null,true);
   await page.evaluate(()=>openPopup('task',null,null));
-  await addCategory('Second');
+  await page.locator('#add-popup.show').waitFor();
+  await addCategory('Unsaved');
   await page.evaluate(()=>closePopup());
+  assert.equal(await page.evaluate(()=>workspaceCategories('task').includes('Unsaved')),false);
+  const secondOwner=await addItem('task','Second category item','Second',null,true);
   const second = await addItem('task','Second item','First');
   const dateTask = await addItem('task','Date range task','',range);
   assert.equal(await page.evaluate(id=>state.tasks.find(row=>row.id===id).timeMode,dateTask),'range');
 
   const row = id=>planning.locator('[data-select-type="task"][data-select-id="'+id+'"]');
-  const drag = async (from,to)=> {
+  const drag = async (from,to,touch=false)=> {
     await to.scrollIntoViewIfNeeded();
-    const box=await from.locator('.workspace-drag-handle').boundingBox();
+    const box=await from.locator('.task-title-wrap').boundingBox();
     const target=await to.boundingBox();
     assert.ok(box && target);
-    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
-    await page.mouse.down();
+    const x=box.x+box.width/2,y=box.y+box.height/2,dx=target.x+target.width/2-x,dy=target.y+4-y;
+    const cdp=touch?await page.context().newCDPSession(page):null;
+    if(cdp){
+      await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    }else{
+      await page.mouse.move(x,y);
+      await page.mouse.down();
+    }
     await page.waitForTimeout(510);
-    await page.mouse.move(target.x+target.width/2,target.y+4,{steps:10});
-    await page.mouse.up();
+    assert.equal(await page.locator('.workspace-drag-preview').count(),1);
+    if(cdp){
+      for(let i=1;i<=8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/8,y:y+dy*i/8}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+    }else{
+      await page.mouse.move(x+dx,y+dy,{steps:10});
+      await page.mouse.up();
+    }
   };
-  await drag(row(second),row(first));
+  await drag(row(second),row(first),width<600);
   const firstCategory = planning.locator('[data-workspace-category="First"] [data-select-type="task"]');
   assert.equal(await firstCategory.first().getAttribute('data-select-id'),second);
   await drag(row(second),planning.locator('[data-workspace-category="Second"] .section-title'));
@@ -150,7 +171,7 @@ async function exercise(browser,width,language,theme){
   assert.equal(await firstCategory.first().getAttribute('data-select-id'),second);
   await drag(row(second),planning.locator('[data-workspace-category="Second"] .section-title'));
   await page.locator('#app-confirm-overlay [data-ok="1"]').click();
-  assert.equal(await planning.locator('[data-workspace-category="Second"] [data-select-type="task"]').first().getAttribute('data-select-id'),second);
+  assert.equal(await row(second).evaluate(node=>node.closest('[data-workspace-drop]').dataset.workspaceCategory),'Second');
   await page.evaluate(()=>{
     state.groups.push({id:'group-on-test',name:'Shared work',members:[],role:'reader',color:'#abcdef'});
     state.tasks.push({id:'shared-drop-test',groupId:'group-on-test',title:'Shared work',date:dateKey(today),recurrence:{mode:null},done:false});
@@ -159,6 +180,19 @@ async function exercise(browser,width,language,theme){
   await drag(row(second),planning.locator('.shared-workspace-section [data-select-id="shared-drop-test"]'));
   assert.equal(await page.locator('#app-confirm-overlay').count(),0);
   assert.equal(await page.evaluate(id=>state.tasks.find(task=>task.id===id).category,second),'Second');
+  const deleteCategory=async (pane,name,choice)=>{
+    await pane.locator(`[data-workspace-category="${name}"] [data-action="workspace-delete-category"]`).click();
+    const dialog=page.locator('#app-confirm-overlay');
+    assert.equal(await dialog.locator('[data-ok]').count(),3);
+    await dialog.locator(`[data-ok="${choice}"]`).click();
+  };
+  await deleteCategory(planning,'Second','0');
+  assert.equal(await page.evaluate(()=>workspaceCategories('task').includes('Second')),true);
+  await deleteCategory(planning,'Second','alternate');
+  assert.equal(await page.evaluate(id=>state.tasks.find(task=>task.id===id).category,secondOwner),'');
+  const disposable=await addItem('task','Disposable category item','Disposable',null,true);
+  await deleteCategory(planning,'Disposable','1');
+  assert.equal(await page.evaluate(id=>state.tasks.some(task=>task.id===id),disposable),false);
 
   const rollover=await page.evaluate(id=>{
     const task=state.tasks.find(row=>row.id===id);

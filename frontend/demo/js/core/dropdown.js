@@ -8,6 +8,13 @@
    the code reading it works exactly as before.
    tjMenu() is also used directly, e.g. the period-sharing friend picker. */
 let tjMenuEl = null, tjMenuOwner = null;
+function editingMenuCategory(){
+  return tjMenuEl?.classList.contains('workspace-category-menu')&&tjMenuEl.contains(document.activeElement)&&document.activeElement?.id==='popup-category-name';
+}
+function placeEditingMenuCategory(){
+  tjPlaceMenu();
+  tjMenuEl.scrollTop=tjMenuEl.scrollHeight;
+}
 
 function closeTjMenu(){
   if(tjMenuEl){
@@ -28,6 +35,7 @@ function closeTjMenu(){
 function tjMenu(anchor, html, cls){
   closeTjMenu();
   const device = document.getElementById('device');
+  device.querySelectorAll('.popup-select-closing').forEach(menu=>menu.remove());
   const modal = anchor.closest('dialog[open]');
   const m = document.createElement('div');
   m.className = 'tj-menu' + (cls ? ' ' + cls : '');
@@ -62,11 +70,16 @@ function tjPlaceMenu(){
   const r = anchor.getBoundingClientRect();
   const sticker = m.classList.contains('sticker-popover');
   const compact=m.classList.contains('popup-select-menu');
+  const viewportTop=compact?(window.visualViewport?.offsetTop||0):0;
+  const viewportBottom=viewportTop+(compact?(window.visualViewport?.height||innerHeight):innerHeight);
+  if(compact)m.style.maxHeight=Math.min(260,Math.max(60,viewportBottom-viewportTop-16))+'px';
   m.style.minWidth = Math.max(r.width, compact?132:150) + 'px';
   const h = m.offsetHeight, w = m.offsetWidth;
   const below = r.bottom + 6;
-  const bottomEdge = sticker ? Math.min(dev.bottom, window.innerHeight) : window.innerHeight;
-  const top = below + h <= bottomEdge - 8 ? below : Math.max(sticker ? dev.top + 8 : 8, r.top - 6 - h);
+  const bottomEdge = sticker ? Math.min(dev.bottom, viewportBottom) : viewportBottom;
+  const minimumTop=sticker?dev.top+8:viewportTop+8;
+  let top = below + h <= bottomEdge - 8 ? below : Math.max(minimumTop, r.top - 6 - h);
+  if(compact)top=Math.min(top,Math.max(minimumTop,bottomEdge-8-h));
   const leftEdge = sticker ? Math.max(dev.left, 0) : 0;
   const rightEdge = sticker ? Math.min(dev.right, window.innerWidth) : window.innerWidth;
   let left = sticker || lang() === 'fa' ? r.right - w : r.left;
@@ -96,14 +109,16 @@ document.addEventListener('keydown', e => {
 }, true);
 document.addEventListener('scroll', e => {
   if(!tjMenuEl || tjMenuEl.contains(e.target)) return;
-  if(tjMenuEl.classList.contains('sticker-popover') && tjMenuOwner?.isConnected){
+  if(editingMenuCategory()){placeEditingMenuCategory();return;}
+  if(tjMenuEl.matches('.sticker-popover,.popup-select-menu') && tjMenuOwner?.isConnected){
     const anchor = tjMenuOwner.getBoundingClientRect();
     const body = tjMenuOwner.closest('.popup-body')?.getBoundingClientRect();
     if(body && anchor.bottom > body.top && anchor.top < body.bottom){ tjPlaceMenu(); return; }
   }
   closeTjMenu();
 }, true);
-window.addEventListener('resize', closeTjMenu);
+window.addEventListener('resize', ()=>{if(editingMenuCategory())placeEditingMenuCategory();else closeTjMenu();});
+window.visualViewport?.addEventListener('resize',()=>{if(editingMenuCategory())placeEditingMenuCategory();});
 
 const TJ_CHEVRON = appIcon('chevronDown', 'tj-chevron');
 

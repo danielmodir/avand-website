@@ -4,14 +4,13 @@ function attachSwipeToComplete(container){
     const fg = wrap.querySelector('.item-card');
     if(!fg?.querySelector('.checkbox[data-action]') || fg.dataset.swipeBound) return;
     fg.dataset.swipeBound = '1';
-    let startX=null, startY=null, dx=0, dragging=false, decided=false, isHorizontal=false, suppressClickUntil=0;
+    let startX=null, startY=null, dx=0, dragging=false, decided=false, isHorizontal=false, suppressClickUntil=0, resetTimer=0;
     fg.addEventListener('click', e => {
       if(Date.now() < suppressClickUntil){ e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
     fg.addEventListener('pointerdown', e => {
       if(e.button !== 0 || e.isPrimary === false || e.target.closest('button, input, .habit-tracker')) return;
       startX = e.clientX; startY = e.clientY; dx = 0; dragging = true; decided = false; isHorizontal = false;
-      fg.style.transition = 'none';
       /* No stopPropagation() here (unconditional, like before) — that
          swallowed every pointerdown starting on a card, including the
          ones meant for #page-home's own pull-to-expand-calendar gesture
@@ -29,7 +28,12 @@ function attachSwipeToComplete(container){
         isHorizontal = ddx < -Math.abs(ddy);
         // The colored layer exists only during a real sideways swipe — a tap
         // or long press (which shrinks the card a little) never shows it.
-        if(isHorizontal){ wrap.classList.add('swiping'); fg.setPointerCapture?.(e.pointerId); }
+        if(isHorizontal){
+          clearTimeout(resetTimer);
+          fg.style.transition='none';
+          wrap.classList.add('swiping');
+          fg.setPointerCapture?.(e.pointerId);
+        }
       }
       if(!isHorizontal) return;
       e.stopPropagation();
@@ -43,7 +47,8 @@ function attachSwipeToComplete(container){
     const end = e => {
       if(!dragging) return;
       dragging = false;
-      if(isHorizontal) suppressClickUntil = Date.now() + 450;
+      if(!isHorizontal)return;
+      suppressClickUntil = Date.now() + 450;
       fg.style.transition = 'transform .22s ease';
       fg.style.transform = 'translateX(0)';
       if(e.type === 'pointerup' && isHorizontal && dx < -60){
@@ -51,7 +56,9 @@ function attachSwipeToComplete(container){
         if(cb) applyQuicksetState(cb, !cb.classList.contains('checked'));
       }
       // The layer hides again once the card is back in place.
-      setTimeout(() => {
+      resetTimer=setTimeout(() => {
+        fg.style.removeProperty('transition');
+        fg.style.removeProperty('transform');
         wrap.classList.remove('swiping');
         if(bg){ bg.innerHTML = ''; bg.style.removeProperty('--swipe-p'); }
       }, 230);

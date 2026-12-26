@@ -153,7 +153,7 @@
 .workspace-empty-hint{margin-block:var(--space-3);color:var(--text-muted);font-size:var(--font-size-sm);line-height:1.6;}
 html.input-viewport-open body{min-height:0;align-items:flex-start;}
 html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--input-viewport-top);}
-.device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):not(:disabled){transition:transform .12s ease-out,opacity .12s ease-out;}
+.device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):not(:disabled){transition:transform .12s ease-out,opacity .12s ease-out,border-color .2s ease;}
 .device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):not(:disabled):active{transform:scale(.97);}
 @media(prefers-reduced-motion:reduce){.device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):not(:disabled){transition:none;}.device :is(.btn,.popup-icon-btn,.tj-option,.planning-add-task):active{transform:none;}}
 
@@ -211,6 +211,15 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 }
 .device.profile-desk-active :is(.workspace-header,#page-calendar,#page-home>.home-cal-widget){visibility:hidden}
 .device.profile-desk-active #back-today-btn{display:none!important}
+
+/* Interaction changes the existing edge. Keyboard focus stays inside it. */
+.device :where(button,input,textarea,select,[role="button"],[role="switch"],[tabindex]){transition:border-color .2s ease}
+.device :where(button,input,textarea,select,a,summary,[role="button"],[role="switch"],[tabindex]):focus-visible{outline-offset:-2px!important}
+.device :is(.field input,.field textarea,.pop-field,.desc-wrap textarea,.settings-select,.tj-select,.tj-time):is(:focus,[aria-expanded=true]){box-shadow:none}
+.device :is(.field input:not([type=checkbox],[type=radio]),.field textarea,.pop-field,.desc-wrap textarea,.settings-select,.tj-select,.tj-time):focus-visible{outline:none;border-color:var(--input-focus-border)}
+.device :is(.search-capsule,.search-bar-inner):focus-within{outline:none;box-shadow:none;border-color:var(--input-focus-border)}
+.device :is(.checkbox.checked,.checkbox.skipped,.switch.on){box-shadow:none}
+.device .day-cell.selected.today .day-cell-bg{box-shadow:none}
 @media(max-width:959px){
   .device #page-home{position:relative}
   .device #page-home>.home-cal-widget:not(.home-cal-full){

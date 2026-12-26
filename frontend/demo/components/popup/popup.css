@@ -111,7 +111,7 @@
 /* Save button: always at the bottom of the box, centred, never moving
    (it used to be absolutely placed, and the shared hover rule moved it
    sideways); without a title it looks muted and asks for one. */
-.pop-submit-bar{ flex:0 0 auto; display:flex; justify-content:center; padding:10px 22px calc(16px + env(safe-area-inset-bottom)); border-top:0; background:transparent; }
+.pop-submit-bar{ flex:0 0 auto; display:flex; justify-content:center; padding:10px 22px calc(16px + env(safe-area-inset-bottom)); border:0; background:none; box-shadow:none; }
 .pop-submit-bar .pop-submit{
   position:static; transform:none; opacity:1; pointer-events:auto; width:auto; min-width:120px; min-height:44px; max-width:100%;
   display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); padding:var(--space-2) var(--space-5); font-size:14px;
@@ -170,7 +170,7 @@
 .subtask-edit-row{min-height:calc(var(--space-7) - var(--space-1));flex-shrink:0}
 .details-subtasks{max-height:calc(3 * 1.9em);overflow-y:auto;overscroll-behavior:contain}
 #add-popup[data-compact-selects] .tj-select{
-  width:max-content!important;max-width:100%;min-width:0;min-height:var(--space-6);
+  width:100%;max-width:100%;min-width:0;min-height:calc(var(--space-6) + var(--space-2));
   justify-self:start;align-self:start;gap:var(--space-2);padding:var(--space-1) var(--space-3);
   border-radius:var(--radius-full);font-size:var(--font-size-xs);line-height:1.35;
   background:var(--surface-2,var(--card));border-color:var(--divider);
@@ -183,8 +183,10 @@
   transform-origin:top center;animation:popup-select-in .18s ease-out both;
 }
 .tj-menu.popup-select-menu.above-anchor{--popup-menu-shift:var(--space-2);transform-origin:bottom center}
-.popup-select-menu .tj-option{border-radius:var(--radius-full);font-size:var(--font-size-xs);padding:var(--space-2) var(--space-3)}
-.popup-select-menu .tj-option.active{background:var(--primary-soft);color:var(--primary-text)}
+.device .popup-select-menu .tj-option{border:1px solid transparent;border-radius:var(--radius-full);font-size:var(--font-size-xs);line-height:1.35;padding:var(--space-1) var(--space-3);min-height:var(--space-5)}
+.popup-select-menu [hidden]{display:none}
+.device .popup-select-menu .tj-option.active{background:var(--primary-soft);color:var(--primary-text);border-color:var(--primary)}
+.device .popup-select-menu .tj-option:focus-visible{outline:none;border-color:var(--focus-ring)}
 .tj-menu.popup-select-closing{pointer-events:none;animation:popup-select-out .15s ease-in both}
 @keyframes popup-select-in{from{opacity:0;transform:translateY(var(--popup-menu-shift)) scale(.97)}to{opacity:1;transform:none}}
 @keyframes popup-select-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(var(--popup-menu-shift)) scale(.97)}}

@@ -33,6 +33,11 @@ document.getElementById('device').addEventListener('click', (e) => {
 
   // Guests may browse; anything that needs an account opens the sign-in popup.
   if(state.guest && !GUEST_ACTIONS.has(action)){ e.preventDefault(); requireAccount(); return; }
+  if(action==='workspace-delete-category'){
+    const section=el.closest('[data-workspace-drop]');
+    if(section)removeWorkspaceCategory(section.dataset.workspaceDrop,section.dataset.workspaceCategory);
+    return;
+  }
   if(action === 'workspace-range-page' && state.workspaceRange){
     state.workspaceRangePage += Number(el.dataset.step);
     render();
