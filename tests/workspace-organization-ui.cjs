@@ -9,11 +9,17 @@ async function exerciseRegistration(browser){
   const profile={version:1,public_id:'SIGNUP01',email,first_name:'',last_name:'',username:'demo_signup'};
   const settings={version:1,language:'fa',calendar_primary:'jalali',preferences:{}};
   const calls=[];
+  const [inboxId,popupId,pushId]=[1,2,3].map(n=>String(n).padStart(32,'0'));
+  const notices=[
+    {id:inboxId,title:'Inbox only',popup:false,inbox:true},
+    {id:popupId,title:'Popup only',popup:true,inbox:false},
+    {id:pushId,title:'Notification only',popup:false,inbox:false},
+  ].map(row=>({...row,body:'Test message',created_at:'2026-12-21',seen:false}));
   await page.route('**/demo/js/config.js*',route=>route.fulfill({
     contentType:'application/javascript',body:"window.TOOJIBEE_CONFIG={apiBase:'/api-test',backend:'django'};"
   }));
   await page.route('**/api-test/**',route=>{
-    const request=route.request(),path=new URL(request.url()).pathname.slice('/api-test'.length);
+    const request=route.request(),url=new URL(request.url()),path=url.pathname.slice('/api-test'.length);
     if(path==='/auth/register'){
       const body=request.postDataJSON();
       assert.equal(body.email,email);
@@ -27,6 +33,14 @@ async function exerciseRegistration(browser){
       return route.fulfill({json:{access_token:'test-access',refresh_token:'test-refresh',user_id:'signup-test'}});
     }
     if(path==='/me')return route.fulfill({json:{profile,settings}});
+    if(path==='/me/notices'){
+      const id=url.searchParams.get('id');
+      return route.fulfill({json:notices.filter(row=>id?row.id===id:row.inbox||row.popup&&!row.seen)});
+    }
+    if(path==='/me/notices/seen'){
+      notices.forEach(row=>{if(request.postDataJSON().ids.includes(row.id))row.seen=true;});
+      return route.fulfill({json:{ok:true}});
+    }
     if(path==='/planning/sync')return route.fulfill({json:Object.fromEntries(['categories','task_occurrences','task_attachments','tasks','habit_logs','habits','events'].map(key=>[key,[]]))});
     if(path==='/me/settings'){
       Object.assign(settings,request.postDataJSON(),{version:2});
@@ -51,6 +65,17 @@ async function exerciseRegistration(browser){
   assert.deepEqual(calls,['register','verify']);
   await page.evaluate(()=>saveProfileSetup(null));
   await page.locator('#tour-root').waitFor();
+  await page.evaluate(()=>{endTour(true);return maybeShowNotice();});
+  await page.locator('#notice-title').getByText('Popup only',{exact:true}).waitFor();
+  await page.locator('[data-notice="ok"]').click();
+  await page.evaluate(()=>openNoticeInbox());
+  assert.deepEqual(await page.locator('.notice-card-head b').allTextContents(),['Inbox only']);
+  await page.evaluate(id=>openNoticeFromPush(id),pushId);
+  await page.locator('#notice-title').getByText('Notification only',{exact:true}).waitFor();
+  await page.waitForFunction(()=>history.state?.toojibee==='team-notice');
+  await page.evaluate(()=>history.back());
+  await page.locator('#notice-overlay').waitFor({state:'detached'});
+  await page.locator('.notice-card-head').getByText('Inbox only',{exact:true}).waitFor();
   await page.close();
 }
 
@@ -82,20 +107,28 @@ async function exercise(browser,width,language,theme){
   assert.equal(await priorityMenu.evaluate(node=>getComputedStyle(node).animationName),'popup-select-in');
   assert.equal(await priority.evaluate(node=>Math.abs(node.getBoundingClientRect().width-node.parentElement.clientWidth)<2),true);
   assert.equal(await priority.evaluate(node=>node.getBoundingClientRect().height>=38),true);
+  const category=page.locator('#f-category');
+  const [categoryBox,priorityBox]=await Promise.all([category.boundingBox(),priority.boundingBox()]);
+  assert.ok(Math.abs(categoryBox.y-priorityBox.y)<2 && Math.abs(categoryBox.width-priorityBox.width)<2);
+  assert.equal(categoryBox.x>priorityBox.x,language==='fa');
   assert.equal(await priorityMenu.locator('[data-i="0"]').evaluate(node=>node.getBoundingClientRect().height<36),true);
   assert.equal(await page.locator('#add-popup .pop-submit-bar').evaluate(node=>getComputedStyle(node).backgroundColor),'rgba(0, 0, 0, 0)');
   await priorityMenu.locator('[data-i="0"]').click();
   assert.equal(await page.locator('#f-priority').inputValue(),'1');
   await priorityMenu.waitFor({state:'detached'});
+  await page.locator('#add-popup [data-sub="repeat"]').click();
+  await page.getByRole('radio',{name:language==='fa'?'هفتگی':'Weekly'}).check();
+  assert.equal(await page.locator('.repeat-mode-options input:checked').inputValue(),'weekdays');
+  assert.equal(await page.locator('.weekday-picker button').count(),7);
   await page.evaluate(()=>closePopup());
   await page.emulateMedia({reducedMotion:'reduce'});
   const pickDate = async locator=>{
     await locator.click();
-    await page.locator('[data-dp="manual"]').click();
+    assert.equal(await page.locator('[data-dp="manual"]').count(),0);
   };
   const submitRange = async (start,end)=>{
-    await page.locator('[data-dp-manual="start"]').fill(start);
-    await page.locator('[data-dp-manual="end"]').fill(end);
+    await page.locator(`[data-dp-date="${start.replaceAll('/','-')}"]`).click();
+    await page.locator('[data-dp-range-end]').fill(end);
     await page.locator('[data-dp="done"]').click();
   };
   const range = await page.evaluate(()=>[0,2].map(n=>dateKey(addDays(today,n)).replaceAll('-','/')));
@@ -156,10 +189,12 @@ async function exercise(browser,width,language,theme){
     assert.equal(await page.locator('.workspace-drag-preview').count(),1);
     if(cdp){
       for(let i=1;i<=8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/8,y:y+dy*i/8}]});
+      if(await to.getAttribute('data-select-id')===first)await planning.locator('.swipe-wrap[style*="--workspace-row-shift"]').first().waitFor();
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
     }else{
       await page.mouse.move(x+dx,y+dy,{steps:10});
+      if(await to.getAttribute('data-select-id')===first)await planning.locator('.swipe-wrap[style*="--workspace-row-shift"]').first().waitFor();
       await page.mouse.up();
     }
   };

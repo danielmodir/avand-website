@@ -764,11 +764,24 @@ async function moveWorkspaceItem(kind,id,category,targetId,before){
   targetRows.splice(target<0 ? targetRows.length : target+Number(!before),0,item);
   const changed = targetRows.filter((row,index)=>row.sortOrder!==index+1 || (row.category||'')!==category);
   if(!changed.length) return;
+  const canAnimate=previous!==category&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const visibleRows=()=>document.querySelectorAll(`.desktop-pane [data-workspace-drop="${kind}"] [data-select-type="${kind}"]`);
+  const rowKey=row=>`${row.closest('[data-workspace-day]')?.dataset.workspaceDay || ''}:${row.dataset.selectId}`;
+  const beforeRects=canAnimate?new Map([...visibleRows()].map(row=>[rowKey(row),row.getBoundingClientRect()])):null;
   targetRows.forEach((row,index)=>{row.category=category;row.sortOrder=index+1;});
   cloudSync(async ()=>{
     for(const row of changed) await (kind==='task'?Cloud.saveTask(row):Cloud.saveHabit(row));
   });
   render();
+  if(beforeRects)visibleRows().forEach(row=>{
+    const from=beforeRects.get(rowKey(row));
+    if(!from)return;
+    const to=row.getBoundingClientRect(), x=from.left-to.left, y=from.top-to.top;
+    if(Math.abs(x)>.5||Math.abs(y)>.5){
+      row.closest('.swipe-wrap')?.animate?.([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],
+        {duration:210,easing:'cubic-bezier(.22,1,.36,1)'});
+    }
+  });
 }
 
 function attachItemSelection(){
@@ -777,14 +790,50 @@ function attachItemSelection(){
   let timer = null, startX = 0, startY = 0, pressedEl = null;
   let swallowClick = false, lastLongPress = 0;
   let drag = null, blockDragClick = false;
+  const rowWrap = row => row.closest('.swipe-wrap') || row;
+  function sectionRows(section){
+    return [...section.querySelectorAll(`[data-select-type="${drag.kind}"]`)].filter(row=>row.closest('[data-workspace-drop]')===section);
+  }
+  function rowSlot(row){
+    const wrap=rowWrap(row), rect=wrap.getBoundingClientRect();
+    const transform=getComputedStyle(wrap).transform;
+    const Matrix=window.DOMMatrixReadOnly || window.WebKitCSSMatrix;
+    const matrix=transform==='none' || !Matrix ? null : new Matrix(transform);
+    const x=matrix?.m41 || 0, y=matrix?.m42 || 0;
+    return {left:rect.left-x, right:rect.right-x, top:rect.top-y, bottom:rect.bottom-y, height:rect.height};
+  }
   function dragTarget(clientX,clientY){
     const hit = document.elementFromPoint(clientX,clientY);
     const section = hit?.closest('[data-workspace-drop]');
     if(!section || section.dataset.workspaceDrop!==drag.kind || hit.closest('.shared-workspace-section')) return null;
-    const row = selectableFrom(hit);
-    const target = row?.dataset.selectType===drag.kind ? row : null;
-    const rect = target?.getBoundingClientRect();
+    const rows = sectionRows(section);
+    const target = rows.find(row=>{
+      const rect=rowSlot(row);
+      return clientX>=rect.left&&clientX<=rect.right&&clientY>=rect.top&&clientY<=rect.bottom;
+    }) || null;
+    const rect = target && rowSlot(target);
     return {section,target,before:!!rect && clientY<rect.top+rect.height/2};
+  }
+  function previewOrder(drop){
+    const shifts=new Map();
+    if(drop?.target && drop.target!==drag.element && drop.section===drag.section){
+      const rows=sectionRows(drop.section);
+      const reordered=rows.filter(row=>row!==drag.element);
+      reordered.splice(reordered.indexOf(drop.target)+Number(!drop.before),0,drag.element);
+      const slots=rows.map(rowSlot);
+      const grid=slots.some((slot,i)=>i>0&&Math.abs(slot.top-slots[i-1].top)<2);
+      let nextTop=slots[0].top;
+      reordered.forEach((row,i)=>{
+        const oldIndex=rows.indexOf(row), from=slots[oldIndex], to=slots[i];
+        const x=grid?to.left-from.left:0;
+        const y=(grid?to.top:nextTop)-from.top;
+        if(row!==drag.element && (Math.abs(x)>.5||Math.abs(y)>.5))shifts.set(rowWrap(row),`translate(${x}px,${y}px)`);
+        nextTop+=from.height+(slots[i+1]?slots[i+1].top-to.bottom:0);
+      });
+    }
+    for(const wrap of drag.shifted)if(!shifts.has(wrap))wrap.style.removeProperty('--workspace-row-shift');
+    for(const [wrap,value] of shifts)wrap.style.setProperty('--workspace-row-shift',value);
+    drag.shifted=new Set(shifts.keys());
   }
   function unpaintDrop(){
     drag?.drop?.section.classList.remove('workspace-drop-active');
@@ -795,6 +844,7 @@ function attachItemSelection(){
     drag.drop=dragTarget(drag.x,drag.y);
     drag.drop?.section.classList.add('workspace-drop-active');
     drag.drop?.target?.classList.add(drag.drop.before?'workspace-drop-before':'workspace-drop-after');
+    previewOrder(drag.drop);
   }
   function liftRow(){
     const row=drag.element, rect=row.getBoundingClientRect();
@@ -843,7 +893,7 @@ function attachItemSelection(){
     const area = el.closest('[data-workspace-drop]');
     const kind = el.dataset.selectType;
     drag = area?.dataset.workspaceDrop===kind && !e.target.closest('.checkbox,[data-action^="toggle-"]')
-      ? {element:el,kind,pointer:e.pointerId,armed:false,moved:false,drop:null} : null;
+      ? {element:el,kind,section:area,shifted:new Set(),pointer:e.pointerId,armed:false,moved:false,drop:null} : null;
     if(drag)el.classList.add('workspace-pressed');
     timer = setTimeout(() => {
       timer = null;
@@ -872,6 +922,7 @@ function attachItemSelection(){
     if(drag?.armed){
       const drop = drag.moved && e.type==='pointerup' ? dragTarget(e.clientX,e.clientY) : null;
       unpaintDrop();
+      previewOrder(null);
       if(drag.frame)cancelAnimationFrame(drag.frame);
       drag.preview.remove();
       drag.element.classList.remove('workspace-dragging');

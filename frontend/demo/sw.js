@@ -11,7 +11,7 @@
    the app doesn't show it again when it opens. */
 const SHOWN_CACHE = 'tj-shown-v1';
 
-const SHELL_CACHE = 'tj-shell-2026-12-21.29';
+const SHELL_CACHE = 'tj-shell-2026-12-21.30';
 const IN_ANDROID_APP = /ToojibeeAndroid/.test(self.navigator.userAgent);
 function shellPath(url){
   return url.pathname.startsWith(new URL(self.registration.scope).pathname) || url.pathname.startsWith(new URL('../assets/',self.registration.scope).pathname);
@@ -69,7 +69,7 @@ self.addEventListener('push', e => {
     const scope = new URL(self.registration.scope);
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const onScreen = windows.find(c => c.visibilityState === 'visible' && new URL(c.url).pathname.startsWith(scope.pathname));
-    if (onScreen) { onScreen.postMessage({ type: 'push-reminder' }); return; }
+    if (onScreen && m.data?.kind !== 'notice') { onScreen.postMessage({ type: 'push-reminder' }); return; }
     const tag = m.tag || 'toojibee';
     const fa = /[؀-ۿ]/.test((m.title || '') + (m.body || ''));
     await self.registration.showNotification(m.title || 'Toojibee', {

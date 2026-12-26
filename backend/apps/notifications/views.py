@@ -143,8 +143,14 @@ class MyNoticesView(APIView):
     """GET /me/notices: messages from the team, newest first."""
 
     def get(self, request):
+        import uuid
         from .notices import notices_for
-        return Response(notices_for(request.user.id))
+        raw_id = request.query_params.get("id")
+        try:
+            notice_id = uuid.UUID(raw_id) if raw_id is not None else None
+        except ValueError:
+            return Response({"error": "validation_error"}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(notices_for(request.user.id, notice_id=notice_id))
 
 
 class MyNoticesSeenView(APIView):

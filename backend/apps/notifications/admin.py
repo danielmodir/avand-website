@@ -10,11 +10,11 @@ class NoticeForm(forms.ModelForm):
     """Who gets it: everyone (active accounts) or one account by email."""
 
     target_email = forms.EmailField(required=False, help_text="For audience 'user': the account's email.")
-    push = forms.BooleanField(required=False, initial=True, help_text="Also as a push notification, where reminders are on.")
+    push = forms.BooleanField(required=False, initial=True, help_text="Send a notification to subscribed browsers.")
 
     class Meta:
         model = Notice
-        fields = ["title", "body", "audience"]
+        fields = ["title", "body", "audience", "popup", "inbox"]
 
     def clean(self):
         data = super().clean()
@@ -22,13 +22,15 @@ class NoticeForm(forms.ModelForm):
             self.add_error("target_email", "Required for one user.")
         if data.get("audience") == Notice.Audience.FILTER:
             self.add_error("audience", "Filtered groups are sent from the PHP admin panel.")
+        if not any(data.get(channel) for channel in ("popup", "inbox", "push")):
+            raise forms.ValidationError("Choose at least one delivery channel.")
         return data
 
 
 @admin.register(Notice)
 class NoticeAdmin(admin.ModelAdmin):
     form = NoticeForm
-    list_display = ["created_at", "title", "audience", "recipients", "seen"]
+    list_display = ["created_at", "title", "audience", "popup", "inbox", "push", "recipients", "seen"]
     readonly_fields = ["recipients", "created_at"]
 
     @admin.display(description="Seen")

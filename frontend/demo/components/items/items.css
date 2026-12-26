@@ -116,6 +116,8 @@
 .shared-thread-date{ flex:0 1 auto; white-space:normal; }
 .workspace-pressed{transform:scale(.97)}
 .workspace-dragging{opacity:.22;cursor:grabbing}
+[data-workspace-drop] .swipe-wrap{transform:var(--workspace-row-shift,none);transition:transform .21s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){[data-workspace-drop] .swipe-wrap{transition:none}}
 .device .workspace-drag-preview{position:fixed;z-index:90;pointer-events:none;margin:0;box-shadow:var(--shadow-md);border-color:var(--select-ring);animation:workspace-lift .15s ease-out both}
 @keyframes workspace-lift{from{opacity:.6}to{opacity:1}}
 .workspace-drop-active{border-color:var(--primary)}

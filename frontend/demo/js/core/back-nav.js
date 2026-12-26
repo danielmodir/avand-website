@@ -39,6 +39,7 @@ function openLayers(){
   if(state.financeAccountOpen) layers.push('finance-account');
   if(document.querySelector('.finance-entry-options.show')) layers.push('finance-entry-menu');
   if(state.financeEntryOpen) layers.push('finance-entry');
+  if(document.getElementById('notice-overlay')) layers.push('team-notice');
   if(tour) layers.push('tutorial');
   if(profileSetup) layers.push('profile-setup');
   if(typeof dp !== 'undefined' && dp) layers.push('date-picker');
@@ -48,6 +49,7 @@ function openLayers(){
 
 function closeLayer(layer){
   if(layer==='app-confirm') return document.querySelector('#app-confirm-overlay [data-ok="0"]')?.click();
+  if(layer==='team-notice') return document.querySelector('#notice-overlay [data-notice="ok"]')?.click();
   if(layer==='dashboard-library') return MainDashboard.closeLibrary();
   if(layer==='dashboard-edit') return MainDashboard.cancelEdit();
   if(layer==='tutorial') return endTour(true);

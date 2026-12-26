@@ -273,6 +273,7 @@ document.getElementById('device').addEventListener('click', (e) => {
     openDatePicker({
       // Events can record past activity; task creation keeps its current rule.
       title: t('dateTitle'), range: true, min: popupDateMinimum(state.popupType, !!state.editingId, formDraft.date), max: dateKey(stepYear(today, 5)), value: formDraft.date, end: formDraft.timeMode === 'range' ? formDraft.endDate : formDraft.date,
+      rangeChosen: formDraft.dateSelected,
       time: state.popupType === 'habit' ? null : { start: formDraft.startTime, end: formDraft.endTime },
       onPick: (start, end, time) => {
         formDraft.date = start; formDraft.endDate = end;

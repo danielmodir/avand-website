@@ -74,7 +74,8 @@ class MainActivity : Activity() {
         if (!canRefresh || isFinishing || isDestroyed || !WebFiles.updateWaiting()) return
         web.evaluateJavascript("""
             !location.hash && !(typeof authBusy !== 'undefined' && authBusy) &&
-            !document.querySelector('input:focus,textarea:focus,[contenteditable]:focus,dialog[open]') &&
+            !(typeof state !== 'undefined' && (state.popupOpen || state.booting)) &&
+            !document.querySelector('input:focus,textarea:focus,[contenteditable]:focus,dialog[open],#date-picker.show,.dashboard-editing,.workspace-drag-preview,#notice-overlay,.group-dialog-overlay.show') &&
             !Array.from(document.querySelectorAll('input:not([type]),input[type=text],input[type=email],input[type=password],textarea')).some(e => e.value)
         """.trimIndent()) { idle ->
             if (idle == "true" && canRefresh && !isFinishing && !isDestroyed && WebFiles.activate()) {

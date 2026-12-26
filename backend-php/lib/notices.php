@@ -2,31 +2,40 @@
 /* Messages from the team to users ("پیام به کاربرها" in the admin panel,
  * permission users.message): to one account, to everyone, or to the
  * accounts a users-list filter matches (tj_admin_user_where). Each
- * recipient gets a row; the app shows unread ones as a popup on opening
- * and keeps them under Profile → Messages. People with reminders on get
- * it as a push notification too (lib/push.php's queue, sent by the cron).
+ * recipient gets a row; popup, inbox and Web Push are independent delivery
+ * options. The push queue is delivered by the cron to subscribed browsers.
  *
  *   GET  /me/notices                  mine, newest first, with seen
  *   POST /me/notices/seen             {ids: [...]} or {} for all
  *   GET  /admin/notices               sent messages, with how many saw them
  *   GET  /admin/notices/preview       ?<filters>: how many would get it
- *   POST /admin/notices               {title, body, to: user|all|filter, user, filters, push} */
+ *   POST /admin/notices               {title, body, to: user|all|filter, user, filters, popup, inbox, push} */
 declare(strict_types=1);
 
 const TJ_NOTICE_TITLE = 120;
 const TJ_NOTICE_BODY = 2000;
 
 function tj_notice_row(array $n): array {
-    return ['id' => $n['public_id'], 'title' => $n['title'], 'body' => $n['body'], 'created_at' => $n['created_at'], 'seen' => $n['seen_at'] !== null];
+    return ['id' => $n['public_id'], 'title' => $n['title'], 'body' => $n['body'], 'created_at' => $n['created_at'],
+            'seen' => $n['seen_at'] !== null, 'popup' => (bool)$n['show_popup'], 'inbox' => (bool)$n['in_inbox']];
 }
 
 /* ---- the app ---- */
 
 function tj_notices_mine(): void {
     $me = tj_require_user();
-    $q = tj_db()->prepare('SELECT n.public_id, n.title, n.body, n.created_at, r.seen_at FROM tj_notice_recipients r JOIN tj_notices n ON n.id = r.notice_id
-                           WHERE r.user_id = ? ORDER BY n.created_at DESC LIMIT 50');
-    $q->execute([$me['id']]);
+    $args = [$me['id']];
+    $id = $_GET['id'] ?? null;
+    $filter = '(n.in_inbox = 1 OR (n.show_popup = 1 AND r.seen_at IS NULL))';
+    if ($id !== null) {
+        if (!is_string($id) || !preg_match('/^[a-f0-9]{32}$/', $id)) tj_fail(400, 'validation_error');
+        $filter = 'n.public_id = ?';
+        $args[] = $id;
+    }
+    $q = tj_db()->prepare("SELECT n.public_id, n.title, n.body, n.created_at, n.show_popup, n.in_inbox, r.seen_at
+                           FROM tj_notice_recipients r JOIN tj_notices n ON n.id = r.notice_id
+                           WHERE r.user_id = ? AND $filter ORDER BY n.created_at DESC LIMIT 50");
+    $q->execute($args);
     tj_json(array_map('tj_notice_row', $q->fetchAll()));
 }
 
@@ -75,9 +84,13 @@ function tj_admin_notice_send(): void {
     $b = tj_body();
     $title = tj_str($b, 'title', TJ_NOTICE_TITLE);
     $body = tj_str($b, 'body', TJ_NOTICE_BODY);
+    $popup = $b['popup'] ?? true;
+    $inbox = $b['inbox'] ?? true;
+    $push = $b['push'] ?? false;
     $fields = [];
     if ($title === '') $fields['title'] = ['required'];
     if ($body === '') $fields['body'] = ['required'];
+    if (!is_bool($popup) || !is_bool($inbox) || !is_bool($push) || (!$popup && !$inbox && !$push)) $fields['delivery'] = ['choose_channel'];
     if ($fields) tj_fail(400, 'validation_error', ['fields' => $fields]);
     [$where, $args] = tj_notice_audience($me, $b);
     // Only active accounts get it.
@@ -87,15 +100,16 @@ function tj_admin_notice_send(): void {
     $to = (string)$b['to'];
     tj_tx_begin($db);
     try {
-        $db->prepare('INSERT INTO tj_notices (public_id, title, body, audience, filters, recipients, created_by, created_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)')
-           ->execute([$pid, $title, $body, $to, json_encode($b['filters'] ?? null, JSON_UNESCAPED_UNICODE), $me['id'], tj_now()]);
+        $db->prepare('INSERT INTO tj_notices (public_id, title, body, audience, filters, recipients, created_by, created_at, show_popup, in_inbox, send_push)
+                       VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)')
+           ->execute([$pid, $title, $body, $to, json_encode($b['filters'] ?? null, JSON_UNESCAPED_UNICODE), $me['id'], tj_now(), (int)$popup, (int)$inbox, (int)$push]);
         $nid = (int)$db->lastInsertId();
         $ins = $db->prepare("INSERT INTO tj_notice_recipients (notice_id, user_id) SELECT ?, id FROM tj_users$where");
         $ins->execute(array_merge([$nid], $args));
         $count = $ins->rowCount();
         $db->prepare('UPDATE tj_notices SET recipients = ? WHERE id = ?')->execute([$count, $nid]);
         // As a push notification for those whose browsers are subscribed.
-        if (!empty($b['push'])) {
+        if ($push) {
             $db->prepare("INSERT INTO tj_push_queue (user_id, slot, due_at, title, body, data)
                           SELECT DISTINCT r.user_id, ?, ?, ?, ?, ? FROM tj_notice_recipients r JOIN tj_push_subs s ON s.user_id = r.user_id WHERE r.notice_id = ?")
                ->execute(['notice|' . $pid, tj_now(), mb_substr($title, 0, 160), mb_substr($body, 0, 300), json_encode(['kind' => 'notice', 'id' => $pid, 'date' => '']), $nid]);
@@ -111,11 +125,12 @@ function tj_admin_notice_send(): void {
 
 function tj_admin_notices(): void {
     tj_admin_require('users.message');
-    $q = tj_db()->query('SELECT n.public_id, n.title, n.body, n.audience, n.recipients, n.created_at, a.email AS sender,
+    $q = tj_db()->query('SELECT n.public_id, n.title, n.body, n.audience, n.recipients, n.created_at, n.show_popup, n.in_inbox, n.send_push, a.email AS sender,
                          (SELECT COUNT(*) FROM tj_notice_recipients r WHERE r.notice_id = n.id AND r.seen_at IS NOT NULL) AS seen
                          FROM tj_notices n LEFT JOIN tj_admins a ON a.id = n.created_by ORDER BY n.created_at DESC LIMIT 50');
     tj_json(array_map(function ($n) {
         return ['id' => $n['public_id'], 'title' => $n['title'], 'body' => $n['body'], 'audience' => $n['audience'], 'recipients' => (int)$n['recipients'],
-                'seen' => (int)$n['seen'], 'created_at' => $n['created_at'], 'sender' => $n['sender']];
+                'seen' => (int)$n['seen'], 'created_at' => $n['created_at'], 'sender' => $n['sender'],
+                'popup' => (bool)$n['show_popup'], 'inbox' => (bool)$n['in_inbox'], 'push' => $n['send_push'] === null ? null : (bool)$n['send_push']];
     }, $q->fetchAll()));
 }

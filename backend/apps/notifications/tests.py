@@ -114,3 +114,25 @@ class NoticeTests(ApiTestCase):
         send_notice(n, [uid])
         self.sara.put("/api/v1/notifications/schedule", {"items": []}, format="json")
         self.assertTrue(ScheduledPush.objects.filter(user_id=uid, slot__startswith="notice|").exists())
+
+    def test_delivery_channels_and_recipient_lookup(self):
+        from .models import Notice
+        from .notices import send_notice
+        import uuid
+
+        uid = uuid.UUID(self.sara.tokens["user_id"])
+        popup = Notice.objects.create(title="Popup", body="A", inbox=False)
+        inbox = Notice.objects.create(title="Inbox", body="B", popup=False)
+        push = Notice.objects.create(title="Push", body="C", popup=False, inbox=False)
+        send_notice(popup, [uid], push=False)
+        send_notice(inbox, [uid], push=False)
+        send_notice(push, [uid], push=True)
+
+        mine = self.sara.get("/api/v1/me/notices").json()
+        self.assertEqual({row["title"]: (row["popup"], row["inbox"]) for row in mine},
+                         {"Popup": (True, False), "Inbox": (False, True)})
+        path = f"/api/v1/me/notices?id={push.id.hex}"
+        self.assertEqual(self.sara.get(path).json()[0]["title"], "Push")
+        self.assertEqual(self.ali.get(path).json(), [])
+        self.sara.post("/api/v1/me/notices/seen", {"ids": [popup.id.hex]}, format="json")
+        self.assertEqual([row["title"] for row in self.sara.get("/api/v1/me/notices").json()], ["Inbox"])

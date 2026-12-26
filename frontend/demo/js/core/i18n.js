@@ -1296,7 +1296,7 @@ STRINGS.fa.guideContent={general:[
 ]};
 STRINGS.en.guideIndexHint='Replay the short guide to Toojibee’s main controls.';
 Object.assign(STRINGS.fa,{
-  dateRangeManual:'ورود دستی تاریخ',dateRangeCalendar:'انتخاب از تقویم',dateRangeStart:'تاریخ شروع',dateRangeEnd:'تاریخ پایان',
+  dateRangeEnd:'تاریخ پایان',
   manualDateInvalid:'تاریخ معتبر را به صورت سال/ماه/روز وارد کن.',dateRangeOrder:'تاریخ پایان باید بعد از شروع یا همان روز باشد.',
   workspaceDateRange:'بازهٔ تاریخ',workspaceNewCategory:'دستهٔ جدید',
   workspaceCategory:'دسته‌بندی',
@@ -1308,7 +1308,7 @@ Object.assign(STRINGS.fa,{
   workspaceMoveCategory:'این مورد به دستهٔ «{name}» منتقل شود؟',workspaceMove:'جابه‌جایی',workspaceDrag:'برای جابه‌جایی نگه دار و بکش'
 });
 Object.assign(STRINGS.en,{
-  dateRangeManual:'Enter dates manually',dateRangeCalendar:'Choose from calendar',dateRangeStart:'Start date',dateRangeEnd:'End date',
+  dateRangeEnd:'End date',
   manualDateInvalid:'Enter a valid date as year/month/day.',dateRangeOrder:'The end date must be on or after the start date.',
   workspaceDateRange:'Date range',workspaceNewCategory:'New category',
   workspaceCategory:'Category',

@@ -28,6 +28,13 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Notice delivery, automatic shell checks and item editing — app assets 2026-12-21.30
+
+- Admin notices choose popup on opening, Messages inbox and Web Push independently. PHP schema 47 and Django notifications migration 0004 preserve legacy popup/inbox delivery. Direct links from a notification read only that recipient's message, including messages sent without an inbox entry.
+- Web/PWA checks for a new shell in the background without reloading open forms. Android keeps the primary site's existing manifest-based update flow. Its idle refresh also checks open editors and dialogs in the next native build.
+- During personal task and habit reordering, neighboring rows move aside inside the category. Task and habit forms put category and priority side by side, and recurrence uses a single-choice group. Item date ranges support typing an end date inline after picking the start in the calendar. The main calendar keeps drag selection.
+- Verification covers Chromium at 360/1280 px, 290 Node tests, the Django notification suite, and the PHP delivery and push-queue handlers on a local SQLite database. Android Kotlin compiled. Transport to a subscribed production browser and installation on an Android device require release testing.
+
 ## GitHub Pages demo release — app assets 2026-12-21.29
 
 - Use the Pages preview workflow to publish the reviewed task and habit UI from `98c9447`. This workflow uploads `frontend/`.

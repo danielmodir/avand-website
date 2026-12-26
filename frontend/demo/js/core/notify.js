@@ -17,6 +17,8 @@
 const NOTIFIED_KEY = 'toojibee-notified-v1';
 const NOTIFY_CATCHUP_MS = 12 * 3600 * 1000;
 let notifyReg = null, notifyTimer = null;
+let lastShellCheck = 0;
+const SHELL_CHECK_INTERVAL = 15 * 60 * 1000;
 
 function notifySupported(){ return !!androidApp || 'Notification' in window; }
 /* 'granted' | 'denied' | 'default' | 'unsupported'. The Android app's WebView has no
@@ -35,6 +37,14 @@ async function registerReminderWorker(){
   try{ notifyReg = await navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }); }
   catch(e){ notifyReg = null; } // e.g. not served over https: plain notifications then
   return notifyReg;
+}
+
+// Download the next web shell while the app is in use. Navigation loads it
+// naturally, so an open form or a drag is never interrupted by a reload.
+function checkWebShell(){
+  if(document.hidden || !notifyReg || !navigator.onLine || Date.now()-lastShellCheck<SHELL_CHECK_INTERVAL)return;
+  lastShellCheck=Date.now();
+  notifyReg.update().catch(()=>{});
 }
 
 /* Asked once, from a tap (the browser requires that): turning reminders
@@ -312,7 +322,7 @@ function openReminderTarget(d){
     }
     return;
   }
-  if(d.kind === 'notice'){ state.menuPanelOpen = true; state.menuSubView = 'notices'; noticeList = null; render(); return; } // a message from the team
+  if(d.kind === 'notice'){ openNoticeFromPush(d.id); return; }
   if(d.date && /^\d{4}-\d{2}-\d{2}$/.test(d.date)){
     const day = parseDateKey(d.date);
     state.homeDate = day; state.selectedDate = day; state.calCursor = new Date(day);
@@ -342,9 +352,15 @@ if('serviceWorker' in navigator){
   });
 }
 document.addEventListener('visibilitychange', () => {
-  if(!document.hidden) reminderTick();
+  if(!document.hidden){ reminderTick(); checkWebShell(); }
   else { syncPushSchedule(false); syncAndroidSchedule(false); } // leaving the app: the server / the phone gets the latest list
 });
+function startWebShellUpdates(){
+  if(androidApp || location.protocol!=='https:' || !('serviceWorker' in navigator))return;
+  registerReminderWorker();
+  window.addEventListener('online',checkWebShell);
+  setInterval(checkWebShell,SHELL_CHECK_INTERVAL);
+}
 
 /* The app was opened from a notification while it was closed. */
 function takeReminderFromLink(){

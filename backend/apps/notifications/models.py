@@ -112,9 +112,7 @@ class NotificationLog(models.Model):
 class Notice(models.Model):
     """A message from the team to users (the PHP host's admin panel has the
     same: backend-php/lib/notices.php). Sent from the Django admin to one
-    account or to every active one; each recipient gets a row. The app shows
-    an unread one as a popup when it opens and keeps all of them under
-    Profile → Messages."""
+    account or to every active one. Delivery channels are independent."""
 
     class Audience(models.TextChoices):
         ALL = "all"
@@ -125,6 +123,9 @@ class Notice(models.Model):
     title = models.CharField(max_length=120)
     body = models.TextField(max_length=2000)
     audience = models.CharField(max_length=10, choices=Audience.choices, default=Audience.ALL)
+    popup = models.BooleanField(default=True)
+    inbox = models.BooleanField(default=True)
+    push = models.BooleanField(null=True, editable=False)
     recipients = models.PositiveIntegerField(default=0, editable=False)
     created_by = models.UUIDField(null=True, blank=True, editable=False)
     created_at = models.DateTimeField(default=timezone.now, editable=False)

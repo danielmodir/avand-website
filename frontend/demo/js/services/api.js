@@ -951,7 +951,7 @@
   function supportMessages() { return request('GET', '/support/messages'); }
   function supportUnread() { return request('GET', '/support/unread').then(function (r) { return r.count || 0; }); }
   // Messages from the team (apps/notifications Notice).
-  function notices() { return request('GET', '/me/notices'); }
+  function notices(id) { return request('GET', '/me/notices' + (id ? '?id=' + encodeURIComponent(id) : '')); }
   function noticesSeen(ids) { return request('POST', '/me/notices/seen', ids ? { ids: ids } : {}); }
 
   Object.assign(api, {

@@ -781,6 +781,20 @@ function tj_migrate(PDO $db): void {
         catch (PDOException $e) { /* already created by another migration request */ }
         $db->exec('INSERT INTO tj_schema (version) VALUES (46)');
     }
+    if ($v < 47) {
+        foreach ([
+            'ALTER TABLE tj_notices ADD COLUMN show_popup INTEGER NOT NULL DEFAULT 1',
+            'ALTER TABLE tj_notices ADD COLUMN in_inbox INTEGER NOT NULL DEFAULT 1',
+            'ALTER TABLE tj_notices ADD COLUMN send_push INTEGER NULL',
+        ] as $sql) {
+            try { $db->exec($sql); }
+            catch (PDOException $e) {
+                if (!in_array((int)($e->errorInfo[1] ?? 0), [1, 1060], true)
+                    || !str_contains(strtolower($e->getMessage()), 'duplicate column')) throw $e;
+            }
+        }
+        $db->exec('INSERT INTO tj_schema (version) VALUES (47)');
+    }
 }
 
 /* data/articles/*.md: a front matter block (lang, slug, title, summary,

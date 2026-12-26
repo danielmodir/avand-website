@@ -340,11 +340,11 @@ function subtaskEditRowHtml(s,i){
 }
 
 function formBody(type){
-  const parts = [popupIconRow(type), itemPriorityField()];
+  const parts = [popupIconRow(type)];
   if((type==='task'||type==='habit') && !state.editingParentId && !formDraft.groupId){
-    parts.push(`<div class="workspace-category-field"><span id="popup-category-label">${t('workspaceCategory')}</span>
-      <button type="button" class="tj-select" id="f-category" aria-expanded="false" aria-labelledby="popup-category-label popup-category-value"><span id="popup-category-value" class="tj-select-label">${escapeHtml(popupCategoryLabel())}</span>${TJ_CHEVRON}</button></div>`);
-  }
+    parts.push(`<div class="popup-classification"><div class="workspace-category-field"><span id="popup-category-label">${t('workspaceCategory')}</span>
+      <button type="button" class="tj-select" id="f-category" aria-expanded="false" aria-labelledby="popup-category-label popup-category-value"><span id="popup-category-value" class="tj-select-label">${escapeHtml(popupCategoryLabel())}</span>${TJ_CHEVRON}</button></div>${itemPriorityField()}</div>`);
+  }else parts.push(itemPriorityField());
   if(type === 'task') parts.push(descriptionBlock());
   if(type === 'habit') parts.push(descriptionBlock(false));
   if(type === 'event'){ parts.unshift(eventKindRow()); parts.push(eventColorRow(), eventVisibilityRow(), eventLocationRow(), descriptionBlock(false)); } // events: a kind, a description, no photos
@@ -512,9 +512,9 @@ function repeatSubviewHtml(type){
   const unit = { interval: t('repeatUnitDays'), monthly: t('repeatUnitMonths'), yearly: t('repeatUnitYears') };
   const hasRepeat = !!formDraft.recurrence.mode;
   return `
-    <select class="settings-select" id="rec-mode-select" style="width:100%;">
-      ${REPEAT_MODES.map(o => `<option value="${o}" ${r.mode === o ? 'selected' : ''}>${label[o]}</option>`).join('')}
-    </select>
+    <div class="repeat-mode-options" role="radiogroup" aria-label="${t('repeatTitle')}">
+      ${REPEAT_MODES.map(o => `<label class="repeat-mode-choice"><input type="radio" name="repeat-mode" value="${o}" ${r.mode === o ? 'checked' : ''}><span>${label[o]}</span></label>`).join('')}
+    </div>
     ${r.mode === 'weekdays' ? `
       <div class="rec-block">
         <div class="weekday-picker">${weekdayOrder().map(i => `<button type="button" data-wd="${i}" class="${r.weekdays.has(i)?'active':''}">${weekdayShort(i)}</button>`).join('')}</div>
@@ -937,10 +937,11 @@ function wireSubviewInteractivity(){
   const sub = state.popupSubView;
   if(sub === 'repeat'){
     const r = repeatDraft;
-    document.getElementById('rec-mode-select')?.addEventListener('change', e => {
+    document.querySelector('.repeat-mode-options')?.addEventListener('change', e => {
       r.mode = e.target.value;
       r.interval = Math.min(r.interval, REPEAT_MAX[r.mode] || r.interval);
       renderPopupBody();
+      document.querySelector('.repeat-mode-options input:checked')?.focus({preventScroll:true});
     });
     document.querySelectorAll('.rec-stepper [data-step]').forEach(b => b.addEventListener('click', () => {
       r.interval = Math.min(REPEAT_MAX[r.mode] || 1, Math.max(1, r.interval + Number(b.dataset.step)));

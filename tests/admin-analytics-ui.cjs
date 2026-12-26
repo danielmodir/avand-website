@@ -12,6 +12,7 @@ const rows = [
 async function exercise(browser,width,theme){
   const page=await browser.newPage({viewport:{width,height:900},colorScheme:theme,acceptDownloads:true});
   const errors=[], external=[];
+  const sentNotices=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.on('request',request=>{if(!request.url().startsWith(origin))external.push(request.url());});
   await page.route(origin+'/**',route=>{
@@ -20,7 +21,14 @@ async function exercise(browser,width,theme){
     if(pathname.startsWith('/assets/'))return route.fulfill({path:path.join('frontend',pathname)});
     const endpoint=pathname.replace('/api/v1/admin','');
     let response={};
-    if(endpoint==='/state')response={signed_in:true,email:'admin@example.test',permissions:['stats.view','users.view']};
+    if(endpoint==='/state')response={signed_in:true,email:'admin@example.test',permissions:['stats.view','users.view','users.message']};
+    if(endpoint==='/notices/preview')response={count:3};
+    if(endpoint==='/notices'){
+      if(route.request().method()==='POST'){
+        sentNotices.push({...route.request().postDataJSON(),recipients:3,seen:0,created_at:'2026-12-25 00:00:00'});
+        response={recipients:3};
+      }else response=sentNotices;
+    }
     if(endpoint==='/stats'){
       response={
         from:'2026-12-22',through:'2026-12-25',totals:{app_open:8,task_create:3},days:{'2026-12-24':{app_open:8,task_create:3}},
@@ -63,6 +71,20 @@ async function exercise(browser,width,theme){
   assert.match(await page.locator('#user-detail').innerText(),/آخرین تغییر ثبت‌شده/);
   assert.match(await page.locator('#user-detail .metric-grid').innerText(),/روزهای دارای تغییر/);
   assert.equal(await page.locator('#user-detail .metric-card').count(),4);
+  await page.locator('[data-tab="notices"]').click();
+  await page.locator('#nt-title').fill('اطلاعیهٔ آزمایشی');
+  await page.locator('#nt-body').fill('فقط برای اعلان مرورگر');
+  await page.locator('#nt-popup').uncheck();
+  await page.locator('#nt-inbox').uncheck();
+  await page.locator('#nt-push').uncheck();
+  await page.locator('#nt-title').press('Enter');
+  await page.getByText('دست‌کم یک روش ارسال رو انتخاب کن.').waitFor();
+  assert.equal(sentNotices.length,0);
+  await page.locator('#nt-push').check();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#nt-title').press('Enter');
+  await page.locator('#notices').getByText('نوتیفیکیشن',{exact:true}).waitFor();
+  assert.deepEqual(sentNotices.map(({popup,inbox,push})=>[popup,inbox,push]),[[false,false,true]]);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
   assert.deepEqual(external,[]);
@@ -74,6 +96,6 @@ async function exercise(browser,width,theme){
   try{
     await exercise(browser,360,'dark');
     await exercise(browser,1280,'light');
-    console.log('Verified admin activity analytics, users and CSV on mobile and desktop.');
+    console.log('Verified admin analytics, CSV and notice delivery controls on mobile and desktop.');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

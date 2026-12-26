@@ -191,6 +191,15 @@
 @keyframes popup-select-in{from{opacity:0;transform:translateY(var(--popup-menu-shift)) scale(.97)}to{opacity:1;transform:none}}
 @keyframes popup-select-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(var(--popup-menu-shift)) scale(.97)}}
 @media(prefers-reduced-motion:reduce){.tj-menu.popup-select-menu{animation:none}#add-popup[data-compact-selects] .tj-chevron{transition:none}}
+.popup-classification{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:var(--space-2);margin-block-end:var(--space-3)}
+.popup-classification :is(.item-priority-field,.workspace-category-field){margin:0;gap:var(--space-1);min-width:0}
+.popup-body .event-kind-row:first-of-type,.popup-title-row+.event-kind-row{margin-block-start:var(--space-2)}
+.repeat-mode-options{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.repeat-mode-choice{position:relative;cursor:pointer}
+.repeat-mode-choice input{position:absolute;opacity:0;width:1px;height:1px}
+.repeat-mode-choice span{display:block;padding:var(--space-1) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-full);transition:background .18s ease,border-color .18s ease}
+.repeat-mode-choice input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.repeat-mode-choice input:focus-visible+span{outline:2px solid currentColor;outline-offset:-3px}
 
 .photo-thumb .rm svg,.remove-x svg,.workspace-category-add svg,
 .popup-body :is([data-step],[data-hstep],[data-tstep],[data-mstep]) svg{

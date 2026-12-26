@@ -464,11 +464,13 @@ textarea.tall{ min-height:340px; line-height:1.9; }
         <input id="nt-title" type="text" maxlength="120" autocomplete="off">
         <label for="nt-body">متن پیام</label>
         <textarea id="nt-body" rows="5" maxlength="2000"></textarea>
-        <label class="check"><input type="checkbox" id="nt-push" checked> به‌صورت نوتیفیکیشن هم بفرست (برای کسایی که یادآورها رو روشن کردن)</label>
+        <label class="check"><input type="checkbox" id="nt-popup" checked> پاپ‌آپ هنگام باز کردن برنامه</label>
+        <label class="check"><input type="checkbox" id="nt-inbox" checked> ذخیره در صندوق پیام‌ها</label>
+        <label class="check"><input type="checkbox" id="nt-push" checked> نوتیفیکیشن برای مرورگرهای مشترک اعلان</label>
         <button class="btn block" type="submit">ارسال پیام</button>
         <div class="alert error hidden" role="alert"></div>
         <div class="alert ok hidden" id="nt-out"></div>
-        <div class="hint">پیام تو برنامه، موقع باز شدن، به‌صورت پاپ‌آپ نشون داده می‌شه و تو «پروفایل ← پیام‌ها» می‌مونه. فقط حساب‌های فعال (نه معلق) دریافتش می‌کنن.</div>
+        <div class="hint">پیام از راه‌های انتخاب‌شده به حساب‌های فعال می‌رسه. صندوق پیام‌ها از پروفایل باز می‌شه.</div>
       </form>
       <div class="card">
         <h2>پیام‌های ارسال‌شده</h2>
@@ -578,6 +580,7 @@ textarea.tall{ min-height:340px; line-height:1.9; }
   var MESSAGES = {
     invalid_credentials: 'ایمیل یا رمز عبور اشتباهه.',
     notice_empty: 'عنوان و متن پیام رو بنویس.',
+    notice_no_channel: 'دست‌کم یک روش ارسال رو انتخاب کن.',
     locked: 'به‌خاطر تلاش‌های اشتباه، ورود به این حساب ۱۵ دقیقه قفل شده.',
     throttled: 'تلاش‌ها زیاد شد. چند دقیقه بعد دوباره امتحان کن.',
     bad_setup_code: 'کد راه‌اندازی درست نیست.',
@@ -1892,7 +1895,9 @@ textarea.tall{ min-height:340px; line-height:1.9; }
       rows.forEach(function (n) {
         var tr = el('tr');
         tr.appendChild(el('td', '', when(n.created_at)));
-        var td = el('td'); td.appendChild(el('b', '', n.title)); td.appendChild(el('div', 'hint', n.body.length > 120 ? n.body.slice(0, 120) + '…' : n.body)); tr.appendChild(td);
+        var td = el('td'); td.appendChild(el('b', '', n.title)); td.appendChild(el('div', 'hint', n.body.length > 120 ? n.body.slice(0, 120) + '…' : n.body));
+        var channels = [n.popup !== false && 'پاپ‌آپ', n.inbox !== false && 'صندوق پیام‌ها', n.push === true && 'نوتیفیکیشن'].filter(Boolean);
+        td.appendChild(el('div', 'hint', channels.join(' · '))); tr.appendChild(td);
         tr.appendChild(el('td', '', (AUD[n.audience] || n.audience) + ' · ' + fa(n.recipients) + ' نفر'));
         tr.appendChild(el('td', '', fa(n.seen) + ' از ' + fa(n.recipients)));
         tr.appendChild(el('td', 'ltr', n.sender || '—'));
@@ -1909,8 +1914,10 @@ textarea.tall{ min-height:340px; line-height:1.9; }
   submitForm($('notice-form'), function () {
     $('nt-out').classList.add('hidden');
     var to = noticeAudience();
-    var body = { title: $('nt-title').value.trim(), body: $('nt-body').value.trim(), to: to, push: $('nt-push').checked };
+    var body = { title: $('nt-title').value.trim(), body: $('nt-body').value.trim(), to: to,
+      popup: $('nt-popup').checked, inbox: $('nt-inbox').checked, push: $('nt-push').checked };
     if (!body.title || !body.body) throw { code: 'notice_empty' };
+    if (!body.popup && !body.inbox && !body.push) throw { code: 'notice_no_channel' };
     if (to === 'user') body.user = notice.user && notice.user.id;
     if (to === 'filter') body.filters = Object.assign({ q: users.q, filter: users.filter }, users.extra);
     if (!confirm('این پیام برای ' + ($('nt-count').textContent || 'گیرنده‌ها') + ' فرستاده بشه؟')) return Promise.resolve();
