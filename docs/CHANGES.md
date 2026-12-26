@@ -28,6 +28,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Android 1.5.8 / version code 24 and primary site package
+
+- Build the signed APK with web assets 2026-12-21.30 and update both language download pages. APK SHA-256 is `e1f448f1c669a1b37c655091b07e5b0aa0cead6ddd41efd52d6e30b1d972ef24`.
+- Package the web app, OTA manifest, download links, APK and PHP runtime changes for the primary site. The release package excludes configuration, databases and existing user uploads.
+
 ## Notice delivery, automatic shell checks and item editing — app assets 2026-12-21.30
 
 - Admin notices choose popup on opening, Messages inbox and Web Push independently. PHP schema 47 and Django notifications migration 0004 preserve legacy popup/inbox delivery. Direct links from a notification read only that recipient's message, including messages sent without an inbox entry.

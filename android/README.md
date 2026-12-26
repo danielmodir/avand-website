@@ -1,5 +1,7 @@
 # Toojibee for Android
 
+Android 1.5.8 (version code 24) embeds web assets 2026-12-21.30. The APK uses the same release certificate as 1.5.7. Web-only updates continue through the primary site's app-files manifest.
+
 Release 1.5.5 (version code 21) embeds web assets 2026-12-21.10 with the Google return fix. Android updates remain signed with the existing release certificate. The app checks the primary site for newer web assets when online.
 
 Release label1.5.1/code17 includes the owner's intervening compact-calendar
