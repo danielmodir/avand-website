@@ -29,6 +29,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## PHP admin notice filter layout — 2026-12-29.3
+
+- Organize notice recipient filters into quick choices, common fields, and expandable sections for registration and presence, account details, and AI connection. Applied filters can be removed individually or cleared together. The recipient count appears above the filters.
+- Add combinable presets for online users, recent real activity, the last seven registration days, Android, and unverified email. Validate date and age ranges before preview or send. The existing active-account delivery scope and personal-data permissions apply to all selections.
+
 ## PHP admin notice audience and account sorting — 2026-12-29.2
 
 - Choose notice recipient filters in the Send Message form. Count eligible active accounts using the same scope as delivery and check the audience again before confirmation. Account details can still open a draft addressed to one user.
@@ -646,7 +651,7 @@ Compact home calendar: keep overflow visible so the floating title and outline a
 
 Update these with every change.
 
-- PHP admin panel UI: 2026-12-29.2 (PHP template and admin endpoints, no versioned asset bundle).
+- PHP admin panel UI: 2026-12-29.3 (local template; production remains on 2026-12-29.2).
 
 - Workspace CSS: 2026-12-15.12 (personalization layer).
 

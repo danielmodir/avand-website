@@ -112,10 +112,23 @@ async function exercise(browser,width,theme){
   await page.locator('#notice-form .alert.error').getByText('هیچ حساب فعالی با این انتخاب پیدا نشد.').waitFor();
   assert.equal(sentNotices.length,0);
   await page.locator('#nt-q').fill('');
-  await page.locator('#nt-filter').selectOption('online');
-  await page.locator('#nt-extra summary').click();
-  await page.locator('#nt-uf-device').selectOption('app');
+  const presets=page.locator('#nt-presets');
+  await presets.getByRole('button',{name:'ثبت‌نام ۷ روز اخیر'}).click();
+  await page.getByText('بازهٔ ثبت‌نام و آخرین حضور',{exact:true}).click();
+  assert.match(await page.locator('#nt-uf-joined_from').inputValue(),/^\d{4}-\d{2}-\d{2}$/);
+  await page.locator('#nt-uf-joined_to').fill('2000-01-01');
+  await page.getByText('تاریخ یا مقدار «از» باید کوچک‌تر یا برابر «تا» باشد.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'پاک کردن همه'}).click();
+  assert.equal(await page.locator('#nt-uf-joined_from').inputValue(),'');
+  assert.equal(await page.locator('#nt-uf-joined_to').inputValue(),'');
+  await presets.getByRole('button',{name:'ایمیل تأییدنشده'}).click();
+  await page.getByRole('button',{name:/حذف فیلتر ایمیل/}).click();
+  assert.equal(await presets.getByRole('button',{name:'ایمیل تأییدنشده'}).getAttribute('aria-pressed'),'false');
+  await presets.getByRole('button',{name:'آنلاین اکنون'}).click();
+  await presets.getByRole('button',{name:'اپ اندروید'}).click();
   await page.waitForFunction(()=>document.querySelector('#nt-count').textContent.includes('۱ حساب فعال'));
+  await page.getByText('مشخصات حساب',{exact:true}).click();
+  assert.equal(await page.locator('#nt-uf-gender').isVisible(),true);
   assert.equal(await page.locator('#nt-uf-age_min').isVisible(),false);
   const confirmation=page.waitForEvent('dialog').then(async dialog=>{
     assert.match(dialog.message(),/۱ حساب فعال/);

@@ -116,7 +116,39 @@ td.when, td.nowrap{ white-space:nowrap; }
 .filter-grid label{ margin:8px 0 0; }
 .filter-grid input, .filter-grid select{ margin-top:4px; width:100%; }
 .user-sort{ margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
-.audience-filters{ min-inline-size:0; margin:var(--space-3) 0; border:1px solid var(--color-border); border-radius:var(--radius-md); padding:var(--space-3); background:var(--color-bg); }
+.audience-modes{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-2); margin-block:var(--space-2) var(--space-3); }
+.audience-mode{ display:flex; align-items:center; gap:var(--space-2); margin:0; min-height:44px; padding:var(--space-2) var(--space-3); border:1px solid var(--color-border); border-radius:var(--radius-sm); cursor:pointer; }
+.audience-mode:has(input:checked){ background:var(--color-bg-soft); border-color:var(--color-primary); }
+#nt-user-opt{ grid-column:1 / -1; overflow-wrap:anywhere; }
+#notice-form input[type=radio]{ accent-color:var(--color-link); margin:0; }
+.audience-filters{ min-inline-size:0; margin:var(--space-3) 0 0; border:1px solid var(--color-border); border-radius:var(--radius-md); padding:var(--space-4); background:var(--color-bg); }
+.audience-filters legend{ padding-inline:var(--space-2); font-weight:800; }
+.audience-fields{ display:grid; gap:var(--space-4); }
+.audience-group{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr)); gap:var(--space-2) var(--space-3); align-items:start; }
+.audience-common{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+.audience-group label{ margin:0; min-width:0; }
+.audience-group input, .audience-group select{ display:block; min-width:0; width:100%; margin-block-start:var(--space-1); }
+.audience-group input[type=number]{ padding:var(--space-2) var(--space-3); border:2px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-bg-soft); color:var(--color-text); font:inherit; }
+.audience-group .audience-search{ grid-column:1 / -1; }
+.audience-advanced{ border-block-start:1px solid var(--color-border); padding-block-start:var(--space-2); }
+.audience-advanced summary{ cursor:pointer; min-height:40px; align-content:center; color:var(--color-link); font-weight:800; }
+.audience-advanced .audience-group{ padding-block:var(--space-2) var(--space-3); }
+.audience-advanced[open] + .audience-advanced{ margin-block-start:var(--space-2); }
+.audience-extra{ display:grid; gap:var(--space-1); }
+.audience-presets{ display:flex; flex-wrap:wrap; gap:var(--space-2); margin-block-end:var(--space-4); }
+.audience-presets .chip, .audience-chips .chip{ min-height:36px; margin:0; overflow-wrap:anywhere; }
+.audience-presets .chip[aria-pressed=true]{ background:var(--color-band); border-color:var(--color-band); color:var(--color-on-band); }
+.audience-selected{ display:grid; gap:var(--space-2); padding-block-start:var(--space-3); border-block-start:1px solid var(--color-border); }
+.audience-selected-title{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); flex-wrap:wrap; }
+.audience-selected h3{ margin:0; font-size:var(--font-size-sm); }
+.audience-chips{ display:flex; gap:var(--space-2); flex-wrap:wrap; }
+.audience-chips .chip span:first-child{ min-width:0; }
+.audience-count{ display:block; min-height:44px; padding:var(--space-2) var(--space-3); border:1px solid var(--color-border); border-radius:var(--radius-sm); background:var(--color-surface); color:var(--color-text); font-weight:700; align-content:center; }
+@media(max-width:520px){
+  .audience-mode{ padding-inline:var(--space-2); }
+  .audience-common{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .audience-activity{ grid-column:1 / -1; }
+}
 body.no-personal .personal-only{ display:none; }
 label.radio, label.check{ display:flex; gap:6px; align-items:center; font-weight:400; margin:6px 0; }
 .code{ direction:ltr; font-weight:800; font-size:var(--font-size-md); letter-spacing:.06em; padding:10px 14px; background:var(--color-bg-soft); border-radius:var(--radius-sm); display:inline-block; margin:6px 0; user-select:all; }
@@ -569,21 +601,32 @@ td, .hint{ overflow-wrap:anywhere; }
       <form class="card" id="notice-form" novalidate>
         <h2>ارسال پیام به کاربرها</h2>
         <div id="nt-recipient-label">گیرنده</div>
-        <div class="filters" id="nt-to" role="group" aria-labelledby="nt-recipient-label">
-          <label class="radio"><input type="radio" name="nt-to" value="all" checked> همه‌ی کاربرها</label>
-          <label class="radio"><input type="radio" name="nt-to" value="filter"> کاربرهای فیلترشده</label>
-          <label class="radio hidden" id="nt-user-opt"><input type="radio" name="nt-to" value="user"> <span id="nt-user-label"></span></label>
+        <div class="audience-modes" id="nt-to" role="group" aria-labelledby="nt-recipient-label">
+          <label class="audience-mode"><input type="radio" name="nt-to" value="all" checked> همهٔ کاربران فعال</label>
+          <label class="audience-mode"><input type="radio" name="nt-to" value="filter"> کاربرهای فیلترشده</label>
+          <label class="audience-mode hidden" id="nt-user-opt"><input type="radio" name="nt-to" value="user"> <span id="nt-user-label"></span></label>
         </div>
+        <output class="audience-count" id="nt-count" role="status"></output>
         <fieldset class="audience-filters hidden" id="nt-filters" disabled>
           <legend>فیلترهای گیرنده</legend>
-          <div class="toolbar">
-            <input id="nt-q" type="text" aria-label="جستجوی گیرنده" placeholder="ایمیل، نام کاربری یا کد TJ-…" autocomplete="off">
-            <select id="nt-filter" aria-label="فعالیت گیرنده"></select>
+          <div class="audience-presets" id="nt-presets" role="group" aria-label="فیلترهای پرکاربرد"></div>
+          <div class="audience-fields" id="nt-fields">
+            <div class="audience-group audience-common" id="nt-common">
+              <label class="audience-search">جستجوی گیرنده
+                <input id="nt-q" type="text" placeholder="ایمیل، نام کاربری یا کد TJ-…" autocomplete="off">
+              </label>
+              <label class="audience-activity">فعالیت گیرنده<select id="nt-filter"></select></label>
+            </div>
+            <div class="audience-extra" id="nt-extra"></div>
+            <div class="audience-selected hidden" id="nt-selected">
+              <div class="audience-selected-title">
+                <h3>فیلترهای اعمال‌شده</h3>
+                <button class="btn ghost" id="nt-clear" type="button">پاک کردن همه</button>
+              </div>
+              <div class="audience-chips" id="nt-chips" role="group" aria-label="حذف فیلترهای اعمال‌شده"></div>
+            </div>
           </div>
-          <details class="u-more-filters" id="nt-extra"><summary>فیلترهای بیشتر</summary></details>
-          <button class="btn ghost mt" id="nt-clear" type="button">پاک کردن فیلترها</button>
         </fieldset>
-        <div class="hint" id="nt-count" role="status"></div>
         <label for="nt-title">عنوان</label>
         <input id="nt-title" type="text" maxlength="120" autocomplete="off">
         <label for="nt-body">متن پیام</label>
@@ -708,6 +751,7 @@ td, .hint{ overflow-wrap:anywhere; }
     notice_no_channel: 'دست‌کم یک روش ارسال رو انتخاب کن.',
     notice_no_filter: 'برای این گروه دست‌کم یک فیلتر انتخاب کن.',
     notice_invalid_filter: 'مقدار فیلترهای مشخص‌شده را بررسی کن.',
+    notice_invalid_range: 'تاریخ یا مقدار «از» باید کوچک‌تر یا برابر «تا» باشد.',
     notice_no_recipients: 'هیچ حساب فعالی با این انتخاب پیدا نشد.',
     notice_audience_changed: 'فیلترهای گیرنده تغییر کردند. دوباره ارسال را بزن.',
     locked: 'به‌خاطر تلاش‌های اشتباه، ورود به این حساب ۱۵ دقیقه قفل شده.',
@@ -769,6 +813,7 @@ td, .hint{ overflow-wrap:anywhere; }
   function userFilters(grid, prefix) {
     var o = {};
     grid.querySelectorAll('input, select').forEach(function (field) {
+      if (!field.id.startsWith(prefix)) return;
       if (!can('users.personal') && field.closest('.personal-only')) return;
       var value = field.value.trim();
       if (value !== '') o[field.id.slice(prefix.length)] = value;
@@ -2135,23 +2180,117 @@ td, .hint{ overflow-wrap:anywhere; }
   var notice = { user: null };
   var noticePreviewRequest = 0, noticePreviewTimer;
   var userFilterGrid = $('user-search').querySelector('.filter-grid');
-  var noticeFilterGrid = userFilterGrid.cloneNode(true);
-  noticeFilterGrid.querySelectorAll('input, select').forEach(function (field) { field.id = 'nt-' + field.id; });
-  $('nt-extra').appendChild(noticeFilterGrid);
+  var noticeFilterGrid = $('nt-fields');
+  var audienceGroups = [
+    { fields: ['device', 'verified'] },
+    { label: 'بازهٔ ثبت‌نام و آخرین حضور', dateHint: 'hint', fields: ['joined_from', 'joined_to', 'active_days', 'inactive_days'] },
+    { label: 'مشخصات حساب', dateHint: 'hint personal-only', fields: ['gender', 'age_min', 'age_max', 'born_from', 'born_to'] },
+    { label: 'اتصال به هوش مصنوعی', fields: ['ai'] }
+  ];
+  audienceGroups.forEach(function (group) {
+    var grid = $('nt-common');
+    if (group.label) {
+      var details = el('details', 'audience-advanced');
+      details.appendChild(el('summary', '', group.label));
+      grid = el('div', 'audience-group');
+      details.appendChild(grid);
+      if (group.dateHint) details.appendChild(el('p', group.dateHint, 'تاریخ‌ها بر اساس تقویم میلادی‌اند.'));
+      $('nt-extra').appendChild(details);
+    }
+    group.fields.forEach(function (key) {
+      var label = $('uf-' + key).parentElement.cloneNode(true);
+      var field = label.querySelector('input, select');
+      field.id = 'nt-' + field.id;
+      if (key === 'active_days' || key === 'inactive_days') field.max = 150;
+      grid.appendChild(label);
+    });
+  });
   Array.from($('u-filter').options).forEach(function (option) {
     if (option.value !== 'suspended') $('nt-filter').appendChild(option.cloneNode(true));
   });
+  $('nt-filter').options[0].textContent = 'هر وضعیت';
+
+  function signupWeekStart() {
+    var first = new Date();
+    first.setUTCDate(first.getUTCDate() - 6);
+    return first.toISOString().slice(0, 10);
+  }
+  var audiencePresets = [
+    { label: 'آنلاین اکنون', field: 'nt-filter', value: function () { return 'online'; } },
+    { label: 'فعال واقعی در ۳۰ روز', field: 'nt-filter', value: function () { return 'engaged'; } },
+    { label: 'ثبت‌نام ۷ روز اخیر', field: 'nt-uf-joined_from', value: signupWeekStart },
+    { label: 'اپ اندروید', field: 'nt-uf-device', value: function () { return 'app'; } },
+    { label: 'ایمیل تأییدنشده', field: 'nt-uf-verified', value: function () { return 'no'; } }
+  ];
+  function resetAudienceField(field) {
+    field.value = field.id === 'nt-filter' ? 'all' : '';
+  }
+  audiencePresets.forEach(function (preset) {
+    var button = el('button', 'chip', preset.label);
+    button.type = 'button';
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', function () {
+      var field = $(preset.field), value = preset.value();
+      if (field.value === value) resetAudienceField(field);
+      else field.value = value;
+      scheduleNoticePreview(0);
+    });
+    preset.button = button;
+    $('nt-presets').appendChild(button);
+  });
+
+  function audienceFields() {
+    return Array.from(noticeFilterGrid.querySelectorAll('input, select')).filter(function (field) {
+      return can('users.personal') || !field.closest('.personal-only');
+    });
+  }
+  function showAudienceSelection() {
+    audiencePresets.forEach(function (preset) {
+      preset.button.setAttribute('aria-pressed', String($(preset.field).value === preset.value()));
+    });
+    var selected = audienceFields().filter(function (field) {
+      return field.value.trim() && (field.id !== 'nt-filter' || field.value !== 'all');
+    });
+    var chips = $('nt-chips');
+    chips.textContent = '';
+    $('nt-selected').classList.toggle('hidden', !selected.length);
+    selected.forEach(function (field, index) {
+      var label = field.parentElement.firstChild.textContent.trim();
+      var value = field.value.trim();
+      if (field.tagName === 'SELECT') value = field.selectedOptions[0].textContent;
+      if (field.type === 'number') value = fa(value);
+      var text = label + ' ' + value;
+      var button = el('button', 'chip');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'حذف فیلتر ' + text);
+      button.appendChild(el('span', '', text));
+      var close = el('span', 'x', '×');
+      close.setAttribute('aria-hidden', 'true');
+      button.appendChild(close);
+      button.addEventListener('click', function () {
+        resetAudienceField(field);
+        scheduleNoticePreview(0);
+        var remaining = chips.querySelectorAll('button');
+        (remaining[Math.min(index, remaining.length - 1)] || $('nt-q')).focus();
+      });
+      chips.appendChild(button);
+    });
+  }
   var AUD = { all: 'همه', filter: 'گروه فیلترشده', user: 'یک کاربر' };
   function noticeAudience() { var r = document.querySelector('input[name="nt-to"]:checked'); return r ? r.value : 'all'; }
   function noticeTarget() {
     var to = noticeAudience();
     if (to === 'user') return { to: to, user: notice.user.id };
     if (to === 'all') return { to: to };
-    var invalid = Array.from(noticeFilterGrid.querySelectorAll(':invalid')).some(function (field) {
-      return can('users.personal') || !field.closest('.personal-only');
-    });
+    var invalid = audienceFields().some(function (field) { return !field.validity.valid; });
     if (invalid) throw { code: 'notice_invalid_filter' };
     var filters = userFilters(noticeFilterGrid, 'nt-uf-');
+    var reversed = [['joined_from','joined_to'], ['born_from','born_to'], ['age_min','age_max']].some(function (pair) {
+      if (filters[pair[0]] === undefined || filters[pair[1]] === undefined) return false;
+      if (pair[0] === 'age_min') return Number(filters[pair[0]]) > Number(filters[pair[1]]);
+      return filters[pair[0]] > filters[pair[1]];
+    });
+    if (reversed) throw { code: 'notice_invalid_range' };
     var query = $('nt-q').value.trim(), activity = $('nt-filter').value;
     if (query) filters.q = query;
     if (activity !== 'all') filters.filter = activity;
@@ -2168,6 +2307,7 @@ td, .hint{ overflow-wrap:anywhere; }
     var filtered = noticeAudience() === 'filter';
     filters.classList.toggle('hidden', !filtered);
     filters.disabled = !filtered;
+    if (filtered) showAudienceSelection();
     var target;
     try { target = noticeTarget(); }
     catch (err) { out.textContent = errorText(err); return; }
@@ -2212,10 +2352,9 @@ td, .hint{ overflow-wrap:anywhere; }
   $('nt-to').addEventListener('change', function () { scheduleNoticePreview(0); });
   $('nt-filters').addEventListener('input', function () { scheduleNoticePreview(250); });
   $('nt-clear').addEventListener('click', function () {
-    $('nt-q').value = '';
-    $('nt-filter').value = 'all';
-    noticeFilterGrid.querySelectorAll('input, select').forEach(function (field) { field.value = ''; });
+    audienceFields().forEach(resetAudienceField);
     scheduleNoticePreview(0);
+    $('nt-q').focus();
   });
   submitForm($('notice-form'), function () {
     $('nt-out').classList.add('hidden');
