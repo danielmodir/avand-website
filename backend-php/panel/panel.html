@@ -6,16 +6,31 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>پنل مدیریت توجیبی</title>
+<link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg?v=tj9">
 <!-- Colors, font and dark mode come from the site's own tokens. -->
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <style nonce="{{NONCE}}">
 *{ box-sizing:border-box; }
 body{ margin:0; min-height:100vh; background:var(--color-bg); color:var(--color-text); font-family:var(--font-sans-fa); font-size:var(--font-size-sm); line-height:var(--line-height-normal); }
-.wrap{ max-width:980px; margin:0 auto; padding:24px 16px 48px; }
-.card{ background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); box-shadow:var(--shadow-soft-sm); padding:20px; }
-.auth{ max-width:410px; margin:7vh auto 0; }
-.brand{ display:flex; align-items:center; gap:10px; font-weight:800; font-size:var(--font-size-md); margin-bottom:6px; }
-.brand img{ width:36px; height:36px; }
+.wrap{ min-height:100vh; display:flow-root; }
+.card{ min-width:0; background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:var(--space-5); }
+.auth{ max-width:440px; margin:clamp(var(--space-6), 10vh, var(--space-9)) auto var(--space-6); box-shadow:var(--shadow-soft-lg); }
+.auth-heading{ margin:var(--space-5) 0 var(--space-2); font-size:var(--font-size-xl); line-height:var(--line-height-tight); }
+.brand{ display:flex; align-items:center; gap:var(--space-3); font-weight:800; font-size:var(--font-size-md); }
+.brand img{ width:var(--space-7); height:var(--space-7); flex:none; }
+.brand .brand-dark{ display:none; }
+:root[data-theme="dark"] .brand-light{ display:none; }
+:root[data-theme="dark"] .brand .brand-dark{ display:block; }
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .brand-light{ display:none; }
+  :root:not([data-theme="light"]) .brand .brand-dark{ display:block; }
+}
+.auth .brand{ color:var(--color-link); }
+body{ color-scheme:light dark; }
+:root[data-theme="light"] body{ color-scheme:light; }
+:root[data-theme="dark"] body{ color-scheme:dark; }
+:focus-visible{ outline:2px solid var(--color-link); outline-offset:3px; }
+.file-pick:focus-within{ outline:2px solid var(--color-link); outline-offset:3px; }
 .sub{ color:var(--color-text-muted); font-size:var(--font-size-xs); margin:0 0 16px; }
 label{ display:block; font-size:var(--font-size-xs); font-weight:700; margin:12px 0 6px; }
 input[type=date]{ padding:8px 10px; border-radius:var(--radius-sm); border:2px solid var(--color-border); background:var(--color-bg-soft); color:var(--color-text); font:inherit; }
@@ -33,20 +48,46 @@ button{ font:inherit; cursor:pointer; }
 .alert.error{ background:var(--color-error-bg); color:var(--color-error); }
 .alert.ok{ background:var(--color-success-bg); color:var(--color-success); }
 .hint{ color:var(--color-text-muted); font-size:var(--font-size-xs); margin-top:6px; }
-.top{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
-.who{ color:var(--color-text-muted); font-size:var(--font-size-xs); }
-/* Ten tabs don't fit one row (the last ones were cut off, with no visible
-   scrollbar): they wrap onto a second row instead. */
-.tabs{ display:flex; flex-wrap:wrap; gap:6px; background:var(--color-bg-soft); padding:4px; border-radius:var(--radius-md); margin-bottom:18px; }
-.tabs button{ flex:0 0 auto; border:none; background:transparent; padding:9px 16px; border-radius:var(--radius-sm); font-weight:700; color:var(--color-text-muted); }
-.tabs{ scrollbar-width:none; }
-.tabs::-webkit-scrollbar{ display:none; }
-.tabs.wrap{ flex-wrap:wrap; }
-.tabs button.on{ background:var(--color-surface); color:var(--color-text); box-shadow:var(--shadow-soft-sm); }
-.stats{ display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:12px; }
+.dash{ display:grid; grid-template-columns:248px minmax(0, 1fr); min-height:100vh; }
+.sidebar{ position:sticky; inset-block-start:0; height:100vh; display:flex; flex-direction:column; background:var(--color-surface); border-inline-end:1px solid var(--color-border); min-width:0; }
+.sidebar-header{ padding:var(--space-5) var(--space-4); border-block-end:1px solid var(--color-border); }
+.menu-toggle{ display:none; }
+.sidebar-menu{ min-height:0; overflow:auto; flex:1; padding:var(--space-3); }
+.nav-group + .nav-group{ margin-block-start:var(--space-3); }
+.nav-label{ margin:0; padding:var(--space-1) var(--space-3); color:var(--color-text-muted); font-size:var(--font-size-xs); font-weight:700; }
+.tabs button{ display:flex; align-items:center; gap:var(--space-2); width:100%; min-height:40px; padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-sm); background:transparent; text-align:start; color:var(--color-text); font-weight:600; }
+.tabs button:hover, .btn.ghost:hover{ background:var(--color-bg-soft); }
+.tabs button.on{ background:var(--color-bg-soft); box-shadow:inset -3px 0 var(--color-primary); font-weight:800; }
+.panel-icon{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+.sidebar-footer{ padding:var(--space-4); border-block-start:1px solid var(--color-border); }
+.account{ margin-block-end:var(--space-2); }
+.account-role{ display:block; font-size:var(--font-size-xs); font-weight:800; }
+.who{ color:var(--color-text-muted); font-size:var(--font-size-xs); overflow-wrap:anywhere; }
+.account-actions{ display:flex; gap:var(--space-2); flex-wrap:wrap; }
+.account-actions .btn{ flex:1 0 auto; min-height:40px; }
+.workspace{ width:100%; max-width:1360px; margin-inline:auto; padding:var(--space-6) clamp(var(--space-4), 3vw, var(--space-7)) var(--space-7); min-width:0; }
+.page-heading{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-3); margin-block-end:var(--space-5); }
+.page-heading h1{ margin:0; font-size:clamp(var(--font-size-xl), 4vw, var(--font-size-2xl)); line-height:var(--line-height-tight); outline:none; }
+.page-heading p{ margin:var(--space-2) 0 0; color:var(--color-text-muted); }
+.page-heading time{ flex:none; border:1px solid var(--color-border); background:var(--color-surface); border-radius:var(--radius-full); padding:var(--space-1) var(--space-3); font-size:var(--font-size-xs); }
+.overview-lead{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, .85fr); gap:var(--space-4); }
+.overview-focus{ display:grid; align-content:start; min-height:156px; background:var(--color-band); color:var(--color-on-band); border:0; }
+.overview-focus h2{ order:-1; margin:0; }
+.overview-focus b{ font-size:var(--font-size-3xl); line-height:var(--line-height-tight); font-variant-numeric:tabular-nums; }
+.overview-focus p{ margin:var(--space-2) 0 0; }
+.overview-focus p:empty{ display:none; }
+.overview-lead:has(.overview-tools.hidden){ grid-template-columns:minmax(0, 1fr); }
+.overview-tools{ display:grid; align-content:start; gap:var(--space-2); }
+.overview-tools h2{ margin:0; }
+.overview-tools .btn{ display:flex; align-items:center; gap:var(--space-2); text-align:start; }
+.overview-tools .btn .panel-icon:last-child{ margin-inline-start:auto; }
+.stats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap:var(--space-3); }
+#stats{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
+#device-stats{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.stat{ padding:var(--space-3) var(--space-4); }
 .stat .n{ font-size:var(--font-size-lg); font-weight:800; }
 .stat .l{ color:var(--color-text-muted); font-size:var(--font-size-xs); }
-h2{ font-size:var(--font-size-base); margin:0 0 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+h2{ font-size:var(--font-size-md); margin:0 0 var(--space-3); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-2); }
 .table-wrap{ overflow-x:auto; }
 table{ width:100%; border-collapse:collapse; font-size:var(--font-size-xs); }
 th, td{ text-align:right; padding:9px 8px; border-bottom:1px solid var(--color-border); vertical-align:top; }
@@ -62,7 +103,7 @@ td.when, td.nowrap{ white-space:nowrap; }
 .tag.bad{ background:var(--color-error-bg); color:var(--color-error); }
 .tag.good{ background:var(--color-success-bg); color:var(--color-success); }
 .tag.warn{ background:var(--color-warning-bg); color:var(--color-warning); }
-.perms{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px; margin-top:8px; }
+.perms{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap:8px; margin-top:8px; }
 .perm{ display:flex; gap:8px; align-items:flex-start; padding:10px; border:1px solid var(--color-border); border-radius:var(--radius-sm); font-size:var(--font-size-xs); cursor:pointer; margin:0; font-weight:400; }
 .perm b{ display:block; }
 .perm small{ color:var(--color-text-muted); }
@@ -71,13 +112,13 @@ td.when, td.nowrap{ white-space:nowrap; }
 /* Users: more filters; birth date/age only with users.personal (body.no-personal hides them). */
 .u-more-filters{ margin-top:10px; }
 .u-more-filters summary{ cursor:pointer; font-size:var(--font-size-xs); font-weight:700; color:var(--color-link); }
-.filter-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:4px 10px; }
+.filter-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap:4px 10px; }
 .filter-grid label{ margin:8px 0 0; }
 .filter-grid input, .filter-grid select{ margin-top:4px; width:100%; }
 body.no-personal .personal-only{ display:none; }
 label.radio, label.check{ display:flex; gap:6px; align-items:center; font-weight:400; margin:6px 0; }
 .code{ direction:ltr; font-weight:800; font-size:var(--font-size-md); letter-spacing:.06em; padding:10px 14px; background:var(--color-bg-soft); border-radius:var(--radius-sm); display:inline-block; margin:6px 0; user-select:all; }
-.stack > * + *{ margin-top:16px; }
+.stack > * + *{ margin-block-start:var(--space-4); }
 .note{ margin-top:18px; color:var(--color-text-muted); font-size:var(--font-size-xs); }
 .toolbar{ display:flex; gap:8px; flex-wrap:wrap; }
 .toolbar input{ flex:1 1 240px; }
@@ -85,7 +126,7 @@ select{ padding:11px 12px; border-radius:var(--radius-md); border:2px solid var(
 tr.click{ cursor:pointer; }
 tr.click:hover td{ background:var(--color-bg-soft); }
 .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--color-success); margin-inline-end:6px; }
-.kv{ display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px 16px; margin:12px 0; }
+.kv{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap:10px 16px; margin:12px 0; }
 .kv div{ font-size:var(--font-size-xs); }
 .kv b{ display:block; color:var(--color-text-muted); font-weight:700; }
 .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:var(--space-3)}
@@ -126,7 +167,7 @@ tr.click:hover td{ background:var(--color-bg-soft); }
 .legend{ font-size:var(--font-size-xs); color:var(--color-text-muted); font-weight:400; display:flex; align-items:center; gap:14px; }
 .legend span{ display:inline-flex; align-items:center; gap:5px; } /* each color next to its own label */
 .sw{ display:inline-block; width:10px; height:10px; border-radius:3px; }
-.two{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; align-items:end; }
+.two{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:var(--space-4); align-items:start; }
 .num{ text-align:left; color:var(--color-text-muted); }
 .meter{ height:12px; border-radius:var(--radius-full); background:var(--color-bg-soft); overflow:hidden; margin:10px 0 6px; }
 .meter > i{ display:block; height:100%; background:var(--color-secondary); border-radius:var(--radius-full); }
@@ -136,7 +177,7 @@ textarea{ width:100%; min-height:90px; padding:12px 14px; border-radius:var(--ra
 textarea:focus{ outline:none; border-color:var(--color-primary); }
 .mt{ margin-top:22px; }
 .lang-col h3{ margin:0 0 4px; font-size:var(--font-size-sm); }
-.slots{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:14px; }
+.slots{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap:14px; }
 .slot{ border:1px solid var(--color-border); border-radius:var(--radius-md); padding:10px; display:flex; flex-direction:column; gap:8px; }
 .slot b{ font-size:var(--font-size-xs); }
 .slot .thumb{ height:150px; border-radius:var(--radius-sm); background:var(--color-bg-soft); display:flex; align-items:center; justify-content:center; overflow:hidden; }
@@ -162,6 +203,37 @@ textarea.tall{ min-height:340px; line-height:1.9; }
 .article-preview{ line-height:1.9; }
 .article-preview h2{ font-size:var(--font-size-md); display:block; margin:18px 0 8px; }
 .article-preview a{ color:var(--color-link); }
+.toolbar input{ min-width:0; }
+select, textarea, input{ max-width:100%; }
+td, .hint{ overflow-wrap:anywhere; }
+.verify-option{ display:flex; gap:var(--space-2); align-items:flex-start; cursor:pointer; }
+.verify-option input{ margin-block-start:var(--space-1); }
+@media(max-width:980px){
+  #stats{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width:760px){
+  .dash{ display:block; }
+  .sidebar{ position:static; height:auto; border-inline-end:0; border-block-end:1px solid var(--color-border); }
+  .sidebar-header{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); padding:var(--space-2) var(--space-4); border:0; }
+  .sidebar-header .brand{ font-size:var(--font-size-base); }
+  .sidebar-header .brand img{ width:var(--space-6); height:var(--space-6); }
+  .menu-toggle{ display:inline-flex; align-items:center; gap:var(--space-2); min-height:44px; }
+  .sidebar:not(.menu-open) .sidebar-menu, .sidebar:not(.menu-open) .sidebar-footer{ display:none; }
+  .sidebar-menu{ border-block-start:1px solid var(--color-border); }
+  .tabs{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-3); }
+  .nav-group + .nav-group{ margin:0; }
+  .tabs button{ min-height:44px; }
+  .sidebar-footer{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); flex-wrap:wrap; }
+  .account{ margin:0; min-width:0; }
+  .workspace{ padding-block-start:var(--space-5); }
+}
+@media(max-width:520px){
+  .auth{ margin-inline:var(--space-4); }
+  .card{ padding:var(--space-4); }
+  .page-heading{ flex-wrap:wrap; }
+  .overview-lead{ grid-template-columns:minmax(0, 1fr); }
+  #device-stats{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
 .hidden{ display:none !important; }
 </style>
 </head>
@@ -170,7 +242,8 @@ textarea.tall{ min-height:340px; line-height:1.9; }
 
   <!-- First admin: one-time code from ~/toojibee-admin.php -->
   <form class="card auth hidden" id="view-setup" novalidate>
-    <div class="brand"><img src="/assets/icons/logo.svg?v=tj5" alt="">پنل مدیریت توجیبی</div>
+    <div class="brand"><img class="brand-light" src="/assets/icons/logo-header.svg?v=tj9" alt=""><img class="brand-dark" src="/assets/icons/logo-header-dark.svg?v=tj9" alt="">توجی‌بی</div>
+    <h1 class="auth-heading">راه‌اندازی پنل مدیریت</h1>
     <p class="sub">ساخت اولین ادمین (مالک، با همه‌ی دسترسی‌ها). کد یک‌بارمصرف داخل فایل <b dir="ltr">toojibee-admin.php</b> در پوشه‌ی اصلی هاست (بیرون از public_html) است.</p>
     <label for="s-code">کد راه‌اندازی</label>
     <input id="s-code" type="text" dir="ltr" autocomplete="off" spellcheck="false">
@@ -186,8 +259,8 @@ textarea.tall{ min-height:340px; line-height:1.9; }
   </form>
 
   <form class="card auth hidden" id="view-login" novalidate>
-    <div class="brand"><img src="/assets/icons/logo.svg?v=tj5" alt="">پنل مدیریت توجیبی</div>
-    <p class="sub">فقط برای ادمین‌ها.</p>
+    <div class="brand"><img class="brand-light" src="/assets/icons/logo-header.svg?v=tj9" alt=""><img class="brand-dark" src="/assets/icons/logo-header-dark.svg?v=tj9" alt="">توجی‌بی</div>
+    <h1 class="auth-heading">ورود به پنل مدیریت</h1>
     <label for="l-email">ایمیل</label>
     <input id="l-email" type="email" dir="ltr" autocomplete="username">
     <label for="l-pass">رمز عبور</label>
@@ -199,7 +272,8 @@ textarea.tall{ min-height:340px; line-height:1.9; }
 
   <!-- A new admin: email + invite code + their own password -->
   <form class="card auth hidden" id="view-invite" novalidate>
-    <div class="brand"><img src="/assets/icons/logo.svg?v=tj5" alt="">پنل مدیریت توجیبی</div>
+    <div class="brand"><img class="brand-light" src="/assets/icons/logo-header.svg?v=tj9" alt=""><img class="brand-dark" src="/assets/icons/logo-header-dark.svg?v=tj9" alt="">توجی‌بی</div>
+    <h1 class="auth-heading">پذیرش دعوت مدیریت</h1>
     <p class="sub">با کد دعوتی که ادمین بهت داده، رمز خودت رو بساز. کد ۴۸ ساعت اعتبار داره و یک بار مصرفه.</p>
     <label for="i-email">ایمیل</label>
     <input id="i-email" type="email" dir="ltr" autocomplete="username">
@@ -215,17 +289,48 @@ textarea.tall{ min-height:340px; line-height:1.9; }
     <button class="link" type="button" id="back-login">برگشت به ورود</button>
   </form>
 
-  <div class="hidden" id="view-dash">
-    <div class="top">
-      <div>
-        <div class="brand"><img src="/assets/icons/logo.svg?v=tj5" alt="">پنل مدیریت توجیبی</div>
-        <div class="who" id="who"></div>
+  <div class="dash hidden" id="view-dash">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand"><img class="brand-light" src="/assets/icons/logo-header.svg?v=tj9" alt=""><img class="brand-dark" src="/assets/icons/logo-header-dark.svg?v=tj9" alt="">مدیریت توجی‌بی</div>
+        <button class="btn ghost menu-toggle" id="menu-toggle" type="button" aria-controls="sidebar-menu sidebar-footer" aria-expanded="false">
+          <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          منو
+        </button>
       </div>
-      <button class="btn ghost" id="logout" type="button">خروج</button>
-    </div>
-    <nav class="tabs" id="tabs"></nav>
-
-    <section id="tab-overview" class="hidden stack">
+      <div class="sidebar-menu" id="sidebar-menu">
+        <nav class="tabs" id="tabs" aria-label="بخش‌های مدیریت"></nav>
+      </div>
+      <div class="sidebar-footer" id="sidebar-footer">
+        <div class="account">
+          <span class="account-role" id="account-role"></span>
+          <bdi class="who" id="who" dir="ltr"></bdi>
+        </div>
+        <div class="account-actions">
+          <button class="btn ghost" id="theme-toggle" type="button" aria-pressed="false">تم تیره</button>
+          <button class="btn ghost" id="logout" type="button">خروج</button>
+        </div>
+      </div>
+    </aside>
+    <main class="workspace" aria-labelledby="page-title">
+      <header class="page-heading">
+        <div>
+          <h1 id="page-title" tabindex="-1">پنل مدیریت</h1>
+          <p id="page-description"></p>
+        </div>
+        <time id="panel-date"></time>
+      </header>
+    <section id="tab-overview" class="hidden stack" aria-labelledby="page-title">
+      <div class="overview-lead">
+        <div class="card overview-focus">
+          <h2>حساب‌های فعال واقعی در ۳۰ روز</h2>
+          <b id="overview-active">—</b>
+          <p id="overview-coverage"></p>
+        </div>
+        <div class="card overview-tools hidden" id="overview-tools">
+          <h2>دسترسی سریع</h2>
+        </div>
+      </div>
       <div class="stats" id="stats"></div>
       <div class="card">
         <h2>موبایل و اپ <span class="hint">کاربرهایی که تو ۳۰ روز اخیر از هر کدوم وارد شدن (یه نفر ممکنه تو چندتا باشه)</span></h2>
@@ -237,7 +342,6 @@ textarea.tall{ min-height:340px; line-height:1.9; }
         <h2>پشتیبان دیتابیس <button class="btn ghost" id="backup" type="button">دانلود پشتیبان</button></h2>
         <p class="hint">فقط برای مالک. داده‌های عادت ماهانه داخل فایل رمزنگاری‌شده می‌مونن؛ کلیدشون (<span dir="ltr">toojibee-secrets.php</span>) جداست. یه نسخه از اون فایل رو هم جای امن نگه دار.</p>
       </div>
-      <p class="note">ابزارهای محتوای سایت، آمار بازدید و مقاله‌ها مرحله‌به‌مرحله اضافه می‌شن.</p>
     </section>
 
     <section id="tab-visits" class="hidden stack">
@@ -395,7 +499,7 @@ textarea.tall{ min-height:340px; line-height:1.9; }
 
     <section id="tab-users" class="hidden stack">
       <div class="card" id="auth-settings-card">
-        <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;"><input type="checkbox" id="skip-verify" style="margin-top:5px;">
+        <label class="verify-option"><input type="checkbox" id="skip-verify">
           <span><b>ثبت‌نام بدون کد تأیید ایمیل</b><br><small>روشن باشه: ثبت‌نام بدون ایمیل کد، یه‌راست وارد حساب می‌شه؛ و هر کی که ایمیلش تأیید نشده، با رمز درست که وارد بشه، ایمیلش تأیید حساب می‌شه. یعنی هر کسی با ایمیل غیرواقعی یا ایمیل یکی دیگه هم می‌تونه حساب بسازه.</small></span></label>
         <div class="alert hidden" id="skip-verify-result"></div>
       </div>
@@ -530,6 +634,7 @@ textarea.tall{ min-height:340px; line-height:1.9; }
       </div>
     </section>
     <p class="note">اگه ۳۰ دقیقه کاری نکنی، خودکار خارج می‌شی.</p>
+    </main>
   </div>
 
 </div>
@@ -713,32 +818,153 @@ textarea.tall{ min-height:340px; line-height:1.9; }
 
   /* ---- signed in ---- */
 
+  var panelSections = [
+    { label: 'پایش', items: [
+      { id: 'overview', label: 'نمای کلی', access: ['stats.view'], description: 'وضعیت حساب‌ها، ثبت‌نام‌ها و دستگاه‌های کاربران', icon: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z' },
+      { id: 'analytics', label: 'آنالیتیکس برنامه', access: ['stats.view'], description: 'روند تغییرات حساب‌ها و استفاده از امکانات برنامه', icon: 'M4 20h16 M7 16v-4 M12 16V4 M17 16V8' },
+      { id: 'visits', label: 'بازدید سایت', access: ['stats.view'], description: 'بازدید صفحه‌ها، منابع ورودی و دانلودهای اندروید', icon: 'M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z' }
+    ] },
+    { label: 'کاربران و ارتباطات', items: [
+      { id: 'users', label: 'کاربرها', access: ['users.view'], description: 'جست‌وجو، فیلتر و بررسی وضعیت حساب‌ها', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z M22 21v-2a4 4 0 0 0-3-4 M17 3a4 4 0 0 1 0 8' },
+      { id: 'messages', label: 'پیام کاربرها', access: ['support.view', 'support.reply'], description: 'پیام‌های «ارتباط با ما» و پاسخ‌های پشتیبانی', icon: 'M4 4h16v12h-9l-5 4v-4H4z M8 8h8 M8 12h5' },
+      { id: 'notices', label: 'ارسال پیام', access: ['users.message'], description: 'ارسال اطلاعیه و بررسی سابقهٔ پیام‌های ارسالی', icon: 'M3 11l18-7-5 16-4-6-9-3Z M12 14l9-10' }
+    ] },
+    { label: 'محتوا', items: [
+      { id: 'content', label: 'محتوای سایت', access: ['content.manage', 'calendar.manage'], description: '', icon: 'M3 5h18v14H3z M3 9h18 M7 13h5 M7 16h10' },
+      { id: 'articles', label: 'مقاله‌ها', access: ['articles.write', 'articles.review'], description: 'نوشتن، بررسی و انتشار مقاله‌های سایت', icon: 'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7' }
+    ] },
+    { label: 'سیستم و دسترسی', items: [
+      { id: 'system', label: 'دیتابیس و سرور', access: ['system.view'], description: 'وضعیت زیرساخت و سلامت پایگاه داده', icon: 'M4 4h16v6H4z M4 14h16v6H4z M7 7h1 M7 17h1 M12 7h5 M12 17h5' },
+      { id: 'admins', label: 'ادمین‌ها', access: ['admins.manage'], description: 'دعوت مدیران و تنظیم دسترسی‌ها', icon: 'M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Z M9 12l2 2 4-4' },
+      { id: 'audit', label: 'گزارش فعالیت', access: ['audit.view'], description: 'سوابق ورود و تغییرات انجام‌شده در پنل', icon: 'M8 5H5v16h14V5h-3 M9 3h6v4H9z M8 12h8 M8 16h8' }
+    ] }
+  ];
+  var availableSections = [];
+  var activeSection = '';
+  var preferredDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function panelIcon(path) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'panel-icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    var shape = document.createElementNS(ns, 'path');
+    shape.setAttribute('d', path);
+    svg.appendChild(shape);
+    return svg;
+  }
+
+  function setMenu(open) {
+    $('sidebar').classList.toggle('menu-open', open);
+    $('menu-toggle').setAttribute('aria-expanded', String(open));
+  }
+
+  function updateThemeButton() {
+    var theme = document.documentElement.dataset.theme;
+    $('theme-toggle').setAttribute('aria-pressed', String(theme ? theme === 'dark' : preferredDark.matches));
+  }
+
+  try {
+    var savedTheme = localStorage.getItem('tj-admin-theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+  } catch (err) {}
+  updateThemeButton();
+  preferredDark.addEventListener('change', updateThemeButton);
+  $('theme-toggle').addEventListener('click', function () {
+    var theme = this.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('tj-admin-theme', theme); } catch (err) {}
+    updateThemeButton();
+  });
+  $('menu-toggle').addEventListener('click', function () {
+    setMenu(this.getAttribute('aria-expanded') !== 'true');
+  });
+  $('sidebar').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && $('sidebar').classList.contains('menu-open') && $('menu-toggle').offsetWidth) {
+      setMenu(false);
+      $('menu-toggle').focus();
+    }
+  });
+
+  function sectionButton(section, shortcut) {
+    var b = el('button', shortcut ? 'btn ghost' : '');
+    b.type = 'button';
+    if (!shortcut) {
+      b.dataset.tab = section.id;
+      b.setAttribute('aria-controls', 'tab-' + section.id);
+    }
+    b.appendChild(panelIcon(section.icon));
+    b.appendChild(el('span', '', section.label));
+    if (shortcut) b.appendChild(panelIcon('M14 6l-6 6 6 6'));
+    b.addEventListener('click', function () { openTab(section.id, true); });
+    return b;
+  }
+
   function enterDash(s) {
     me = { csrf: s.csrf, email: s.email, permissions: s.permissions || [], isOwner: !!s.is_owner };
     document.body.classList.toggle('no-personal', !can('users.personal'));
     $('uf-message').classList.toggle('hidden', !can('users.message'));
-    $('who').textContent = 'وارد شده با ' + me.email + (me.isOwner ? ' · مالک' : '');
-    var tabs = [['overview', 'نمای کلی', 'stats.view'], ['visits', 'بازدید سایت', 'stats.view'], ['analytics', 'آنالیتیکس برنامه', 'stats.view'], ['users', 'کاربرها', 'users.view'], ['notices', 'ارسال پیام', 'users.message'], ['messages', 'پیام کاربرها', ['support.view', 'support.reply']], ['content', 'محتوای سایت', ['content.manage', 'calendar.manage']], ['articles', 'مقاله‌ها', ['articles.write', 'articles.review']], ['system', 'دیتابیس و سرور', 'system.view'], ['admins', 'ادمین‌ها', 'admins.manage'], ['audit', 'گزارش فعالیت', 'audit.view']]
-      .filter(function (t) { return [].concat(t[2]).some(can); });
+    $('who').textContent = me.email;
+    $('account-role').textContent = me.isOwner ? 'مالک پنل' : 'مدیر پنل';
+    var now = new Date();
+    $('panel-date').dateTime = now.toISOString();
+    $('panel-date').textContent = now.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran', month: 'long', day: 'numeric', weekday: 'long' });
     var nav = $('tabs');
     nav.textContent = '';
-    tabs.forEach(function (t) {
-      var b = el('button', '', t[1]);
-      b.type = 'button';
-      b.dataset.tab = t[0];
-      b.addEventListener('click', function () { openTab(t[0]); });
-      nav.appendChild(b);
+    availableSections = [];
+    activeSection = '';
+    setMenu(false);
+    panelSections.forEach(function (group) {
+      var items = group.items.filter(function (section) { return section.access.some(can); });
+      if (!items.length) return;
+      var cluster = el('div', 'nav-group');
+      cluster.appendChild(el('p', 'nav-label', group.label));
+      items.forEach(function (section) { cluster.appendChild(sectionButton(section, false)); });
+      availableSections = availableSections.concat(items);
+      nav.appendChild(cluster);
     });
+    var tools = $('overview-tools');
+    tools.querySelectorAll('button').forEach(function (b) { b.remove(); });
+    ['users', 'messages', 'notices'].forEach(function (id) {
+      var section = availableSections.find(function (item) { return item.id === id; });
+      if (section) tools.appendChild(sectionButton(section, true));
+    });
+    tools.classList.toggle('hidden', !tools.querySelector('button'));
     show('view-dash');
-    if (tabs.length) openTab(tabs[0][0]);
-    else nav.appendChild(el('span', 'who', 'هنوز دسترسی‌ای برات تعیین نشده.'));
+    if (availableSections.length) openTab(availableSections[0].id);
+    else {
+      document.querySelectorAll('.workspace > section').forEach(function (section) { section.classList.add('hidden'); });
+      $('page-title').textContent = 'پنل مدیریت';
+      $('page-description').textContent = 'هنوز دسترسی‌ای برای این حساب تعیین نشده است.';
+    }
   }
 
-  function openTab(name) {
-    Array.prototype.forEach.call($('tabs').children, function (b) { b.classList.toggle('on', b.dataset.tab === name); });
-    ['overview', 'visits', 'analytics', 'users', 'notices', 'messages', 'content', 'articles', 'system', 'admins', 'audit'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== name); });
+  function openTab(name, focusHeading) {
+    var selected = availableSections.find(function (section) { return section.id === name; });
+    if (!selected) return;
+    $('tabs').querySelectorAll('button').forEach(function (b) {
+      var current = b.dataset.tab === name;
+      b.classList.toggle('on', current);
+      if (current) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.workspace > section').forEach(function (section) { section.classList.toggle('hidden', section.id !== 'tab-' + name); });
+    $('page-title').textContent = selected.label;
+    $('page-description').textContent = selected.description;
+    setMenu(false);
+    if (focusHeading) {
+      $('page-title').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    activeSection = name;
     ({ overview: loadOverview, visits: loadVisits, analytics: loadAnalytics, messages: function () { msgs.offset = 0; return loadMessages(); }, notices: loadNotices, content: loadContent, articles: loadArticles, system: loadSystem, users: function () { users.offset = 0; userDetailRequest++; $('user-detail').classList.add('hidden'); loadAuthSettings(); return loadUsers(); }, admins: loadAdmins, audit: loadAudit })[name]()
-      .catch(onAuthError).catch(function (err) { alert(errorText(err)); });
+      .catch(onAuthError).catch(function (err) {
+        if (activeSection === name) {
+          activeSection = '';
+          alert(errorText(err));
+        }
+      });
   }
 
   /* ---- user messages ("Contact us" in the app) ---- */
@@ -1705,11 +1931,17 @@ textarea.tall{ min-height:340px; line-height:1.9; }
 
   function loadOverview() {
     $('backup-card').classList.toggle('hidden', !can('system.backup'));
+    $('overview-active').textContent = '—';
+    $('overview-coverage').textContent = '';
     return api('GET', '/overview').then(function (o) {
       var stats = $('stats');
       stats.textContent = '';
-      if (o.account_activity) stats.appendChild(metricCard('فعال واقعی · ۳۰ روز',o.account_activity.active,
-        'دارای تغییر ثبت‌شده در کار، عادت یا رویداد. ' + fa(o.account_activity.unknown) + ' حساب هنوز پوشش کافی ندارند.',true));
+      if (o.account_activity) {
+        $('overview-active').textContent = fa(o.account_activity.active);
+        $('overview-coverage').textContent = 'حساب‌هایی با دست‌کم یک تغییر ثبت‌شده در کار، عادت یا رویداد. پوشش ناکافی برای ' + fa(o.account_activity.unknown) + ' حساب.';
+      } else {
+        $('overview-coverage').textContent = 'دادهٔ فعالیت حساب‌ها در دسترس نیست.';
+      }
       [['users_total', 'همه‌ی کاربرها'], ['online_now', 'آنلاین الان'], ['active_1h', 'حضور در یک ساعت اخیر'], ['users_today', 'ثبت‌نام امروز'],
        ['users_7d', 'ثبت‌نام ۷ روز اخیر'], ['users_verified', 'ایمیل تأییدشده'], ['signed_in_users', 'کاربرهای وارد‌شده'], ['suspended', 'حساب‌های معلق']].forEach(function (s) {
         var c = el('div', 'card stat');
@@ -1907,7 +2139,7 @@ textarea.tall{ min-height:340px; line-height:1.9; }
   }
   function noticeToUser(u) {
     notice.user = u;
-    openTab('notices');
+    openTab('notices', true);
     setTimeout(function () { var r = document.querySelector('input[name="nt-to"][value="user"]'); r.checked = true; noticePreview().catch(onAuthError); $('nt-title').focus(); }, 0);
   }
   Array.prototype.forEach.call(document.querySelectorAll('input[name="nt-to"]'), function (r) { r.addEventListener('change', function () { noticePreview().catch(onAuthError); }); });

@@ -49,7 +49,17 @@ async function exercise(browser,width,theme){
     return route.fulfill({json:response});
   });
   await page.goto(origin+'/admin-preview');
-  await page.locator('[data-tab="analytics"]').click();
+  await page.locator('#page-title').waitFor();
+  async function openSection(name) {
+    const menu=page.locator('#menu-toggle');
+    if(await menu.isVisible())await menu.click();
+    const link=page.locator('[data-tab="'+name+'"]');
+    await link.click();
+    assert.equal(await link.getAttribute('aria-current'),'page');
+    assert.equal(await menu.getAttribute('aria-expanded'),'false');
+    assert.equal(await page.locator('#page-title').evaluate(heading=>heading===document.activeElement),true);
+  }
+  await openSection('analytics');
   await page.locator('#analytics-trend .analytics-trend').waitFor();
   assert.match(await page.locator('#analytics-accounts .metric-card.primary').innerText(),/فعال واقعی.*۳۰/);
   assert.equal(await page.locator('#analytics-accounts .metric-card.primary b').textContent(),'۱');
@@ -60,7 +70,7 @@ async function exercise(browser,width,theme){
   const download=page.waitForEvent('download');
   await page.locator('#analytics-export').click();
   assert.match((await download).suggestedFilename(),/\.csv$/);
-  await page.locator('[data-tab="users"]').click();
+  await openSection('users');
   await page.locator('#users tr').first().waitFor();
   assert.match(await page.locator('#users').innerText(),/دادهٔ کافی نداریم/);
   assert.match(await page.locator('#users').innerText(),/بدون تغییر در بازه/);
@@ -71,7 +81,7 @@ async function exercise(browser,width,theme){
   assert.match(await page.locator('#user-detail').innerText(),/آخرین تغییر ثبت‌شده/);
   assert.match(await page.locator('#user-detail .metric-grid').innerText(),/روزهای دارای تغییر/);
   assert.equal(await page.locator('#user-detail .metric-card').count(),4);
-  await page.locator('[data-tab="notices"]').click();
+  await openSection('notices');
   await page.locator('#nt-title').fill('اطلاعیهٔ آزمایشی');
   await page.locator('#nt-body').fill('فقط برای اعلان مرورگر');
   await page.locator('#nt-popup').uncheck();
@@ -86,6 +96,13 @@ async function exercise(browser,width,theme){
   await page.locator('#notices').getByText('نوتیفیکیشن',{exact:true}).waitFor();
   assert.deepEqual(sentNotices.map(({popup,inbox,push})=>[popup,inbox,push]),[[false,false,true]]);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  const menu=page.locator('#menu-toggle');
+  if(await menu.isVisible())await menu.click();
+  await page.locator('#theme-toggle').click();
+  const manualTheme=theme==='dark'?'light':'dark';
+  assert.equal(await page.locator('html').getAttribute('data-theme'),manualTheme);
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),manualTheme);
   assert.deepEqual(errors,[]);
   assert.deepEqual(external,[]);
   await page.close();
@@ -94,8 +111,9 @@ async function exercise(browser,width,theme){
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try{
-    await exercise(browser,360,'dark');
-    await exercise(browser,1280,'light');
+    for(const width of [360,1280]) {
+      for(const theme of ['light','dark'])await exercise(browser,width,theme);
+    }
     console.log('Verified admin analytics, CSV and notice delivery controls on mobile and desktop.');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -14,6 +14,7 @@ A request names what it is for; decide which surfaces it touches:
 | Web app | frontend/demo/ | components/<name>/ (html+css+js), js/core/, js/services/ |
 | Android app | android/ | WebView of frontend/demo + Kotlin in app/src/main/java/ir/toojibee/app/; gets demo files over the air (demo/app-files.json), so most app changes are web-app changes |
 | Live API (PHP) | backend-php/ → public_html/api/ | lib/*.php per module; schema migrations in lib/bootstrap.php (`if ($v < N)`) |
+| PHP admin panel | backend-php/panel/panel.html | PHP serves the Persian panel through panel.php; the interface uses the site's shared design tokens and existing admin API |
 | Django API | backend/apps/<module>/ | not deployed; kept in step with PHP (models, migrations, serializers, tests) |
 | API clients | frontend/demo/js/services/api-php.js (live), api.js (Django) | both need the same mapping |
 | Next-version management | docs/next-version/ | audit, 113-row master checklist, implementation plan, decisions, test report and API/data inventory; phased development approved by owner |
@@ -27,6 +28,11 @@ push to a review branch. Deployment is a separate step requiring the owner's
 explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
+
+## PHP admin panel redesign — 2026-12-29
+
+- Group the eleven admin sections in a desktop sidebar and a collapsible mobile menu. Surface account activity and permission-filtered shortcuts in the overview, and refresh the sign-in, invitation, and setup screens.
+- Use the shared Toojibee light and dark themes with a panel-specific theme preference. Checked all sections and access screens at 360 and 1280 px in both themes, using local sample data and the production content security policy.
 
 ## First account setup after signup — app assets 2026-12-21.31
 
@@ -632,6 +638,8 @@ Compact home calendar: keep overflow visible so the floating title and outline a
 ## Current versions
 
 Update these with every change.
+
+- PHP admin panel UI: 2026-12-29 (server-rendered template, no versioned asset bundle).
 
 - Workspace CSS: 2026-12-15.12 (personalization layer).
 
