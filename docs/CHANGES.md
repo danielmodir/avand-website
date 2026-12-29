@@ -29,6 +29,10 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Rounded calendar overlap — assets 2026-12-21.35
+
+- Let mobile desk content scroll behind the pinned calendar through its outer gutters and rounded corners. Keep the opaque surface on the capsule itself and retain the desk's initial spacing and drag scroll boundary.
+
 ## Priority accents and quieter frames — assets 2026-12-21.34
 
 - Replace task and habit priority tints with one thin line along the bottom of the card, including expanded checklists. Soften frame edges, use the bottom toolbar treatment on its menu choices, and keep widget frames flat.

@@ -132,7 +132,6 @@
 .device.lang-fa .workspace-header{direction:rtl;}
 .device.lang-en .workspace-header{direction:ltr;}
 
-@media(max-width:959px){.device #page-home>.home-cal-widget:not(.home-cal-full){position:sticky;top:var(--space-4);}}
 .workspace-share:hover,.workspace-share:active{background:transparent;box-shadow:none;}
 
 /* Readable form text can grow without imposing larger decorative frames. */
@@ -260,7 +259,6 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 }
 .device :is(.finance-wallet,.finance-debt-capsule,.habit-summary){box-shadow:none}
 @media(max-width:959px){
-  .device #page-home>.home-cal-widget:not(.home-cal-full){box-shadow:var(--depth-card)}
   .device #page-home>.home-cal-widget:not(.home-cal-full)::before{
     border-width:1px;
     border-color:var(--depth-edge-light) var(--depth-edge-shade) var(--depth-edge-shade) var(--depth-edge-light);
@@ -270,6 +268,7 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
   .device #page-home{position:relative}
   .device #page-home>.home-cal-widget:not(.home-cal-full){
     position:absolute;top:var(--workspace-page-scroll,0px);inset-inline:var(--home-inline-padding,0px);
+    background:var(--surface-solid);
     opacity:clamp(0,calc((var(--workspace-chrome,1) - .45) * 3),1);
   }
   .device #page-home>.desktop-box>.workspace-header{
@@ -280,10 +279,8 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
     margin:0;opacity:clamp(0,calc((var(--workspace-chrome,1) - .45) * 3),1);
   }
   .device #page-home>.desktop-box .desktop-pane:not([data-desk=profile]){
-    --workspace-top-inset:calc(var(--workspace-calendar-height,0px) - var(--workspace-calendar-tail,0px));
-    margin-block-start:var(--workspace-top-inset);
-    height:max(0px,calc(100% - var(--workspace-top-inset)));
-    padding-block-start:calc(var(--space-4) + var(--space-6) + var(--workspace-calendar-tail,0px));
+    /* The initial gap scrolls with the desk so only the capsule masks it. */
+    padding-block-start:calc(var(--space-4) + var(--space-6) + var(--workspace-calendar-height,0px));
   }
 }
 @media(min-width:960px){

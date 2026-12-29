@@ -861,12 +861,13 @@ function attachItemSelection(){
     row.classList.add('workspace-dragging');
     drag.preview=copy;
     drag.pane=row.closest('.desktop-pane');
+    drag.calendar=innerWidth<960 ? drag.pane?.closest('#page-home')?.querySelector(':scope > .home-cal-widget:not(.home-cal-full)') : null;
   }
   function scrollAtEdge(){
     drag.frame=0;
     if(!drag.pane||!drag.moved)return;
     const rect=drag.pane.getBoundingClientRect();
-    const top=Math.max(0,rect.top),bottom=Math.min(innerHeight,rect.bottom);
+    const top=Math.max(0,rect.top,drag.calendar?.getBoundingClientRect().bottom || 0),bottom=Math.min(innerHeight,rect.bottom);
     const delta=drag.y<top+40?-12:drag.y>bottom-40?12:0;
     if(!delta)return;
     const before=drag.pane.scrollTop;
