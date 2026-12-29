@@ -252,6 +252,12 @@ function variables(id,mode){
  v['--period-flow']=mode==='light'?'#A52665':'#FFB4D0';v['--period-flow-ink']=v['--period-flow'];v['--period-pms']=t.warning;v['--period-pms-ink']=t.warning;v['--period-fertile']=t.info;v['--period-fertile-ink']=t.info;v['--period-blood']=t.error;
  v['--primary-text']=[t.background,t.surface,t.surfaceVariant].every(function(bg){return contrast(t.primary,bg)>=4.5;})?t.primary:t.textPrimary;
  v['--shadow']='0 6px 18px '+t.shadow+'18';v['--shadow-soft-sm']='0 2px 8px '+t.shadow+'14';v['--shadow-soft-lg']='0 8px 24px '+t.shadow+'20';v['--select-lift']=v['--shadow'];v['--shadow-hover']=v['--shadow'];
+ v['--depth-edge-light']=mix(t.border,mode==='dark'?t.textPrimary:t.surface,mode==='dark'?.12:.30);
+ v['--depth-edge-shade']=mix(t.border,t.shadow,.16);
+ v['--depth-sheen']='inset 1px 1px 0 '+(mode==='dark'?t.textPrimary+'1A':t.surface+'B3');
+ v['--depth-control']='1px 2px 4px '+t.shadow+(mode==='dark'?'48':'20');
+ v['--depth-card']='2px 4px 10px -2px '+t.shadow+(mode==='dark'?'64':'2E');
+ v['--depth-panel']='4px 12px 28px -5px '+t.shadow+(mode==='dark'?'8C':'3D');
  v['--overlay']=t.overlay+'99';v['--scrim']=t.scrim+'B3';
  return v;
 }

@@ -220,6 +220,38 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device :is(.search-capsule,.search-bar-inner):focus-within{outline:none;box-shadow:none;border-color:var(--input-focus-border)}
 .device :is(.checkbox.checked,.checkbox.skipped,.switch.on){box-shadow:none}
 .device .day-cell.selected.today .day-cell-bg{box-shadow:none}
+
+/* Raised surfaces share one light direction. Keep the existing stroke
+   geometry and let semantic borders take precedence in active states. */
+.device :is(#page-calendar.page,.finance-wallet,.finance-debt-capsule,.finance-installment,.habit-summary,.occasion-card,
+  .swipe-wrap:not(.task-checklist-capsule,.swiping)>.item-card,.swipe-wrap.task-checklist-capsule:not(.swiping),
+  .main-dashboard:not(.dashboard-editing) .dashboard-widget:not(.dashboard-widget-capsule)):not(.workspace-drop-before,.workspace-drop-after){
+  box-shadow:var(--depth-card),var(--depth-sheen);
+}
+.device :is(.add-popup,.dp-card,.group-dialog,.notice-dialog,.tj-menu){
+  box-shadow:var(--depth-panel),var(--depth-sheen);
+}
+.device :is(.toolbar-pill,.fab-add,.pop-submit,.popup-icon-btn,.tj-select):not(:disabled){
+  box-shadow:var(--depth-control),var(--depth-sheen);
+}
+.device :is(#page-calendar.page,.finance-wallet,.finance-debt-capsule,.finance-installment,.habit-summary,.occasion-card,
+  .swipe-wrap:not(.task-checklist-capsule,.swiping)>.item-card,.swipe-wrap.task-checklist-capsule:not(.swiping),
+  .main-dashboard:not(.dashboard-editing) .dashboard-widget:not(.dashboard-widget-capsule),
+  .add-popup,.dp-card,.group-dialog,.notice-dialog,.tj-menu,.toolbar-pill,.popup-icon-btn,.tj-select):not(
+  .is-selected,.workspace-drop-before,.workspace-drop-after,.set,:focus-visible,[aria-expanded=true],[aria-pressed=true]){
+  border-top-color:var(--depth-edge-light);
+  border-left-color:var(--depth-edge-light);
+  border-bottom-color:var(--depth-edge-shade);
+  border-right-color:var(--depth-edge-shade);
+}
+.device .task-checklist-capsule:not(.swiping)>.item-card{box-shadow:none}
+.device :is(.popup-icon-btn,.tj-select,.fab-add,.pop-submit):not(:disabled):active{box-shadow:var(--depth-sheen)}
+@media(max-width:959px){
+  .device #page-home>.home-cal-widget:not(.home-cal-full){box-shadow:var(--depth-card)}
+  .device #page-home>.home-cal-widget:not(.home-cal-full)::before{
+    border-color:var(--depth-edge-light) var(--depth-edge-shade) var(--depth-edge-shade) var(--depth-edge-light);
+  }
+}
 @media(max-width:959px){
   .device #page-home{position:relative}
   .device #page-home>.home-cal-widget:not(.home-cal-full){

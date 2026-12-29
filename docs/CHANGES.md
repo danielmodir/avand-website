@@ -29,6 +29,10 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## App surface depth — assets 2026-12-21.32
+
+- Derive directional edges, subtle inset highlights and three shadow levels from the active light or dark palette. Apply them to calendar frames, workspace cards, form controls and dialogs, preserving the calendar title gap, selection borders and frameless dashboard widget wrappers.
+
 ## PHP admin notice filter layout — 2026-12-29.3
 
 - Organize notice recipient filters into quick choices, common fields, and expandable sections for registration and presence, account details, and AI connection. Applied filters can be removed individually or cleared together. The recipient count appears above the filters.
