@@ -29,6 +29,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Task and habit details — assets 2026-12-21.36
+
+- Center the title, put Close on the right and authorized Delete on the left, and replace the share row with a link icon. Group date, repeat, and reminder into compact pills.
+- Show subtasks and habit steps with live completion rings and the existing completion controls. Habit step ticks use the date shown in the details panel.
+
 ## Rounded calendar overlap — assets 2026-12-21.35
 
 - Let mobile desk content scroll behind the pinned calendar through its outer gutters and rounded corners. Keep the opaque surface on the capsule itself and retain the desk's initial spacing and drag scroll boundary.

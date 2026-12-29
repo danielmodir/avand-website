@@ -143,6 +143,56 @@ function repeatSummary(rec){
   return '';
 }
 
+function detailChecklistPercent(kind, item, day){
+  const rows=(kind==='task'?item.subtasks:item.subhabits)||[];
+  const done=rows.filter(row=>kind==='task'?row.done:(row.completedDates||[]).includes(day)).length;
+  return rows.length?Math.round(done/rows.length*100):0;
+}
+
+function itemDetailsChecklist(type,item,day){
+  const rows=type==='habit'?item.subhabits:item.subtasks;
+  if(!rows?.length)return '';
+  const label=t(type==='habit'?'subhabitsLabel':'subtasksLabel');
+  const percent=detailChecklistPercent(type,item,day);
+  const children=type==='habit'?subhabitRows(item,day,!!item.groupId||!!item.friendActivity||day>dateKey(today)):
+    `<div class="subtask-children">${rows.map(s=>`<div class="subtask-row ${s.done?'done':''} ${s.skipped?'skipped':''}">${item.friendActivity?'':subtaskCheckbox(item,s,day)}<span class="item-title">${itemStickerHtml(s)}${escapeHtml(subTitle(s))}</span></div>`).join('')}</div>`;
+  return `<section class="details-checklist" aria-label="${escapeAttr(label)}">
+    <div class="details-checklist-top"><h3 class="section-title">${label}</h3>
+      <div class="details-progress" role="progressbar" aria-label="${escapeAttr(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="details-progress-fill" cx="24" cy="24" r="20" pathLength="100" style="--details-progress-gap:${100-percent}" stroke-opacity="${percent?1:0}"/></svg>
+        <span aria-hidden="true">${dig(percent)}%</span>
+      </div>
+    </div>${children}</section>`;
+}
+
+function itemDetailsCompletion(type,item,day,parent){
+  if(type==='habit'){
+    const done=(item.completedDates||[]).includes(day);
+    return {done,not_done:item.friendActivity?!done:(item.skippedDates||[]).includes(day)};
+  }
+  if(parent)return {done:!!item.done,not_done:!!item.skipped};
+  const status=taskStatusOn(item,day);
+  return {done:status==='done',not_done:status==='not_done'};
+}
+
+function refreshItemDetailsCompletion(item,type,day){
+  if(!state.popupOpen)return;
+  const body=document.querySelector('#add-popup .details-checklist-item');
+  if(!body || body.dataset.detailId!==String(item.id) || body.dataset.detailType!==type || (type==='habit' && body.dataset.detailDay!==day))return;
+  const date=body.dataset.detailDay;
+  const ring=body.querySelector('.details-progress');
+  if(ring){
+    const percent=detailChecklistPercent(type,item,date);
+    const fill=ring.querySelector('.details-progress-fill');
+    ring.setAttribute('aria-valuenow',percent);
+    fill.style.setProperty('--details-progress-gap',100-percent);
+    fill.setAttribute('stroke-opacity',percent?1:0);
+    ring.querySelector('span').textContent=dig(percent)+'%';
+  }
+  const status=itemDetailsCompletion(type,item,date);
+  body.querySelectorAll('[data-action="detail-item-status"]').forEach(button=>button.setAttribute('aria-pressed',status[button.dataset.status]));
+}
+
 function itemDetailsHtml(type, item, day){
   const rows = [];
   const date = type === 'habit' ? item.startDate : item.date;
@@ -169,16 +219,18 @@ function itemDetailsHtml(type, item, day){
     rows.push([ICONS.peopleIcon, `<span class="group-tag" style="--group-c:${g.color}">${escapeHtml(g.name)}</span>${by ? ' · ' + escapeHtml(t('groupBy').replace('{name}', by.name)) : ''}`]);
   }
   if(item.friendActivity) rows.push([ICONS.peopleIcon, escapeHtml(FriendActivity.peer(item))]);
-  const subs = (item.subtasks || []).map(s => `<li class="${s.done ? 'done' : ''}">${escapeHtml(subTitle(s))}</li>`).join('');
+  const checklist=type==='task'||type==='habit';
+  const canShare=!g&&!item.friendActivity;
+  const title=`<h2 class="details-title">${escapeHtml(item.title || '')}</h2>`;
   return `
-    <h2 class="details-title">${escapeHtml(item.title || '')}</h2>
+    ${checklist?`<div class="details-heading">${title}${canShare?`<button type="button" class="popup-close details-link" data-action="share-item-link" data-kind="${type}" data-id="${escapeAttr(item.id)}" aria-label="${escapeAttr(t('itemShareLink'))}" title="${escapeAttr(t('itemShareLink'))}">${ICONS.linkIcon}</button>`:''}</div>`:title}
     ${rows.length ? `<div class="details-rows">${rows.map(([icon, text]) => `<div class="details-row">${icon}<span>${text}</span></div>`).join('')}</div>` : ''}
     ${g ? groupDoneHtml(item, type, day || dateKey(state.homeDate || today)) : ''}
-    ${!g && !item.friendActivity ? `<div class="occ-share-row">${type === 'habit' || (type === 'event' && item.kind) ? shareCardBtn(type, item.id) : ''}<button type="button" class="btn btn-outline btn-small share-card-btn" data-action="share-item-link" data-kind="${type}" data-id="${escapeAttr(item.id)}">${ICONS.shareIcon}<span>${t('itemShareLink')}</span></button></div>` : ''}
+    ${!checklist && canShare ? `<div class="occ-share-row">${type === 'event' && item.kind ? shareCardBtn(type, item.id) : ''}<button type="button" class="btn btn-outline btn-small share-card-btn" data-action="share-item-link" data-kind="${type}" data-id="${escapeAttr(item.id)}">${ICONS.shareIcon}<span>${t('itemShareLink')}</span></button></div>` : ''}
+    ${checklist?itemDetailsChecklist(type,item,day):''}
     <div class="section-title">${t('description')}</div>
     ${item.description ? `<p class="details-desc">${escapeHtml(item.description)}</p>` : `<p class="details-desc empty">${t('detailsNoDescription')}</p>`}
-    ${(item.photos || []).length ? `<div class="photo-add-row">${taskAttachmentsHtml(item.photos)}</div>` : ''}
-    ${subs ? `<div class="section-title">${t('subtasksLabel')}</div><ul class="details-subtasks">${subs}</ul>` : ''}`;
+    ${(item.photos || []).length ? `<div class="photo-add-row">${taskAttachmentsHtml(item.photos)}</div>` : ''}`;
 }
 
 function openItemDetails(type, id, originEl, occurrence){
@@ -193,21 +245,24 @@ function openItemDetails(type, id, originEl, occurrence){
   const parent = type === 'task' ? findTaskOrSub(id).parent : null;
   const editable = !item.friendActivity && groupItemEditable(parent || item);
   const canComplete = (type === 'habit' || (type === 'task' && !item.friendActivity)) && !(parent || item).groupProgress;
-  const completed = canComplete && (type === 'habit' ? (item.completedDates || []).includes(day) : parent ? item.done : taskStatusOn(item,day) === 'done');
-  const skipped = canComplete && (type === 'habit' ? (item.friendActivity ? !completed : (item.skippedDates || []).includes(day)) : parent ? item.skipped : taskStatusOn(item,day) === 'not_done');
+  const status = canComplete ? itemDetailsCompletion(type,item,day,parent) : {};
+  const checklist = type==='task'||type==='habit';
   const detailsAttrs = `data-type="${type}" data-id="${escapeAttr(id)}" data-date="${escapeAttr(day)}"`;
+  const closeButton = `<button type="button" class="popup-close" data-action="close-popup" aria-label="${t('closeBtn')}">${ICONS.close}</button>`;
   popup.classList.remove('in-subview');
   popup.innerHTML = `
-    <div class="popup-topbar">
+    <div class="popup-topbar${checklist?' details-item-topbar':''}">
+      ${checklist?closeButton:''}
       <span class="popup-topbar-title">${typeLabel(type)}</span>
-      <button type="button" class="popup-close" data-action="close-popup" aria-label="${t('closeBtn')}">${ICONS.close}</button>
+      ${checklist?'':closeButton}
+      ${checklist&&editable?`<button type="button" class="popup-close details-delete" data-action="detail-item-delete" ${detailsAttrs} aria-label="${escapeAttr(t('deleteBtn'))}" title="${escapeAttr(t('deleteBtn'))}">${ICONS.trash}</button>`:''}
     </div>
-    <div class="popup-body item-details" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}">
+    <div class="popup-body item-details${checklist?' details-checklist-item':''}" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}" data-detail-id="${escapeAttr(id)}" data-detail-type="${type}" data-detail-day="${escapeAttr(day)}">
       ${itemDetailsHtml(type,item,day)}
       ${item.groupProgress ? groupProgressControl(item) : ''}
-      ${canComplete ? `<div class="details-status-actions"><button type="button" class="btn btn-outline" data-action="detail-item-status" ${detailsAttrs} data-status="done" aria-pressed="${!!completed}">${ICONS.check}<span>${t('qsDone')}</span></button><button type="button" class="btn btn-outline" data-action="detail-item-status" ${detailsAttrs} data-status="not_done" aria-pressed="${!!skipped}">${ICONS.close}<span>${t('qsUndone')}</span></button></div>` : ''}
+      ${canComplete ? `<div class="details-status-actions"><button type="button" class="btn btn-outline" data-action="detail-item-status" ${detailsAttrs} data-status="done" aria-pressed="${status.done}">${ICONS.check}<span>${t('qsDone')}</span></button><button type="button" class="btn btn-outline" data-action="detail-item-status" ${detailsAttrs} data-status="not_done" aria-pressed="${status.not_done}">${ICONS.close}<span>${t('qsUndone')}</span></button></div>` : ''}
     </div>
-    ${editable ? `<div class="pop-submit-bar details-edit-actions"><button class="pop-submit" data-action="edit-item" ${detailsAttrs}>${ICONS.pencilIcon}<span>${t('editBtn')}</span></button>${type!=='event'?`<button type="button" class="btn btn-outline" data-action="detail-item-delete" ${detailsAttrs}>${ICONS.trash}<span>${t('deleteBtn')}</span></button>`:''}</div>` :
+    ${editable ? `<div class="pop-submit-bar details-edit-actions"><button class="pop-submit" data-action="edit-item" ${detailsAttrs}>${ICONS.pencilIcon}<span>${t('editBtn')}</span></button></div>` :
       item.friendActivity || (!parent && item.groupId) ? `<div class="pop-submit-bar details-edit-actions">${FriendActivity.visibilityButton(item,type,true)}</div>` : ''}`;
   if(originEl){
     const dev = document.getElementById('device').getBoundingClientRect(), o = originEl.getBoundingClientRect();

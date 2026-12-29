@@ -58,12 +58,18 @@ function toggleChecklistChildren(type,id,button){
 function subhabitsHtml(h,day,revealId){
   if(h.groupId||!(h.subhabits||[]).length)return '';
   const open=!!state.expandedHabits?.[h.id];
-  const children=`<div class="subhabit-children" data-habit-children="${escapeAttr(h.id)}">${h.subhabits.map(s=>{const done=(s.completedDates||[]).includes(day);return `<label class="subhabit-row"><input type="checkbox" data-action="toggle-subhabit" data-hid="${escapeAttr(h.id)}" data-sid="${escapeAttr(s.id)}" data-date="${day}" ${done?'checked':''}><span>${escapeHtml(s.title)}</span></label>`;}).join('')}</div>`;
+  const children=subhabitRows(h,day);
   return checklistRevealHtml(revealId || checklistRevealId('habit',h.id,day),open,children);
+}
+function subhabitRows(h,day,disabled=false){
+  return `<div class="subhabit-children" data-habit-children="${escapeAttr(h.id)}">${h.subhabits.map(s=>{
+    const done=(s.completedDates||[]).includes(day);
+    return `<label class="subhabit-row"><input type="checkbox" data-action="toggle-subhabit" data-hid="${escapeAttr(h.id)}" data-sid="${escapeAttr(s.id)}" data-date="${escapeAttr(day)}" ${done?'checked':''} ${disabled?'disabled':''}><span>${escapeHtml(s.title)}</span></label>`;
+  }).join('')}</div>`;
 }
 function paintHabitChecklist(h,day){
   if(typeof refreshCalendarHabitProgress==='function')refreshCalendarHabitProgress(day);
-  document.querySelectorAll('[data-habit-children]').forEach(box=>{if(box.dataset.habitChildren!==h.id)return;box.querySelectorAll('input').forEach(input=>{input.checked=!!h.subhabits.find(s=>s.id===input.dataset.sid)?.completedDates?.includes(day);});});
+  document.querySelectorAll('[data-habit-children]').forEach(box=>{if(box.dataset.habitChildren!==h.id)return;box.querySelectorAll('input').forEach(input=>{input.checked=!!h.subhabits.find(s=>s.id===input.dataset.sid)?.completedDates?.includes(input.dataset.date);});});
   const percent=Math.round(habitProgressFraction(h,day)*100);
   document.querySelectorAll('[data-select-type="habit"]').forEach(row=>{if(row.dataset.selectId!==h.id)return;const bar=row.querySelector('.checklist-progress');if(bar){bar.setAttribute('aria-valuenow',percent);bar.firstElementChild.style.width=percent+'%';}const cb=row.querySelector('[data-action="toggle-habit"]');if(cb)paintCheckbox(cb,h.completedDates.includes(day),false);});
   if(typeof refreshHabitSummary==='function')refreshHabitSummary();
@@ -79,5 +85,6 @@ function toggleSubhabit(hid,sid,day){
   if(h.subhabits.every(s=>(s.completedDates||[]).includes(day)))h.completedDates.push(day);
   cloudSync(()=>Cloud.saveHabit(h));
   paintHabitChecklist(h,day);
+  if(typeof refreshItemDetailsCompletion==='function')refreshItemDetailsCompletion(h,'habit',day);
   completionHaptic(before,captureCompletionState('habit',h,day));
 }

@@ -58,7 +58,7 @@ document.getElementById('device').addEventListener('click', (e) => {
   if(action === 'toggle-subhabits'){toggleChecklistChildren('habit',el.dataset.id,el);return;}
   if(action === 'toggle-subhabit'){toggleSubhabit(el.dataset.hid,el.dataset.sid,el.dataset.date);return;}
   if(action === 'toggle-subtask'){
-    toggleSubtask(el.dataset.taskId, el.dataset.subId);
+    toggleSubtask(el.dataset.taskId, el.dataset.subId, el);
     return;
   }
   if(action === 'toggle-task'){

@@ -186,9 +186,15 @@ function subtaskRow(task, s){
   const title = subTitle(s);
   const sel = isSelected('subtask', s.id);
   return `<div class="subtask-row ${s.done?'done':''} ${s.skipped?'skipped':''} ${sel?'is-selected':''}" data-task-id="${task.id}" data-sub-id="${s.id}" data-select-type="subtask" data-select-id="${s.id}">
-    ${task.groupProgress ? '' : `<div class="checkbox ${s.done?'checked':''} ${s.skipped?'skipped':''}" data-action="toggle-subtask" data-task-id="${task.id}" data-sub-id="${s.id}" role="checkbox" aria-checked="${!!s.done}" data-item-title="${escapeAttr(title)}" aria-label="${escapeAttr(checkboxLabel(title, s.done, s.skipped))}" tabindex="0">${s.done?ICONS.check:s.skipped?ICONS.close:''}</div>`}
+    ${subtaskCheckbox(task,s)}
     <p class="item-title" data-action="view-item" data-type="task" data-id="${s.id}">${itemStickerHtml(s)}${escapeHtml(title)}</p>
   </div>`;
+}
+
+function subtaskCheckbox(task,s,day){
+  if(task.groupProgress)return '';
+  const title=subTitle(s);
+  return `<div class="checkbox ${s.done?'checked':''} ${s.skipped?'skipped':''}" data-action="toggle-subtask" data-task-id="${escapeAttr(task.id)}" data-sub-id="${escapeAttr(s.id)}" ${day?`data-date="${escapeAttr(day)}"`:''} role="checkbox" aria-checked="${!!s.done}" data-item-title="${escapeAttr(title)}" aria-label="${escapeAttr(checkboxLabel(title,s.done,s.skipped))}" tabindex="0">${s.done?ICONS.check:s.skipped?ICONS.close:''}</div>`;
 }
 
 function habitRow(h, date, scope='items'){
@@ -511,10 +517,10 @@ function applyQuicksetState(cb, wantDone, markSkipped){
   syncAndroidSchedule(false);
   syncPushSchedule(false);
   if(typeof refreshDeskCompletionVisibility === 'function') refreshDeskCompletionVisibility(action === 'toggle-habit' ? 'habit' : 'task');
+  if(typeof refreshItemDetailsCompletion==='function')refreshItemDetailsCompletion(item,kind,day);
 }
 
-function toggleSubtask(taskId, subId){
-  const cb = document.querySelector(`.checkbox[data-action="toggle-subtask"][data-sub-id="${CSS.escape(subId)}"]`);
+function toggleSubtask(taskId, subId, cb){
   const sub = state.tasks.find(x => x.id === taskId)?.subtasks?.find(s => s.id === subId);
   if(cb && sub) applyQuicksetState(cb, !sub.done);
 }
