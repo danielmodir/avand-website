@@ -34,6 +34,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 - Choose notice recipient filters in the Send Message form. Count eligible active accounts using the same scope as delivery and check the audience again before confirmation. Account details can still open a draft addressed to one user.
 - Sort the filtered account list on the PHP server by signup date, last presence, or username, in either direction. Keep the sort across result pages and place missing presence dates and usernames last.
 - Changes are limited to the PHP admin panel and its existing users and notices endpoints. No schema or public app asset version change.
+- Published the panel redesign, recipient filters and account sorting from `f86d117` to `toojibee.ir` through cPanel. The three previous files are backed up outside the web root. The live PHP files match the release, the health endpoint returned OK, and the protected panel loaded the updated template. Signed-in production checks are pending admin authentication.
 
 ## PHP admin panel redesign — 2026-12-29
 
