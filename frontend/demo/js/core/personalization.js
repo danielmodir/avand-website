@@ -12,7 +12,7 @@ function itemPriorityColor(item,kind='task'){
  return colors[priority - 1] || colors[3];
 }
 function itemPriorityCss(item,kind){
-  return pref('itemPriorityColors') ? `--item-priority-shadow:${itemPriorityColor(item,kind)};` : '';
+  return pref('itemPriorityColors') ? `--item-priority-color:${itemPriorityColor(item,kind)};` : '';
 }
 function itemStickerOptionsHtml(){
   return `<div class="item-sticker-options" role="group" aria-label="${t('itemSticker')}"><button type="button" data-item-sticker="" aria-label="${escapeAttr(t('itemNoSticker'))}" aria-pressed="${!formDraft.sticker}">${ICONS.noSticker}</button>${ITEM_STICKERS.map(id=>`<button type="button" data-item-sticker="${id}" aria-label="${t('sticker_'+id)}" aria-pressed="${formDraft.sticker===id}">${itemStickerHtml({sticker:id})}</button>`).join('')}</div>`;
