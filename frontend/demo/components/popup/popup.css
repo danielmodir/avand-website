@@ -136,6 +136,7 @@
 .rec-remove{ width:100%; margin-top:10px; }
 
 /* Details of an item. */
+.add-popup.has-item-details{border-block-end-width:2px}
 .item-details .details-title{margin:var(--space-1) 0 var(--space-3);font-size:var(--font-size-md);font-weight:650;line-height:1.5}
 .details-status-actions,.details-edit-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
 .details-status-actions{margin-block:var(--space-4)}
@@ -154,7 +155,7 @@
 .details-row{ display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--text); background:var(--bg-soft); border-radius:12px; padding:10px 12px; }
 .details-row svg{ width:16px; height:16px; flex:0 0 auto; color:var(--primary-text); fill:currentColor; }
 .details-checklist-item .details-rows{flex-direction:row;flex-wrap:wrap;gap:var(--space-1)}
-.details-checklist-item .details-row{min-width:0;max-width:100%;gap:var(--space-1);padding:var(--space-1) var(--space-2);border-radius:var(--radius-full);font-size:var(--font-size-xs);overflow-wrap:anywhere}
+.details-checklist-item .details-row{min-width:0;max-width:100%;gap:var(--space-1);padding:var(--space-1) var(--space-2);border:1px solid var(--edge);border-block-end-width:2px;border-radius:var(--radius-full);font-size:var(--font-size-xs);overflow-wrap:anywhere}
 .details-checklist-item .details-row svg{width:var(--space-3);height:var(--space-3)}
 .details-desc{ white-space:pre-wrap; font-size:14px; line-height:1.9; margin:0 0 12px; }
 .details-desc.empty{ color:var(--text-muted); font-size:13px; }

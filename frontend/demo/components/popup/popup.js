@@ -91,6 +91,7 @@ function openPopup(type, originEl, existing, context = {}){
 
   const popup = document.getElementById('add-popup');
   const overlay = document.getElementById('popup-overlay');
+  popup.classList.remove('has-item-details');
 
   let originStyle = '';
   if(originEl){
@@ -248,6 +249,7 @@ function openItemDetails(type, id, originEl, occurrence){
   const status = canComplete ? itemDetailsCompletion(type,item,day,parent) : {};
   const checklist = type==='task'||type==='habit';
   const detailsAttrs = `data-type="${type}" data-id="${escapeAttr(id)}" data-date="${escapeAttr(day)}"`;
+  popup.classList.toggle('has-item-details',checklist);
   const closeButton = `<button type="button" class="popup-close" data-action="close-popup" aria-label="${t('closeBtn')}">${ICONS.close}</button>`;
   popup.classList.remove('in-subview');
   popup.innerHTML = `
