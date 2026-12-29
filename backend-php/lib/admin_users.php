@@ -151,7 +151,19 @@ function tj_admin_user_where(array $src, bool $personal): array {
     return [$where ? ' WHERE ' . implode(' AND ', $where) : '', $args];
 }
 
-/* GET /admin/users?<filters above>&offset= */
+function tj_admin_user_order(string $sort): string {
+    $orders = [
+        'newest' => 'created_at DESC, id DESC',
+        'oldest' => 'created_at ASC, id ASC',
+        'seen_recent' => 'last_seen_at IS NULL ASC, last_seen_at DESC, id DESC',
+        'seen_oldest' => 'last_seen_at IS NULL ASC, last_seen_at ASC, id ASC',
+        'username_asc' => "NULLIF(username, '') IS NULL ASC, LOWER(username) ASC, id ASC",
+        'username_desc' => "NULLIF(username, '') IS NULL ASC, LOWER(username) DESC, id DESC",
+    ];
+    return $orders[$sort] ?? $orders['newest'];
+}
+
+/* GET /admin/users?<filters above>&sort=&offset= */
 function tj_admin_users(): void {
     $me = tj_admin_require('users.view');
     $personal = tj_admin_has($me, 'users.personal');
@@ -160,7 +172,8 @@ function tj_admin_users(): void {
     $db = tj_db();
     $c = $db->prepare("SELECT COUNT(*) AS n FROM tj_users$sqlWhere");
     $c->execute($args);
-    $s = $db->prepare("SELECT * FROM tj_users$sqlWhere ORDER BY created_at DESC LIMIT " . TJ_ADMIN_PAGE . " OFFSET $offset");
+    $order = tj_admin_user_order(is_string($_GET['sort'] ?? null) ? $_GET['sort'] : '');
+    $s = $db->prepare("SELECT * FROM tj_users$sqlWhere ORDER BY $order LIMIT " . TJ_ADMIN_PAGE . " OFFSET $offset");
     $s->execute($args);
     $rows = $s->fetchAll();
     $ids = array_map(function ($u) { return (int)$u['id']; }, $rows);

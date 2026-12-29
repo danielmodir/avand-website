@@ -73,10 +73,18 @@ function tj_notice_audience(array $me, array $b): array {
 
 function tj_admin_notice_preview(): void {
     $me = tj_admin_require('users.message');
-    [$where, $args] = tj_admin_user_where($_GET, tj_admin_has($me, 'users.personal'));
+    $target = ($_GET['to'] ?? '') === 'user'
+        ? ['to' => 'user', 'user' => $_GET['user'] ?? '']
+        : ['to' => 'filter', 'filters' => $_GET];
+    [$where, $args] = tj_notice_active_audience($me, $target);
     $q = tj_db()->prepare("SELECT COUNT(*) AS n FROM tj_users$where");
     $q->execute($args);
     tj_json(['count' => (int)$q->fetch()['n']]);
+}
+
+function tj_notice_active_audience(array $me, array $target): array {
+    [$where, $args] = tj_notice_audience($me, $target);
+    return [$where === '' ? " WHERE status = 'active'" : $where . " AND status = 'active'", $args];
 }
 
 function tj_admin_notice_send(): void {
@@ -92,9 +100,7 @@ function tj_admin_notice_send(): void {
     if ($body === '') $fields['body'] = ['required'];
     if (!is_bool($popup) || !is_bool($inbox) || !is_bool($push) || (!$popup && !$inbox && !$push)) $fields['delivery'] = ['choose_channel'];
     if ($fields) tj_fail(400, 'validation_error', ['fields' => $fields]);
-    [$where, $args] = tj_notice_audience($me, $b);
-    // Only active accounts get it.
-    $where = $where === '' ? " WHERE status = 'active'" : $where . " AND status = 'active'";
+    [$where, $args] = tj_notice_active_audience($me, $b);
     $db = tj_db();
     $pid = tj_new_public_id();
     $to = (string)$b['to'];

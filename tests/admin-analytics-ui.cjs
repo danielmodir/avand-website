@@ -22,7 +22,10 @@ async function exercise(browser,width,theme){
     const endpoint=pathname.replace('/api/v1/admin','');
     let response={};
     if(endpoint==='/state')response={signed_in:true,email:'admin@example.test',permissions:['stats.view','users.view','users.message']};
-    if(endpoint==='/notices/preview')response={count:3};
+    if(endpoint==='/notices/preview'){
+      const {q,device,filter}=Object.fromEntries(url.searchParams);
+      response={count:q==='no-match'?0:device==='app'&&filter==='online'?1:3};
+    }
     if(endpoint==='/notices'){
       if(route.request().method()==='POST'){
         sentNotices.push({...route.request().postDataJSON(),recipients:3,seen:0,created_at:'2026-12-25 00:00:00'});
@@ -38,7 +41,10 @@ async function exercise(browser,width,theme){
     }
     if(endpoint==='/users'){
       const users=url.searchParams.get('filter')==='engaged'?[rows[0]]:rows;
-      response={total:users.length,items:users,personal:false};
+      const sorted=url.searchParams.get('sort')==='username_desc';
+      const offset=Number(url.searchParams.get('offset'));
+      const items=sorted?[...users].sort((a,b)=>b.username.localeCompare(a.username)).slice(offset,offset+1):users;
+      response={total:users.length,items,personal:false};
     }
     if(endpoint==='/users/observed'){
       response={...rows[0],devices:[],email_verified:true,analytics:{
@@ -74,6 +80,11 @@ async function exercise(browser,width,theme){
   await page.locator('#users tr').first().waitFor();
   assert.match(await page.locator('#users').innerText(),/دادهٔ کافی نداریم/);
   assert.match(await page.locator('#users').innerText(),/بدون تغییر در بازه/);
+  await page.locator('#u-sort').selectOption('username_desc');
+  await page.waitForFunction(()=>document.querySelector('#users .user-open')?.textContent==='TJ-TWO');
+  await page.locator('#u-more').click();
+  await page.waitForFunction(()=>document.querySelectorAll('#users tr').length===2);
+  assert.deepEqual(await page.locator('#users .user-open').allTextContents(),['TJ-TWO','TJ-THREE']);
   await page.locator('#u-filter').selectOption('engaged');
   await page.waitForFunction(()=>document.querySelectorAll('#users tr').length===1);
   await page.getByRole('button',{name:'مشاهدهٔ حساب TJ-ONE'}).click();
@@ -91,10 +102,30 @@ async function exercise(browser,width,theme){
   await page.getByText('دست‌کم یک روش ارسال رو انتخاب کن.').waitFor();
   assert.equal(sentNotices.length,0);
   await page.locator('#nt-push').check();
-  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('radio',{name:'کاربرهای فیلترشده'}).check();
   await page.locator('#nt-title').press('Enter');
+  await page.locator('#notice-form .alert.error').getByText('برای این گروه دست‌کم یک فیلتر انتخاب کن.').waitFor();
+  assert.equal(sentNotices.length,0);
+  await page.locator('#nt-q').fill('no-match');
+  await page.waitForFunction(()=>document.querySelector('#nt-count').textContent.includes('هیچ حساب فعالی'));
+  await page.locator('#nt-title').press('Enter');
+  await page.locator('#notice-form .alert.error').getByText('هیچ حساب فعالی با این انتخاب پیدا نشد.').waitFor();
+  assert.equal(sentNotices.length,0);
+  await page.locator('#nt-q').fill('');
+  await page.locator('#nt-filter').selectOption('online');
+  await page.locator('#nt-extra summary').click();
+  await page.locator('#nt-uf-device').selectOption('app');
+  await page.waitForFunction(()=>document.querySelector('#nt-count').textContent.includes('۱ حساب فعال'));
+  assert.equal(await page.locator('#nt-uf-age_min').isVisible(),false);
+  const confirmation=page.waitForEvent('dialog').then(async dialog=>{
+    assert.match(dialog.message(),/۱ حساب فعال/);
+    await dialog.accept();
+  });
+  await page.locator('#nt-title').press('Enter');
+  await confirmation;
   await page.locator('#notices').getByText('نوتیفیکیشن',{exact:true}).waitFor();
   assert.deepEqual(sentNotices.map(({popup,inbox,push})=>[popup,inbox,push]),[[false,false,true]]);
+  assert.deepEqual(sentNotices[0].filters,{device:'app',filter:'online'});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   const menu=page.locator('#menu-toggle');
   if(await menu.isVisible())await menu.click();
@@ -114,6 +145,6 @@ async function exercise(browser,width,theme){
     for(const width of [360,1280]) {
       for(const theme of ['light','dark'])await exercise(browser,width,theme);
     }
-    console.log('Verified admin analytics, CSV and notice delivery controls on mobile and desktop.');
+    console.log('Verified admin analytics, user sorting and pagination, and filtered notice delivery on mobile and desktop.');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

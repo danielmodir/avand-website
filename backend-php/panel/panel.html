@@ -115,6 +115,8 @@ td.when, td.nowrap{ white-space:nowrap; }
 .filter-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap:4px 10px; }
 .filter-grid label{ margin:8px 0 0; }
 .filter-grid input, .filter-grid select{ margin-top:4px; width:100%; }
+.user-sort{ margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
+.audience-filters{ min-inline-size:0; margin:var(--space-3) 0; border:1px solid var(--color-border); border-radius:var(--radius-md); padding:var(--space-3); background:var(--color-bg); }
 body.no-personal .personal-only{ display:none; }
 label.radio, label.check{ display:flex; gap:6px; align-items:center; font-weight:400; margin:6px 0; }
 .code{ direction:ltr; font-weight:800; font-size:var(--font-size-md); letter-spacing:.06em; padding:10px 14px; background:var(--color-bg-soft); border-radius:var(--radius-sm); display:inline-block; margin:6px 0; user-select:all; }
@@ -505,8 +507,8 @@ td, .hint{ overflow-wrap:anywhere; }
       </div>
       <form class="card" id="user-search" novalidate>
         <div class="toolbar">
-          <input id="u-q" type="text" placeholder="جستجو: ایمیل، نام کاربری یا کد TJ-…" autocomplete="off">
-          <select id="u-filter">
+          <input id="u-q" type="text" aria-label="جستجوی کاربرها" placeholder="جستجو: ایمیل، نام کاربری یا کد TJ-…" autocomplete="off">
+          <select id="u-filter" aria-label="وضعیت کاربرها">
             <option value="all">همه</option>
             <option value="online">آنلاین الان</option>
             <option value="engaged">فعال واقعی در ۳۰ روز اخیر</option>
@@ -534,7 +536,6 @@ td, .hint{ overflow-wrap:anywhere; }
           </div>
           <div class="actions mt">
             <button class="btn ghost" type="button" id="uf-clear">پاک کردن فیلترها</button>
-            <button class="btn ghost hidden" type="button" id="uf-message">پیام به همین گروه</button>
           </div>
           <div class="hint">تاریخ‌ها میلادی‌اند. فیلتر سن و تاریخ تولد فقط با دسترسی «اطلاعات شخصی» دیده می‌شه.</div>
         </details>
@@ -543,6 +544,16 @@ td, .hint{ overflow-wrap:anywhere; }
       <div class="card hidden" id="user-detail"></div>
       <div class="card user-list">
         <h2><span id="u-count">کاربرها</span></h2>
+        <label class="user-sort" for="u-sort">مرتب‌سازی
+          <select id="u-sort" form="user-search">
+            <option value="newest">جدیدترین ثبت‌نام</option>
+            <option value="oldest">قدیمی‌ترین ثبت‌نام</option>
+            <option value="seen_recent">تازه‌ترین حضور</option>
+            <option value="seen_oldest">قدیمی‌ترین حضور</option>
+            <option value="username_asc">نام کاربری (A تا Z)</option>
+            <option value="username_desc">نام کاربری (Z تا A)</option>
+          </select>
+        </label>
         <p class="hint">«فعال واقعی» یعنی دست‌کم یک تغییر ثبت‌شده در کار، عادت یا رویداد در ۳۰ روز اخیر. کد هر کاربر جزئیات حساب و آمار مجاز او را باز می‌کند.</p>
         <div class="table-wrap">
           <table>
@@ -557,13 +568,22 @@ td, .hint{ overflow-wrap:anywhere; }
     <section id="tab-notices" class="hidden stack">
       <form class="card" id="notice-form" novalidate>
         <h2>ارسال پیام به کاربرها</h2>
-        <label>گیرنده</label>
-        <div class="filters" id="nt-to">
+        <div id="nt-recipient-label">گیرنده</div>
+        <div class="filters" id="nt-to" role="group" aria-labelledby="nt-recipient-label">
           <label class="radio"><input type="radio" name="nt-to" value="all" checked> همه‌ی کاربرها</label>
-          <label class="radio"><input type="radio" name="nt-to" value="filter"> کاربرهای فیلترشده (از برگه‌ی کاربرها)</label>
+          <label class="radio"><input type="radio" name="nt-to" value="filter"> کاربرهای فیلترشده</label>
           <label class="radio hidden" id="nt-user-opt"><input type="radio" name="nt-to" value="user"> <span id="nt-user-label"></span></label>
         </div>
-        <div class="hint" id="nt-count"></div>
+        <fieldset class="audience-filters hidden" id="nt-filters" disabled>
+          <legend>فیلترهای گیرنده</legend>
+          <div class="toolbar">
+            <input id="nt-q" type="text" aria-label="جستجوی گیرنده" placeholder="ایمیل، نام کاربری یا کد TJ-…" autocomplete="off">
+            <select id="nt-filter" aria-label="فعالیت گیرنده"></select>
+          </div>
+          <details class="u-more-filters" id="nt-extra"><summary>فیلترهای بیشتر</summary></details>
+          <button class="btn ghost mt" id="nt-clear" type="button">پاک کردن فیلترها</button>
+        </fieldset>
+        <div class="hint" id="nt-count" role="status"></div>
         <label for="nt-title">عنوان</label>
         <input id="nt-title" type="text" maxlength="120" autocomplete="off">
         <label for="nt-body">متن پیام</label>
@@ -686,6 +706,10 @@ td, .hint{ overflow-wrap:anywhere; }
     invalid_credentials: 'ایمیل یا رمز عبور اشتباهه.',
     notice_empty: 'عنوان و متن پیام رو بنویس.',
     notice_no_channel: 'دست‌کم یک روش ارسال رو انتخاب کن.',
+    notice_no_filter: 'برای این گروه دست‌کم یک فیلتر انتخاب کن.',
+    notice_invalid_filter: 'مقدار فیلترهای مشخص‌شده را بررسی کن.',
+    notice_no_recipients: 'هیچ حساب فعالی با این انتخاب پیدا نشد.',
+    notice_audience_changed: 'فیلترهای گیرنده تغییر کردند. دوباره ارسال را بزن.',
     locked: 'به‌خاطر تلاش‌های اشتباه، ورود به این حساب ۱۵ دقیقه قفل شده.',
     throttled: 'تلاش‌ها زیاد شد. چند دقیقه بعد دوباره امتحان کن.',
     bad_setup_code: 'کد راه‌اندازی درست نیست.',
@@ -733,8 +757,8 @@ td, .hint{ overflow-wrap:anywhere; }
     content_saved: ['ذخیره‌ی متن سایت', 'warn'], image_uploaded: ['آپلود عکس', 'warn'], image_reset: ['برگشت عکس به پیش‌فرض', 'warn'],
   };
   var USTATUS = { active: ['فعال', 'good'], suspended: ['معلق', 'bad'] };
-  var users = { q: '', filter: 'all', offset: 0, extra: {} };
-  var UF = ['gender', 'age_min', 'age_max', 'born_from', 'born_to', 'joined_from', 'joined_to', 'active_days', 'inactive_days', 'verified', 'device', 'ai'];
+  var users = { q: '', filter: 'all', sort: 'newest', offset: 0, extra: {} };
+  var userListRequest = 0;
 
   /* A user's device (lib/admin_users.php tj_device_of): the Android app
      with its version, a phone's browser, or a computer. */
@@ -742,9 +766,13 @@ td, .hint{ overflow-wrap:anywhere; }
     if (kind === 'app') return 'اپ اندروید' + (version ? ' ' + ver(version) : '');
     return kind === 'phone' ? 'مرورگر گوشی' : kind === 'desktop' ? 'کامپیوتر' : '—';
   }
-  function userFilters() {
+  function userFilters(grid, prefix) {
     var o = {};
-    UF.forEach(function (k) { var v = $('uf-' + k).value.trim(); if (v !== '') o[k] = v; });
+    grid.querySelectorAll('input, select').forEach(function (field) {
+      if (!can('users.personal') && field.closest('.personal-only')) return;
+      var value = field.value.trim();
+      if (value !== '') o[field.id.slice(prefix.length)] = value;
+    });
     return o;
   }
   var dur = function (sec) {
@@ -904,7 +932,6 @@ td, .hint{ overflow-wrap:anywhere; }
   function enterDash(s) {
     me = { csrf: s.csrf, email: s.email, permissions: s.permissions || [], isOwner: !!s.is_owner };
     document.body.classList.toggle('no-personal', !can('users.personal'));
-    $('uf-message').classList.toggle('hidden', !can('users.message'));
     $('who').textContent = me.email;
     $('account-role').textContent = me.isOwner ? 'مالک پنل' : 'مدیر پنل';
     var now = new Date();
@@ -1803,11 +1830,13 @@ td, .hint{ overflow-wrap:anywhere; }
   });
 
   function loadUsers() {
-    var qs = '?q=' + encodeURIComponent(users.q) + '&filter=' + users.filter + '&offset=' + users.offset
-      + Object.keys(users.extra).map(function (k) { return '&' + k + '=' + encodeURIComponent(users.extra[k]); }).join('');
-    return api('GET', '/users' + qs).then(function (res) {
+    var request = ++userListRequest, offset = users.offset, more = $('u-more');
+    var params = Object.assign({ q: users.q, filter: users.filter, sort: users.sort, offset: offset }, users.extra);
+    more.disabled = true;
+    return api('GET', '/users?' + new URLSearchParams(params)).then(function (res) {
+      if (request !== userListRequest) return;
       var body = $('users');
-      if (users.offset === 0) body.textContent = '';
+      if (offset === 0) body.textContent = '';
       $('u-count').textContent = 'کاربرها (' + fa(res.total) + ')';
       res.items.forEach(function (u) {
         var tr = el('tr', 'click');
@@ -1841,8 +1870,8 @@ td, .hint{ overflow-wrap:anywhere; }
         body.appendChild(tr);
       });
       users.offset += res.items.length;
-      $('u-more').classList.toggle('hidden', users.offset >= res.total);
-    });
+      more.classList.toggle('hidden', users.offset >= res.total);
+    }).finally(function () { if (request === userListRequest) more.disabled = false; });
   }
 
   function userFacts(rows) {
@@ -2104,23 +2133,60 @@ td, .hint{ overflow-wrap:anywhere; }
 
   /* ---- messages to users (lib/notices.php) ---- */
   var notice = { user: null };
+  var noticePreviewRequest = 0, noticePreviewTimer;
+  var userFilterGrid = $('user-search').querySelector('.filter-grid');
+  var noticeFilterGrid = userFilterGrid.cloneNode(true);
+  noticeFilterGrid.querySelectorAll('input, select').forEach(function (field) { field.id = 'nt-' + field.id; });
+  $('nt-extra').appendChild(noticeFilterGrid);
+  Array.from($('u-filter').options).forEach(function (option) {
+    if (option.value !== 'suspended') $('nt-filter').appendChild(option.cloneNode(true));
+  });
   var AUD = { all: 'همه', filter: 'گروه فیلترشده', user: 'یک کاربر' };
   function noticeAudience() { var r = document.querySelector('input[name="nt-to"]:checked'); return r ? r.value : 'all'; }
-  function noticePreview() {
-    var to = noticeAudience(), out = $('nt-count');
-    if (to === 'user') { out.textContent = notice.user ? 'گیرنده: ' + (notice.user.username || notice.user.email) : ''; return Promise.resolve(); }
-    var f = to === 'filter' ? users.extra : {};
-    var qs = Object.keys(f).map(function (k) { return k + '=' + encodeURIComponent(f[k]); }).join('&');
-    if (to === 'filter' && users.q) qs += (qs ? '&' : '') + 'q=' + encodeURIComponent(users.q);
-    if (to === 'filter' && users.filter !== 'all') qs += (qs ? '&' : '') + 'filter=' + users.filter;
-    return api('GET', '/notices/preview' + (qs ? '?' + qs : '')).then(function (r) {
-      out.textContent = 'این پیام به ' + fa(r.count) + ' نفر می‌رسه' + (to === 'filter' && !qs ? ' (فیلتری انتخاب نشده؛ یعنی همه).' : '.');
+  function noticeTarget() {
+    var to = noticeAudience();
+    if (to === 'user') return { to: to, user: notice.user.id };
+    if (to === 'all') return { to: to };
+    var invalid = Array.from(noticeFilterGrid.querySelectorAll(':invalid')).some(function (field) {
+      return can('users.personal') || !field.closest('.personal-only');
     });
+    if (invalid) throw { code: 'notice_invalid_filter' };
+    var filters = userFilters(noticeFilterGrid, 'nt-uf-');
+    var query = $('nt-q').value.trim(), activity = $('nt-filter').value;
+    if (query) filters.q = query;
+    if (activity !== 'all') filters.filter = activity;
+    if (!Object.keys(filters).length) throw { code: 'notice_no_filter' };
+    return { to: to, filters: filters };
+  }
+  function noticeRecipientCount(target) {
+    var params = new URLSearchParams(target.to === 'user' ? target : target.filters);
+    return api('GET', '/notices/preview?' + params).then(function (result) { return result.count; });
+  }
+  function scheduleNoticePreview(delay) {
+    clearTimeout(noticePreviewTimer);
+    var request = ++noticePreviewRequest, out = $('nt-count'), filters = $('nt-filters');
+    var filtered = noticeAudience() === 'filter';
+    filters.classList.toggle('hidden', !filtered);
+    filters.disabled = !filtered;
+    var target;
+    try { target = noticeTarget(); }
+    catch (err) { out.textContent = errorText(err); return; }
+    out.textContent = 'در حال شمارش گیرنده‌ها…';
+    noticePreviewTimer = setTimeout(function () {
+      noticeRecipientCount(target).then(function (count) {
+        if (request !== noticePreviewRequest) return;
+        out.textContent = count ? 'تعداد گیرنده‌ها: ' + fa(count) + ' حساب فعال' : MESSAGES.notice_no_recipients;
+      }).catch(function (err) {
+        if (request !== noticePreviewRequest) return;
+        if (err.status === 401) onAuthError(err);
+        else out.textContent = errorText(err);
+      });
+    }, delay);
   }
   function loadNotices() {
     $('nt-user-opt').classList.toggle('hidden', !notice.user);
     if (notice.user) $('nt-user-label').textContent = 'فقط ' + (notice.user.username || notice.user.email) + ' (' + notice.user.code + ')';
-    noticePreview().catch(onAuthError);
+    scheduleNoticePreview(0);
     return api('GET', '/notices').then(function (rows) {
       var body = $('notices'); body.textContent = '';
       if (!rows.length) { var tr = el('tr'); var td = el('td', '', 'هنوز پیامی فرستاده نشده.'); td.colSpan = 5; tr.appendChild(td); body.appendChild(tr); }
@@ -2139,39 +2205,49 @@ td, .hint{ overflow-wrap:anywhere; }
   }
   function noticeToUser(u) {
     notice.user = u;
+    document.querySelector('input[name="nt-to"][value="user"]').checked = true;
     openTab('notices', true);
-    setTimeout(function () { var r = document.querySelector('input[name="nt-to"][value="user"]'); r.checked = true; noticePreview().catch(onAuthError); $('nt-title').focus(); }, 0);
+    $('nt-title').focus();
   }
-  Array.prototype.forEach.call(document.querySelectorAll('input[name="nt-to"]'), function (r) { r.addEventListener('change', function () { noticePreview().catch(onAuthError); }); });
+  $('nt-to').addEventListener('change', function () { scheduleNoticePreview(0); });
+  $('nt-filters').addEventListener('input', function () { scheduleNoticePreview(250); });
+  $('nt-clear').addEventListener('click', function () {
+    $('nt-q').value = '';
+    $('nt-filter').value = 'all';
+    noticeFilterGrid.querySelectorAll('input, select').forEach(function (field) { field.value = ''; });
+    scheduleNoticePreview(0);
+  });
   submitForm($('notice-form'), function () {
     $('nt-out').classList.add('hidden');
-    var to = noticeAudience();
-    var body = { title: $('nt-title').value.trim(), body: $('nt-body').value.trim(), to: to,
+    var body = { title: $('nt-title').value.trim(), body: $('nt-body').value.trim(),
       popup: $('nt-popup').checked, inbox: $('nt-inbox').checked, push: $('nt-push').checked };
     if (!body.title || !body.body) throw { code: 'notice_empty' };
     if (!body.popup && !body.inbox && !body.push) throw { code: 'notice_no_channel' };
-    if (to === 'user') body.user = notice.user && notice.user.id;
-    if (to === 'filter') body.filters = Object.assign({ q: users.q, filter: users.filter }, users.extra);
-    if (!confirm('این پیام برای ' + ($('nt-count').textContent || 'گیرنده‌ها') + ' فرستاده بشه؟')) return Promise.resolve();
-    return api('POST', '/notices', body).then(function (r) {
-      $('nt-title').value = ''; $('nt-body').value = '';
-      var ok = $('nt-out'); ok.textContent = 'فرستاده شد به ' + fa(r.recipients) + ' نفر.'; ok.classList.remove('hidden');
-      return loadNotices();
+    var target = noticeTarget(), snapshot = noticePreviewRequest;
+    return noticeRecipientCount(target).then(function (count) {
+      if (activeSection !== 'notices') return;
+      if (snapshot !== noticePreviewRequest) throw { code: 'notice_audience_changed' };
+      if (!count) throw { code: 'notice_no_recipients' };
+      if (!confirm('پیام به ' + fa(count) + ' حساب فعال ارسال شود؟')) return;
+      return api('POST', '/notices', Object.assign(body, target)).then(function (r) {
+        $('nt-title').value = ''; $('nt-body').value = '';
+        var ok = $('nt-out'); ok.textContent = 'فرستاده شد به ' + fa(r.recipients) + ' نفر.'; ok.classList.remove('hidden');
+        return loadNotices();
+      });
     });
   });
-  $('uf-clear').addEventListener('click', function () { UF.forEach(function (k) { $('uf-' + k).value = ''; }); $('user-search').requestSubmit(); });
-  $('uf-message').addEventListener('click', function () {
-    users.extra = userFilters(); users.q = $('u-q').value.trim(); users.filter = $('u-filter').value;
-    notice.user = null; openTab('notices');
-    setTimeout(function () { document.querySelector('input[name="nt-to"][value="filter"]').checked = true; noticePreview().catch(onAuthError); }, 0);
+  $('uf-clear').addEventListener('click', function () {
+    userFilterGrid.querySelectorAll('input, select').forEach(function (field) { field.value = ''; });
+    $('user-search').requestSubmit();
   });
 
   submitForm($('user-search'), function () {
-    users = { q: $('u-q').value.trim(), filter: $('u-filter').value, offset: 0, extra: userFilters() };
+    users = { q: $('u-q').value.trim(), filter: $('u-filter').value, sort: $('u-sort').value, offset: 0, extra: userFilters(userFilterGrid, 'uf-') };
     $('user-detail').classList.add('hidden');
     return loadUsers();
   });
   $('u-filter').addEventListener('change', function () { $('user-search').requestSubmit(); });
+  $('u-sort').addEventListener('change', function () { $('user-search').requestSubmit(); });
   $('u-more').addEventListener('click', function () { loadUsers().catch(onAuthError); });
   $('m-more').addEventListener('click', function () { msgs.offset += 30; loadMessages(true).catch(onAuthError); });
 

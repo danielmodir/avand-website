@@ -29,6 +29,12 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## PHP admin notice audience and account sorting — 2026-12-29.2
+
+- Choose notice recipient filters in the Send Message form. Count eligible active accounts using the same scope as delivery and check the audience again before confirmation. Account details can still open a draft addressed to one user.
+- Sort the filtered account list on the PHP server by signup date, last presence, or username, in either direction. Keep the sort across result pages and place missing presence dates and usernames last.
+- Changes are limited to the PHP admin panel and its existing users and notices endpoints. No schema or public app asset version change.
+
 ## PHP admin panel redesign — 2026-12-29
 
 - Group the eleven admin sections in a desktop sidebar and a collapsible mobile menu. Surface account activity and permission-filtered shortcuts in the overview, and refresh the sign-in, invitation, and setup screens.
@@ -639,7 +645,7 @@ Compact home calendar: keep overflow visible so the floating title and outline a
 
 Update these with every change.
 
-- PHP admin panel UI: 2026-12-29 (server-rendered template, no versioned asset bundle).
+- PHP admin panel UI: 2026-12-29.2 (PHP template and admin endpoints, no versioned asset bundle).
 
 - Workspace CSS: 2026-12-15.12 (personalization layer).
 
