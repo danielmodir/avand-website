@@ -314,6 +314,7 @@ function syncDesktopTopbar(i){
     titleEl.dataset.captionDesk = captionKey;
     titleEl.innerHTML = workspaceCaption(captionKey);
   }
+  syncWorkspaceHeaderScroll(document.getElementById('desktop-wrap'),i);
   // The period desk has its own palette, frame included (period.css).
   dots.closest('.desktop-box')?.classList.toggle('period-mode', key === 'periodDesktop');
   syncCalendarDesk(key);
@@ -325,6 +326,17 @@ function syncDesktopTopbar(i){
 let desktopNavigationFrame = 0;
 let desktopPagerProgrammatic = false;
 let workspaceCalendarObserver;
+
+function workspacePaneAt(wrap,index){
+  return wrap?.querySelector('.desktop-track')?.children[index];
+}
+
+function syncWorkspaceHeaderScroll(wrap,index){
+  if(window.innerWidth>=960 || !wrap) return;
+  const pane = workspacePaneAt(wrap,index);
+  const top = pane && pane.dataset.desk!=='profile' ? pane.scrollTop : 0;
+  wrap.parentElement.style.setProperty('--workspace-pane-scroll',top+'px');
+}
 
 function desktopScrollDirection(wrap){
   return getComputedStyle(wrap).direction === 'rtl' ? -1 : 1;
@@ -397,9 +409,11 @@ function attachDesktopPager(){
     const measure = () => {
       if(!calendar.isConnected)return;
       const css = getComputedStyle(calendar);
-      const full = calendar.offsetHeight + parseFloat(css.marginBlockStart) + parseFloat(css.marginBlockEnd);
+      const tail = parseFloat(css.marginBlockEnd);
+      const full = calendar.offsetHeight + parseFloat(css.marginBlockStart) + tail;
       const height=full+'px', width=(labels?.offsetWidth||0)+'px';
       if(home.style.getPropertyValue('--workspace-calendar-height')!==height)home.style.setProperty('--workspace-calendar-height',height);
+      if(home.style.getPropertyValue('--workspace-calendar-tail')!==tail+'px')home.style.setProperty('--workspace-calendar-tail',tail+'px');
       if(calendar.style.getPropertyValue('--cal-title-width')!==width)calendar.style.setProperty('--cal-title-width',width);
     };
     measure();
@@ -414,6 +428,17 @@ function attachDesktopPager(){
     }
   }
   positionDesktop(wrap,shownIndex,direction);
+  syncWorkspaceHeaderScroll(wrap,shownIndex);
+  wrap.addEventListener('scroll',e=>{
+    if(window.innerWidth>=960 || !e.target.classList?.contains('desktop-pane')) return;
+    const index = visibleIndex();
+    if(e.target===workspacePaneAt(wrap,index))syncWorkspaceHeaderScroll(wrap,index);
+  },{passive:true,capture:true});
+  wrap.previousElementSibling?.addEventListener('focusin',e=>{
+    if(window.innerWidth>=960 || !e.target.matches(':focus-visible'))return;
+    const pane = workspacePaneAt(wrap,visibleIndex());
+    if(pane && pane.dataset.desk!=='profile')pane.scrollTop=0;
+  });
 
   let settleTimer;
   wrap.addEventListener('scroll', () => {
@@ -515,6 +540,7 @@ function initHomeScrollExpand(){
     !pullSurface.classList.contains('profile-desk-active') && !state.monthDropdownOpen &&
     !state.yearDropdownOpen && !state.daySheetOpen && !el.querySelector('.home-cal-full');
   el.addEventListener('scroll', (e) => {
+    if(e.target===el && window.innerWidth<960)el.style.setProperty('--workspace-page-scroll',el.scrollTop+'px');
     if(pullDragging || calendarRangeDragActive() || e.target?.dataset?.desk === 'profile') return;
     const t = e.target;
     if(t !== el && !(t.classList && t.classList.contains('desktop-pane'))) return; // the horizontal pager, tips, etc.

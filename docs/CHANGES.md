@@ -29,6 +29,10 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Mobile workspace scroll — assets 2026-12-21.33
+
+- Keep only the calendar capsule pinned on mobile. Let the active workspace's title, share action, and navigation dots scroll away with its content. Preserve each workspace's scroll position when switching and keep keyboard access to the header.
+
 ## App surface depth — assets 2026-12-21.32
 
 - Derive directional edges, subtle inset highlights and three shadow levels from the active light or dark palette. Apply them to calendar frames, workspace cards, form controls and dialogs, preserving the calendar title gap, selection borders and frameless dashboard widget wrappers.
