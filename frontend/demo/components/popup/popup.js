@@ -262,7 +262,10 @@ function openItemDetails(type, id, originEl, occurrence){
     <div class="popup-body item-details${checklist?' details-checklist-item':''}" dir="${lang() === 'fa' ? 'rtl' : 'ltr'}" data-detail-id="${escapeAttr(id)}" data-detail-type="${type}" data-detail-day="${escapeAttr(day)}">
       ${itemDetailsHtml(type,item,day)}
       ${item.groupProgress ? groupProgressControl(item) : ''}
-      ${canComplete ? `<div class="details-status-actions"><button type="button" class="btn btn-outline" data-action="detail-item-status" ${detailsAttrs} data-status="done" aria-pressed="${status.done}">${ICONS.check}<span>${t('qsDone')}</span></button><button type="button" class="btn btn-outline" data-action="detail-item-status" ${detailsAttrs} data-status="not_done" aria-pressed="${status.not_done}">${ICONS.close}<span>${t('qsUndone')}</span></button></div>` : ''}
+      ${canComplete ? `<div class="details-status-actions">
+        <button type="button" class="details-status-toggle" data-action="detail-item-status" ${detailsAttrs} data-status="done" aria-pressed="${status.done}" aria-label="${escapeAttr(t('qsDone'))}" title="${escapeAttr(t('qsDone'))}">${ICONS.check}</button>
+        <button type="button" class="details-status-toggle" data-action="detail-item-status" ${detailsAttrs} data-status="not_done" aria-pressed="${status.not_done}" aria-label="${escapeAttr(t('qsUndone'))}" title="${escapeAttr(t('qsUndone'))}">${ICONS.close}</button>
+      </div>` : ''}
     </div>
     ${editable ? `<div class="pop-submit-bar details-edit-actions"><button class="pop-submit" data-action="edit-item" ${detailsAttrs}>${ICONS.pencilIcon}<span>${t('editBtn')}</span></button></div>` :
       item.friendActivity || (!parent && item.groupId) ? `<div class="pop-submit-bar details-edit-actions">${FriendActivity.visibilityButton(item,type,true)}</div>` : ''}`;
@@ -278,9 +281,10 @@ function openItemDetails(type, id, originEl, occurrence){
 async function updateItemDetailsStatus(button){
   const {type,id,date,status} = button.dataset;
   const shared = type==='habit' && globalThis.FriendActivity?.find('habit',id);
+  const active = button.getAttribute('aria-pressed')==='true';
   if(shared){
     if(date > dateKey(today) || date < shared.startDate){ showToast(t('futureNotYet')); return; }
-    if(button.disabled) return;
+    if(button.disabled || active) return;
     button.disabled = true;
     try {
       await FriendActivity.update(shared.activityId,{done:status==='done',date});
@@ -293,6 +297,8 @@ async function updateItemDetailsStatus(button){
     return;
   }
   const parent = type==='task' ? findTaskOrSub(id).parent : null;
+  const item = parent || findItem(type,id);
+  if(!item || (active && item.groupId))return;
   const control = document.createElement('span');
   Object.assign(control.dataset,{
     action:parent?'toggle-subtask':type==='habit'?'toggle-habit':'toggle-task',
@@ -300,7 +306,8 @@ async function updateItemDetailsStatus(button){
     ...(parent?{taskId:parent.id,subId:id}:{})
   });
   const popup = button.closest('#add-popup'), scroll = popup?.querySelector('.item-details')?.scrollTop || 0;
-  applyQuicksetState(control,status==='done',status==='not_done');
+  applyQuicksetState(control,!active && status==='done',!active && status==='not_done');
+  if(!parent)return; // The open parent panel updates its ring and pressed states in place.
   openItemDetails(type,id,null,date);
   const body = popup?.querySelector('.item-details');
   if(body) body.scrollTop=scroll;

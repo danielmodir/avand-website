@@ -29,6 +29,10 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Item details status toggles — assets 2026-12-21.38
+
+- Replace status labels with accessible check and cross buttons styled like the onboarding choices. Local personal items can clear a selected status by pressing it again.
+
 ## Item details border weight — assets 2026-12-21.37
 
 - Make the bottom edge of task and habit detail panels and metadata pills thicker than the top edge.
