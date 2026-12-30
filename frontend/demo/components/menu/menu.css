@@ -177,6 +177,40 @@
 .about-link-row{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:13px 15px; font-size:13px; font-weight:600; color:var(--text-muted); cursor:pointer; }
 .settings-row{ display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px 16px; margin-bottom:10px; gap:10px; }
 .device.lang-fa .settings-row{ flex-direction:row-reverse; }
+.settings-page{display:grid;align-content:start;gap:var(--space-4);text-align:start}
+.settings-group-title,.settings-page .settings-section h3{margin:0 0 var(--space-2);padding-inline:var(--space-2);color:var(--text-muted);font-size:var(--font-size-sm);font-weight:600}
+.settings-group-items,.settings-page .settings-section{
+  min-width:0;background:var(--bg-soft);border:1px solid var(--edge,var(--border));border-radius:var(--radius-xl);
+}
+.settings-link,.settings-page .settings-row{
+  width:100%;margin:0;min-height:var(--space-7);padding:var(--space-2) var(--space-3);
+  display:flex;align-items:center;gap:var(--space-2);border:0;border-radius:0;background:transparent;
+  color:var(--text);text-align:start;font:inherit;
+}
+.device.lang-fa .settings-page .settings-row{flex-direction:row}
+.settings-link + .settings-link,.settings-page .settings-row + .settings-row{border-block-start:1px solid var(--divider,var(--border))}
+.settings-link:first-child,.settings-page .settings-row:first-child{border-start-start-radius:inherit;border-start-end-radius:inherit}
+.settings-link:last-child,.settings-page .settings-row:last-child{border-end-start-radius:inherit;border-end-end-radius:inherit}
+button.settings-link{cursor:pointer;transition:background-color .2s}
+button.settings-link:hover{background:var(--hover-background,var(--card))}
+button.settings-link:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.settings-link-icon{display:grid;place-items:center;inline-size:var(--space-6);block-size:var(--space-6);flex:none;color:var(--primary-text)}
+.settings-link-icon svg{inline-size:var(--space-5);block-size:var(--space-5)}
+.settings-link-label{flex:1;min-width:0;font-size:var(--font-size-sm);font-weight:600}
+.settings-link > svg{inline-size:var(--space-4);block-size:var(--space-4);flex:none;color:var(--text-muted)}
+.settings-page[dir=rtl] .settings-link > svg{transform:scaleX(-1)}
+.settings-link-badge,.settings-link-disabled{color:var(--text-muted);font-size:var(--font-size-xs)}
+.settings-link.settings-logout{color:var(--danger)}
+.settings-logout .settings-link-icon{color:inherit}
+.settings-logout.holding .settings-link-icon{color:var(--on-primary)}
+.settings-page .settings-row{justify-content:space-between;flex-wrap:wrap}
+.settings-page .settings-row > :first-child{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
+.settings-page .settings-row > :last-child{flex-shrink:0;max-inline-size:100%}
+.settings-page .settings-row :is(.settings-select,.tj-select,.toggle-pair){border-radius:var(--radius-full)}
+.settings-language{inline-size:8rem}
+.settings-page .settings-section h3{padding-block-start:var(--space-3)}
+.settings-page .theme-grid{margin-block:var(--space-2) var(--space-4)}
+@media(prefers-reduced-motion:reduce){button.settings-link{transition:none}}
 .desktop-manage-card{ position:relative; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px 46px 14px 16px; margin-bottom:10px; }
 .device.lang-fa .desktop-manage-card{ padding:14px 16px 14px 46px; }
 .desktop-manage-title{ font-size:14px; font-weight:700; margin-bottom:3px; }

@@ -1,7 +1,7 @@
 const MENU_PARENT = {
   'google-calendar':'settings', 'google-calendar-event':'google-calendar',
   'profile': null, 'profile-edit': 'profile', 'ai-connect': 'settings', 'share': 'settings', 'about': 'settings', 'contact': 'settings', 'notices': 'settings', 'articles': 'settings', 'tutorials': 'settings', 'date-tools': 'settings', 'settings': 'profile', 'friends': null, 'friend-add': 'friends', 'friend-thread': 'friends', 'store': null, 'admin': null,
-  'settings-general': 'settings', 'settings-calendar': 'admin', 'settings-backup': 'settings', 'settings-avandmenu': 'settings',
+  'settings-general': 'settings', 'settings-appearance': 'settings', 'settings-notifications': 'settings', 'settings-calendar': 'admin', 'settings-backup': 'settings', 'settings-avandmenu': 'settings',
   // Monthly-cycle settings live with the desks in Management (its gear), not in Settings.
   'settings-period': 'admin',
   'settings-planning': 'admin', 'settings-occasions': 'admin',
@@ -44,6 +44,8 @@ function renderMenu(){
   if(sub === 'date-tools') return renderDateToolsPage(); // js/core/date-tools.js
   if(sub === 'settings') return renderSettingsList();
   if(sub === 'settings-general') return renderGeneralSettings();
+  if(sub === 'settings-appearance') return renderAppearanceSettings();
+  if(sub === 'settings-notifications') return renderNotificationSettings();
   if(sub === 'settings-calendar') return renderCalendarSettings();
   if(sub === 'settings-backup') return renderBackupPage(); // js/core/backup.js
   if(sub === 'settings-avandmenu') return renderToojibeeMenuSettings();
@@ -894,7 +896,7 @@ function renderSharePage(){
   `;
 }
 
-/* Settings → General, in the Android app (APK 1.3+): what can keep reminders
+/* Settings → Notifications, in the Android app (APK 1.3+): what can keep reminders
    from coming on time — exact alarms switched off (Android 12+), battery
    saving, notifications off — each with a button to the phone's own
    screen for it, a hint for phones that close apps hard (Xiaomi, Huawei,
@@ -946,93 +948,97 @@ function renderAboutPage(){
   `;
 }
 
-function settingsUtilityLinks(){return `
-    <div class="menu-list">
-      ${Cloud.supportsSocial === false || !Cloud.isConfigured() ? '' : `<div class="menu-item-row" data-action="menu-nav" data-sub="friends">
-        <div class="menu-item-icon">${ICONS.peopleIcon}</div>
-        <div class="menu-item-label">${t('connections')} <span class="count">${dig(state.connections.filter(c=>c.status==='accepted').length)}</span></div>
-        ${ICONS.chevronRightSmall}
-      </div>`}
-      <div class="menu-item-row" data-action="menu-nav" data-sub="share">
-        <div class="menu-item-icon">${ICONS.shareIcon}</div><div class="menu-item-label">${t('shareApp')}</div>${ICONS.chevronRightSmall}
-      </div>
-      <div class="menu-item-row" data-action="menu-nav" data-sub="date-tools">
-        <div class="menu-item-icon">${ICONS.calendarIcon}</div><div class="menu-item-label">${t('dateTools')}</div>${ICONS.chevronRightSmall}
-      </div>
-      <div class="menu-item-row" data-action="menu-nav" data-sub="about">
-        <div class="menu-item-icon">${ICONS.infoIcon}</div><div class="menu-item-label">${t('aboutUs')}</div>${ICONS.chevronRightSmall}
-      </div>
-      ${featureOn('articles') ? `<div class="menu-item-row" data-action="menu-nav" data-sub="articles">
-        <div class="menu-item-icon">${ICONS.book}</div><div class="menu-item-label">${t('articles')}</div>${ICONS.chevronRightSmall}
-      </div>` : ''}
-      <div class="menu-item-row" data-action="menu-nav" data-sub="tutorials">
-        <div class="menu-item-icon">${ICONS.infoIcon}</div><div class="menu-item-label">${t('tutorials')}</div>${ICONS.chevronRightSmall}
-      </div>
-      ${featureOn('notices') ? `<div class="menu-item-row" data-action="menu-nav" data-sub="notices">
-        <div class="menu-item-icon">${ICONS.mail}</div><div class="menu-item-label">${t('notices')} ${noticeRowBadge()}</div>${ICONS.chevronRightSmall}
-      </div>` : ''}
-      <div class="menu-item-row" data-action="menu-nav" data-sub="contact">
-        <div class="menu-item-icon">${ICONS.mail}</div><div class="menu-item-label">${t('contactUs')} ${contactRowBadge()}</div>${ICONS.chevronRightSmall}
-      </div>
-      ${/* The store is all locked/upgrade cards: hidden until it has something real (js/core/features.js). */ featureOn('store') ? `<div class="menu-item-row" data-action="menu-nav" data-sub="store">
-        <div class="menu-item-icon">${ICONS.storeIcon}</div>
-        <div class="menu-item-label">${t('store')}</div>${ICONS.chevronRightSmall}
-      </div>` : ''}
-      ${/* Connect to AI: greyed, last, "coming soon" for now (owner, 2026-10-26; FEATURES.aiConnect). */ featureOn('aiConnect') ? (aiConnectAvailable() ? `<div class="menu-item-row" data-action="menu-nav" data-sub="ai-connect">
-        <div class="menu-item-icon">${ICONS.linkIcon}</div><div class="menu-item-label">${t('aiConnect')}</div>${ICONS.chevronRightSmall}
-      </div>` : '') : `<div class="menu-item-row disabled" aria-disabled="true">
-        <div class="menu-item-icon">${ICONS.linkIcon}</div><div class="menu-item-label">${t('aiConnect')}</div>
-        <span class="soon-badge">${t('comingSoon')}</span>
-      </div>`}
-    </div>
-`;}
+function settingsGroup(label, content, className=''){
+  return `<section class="settings-group ${className}">
+    <h2 class="settings-group-title">${t(label)}</h2>
+    <div class="settings-group-items">${content}</div>
+  </section>`;
+}
+function settingsLink(sub, label, icon, badge=''){
+  return `<button type="button" class="settings-link" data-action="menu-nav" data-sub="${sub}">
+    <span class="settings-link-icon">${icon}</span><span class="settings-link-label">${t(label)} ${badge}</span>${ICONS.chevronRight}
+  </button>`;
+}
+function settingsPage(title, content){
+  return `${subHeader(t(title))}<div class="settings-page" dir="${lang()==='fa'?'rtl':'ltr'}">${content}</div>`;
+}
 
 function renderSettingsList(){
-  return `
-    ${subHeader(t('settings'))}
-    <div class="menu-list">
-      ${!REAL_LOGIN_DISABLED?`<button type="button" class="menu-item-row" data-action="menu-nav" data-sub="google-calendar"><div class="menu-item-icon">${ICONS.gearIcon}</div><div class="menu-item-label">${t('googleCalendar')}</div>${ICONS.chevronRightSmall}</button>`:''}
-      <div class="menu-item-row" data-action="menu-nav" data-sub="settings-general"><div class="menu-item-icon">${ICONS.gearIcon}</div><div class="menu-item-label">${t('generalSettings')}</div>${ICONS.chevronRightSmall}</div>
-      <div class="menu-item-row" data-action="menu-nav" data-sub="settings-backup"><div class="menu-item-icon">${ICONS.shareIcon}</div><div class="menu-item-label">${t('backupTitle')}</div>${ICONS.chevronRightSmall}</div>
-    </div>
-    ${settingsUtilityLinks()}
-    ${REAL_LOGIN_DISABLED || state.guest ? '' : `
-      <button type="button" class="btn btn-outline logout-hold-btn" data-action="logout-user">
-        <span class="logout-hold-fill"></span>
-        <span class="logout-hold-label">${t('logout')}</span>
-      </button>`}
-  `;
+  const signedIn=!REAL_LOGIN_DISABLED && !state.guest;
+  const account=settingsLink('profile-edit','editProfile',ICONS.pencilOutlineIcon)
+    +settingsLink('settings-backup','backupTitle',ICONS.copyIcon)
+    +(signedIn && Cloud.supportsSocial!==false
+      ? settingsLink('friends','connections',ICONS.peopleIcon,`<span class="settings-link-badge">${dig(state.connections.filter(c=>c.status==='accepted').length)}</span>`) : '')
+    +(signedIn ? `<button type="button" class="settings-link settings-logout logout-hold-btn" data-action="logout-user">
+      <span class="logout-hold-fill"></span>
+      <span class="settings-link-icon">${ICONS.exit}</span>
+      <span class="logout-hold-label">${t('logout')}</span>
+    </button>` : '');
+  const preferences=settingsLink('settings-general','generalSettings',ICONS.gearIcon)
+    +settingsLink('settings-appearance','appearance',ICONS.sun)
+    +settingsLink('settings-notifications','notifications',ICONS.bellIcon);
+  const tools=(!REAL_LOGIN_DISABLED ? settingsLink('google-calendar','googleCalendar',ICONS.calendarIcon) : '')
+    +settingsLink('date-tools','dateTools',ICONS.clockIcon)
+    +(featureOn('aiConnect') ? (aiConnectAvailable() ? settingsLink('ai-connect','aiConnect',ICONS.linkIcon) : '') :
+      `<div class="settings-link settings-link-disabled">
+        <span class="settings-link-icon">${ICONS.linkIcon}</span><span class="settings-link-label">${t('aiConnect')}</span>
+        <span class="settings-link-badge">${t('comingSoon')}</span>
+      </div>`)
+    +(featureOn('store') ? settingsLink('store','store',ICONS.storeIcon) : '');
+  const support=settingsLink('tutorials','tutorials',ICONS.book)
+    +(featureOn('notices') ? settingsLink('notices','notices',ICONS.bellIcon,noticeRowBadge()) : '')
+    +settingsLink('contact','contactUs',ICONS.mail,contactRowBadge())
+    +(featureOn('articles') ? settingsLink('articles','articles',ICONS.book) : '')
+    +settingsLink('share','shareApp',ICONS.shareIcon)
+    +settingsLink('about','aboutUs',ICONS.infoIcon);
+
+  return settingsPage('settings',settingsGroup('settingsPreferences',preferences)
+    +settingsGroup('settingsAccount',account)
+    +settingsGroup('settingsTools',tools)
+    +settingsGroup('settingsSupport',support));
 }
 
 function renderGeneralSettings(){
-  return `
-    ${subHeader(t('generalSettings'))}
-    ${personalizationSettingsHtml()}
-    <div class="settings-row"><div><label class="lbl" for="dashboard-default-desk">${t('dashDefaultDesk')}</label><div class="sub">${t('dashDefaultHint')}</div></div><select class="settings-select" id="dashboard-default-desk"><option value="profile" ${['profile','dashboard'].includes(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))?'selected':''}>${escapeHtml(t('profile'))}</option>${deskKeys().filter(key=>key!=='profile').map(key=>{const value=({occasionsDesktop:'occasions',habitsDesktop:'habits',financeDesktop:'finance',periodDesktop:'period',universityDesktop:'university'})[key]||key;return `<option value="${value}" ${(state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning'))===value?'selected':''}>${escapeHtml(t(key))}</option>`;}).join('')}</select></div>
-    <div class="settings-row">
+  const mainDesk=state.settings.prefs?.mainDesk||(pref('profileAsDesk')?'profile':'planning');
+  const deskValues={occasionsDesktop:'occasions',habitsDesktop:'habits',financeDesktop:'finance',periodDesktop:'period',universityDesktop:'university'};
+  const deskOptions=deskKeys().filter(key=>key!=='profile').map(key=>{
+    const value=deskValues[key]||key;
+    return `<option value="${value}" ${mainDesk===value?'selected':''}>${escapeHtml(t(key))}</option>`;
+  }).join('');
+  const preferences=`<div class="settings-row">
       <div><div class="lbl">${t('language')}</div><div class="sub">${t('languageSub')}</div></div>
-      <div class="toggle-pair" style="width:120px;">
-        <button type="button" data-action="set-language" data-val="en" class="${lang()==='en'?'active':''}">English</button>
-        <button type="button" data-action="set-language" data-val="fa" class="${lang()==='fa'?'active':''}">فارسی</button>
+      <div class="toggle-pair settings-language" role="group" aria-label="${t('language')}">
+        <button type="button" data-action="set-language" data-val="en" aria-pressed="${lang()==='en'}" class="${lang()==='en'?'active':''}">English</button>
+        <button type="button" data-action="set-language" data-val="fa" aria-pressed="${lang()==='fa'}" class="${lang()==='fa'?'active':''}">فارسی</button>
       </div>
     </div>
-    <div class="section-title">${t('appearance')}</div>
-    ${themeSelectorHtml()}
-    ${prefRow('hapticsEnabled','hapticsEnabled','hapticsEnabledSub')}
+    <div class="settings-row">
+      <div><label class="lbl" for="dashboard-default-desk">${t('dashDefaultDesk')}</label><div class="sub">${t('dashDefaultHint')}</div></div>
+      <select class="settings-select" id="dashboard-default-desk"><option value="profile" ${['profile','dashboard'].includes(mainDesk)?'selected':''}>${t('profile')}</option>${deskOptions}</select>
+    </div>
+    ${prefRow('hapticsEnabled','hapticsEnabled','hapticsEnabledSub')}`;
+  const privacy=TOOJIBEE_CONFIG.backend==='php' && TOOJIBEE_CONFIG.apiBase
+    ? settingsGroup('settingsPrivacy',prefRow('statsOptIn','prefStats','prefStatsSub'),'settings-controls') : '';
+  return settingsPage('generalSettings',settingsGroup('settingsPreferences',preferences,'settings-controls')+privacy);
+}
 
-    ${(() => {
-      // Reminders (js/core/notify.js): the switch, what the browser allows, and overdue tasks.
-      const on = !!state.settings.notifications;
-      const perm = notifyPermission(); // js/core/notify.js
-      const sub = !on ? t('notificationsSub') : perm === 'granted' ? t('notifOnSub') : perm === 'denied' ? t('notifBlockedHint') : perm === 'unsupported' ? t('notifUnsupportedHint') : t('notifAskHint');
-      return `<div class="settings-row"><div><div class="lbl">${t('notifications')}</div><div class="sub">${sub}</div></div>
-        <div class="switch ${on ? 'on' : ''}" data-action="toggle-notifications" role="switch" aria-checked="${on}"><div class="knob"></div></div></div>
-        ${on ? prefRow('notifyOverdue', 'prefNotifyOverdue', 'prefNotifyOverdueSub') : ''}`;
-    })()}
-    ${androidApp && typeof androidApp.setWidgets === 'function' ? prefRow('ongoingNotification', 'prefOngoing', 'prefOngoingSub') : ''}
-    ${reminderHealthHtml()}
-    ${TOOJIBEE_CONFIG.backend === 'php' && TOOJIBEE_CONFIG.apiBase ? prefRow('statsOptIn', 'prefStats', 'prefStatsSub') : ''}
-  `;
+function renderAppearanceSettings(){
+  return settingsPage('appearance',themeSelectorHtml()+personalizationSettingsHtml());
+}
+
+function renderNotificationSettings(){
+  const on=!!state.settings.notifications;
+  const permission=notifyPermission();
+  const hint=!on ? 'notificationsSub' : ({
+    granted:'notifOnSub', denied:'notifBlockedHint', unsupported:'notifUnsupportedHint'
+  })[permission] || 'notifAskHint';
+  const controls=`<div class="settings-row">
+    <div><div class="lbl">${t('notifications')}</div><div class="sub" id="settings-notification-hint">${t(hint)}</div></div>
+    <button type="button" class="switch ${on?'on':''}" data-action="toggle-notifications" role="switch" aria-checked="${on}" aria-label="${t('notifications')}" aria-describedby="settings-notification-hint"><span class="knob"></span></button>
+  </div>
+    ${on ? prefRow('notifyOverdue','prefNotifyOverdue','prefNotifyOverdueSub') : ''}
+    ${androidApp && typeof androidApp.setWidgets==='function' ? prefRow('ongoingNotification','prefOngoing','prefOngoingSub') : ''}`;
+  return settingsPage('notifications',settingsGroup('settingsReminders',controls,'settings-controls')+reminderHealthHtml());
 }
 
 function renderCalendarSettings(){

@@ -29,6 +29,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Settings and registration flow — assets 2026-12-21.39
+
+- Group Settings into app preferences, account and data, tools and connections, and support. Give Appearance and Notifications their own pages.
+- Start the questionnaire when a signed-in account is ready. Derive unanswered questions from account fields and preferences, retain partial answers on skip, and offer the remaining questions at the next sign-in. Start the introductory tour immediately after the questionnaire when it has not already been seen.
+
 ## Item details status toggles — assets 2026-12-21.38
 
 - Replace status labels with accessible check and cross buttons styled like the onboarding choices. Local personal items can clear a selected status by pressing it again.

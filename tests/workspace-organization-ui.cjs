@@ -80,13 +80,15 @@ async function exerciseRegistration(browser){
 }
 
 async function exercisePhpOnboarding(browser,method){
-  const page=await browser.newPage({viewport:{width:360,height:800}});
+  const page=await browser.newPage({viewport:{width:360,height:800},reducedMotion:'reduce'});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   const email=method+'@example.test';
   const session={access_token:'test-access',refresh_token:'test-refresh',user_id:'php-'+method};
   const calls=[];
   let document={version:0,data:{}};
+  const me={display_id:method==='google'?'GOOGLE01':'EMAIL001',email,username:'php_user',
+    ...(method==='google'?{gender:'female',birth_date:'1996-04-04'}:{})};
   await page.addInitScript(({method})=>{
     Object.defineProperty(window,'TOOJIBEE_CONFIG',{get:()=>({apiBase:'/api-test',backend:'php'}),set:()=>{}});
     if(localStorage.getItem('onboarding-fixture'))return;
@@ -116,7 +118,10 @@ async function exercisePhpOnboarding(browser,method){
       calls.push('google');
       return route.fulfill({json:session});
     }
-    if(path==='/me')return route.fulfill({json:{display_id:method==='google'?'GOOGLE01':'EMAIL001',email,username:'php_user'}});
+    if(path==='/me'){
+      if(request.method()==='PATCH')Object.assign(me,request.postDataJSON());
+      return route.fulfill({json:me});
+    }
     if(path==='/sync'){
       if(request.method()==='PUT')document={version:document.version+1,data:request.postDataJSON().data};
       return route.fulfill({json:document});
@@ -144,16 +149,40 @@ async function exercisePhpOnboarding(browser,method){
   const flags=await page.evaluate(()=>['setupCompleted','setupGoals','setupReferral','guide2026General'].map(key=>state.settings.prefs[key]));
   assert.deepEqual(flags,[undefined,undefined,undefined,undefined]);
   if(method==='google')assert.equal(await page.evaluate(()=>state.tasks.some(row=>row.id==='offline-test')),true);
-  await page.evaluate(()=>saveProfileSetup(null));
+  const setup=page.locator('dialog.profile-setup');
+  const activeQuestion=setup.locator('[data-setup-question]:visible');
+  if(method==='email'){
+    assert.equal(await activeQuestion.getAttribute('data-setup-question'),'gender');
+    await setup.locator('[data-setup-gender="female"]').click();
+    await setup.locator('button[type=submit]').click();
+    assert.equal(await activeQuestion.getAttribute('data-setup-question'),'birthDate');
+    await setup.locator('button[type=submit]').click();
+  }
+  assert.equal(await activeQuestion.getAttribute('data-setup-question'),'referral');
+  await setup.locator('button.tj-select').click();
+  await setup.locator('button.tj-option').filter({hasText:/^(Friends|دوستان)$/}).click();
+  await setup.locator('button[type=submit]').click();
+  assert.equal(await activeQuestion.getAttribute('data-setup-question'),'goals');
+  await setup.locator('[data-setup-goal="finance"]').click();
+  await setup.locator('[data-setup-skip]').click();
   await page.locator('#tour-root').waitFor({timeout:5000});
   await page.evaluate(()=>endTour(true));
   await page.waitForResponse(response=>response.url().endsWith('/api-test/sync')&&response.request().method()==='PUT'&&
     response.request().postDataJSON().data.settings.prefs?.guide2026General===true,{timeout:8000});
   assert.equal(document.data.settings.prefs.setupCompleted,true);
+  assert.equal(document.data.settings.prefs.setupReferral,'friends');
+  assert.equal(document.data.settings.prefs.setupGoals,'finance');
+  assert.equal(me.gender,'female');
   assert.equal(document.data.settings.prefs.guide2026General,true);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toojibee-prefs')).guide2026General),undefined);
   await page.reload();
   await page.locator('#app-splash').waitFor({state:'hidden',timeout:15000});
+  if(method==='email'){
+    await activeQuestion.waitFor();
+    assert.deepEqual(await setup.locator('[data-setup-question]').evaluateAll(nodes=>nodes.map(node=>node.dataset.setupQuestion)),['birthDate']);
+    await setup.locator('[data-setup-skip]').click();
+    await setup.waitFor({state:'detached'});
+  }
   assert.equal(await page.evaluate(()=>profileSetupNeeded()||!!pendingTour()),false);
   assert.equal(await page.locator('dialog.profile-setup[open], #tour-root').count(),0);
   assert.deepEqual(errors,[]);

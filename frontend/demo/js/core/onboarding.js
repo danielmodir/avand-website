@@ -29,9 +29,21 @@ const SETUP_REFERRALS=['telegram','instagram','friends','sms','google','other'];
 let profileSetup=null;
 const setupDismissed=new Set();
 
+function unansweredProfileQuestions(){
+  const prefs=state.settings.prefs;
+  return [
+    !state.profile.gender && 'gender',
+    !state.profile.dob && 'birthDate',
+    !SETUP_REFERRALS.includes(prefs?.setupReferral) && 'referral',
+    !(typeof prefs?.setupGoals==='string' && prefs.setupGoals.split(',').some(key=>
+      Object.prototype.hasOwnProperty.call(SETUP_DESKS,key))) && 'goals',
+  ].filter(Boolean);
+}
+
 function profileSetupNeeded(){
-  return !state.guest && !state.settings.prefs?.setupCompleted
-    && (REAL_LOGIN_DISABLED || Cloud.hasSession()) && !setupDismissed.has(tourOwner());
+  if(state.guest || setupDismissed.has(tourOwner())) return false;
+  return REAL_LOGIN_DISABLED ? !state.settings.prefs?.setupCompleted
+    : Cloud.hasSession() && unansweredProfileQuestions().length>0;
 }
 
 function profileSetupWatch(){
@@ -49,13 +61,15 @@ function closeProfileSetup(){
   dialog.close();
   dialog.remove();
   queueBackSync();
-  tourWatch();
+  render();
+  tourWatch(true);
   if(typeof welcomeChain==='function') welcomeChain();
 }
 function resetProfileSetup(){
   if(profileSetup?.dialog.contains(document.getElementById('date-picker'))) closeDatePicker();
   profileSetup?.dialog.remove();
   profileSetup=null;
+  setupDismissed.clear();
 }
 function openProfileSetup(owner){
   const copy=STRINGS[lang()].profileSetup;
@@ -65,18 +79,20 @@ function openProfileSetup(owner){
   dialog.setAttribute('aria-labelledby','profile-setup-title');
   const birthDate=state.profile.dob || '';
   const choices=Object.keys(SETUP_DESKS).filter(key=>key!=='university'||UNIVERSITY_DESK_AVAILABLE);
+  const unanswered=unansweredProfileQuestions();
   const questions=[
-    [t('gender'),`<input type="hidden" name="gender" value="${escapeAttr(state.profile.gender || '')}">
+    ['gender',t('gender'),`<input type="hidden" name="gender" value="${escapeAttr(state.profile.gender || '')}">
       <div class="profile-setup-choices profile-setup-gender" role="group" aria-labelledby="profile-setup-question">
         ${['female','male'].map(key=>`<button type="button" class="setup-choice" data-setup-gender="${key}" aria-pressed="${state.profile.gender===key}" ${state.profile.gender?'disabled':''}>${t(key)}</button>`).join('')}
       </div>${state.profile.gender?'':`<small>${copy.genderHint}</small>`}`],
-    [t('dateOfBirth'),`<input type="hidden" name="birthDate" value="${escapeAttr(birthDate)}">
+    ['birthDate',t('dateOfBirth'),`<input type="hidden" name="birthDate" value="${escapeAttr(birthDate)}">
       <button type="button" class="setup-choice setup-date" data-setup-birth>${dobLabel({dob:birthDate})}</button>`],
-    [copy.referral,`<select class="settings-select" name="referral" aria-labelledby="profile-setup-question"><option value="" selected hidden>${copy.chooseReferral}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
-    [copy.goals,`<div class="profile-setup-choices" role="group" aria-labelledby="profile-setup-question">
+    ['referral',copy.referral,`<select class="settings-select" name="referral" aria-labelledby="profile-setup-question"><option value="" selected hidden>${copy.chooseReferral}</option>${SETUP_REFERRALS.map(key=>`<option value="${key}">${copy.referrals[key]}</option>`).join('')}</select>`],
+    ['goals',copy.goals,`<div class="profile-setup-choices" role="group" aria-labelledby="profile-setup-question">
       ${choices.map(key=>`<button type="button" class="setup-choice" data-setup-goal="${key}" aria-pressed="false">${copy.desks[key]}</button>`).join('')}
     </div>`],
-  ];
+  ].filter(([key])=>REAL_LOGIN_DISABLED || unanswered.includes(key));
+  if(!questions.length) return;
   dialog.innerHTML=`
     <form>
       <div class="profile-setup-heading"><span id="profile-setup-title">${copy.title}</span><span data-setup-count aria-live="polite"></span></div>
@@ -84,7 +100,7 @@ function openProfileSetup(owner){
       <div class="profile-setup-body">
         <h2 id="profile-setup-question" tabindex="-1"></h2>
         <p data-setup-intro>${copy.intro}</p>
-        ${questions.map(([,control])=>`<div class="profile-setup-step" hidden>${control}</div>`).join('')}
+        ${questions.map(([key,,control])=>`<div class="profile-setup-step" data-setup-question="${key}" hidden>${control}</div>`).join('')}
         <p class="profile-setup-error" role="alert" hidden></p>
       </div>
       <div class="tour-actions"><button type="submit" class="btn btn-primary"></button><button type="button" class="btn btn-outline" data-setup-back hidden>${t('tourBack')}</button><button type="button" class="tour-skip" data-setup-skip>${copy.skip}</button></div>
@@ -103,7 +119,7 @@ function openProfileSetup(owner){
     const previous=setup.step;
     setup.step=index;
     steps.forEach((step,i)=>{step.hidden=i!==index;});
-    question.textContent=questions[index][0];
+    question.textContent=questions[index][1];
     progress.setAttribute('aria-valuenow',String(index+1));
     progress.style.setProperty('--setup-progress',String((index+1)/steps.length));
     dialog.querySelector('[data-setup-count]').textContent=copy.step.replace('{current}',dig(index+1)).replace('{total}',dig(steps.length));
@@ -128,11 +144,17 @@ function openProfileSetup(owner){
   setup.showStep=showStep;
   profileSetup=setup;
   dialog.addEventListener('cancel',e=>{e.preventDefault();profileSetupBack();});
-  dialog.querySelector('[data-setup-skip]').onclick=()=>saveProfileSetup(null);
+  const formEl=dialog.querySelector('form');
+  setup.answers=()=>{
+    const answers=new FormData(formEl);
+    dialog.querySelectorAll('[data-setup-goal][aria-pressed=true]').forEach(button=>answers.append('goal',button.dataset.setupGoal));
+    return answers;
+  };
+  dialog.querySelector('[data-setup-skip]').onclick=()=>saveProfileSetup(setup.answers(),true);
   back.onclick=()=>showStep(setup.step-1);
   const birthButton=dialog.querySelector('[data-setup-birth]');
   const birthInput=dialog.querySelector('[name=birthDate]');
-  birthButton.onclick=()=>openDatePicker({
+  if(birthButton) birthButton.onclick=()=>openDatePicker({
     host:dialog, title:t('dateOfBirth'), value:birthInput.value, view:birthInput.value?'days':'years',
     min:dateYearsAgo(110), max:dateYearsAgo(9),
     onPick(value){
@@ -154,16 +176,10 @@ function openProfileSetup(owner){
   goalButtons.forEach(button=>{
     button.onclick=()=>button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
   });
-  dialog.querySelector('form').onsubmit=e=>{
+  formEl.onsubmit=e=>{
     e.preventDefault();
     if(setup.step<steps.length-1) showStep(setup.step+1);
-    else {
-      const form=new FormData(e.currentTarget);
-      goalButtons.forEach(button=>{
-        if(button.getAttribute('aria-pressed')==='true') form.append('goal',button.dataset.setupGoal);
-      });
-      saveProfileSetup(form);
-    }
+    else saveProfileSetup(setup.answers());
   };
   document.getElementById('device').appendChild(dialog);
   dialog.showModal();
@@ -171,7 +187,7 @@ function openProfileSetup(owner){
   showStep(0);
   queueBackSync();
 }
-async function saveProfileSetup(form){
+async function saveProfileSetup(form, skipped=!form){
   const setup=profileSetup;
   if(!setup || setup.saving || setup.owner!==tourOwner()) return;
   const {dialog}=setup, alert=dialog.querySelector('[role=alert]');
@@ -205,9 +221,8 @@ async function saveProfileSetup(form){
     }else await Cloud.saveSettings(state.settings);
     if(setup!==profileSetup || setup.owner!==tourOwner()) return;
     setup.saving=false;
-    trackEvent(form?'setup_complete':'setup_skip');
+    trackEvent(skipped?'setup_skip':'setup_complete');
     closeProfileSetup();
-    render();
   }catch{
     if(setup!==profileSetup || setup.owner!==tourOwner()) return;
     state.settings.prefs=oldPrefs;
@@ -224,5 +239,5 @@ function profileSetupBack(){
   if(setup.step>0){
     setup.showStep(setup.step-1);
     queueBackSync();
-  }else saveProfileSetup(null);
+  }else saveProfileSetup(setup.answers(),true);
 }

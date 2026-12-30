@@ -139,6 +139,8 @@ async function handleEmailLink(){
 /* Birthday greetings and notices remain available without first-run questions. */
 function welcomeChain(){
   if(state.guest || profileSetup || profileSetupNeeded() || tour || pendingTour()) return;
+  takeReminderFromLink();
+  takeItemFromLink();
   maybeShowBirthday();
   if(!document.getElementById('bday-overlay')) setTimeout(() => { maybeShowNotice().catch(() => false); }, 400);
 }
@@ -160,7 +162,7 @@ async function boot(redirectResult){
       try{ const f = JSON.parse(localStorage.getItem('toojibee-dev-shared-periods') || 'null'); if(Array.isArray(f)) state.sharedPeriods = f; }catch(e){}
     }
     render();
-    startReminders(); takeReminderFromLink(); // js/core/notify.js
+    startReminders(); // js/core/notify.js
     welcomeChain();
     return;
   }
@@ -194,7 +196,7 @@ async function boot(redirectResult){
   }
   handleEmailLink();
   openAuthFromLink();
-  if(!state.guest && !state.bootError){ acceptPendingInvite(); FriendActivity.refresh(); loadGroups().then(joinPendingGroup); loadSharedPeriods(); startReminders(); takeReminderFromLink(); refreshContactUnread(); welcomeChain(); takeItemFromLink(); }
+  if(!state.guest && !state.bootError){ acceptPendingInvite(); FriendActivity.refresh(); loadGroups().then(joinPendingGroup); loadSharedPeriods(); startReminders(); refreshContactUnread(); welcomeChain(); }
   else if(state.guest && (pendingInvite() || pendingGroup()) && !state.authOpen) openAuth('signup', pendingInvite() ? 'inviteSignInFirst' : 'groupSignInFirst');
   trackReturn(); // opt-in anonymous "came back on day 1/7/30" (js/core/stats.js)
   // The installable web app's offline copy (sw.js); the Android app has its own files.

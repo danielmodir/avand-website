@@ -30,13 +30,17 @@ function pendingTour(){
   const owner=tourOwner();
   return !tourSeen('general') && !shownTours.has(owner+':general') ? 'general' : '';
 }
-function tourWatch(){
+function tourWatch(immediate=false){
   if(profileSetupWatch()){
     clearTimeout(tourTimer);
     queuedTour='';
     return;
   }
   const target=pendingTour();
+  if(target && immediate){
+    startTour(target,true);
+    return;
+  }
   if(target===queuedTour) return;
   clearTimeout(tourTimer);
   queuedTour=target;
