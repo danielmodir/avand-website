@@ -33,6 +33,7 @@ Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-and
 
 - Show the self-reported registration referral in the admin user list and detail. PHP uses the personal-data permission, Django uses the user-settings view permission, and both reuse the existing questionnaire answer.
 - Center the shared raised-surface lighting above the UI. Match the two side borders, soften the top highlight, and cast shallower shadows straight down on cards, panels and controls.
+- Published the web app, Android file update and PHP admin files to `toojibee.ir` through cPanel. Verified the live shell and health endpoint, all 51 manifest hashes, and the unchanged signed 1.5.8 APK. Compared the manifest bundled in that APK against the live manifest and verified all four changed files at the URLs the installed updater uses. No runtime check on a phone was performed.
 
 ## Settings and registration flow — assets 2026-12-21.39
 
