@@ -589,7 +589,7 @@ td, .hint{ overflow-wrap:anywhere; }
         <p class="hint">«فعال واقعی» یعنی دست‌کم یک تغییر ثبت‌شده در کار، عادت یا رویداد در ۳۰ روز اخیر. کد هر کاربر جزئیات حساب و آمار مجاز او را باز می‌کند.</p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>کد</th><th>نام کاربری</th><th>ایمیل</th><th>وضعیت حساب</th><th>فعالیت واقعی</th><th>دستگاه</th><th class="personal-only">تاریخ تولد و سن</th><th>ثبت‌نام</th><th>آخرین حضور</th></tr></thead>
+            <thead><tr><th>کد</th><th>نام کاربری</th><th>ایمیل</th><th>وضعیت حساب</th><th>فعالیت واقعی</th><th>دستگاه</th><th class="personal-only">تاریخ تولد و سن</th><th class="personal-only">راه آشنایی</th><th>ثبت‌نام</th><th>آخرین حضور</th></tr></thead>
             <tbody id="users"></tbody>
           </table>
         </div>
@@ -1908,7 +1908,10 @@ td, .hint{ overflow-wrap:anywhere; }
         if (u.uses_app && u.device !== 'app') tdD.appendChild(el('span', 'tag', '+ اپ'));
         // Connect to AI: has a personal MCP link (and whether an AI app used it).
         if (u.ai_linked) tdD.appendChild(el('span', 'tag', u.ai_last_used_at ? '+ AI' : '+ AI (استفاده نشده)'));
-        if (res.personal) field('تاریخ تولد و سن',u.birth_date ? birthLabel(u.birth_date) : '—');
+        if (res.personal) {
+          field('تاریخ تولد و سن',u.birth_date ? birthLabel(u.birth_date) : '—');
+          field('راه آشنایی',referralLabel(u.setup_referral));
+        }
         field('ثبت‌نام',when(u.created_at),'when');
         field('آخرین حضور',when(u.last_seen_at),'when');
         tr.addEventListener('click', function () { openUser(u.id).catch(onAuthError); });
@@ -1919,6 +1922,10 @@ td, .hint{ overflow-wrap:anywhere; }
     }).finally(function () { if (request === userListRequest) more.disabled = false; });
   }
 
+  function referralLabel(value) {
+    var labels = {telegram:'تلگرام',instagram:'اینستاگرام',friends:'دوستان',sms:'تبلیغات پیامکی',google:'گوگل',other:'سایر'};
+    return Object.prototype.hasOwnProperty.call(labels,value) ? labels[value] : 'پاسخ نداده';
+  }
   function userFacts(rows) {
     var facts=el('div','kv');
     rows.forEach(function (pair) {
@@ -1961,6 +1968,7 @@ td, .hint{ overflow-wrap:anywhere; }
       h.appendChild(close); box.appendChild(h);
       box.appendChild(userFacts([['ایمیل', u.email + (u.email_verified ? ' · تأییدشده' : ' · تأییدنشده')], ['وضعیت حساب', (USTATUS[u.status] || [u.status])[0]],
        ['جنسیت', u.gender === 'female' ? 'خانم' : u.gender === 'male' ? 'آقا' : '—'], ['تاریخ تولد', u.birth_date ? birthLabel(u.birth_date) : (u.birth_year ? fa(u.birth_year) : '—')],
+       ...(can('users.personal') ? [['راه آشنایی', referralLabel(u.setup_referral)]] : []),
        ['ثبت‌نام', when(u.created_at)], ['حضور فعلی', u.online ? 'آنلاین' : 'آفلاین'], ['آخرین حضور', when(u.last_seen_at)], ['زمان تقریبی حضور در برنامه', dur(u.active_seconds)],
        ['تعداد ذخیره‌ها', fa(u.saves)], ['آخرین ذخیره', when(u.last_save_at)], ['حجم داده', kb(u.data_bytes)],
        ['نشست‌های معتبر', fa(u.devices.length)], ['آخرین دستگاه', deviceLabel(u.device, u.device === 'app' ? u.app_version : null)],

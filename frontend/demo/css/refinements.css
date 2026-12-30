@@ -227,7 +227,7 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 .device :is(.checkbox.checked,.checkbox.skipped,.switch.on){box-shadow:none}
 .device .day-cell.selected.today .day-cell-bg{box-shadow:none}
 
-/* Raised surfaces share one light direction. Keep the existing stroke
+/* Raised surfaces share a light source above the center. Keep the existing stroke
    geometry and let semantic borders take precedence in active states. */
 .device :is(#page-calendar.page,.finance-installment,.occasion-card,
   .swipe-wrap:not(.task-checklist-capsule,.swiping)>.item-card,.swipe-wrap.task-checklist-capsule:not(.swiping)):not(.workspace-drop-before,.workspace-drop-after){
@@ -245,9 +245,9 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
   .fab-menu .nav-add-item,.finance-entry-options .btn):not(
   .is-selected,.workspace-drop-before,.workspace-drop-after,.set,:focus-visible,[aria-expanded=true],[aria-pressed=true]){
   border-top-color:var(--depth-edge-light);
-  border-left-color:var(--depth-edge-light);
+  border-left-color:var(--depth-edge-side);
   border-bottom-color:var(--depth-edge-shade);
-  border-right-color:var(--depth-edge-shade);
+  border-right-color:var(--depth-edge-side);
 }
 .device .task-checklist-capsule:not(.swiping)>.item-card{box-shadow:none}
 .device :is(.popup-icon-btn,.tj-select,.fab-add,.pop-submit,.fab-menu .nav-add-item,.finance-entry-options .btn):not(:disabled):active{box-shadow:var(--depth-sheen)}
@@ -261,7 +261,7 @@ html.input-viewport-open .device{height:var(--input-viewport-height);top:var(--i
 @media(max-width:959px){
   .device #page-home>.home-cal-widget:not(.home-cal-full)::before{
     border-width:1px;
-    border-color:var(--depth-edge-light) var(--depth-edge-shade) var(--depth-edge-shade) var(--depth-edge-light);
+    border-color:var(--depth-edge-light) var(--depth-edge-side) var(--depth-edge-shade);
   }
 }
 @media(max-width:959px){

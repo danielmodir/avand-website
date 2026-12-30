@@ -29,6 +29,11 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Registration referral and centered lighting — assets 2026-12-21.40
+
+- Show the self-reported registration referral in the admin user list and detail. PHP uses the personal-data permission, Django uses the user-settings view permission, and both reuse the existing questionnaire answer.
+- Center the shared raised-surface lighting above the UI. Match the two side borders, soften the top highlight, and cast shallower shadows straight down on cards, panels and controls.
+
 ## Settings and registration flow — assets 2026-12-21.39
 
 - Group Settings into app preferences, account and data, tools and connections, and support. Give Appearance and Notifications their own pages.

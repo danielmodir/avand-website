@@ -10,6 +10,7 @@ const rows = [
 ].map(row=>({...row,created_at:'2026-12-01 09:00:00',last_seen_at:'2026-12-24 13:15:00'}));
 
 async function exercise(browser,width,theme){
+  const personal=width>600;
   const page=await browser.newPage({viewport:{width,height:900},colorScheme:theme,acceptDownloads:true});
   const errors=[], external=[];
   const sentNotices=[];
@@ -21,7 +22,7 @@ async function exercise(browser,width,theme){
     if(pathname.startsWith('/assets/'))return route.fulfill({path:path.join('frontend',pathname)});
     const endpoint=pathname.replace('/api/v1/admin','');
     let response={};
-    if(endpoint==='/state')response={signed_in:true,email:'admin@example.test',permissions:['stats.view','users.view','users.message']};
+    if(endpoint==='/state')response={signed_in:true,email:'admin@example.test',permissions:['stats.view','users.view','users.message',...(personal?['users.personal']:[])]};
     if(endpoint==='/notices/preview'){
       const {q,device,filter}=Object.fromEntries(url.searchParams);
       response={count:q==='no-match'?0:device==='app'&&filter==='online'?1:3};
@@ -44,10 +45,10 @@ async function exercise(browser,width,theme){
       const sorted=url.searchParams.get('sort')==='username_desc';
       const offset=Number(url.searchParams.get('offset'));
       const items=sorted?[...users].sort((a,b)=>b.username.localeCompare(a.username)).slice(offset,offset+1):users;
-      response={total:users.length,items,personal:false};
+      response={total:users.length,items:personal?items.map(row=>({...row,setup_referral:row.id==='observed'?'friends':null})):items,personal};
     }
     if(endpoint==='/users/observed'){
-      response={...rows[0],devices:[],email_verified:true,analytics:{
+      response={...rows[0],...(personal?{setup_referral:'friends'}:{}),devices:[],email_verified:true,analytics:{
         from:'2026-12-22',through:'2026-12-25',started_at:'2026-12-23 13:15:00',active_days:1,last_at:'2026-12-24 13:15:00',
         totals:{tasks:3,habits:1,events:0},days:[{day:'2026-12-24',tasks:3,habits:1,events:0}]
       }};
@@ -78,6 +79,8 @@ async function exercise(browser,width,theme){
   assert.match((await download).suggestedFilename(),/\.csv$/);
   await openSection('users');
   await page.locator('#users tr').first().waitFor();
+  const referrals=page.locator('#users [data-label="راه آشنایی"]');
+  assert.deepEqual(await referrals.allTextContents(),personal?['دوستان','پاسخ نداده','پاسخ نداده']:[]);
   assert.match(await page.locator('#users').innerText(),/دادهٔ کافی نداریم/);
   assert.match(await page.locator('#users').innerText(),/بدون تغییر در بازه/);
   await page.locator('#u-sort').selectOption('username_desc');
@@ -89,6 +92,7 @@ async function exercise(browser,width,theme){
   await page.waitForFunction(()=>document.querySelectorAll('#users tr').length===1);
   await page.getByRole('button',{name:'مشاهدهٔ حساب TJ-ONE'}).click();
   await page.locator('#user-detail').waitFor();
+  assert.equal(await page.locator('#user-detail').getByText('دوستان',{exact:true}).count(),personal?1:0);
   assert.match(await page.locator('#user-detail').innerText(),/آخرین تغییر ثبت‌شده/);
   assert.match(await page.locator('#user-detail .metric-grid').innerText(),/روزهای دارای تغییر/);
   assert.equal(await page.locator('#user-detail .metric-card').count(),4);
@@ -129,7 +133,7 @@ async function exercise(browser,width,theme){
   await page.waitForFunction(()=>document.querySelector('#nt-count').textContent.includes('۱ حساب فعال'));
   await page.getByText('مشخصات حساب',{exact:true}).click();
   assert.equal(await page.locator('#nt-uf-gender').isVisible(),true);
-  assert.equal(await page.locator('#nt-uf-age_min').isVisible(),false);
+  assert.equal(await page.locator('#nt-uf-age_min').isVisible(),personal);
   const confirmation=page.waitForEvent('dialog').then(async dialog=>{
     assert.match(dialog.message(),/۱ حساب فعال/);
     await dialog.accept();

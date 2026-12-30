@@ -83,6 +83,34 @@ class UserAdmin(BaseUserAdmin):
     list_display = ["email", "status", "device", "birth_date", "email_verified_at", "is_staff", "created_at"]
     list_filter = ["status", DeviceFilter, "is_staff", "is_superuser"]
 
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        if request.user.has_perm("core.view_usersettings"):
+            return queryset.select_related("settings")
+        return queryset
+
+    def get_list_display(self, request):
+        fields = super().get_list_display(request)
+        if request.user.has_perm("core.view_usersettings"):
+            return [*fields, "setup_referral"]
+        return fields
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if obj is not None and request.user.has_perm("core.view_usersettings"):
+            return [*fieldsets, ("Registration questionnaire", {"fields": ["setup_referral"]})]
+        return fieldsets
+
+    @admin.display(description="How they heard about Toojibee", empty_value="Unanswered")
+    def setup_referral(self, obj):
+        settings = getattr(obj, "settings", None)
+        value = settings.preferences.get("setup_referral") if settings else None
+        labels = {
+            "telegram": "Telegram", "instagram": "Instagram", "friends": "Friends",
+            "sms": "SMS advertising", "google": "Google", "other": "Other",
+        }
+        return labels.get(value) if isinstance(value, str) else None
+
     @admin.display(description="Device (newest sign-in)")
     def device(self, obj):
         last = AuthSession.objects.filter(user=obj).order_by("-created_at").first()
@@ -93,7 +121,7 @@ class UserAdmin(BaseUserAdmin):
         profile = getattr(obj, "profile", None)
         return profile.birth_date if profile else None
     search_fields = ["email", "profile__username", "profile__public_id"]
-    readonly_fields = ["id", "created_at", "updated_at", "last_login", "deletion_requested_at"]
+    readonly_fields = ["id", "created_at", "updated_at", "last_login", "deletion_requested_at", "setup_referral"]
     inlines = [ProfileInline]
     fieldsets = [
         (None, {"fields": ["id", "email", "password"]}),

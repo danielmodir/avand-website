@@ -23,6 +23,14 @@ foreach ([[$old,'active'], [$new,'active'], [$old,'active'], [$old,'suspended']]
     $insert->execute(["fixture-$i@example.test",'fixture',$created,$created,str_pad((string)$i,32,'0'),"ACCOUNT$i",$status]);
 }
 
+$saved = $db->prepare('INSERT INTO tj_user_data(user_id,data,updated_at) VALUES (?,?,?)');
+$saved->execute([1, '{"settings":{"prefs":{"setupReferral":"friends"}}}', $new]);
+$saved->execute([2, '{"settings":{"prefs":{"setupReferral":"unknown"}}}', $new]);
+$saved->execute([3, '{invalid', $new]);
+expect_activity(tj_admin_user_referrals($db, []), []);
+expect_activity(tj_admin_user_referrals($db, [1,2,3,4]), [1=>'friends']);
+expect_activity(tj_admin_user_referrals($db, [4]), []);
+
 expect_activity(tj_activity_changed_kinds(['tasks'=>[],'settings'=>['theme'=>'dark']], ['tasks'=>[], 'settings'=>['theme'=>'light']]), []);
 expect_activity(tj_activity_changed_kinds(['habits'=>[['done'=>false]]], ['habits'=>[['done'=>true]],'events'=>[['id'=>'fixture']]]), ['habit','event']);
 tj_record_activity($db, 1, ['task','habit']);

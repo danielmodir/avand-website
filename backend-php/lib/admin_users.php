@@ -81,6 +81,25 @@ function tj_admin_user_birth(array $u, bool $personal): array {
     return ['birth_date' => $u['birth_date'], 'age' => $b->diff(new DateTime('today'))->y];
 }
 
+/* Read just the questionnaire answer, once for the current page. */
+function tj_admin_user_referrals(PDO $db, array $ids): array {
+    if (!$ids) return [];
+    $path = "JSON_EXTRACT(data, '$.settings.prefs.setupReferral')";
+    if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') $path = "JSON_UNQUOTE($path)";
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $q = $db->prepare("SELECT user_id, CASE WHEN JSON_VALID(data) THEN $path END AS referral
+        FROM tj_user_data WHERE user_id IN ($placeholders)");
+    $q->execute($ids);
+    $answers = [];
+    foreach ($q->fetchAll() as $row) {
+        $referral = $row['referral'];
+        if (in_array($referral, ['telegram', 'instagram', 'friends', 'sms', 'google', 'other'], true)) {
+            $answers[(int)$row['user_id']] = $referral;
+        }
+    }
+    return $answers;
+}
+
 /* Which accounts a filter means, as [where SQL, args]. Shared by the
  * users list and messages to a group of users (lib/notices.php).
  *   q            email, username or TJ- code
@@ -179,18 +198,21 @@ function tj_admin_users(): void {
     $ids = array_map(function ($u) { return (int)$u['id']; }, $rows);
     $devices = tj_admin_user_devices($ids);
     $ai = tj_admin_user_ai($ids);
+    $referrals = $personal ? tj_admin_user_referrals($db, $ids) : [];
     $recent = tj_activity_recent_users($db, $ids);
     $coverage = tj_activity_started($db);
     $none = ['device' => null, 'app_version' => null, 'uses_app' => false];
-    tj_json(['total' => (int)$c->fetch()['n'], 'offset' => $offset, 'page' => TJ_ADMIN_PAGE, 'items' => array_map(function ($u) use ($personal, $devices, $none, $ai, $recent, $coverage) {
+    tj_json(['total' => (int)$c->fetch()['n'], 'offset' => $offset, 'page' => TJ_ADMIN_PAGE, 'items' => array_map(function ($u) use ($personal, $devices, $none, $ai, $recent, $coverage, $referrals) {
         $id = (int)$u['id'];
         return tj_admin_user_row($u) + ['activity_status'=>tj_activity_status($u, isset($recent[$id]), $coverage)]
-            + tj_admin_user_birth($u, $personal) + ($devices[$id] ?? $none) + ($ai[$id] ?? TJ_AI_NONE);
+            + tj_admin_user_birth($u, $personal) + ($personal ? ['setup_referral' => $referrals[$id] ?? null] : [])
+            + ($devices[$id] ?? $none) + ($ai[$id] ?? TJ_AI_NONE);
     }, $rows), 'personal' => $personal]);
 }
 
 function tj_admin_user_detail(string $publicId): void {
     $me = tj_admin_require('users.view');
+    $personal = tj_admin_has($me, 'users.personal');
     $u = tj_admin_find_user($publicId);
     $db = tj_db();
     $s = $db->prepare('SELECT user_agent, created_at, last_used_at FROM tj_sessions WHERE user_id = ? AND revoked_at IS NULL AND refresh_expires > ? ORDER BY last_used_at DESC');
@@ -199,6 +221,7 @@ function tj_admin_user_detail(string $publicId): void {
     $d->execute([$u['id']]);
     $data = $d->fetch() ?: ['version' => 0, 'updated_at' => null, 'bytes' => 0];
     $id = (int)$u['id'];
+    $referrals = $personal ? tj_admin_user_referrals($db, [$id]) : [];
     $recent = tj_activity_recent_users($db, [$id]);
     $coverage = tj_activity_started($db);
     $analytics = tj_admin_has($me, 'stats.view')
@@ -208,7 +231,7 @@ function tj_admin_user_detail(string $publicId): void {
         'analytics' => $analytics,
         'gender' => $u['gender'],
         'birth_year' => $u['birth_date'] ? (int)substr($u['birth_date'], 0, 4) : null,
-    ] + tj_admin_user_birth($u, tj_admin_has($me, 'users.personal')) + [
+    ] + tj_admin_user_birth($u, $personal) + ($personal ? ['setup_referral' => $referrals[$id] ?? null] : []) + [
         'email_verified' => $u['email_verified_at'] !== null,
         'active_seconds' => (int)$u['active_seconds'],
         'saves' => (int)$data['version'],
