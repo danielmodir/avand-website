@@ -366,6 +366,11 @@ td, .hint{ overflow-wrap:anywhere; }
         </div>
       </div>
       <div class="stats" id="stats"></div>
+      <section class="card" aria-labelledby="referral-overview-title">
+        <h2 id="referral-overview-title">کاربرها چطور با توجیبی آشنا شدند؟</h2>
+        <p class="hint">تعداد کل حساب‌های فعلی بر اساس پاسخ سؤال ثبت‌نام</p>
+        <div class="stats" id="referral-overview"></div>
+      </section>
       <div class="card">
         <h2>موبایل و اپ <span class="hint">کاربرهایی که تو ۳۰ روز اخیر از هر کدوم وارد شدن (یه نفر ممکنه تو چندتا باشه)</span></h2>
         <div class="stats" id="device-stats"></div>
@@ -1922,9 +1927,9 @@ td, .hint{ overflow-wrap:anywhere; }
     }).finally(function () { if (request === userListRequest) more.disabled = false; });
   }
 
+  var REFERRAL_LABELS = {telegram:'تلگرام',instagram:'اینستاگرام',friends:'دوستان',sms:'تبلیغات پیامکی',google:'گوگل',other:'سایر',unanswered:'پاسخ نداده'};
   function referralLabel(value) {
-    var labels = {telegram:'تلگرام',instagram:'اینستاگرام',friends:'دوستان',sms:'تبلیغات پیامکی',google:'گوگل',other:'سایر'};
-    return Object.prototype.hasOwnProperty.call(labels,value) ? labels[value] : 'پاسخ نداده';
+    return Object.prototype.hasOwnProperty.call(REFERRAL_LABELS,value) ? REFERRAL_LABELS[value] : REFERRAL_LABELS.unanswered;
   }
   function userFacts(rows) {
     var facts=el('div','kv');
@@ -2015,6 +2020,8 @@ td, .hint{ overflow-wrap:anywhere; }
     $('backup-card').classList.toggle('hidden', !can('system.backup'));
     $('overview-active').textContent = '—';
     $('overview-coverage').textContent = '';
+    var referrals = $('referral-overview');
+    referrals.textContent = '';
     return api('GET', '/overview').then(function (o) {
       var stats = $('stats');
       stats.textContent = '';
@@ -2031,6 +2038,13 @@ td, .hint{ overflow-wrap:anywhere; }
         c.appendChild(el('div', 'l', s[1]));
         stats.appendChild(c);
       });
+      if (o.referral_counts) {
+        Object.keys(REFERRAL_LABELS).forEach(function (key) {
+          referrals.appendChild(metricCard(referralLabel(key), o.referral_counts[key] || 0));
+        });
+      } else {
+        referrals.appendChild(el('p', 'hint', 'آمار راه آشنایی در دسترس نیست.'));
+      }
       // Where they use it: the Android app, a phone's browser, a computer (last 30 days).
       var dev = $('device-stats');
       dev.textContent = '';

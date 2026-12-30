@@ -30,6 +30,13 @@ $saved->execute([3, '{invalid', $new]);
 expect_activity(tj_admin_user_referrals($db, []), []);
 expect_activity(tj_admin_user_referrals($db, [1,2,3,4]), [1=>'friends']);
 expect_activity(tj_admin_user_referrals($db, [4]), []);
+expect_activity(tj_admin_referral_counts($db), [
+    'telegram'=>0, 'instagram'=>0, 'friends'=>1, 'sms'=>0, 'google'=>0, 'other'=>0, 'unanswered'=>3,
+]);
+
+$db->prepare('UPDATE tj_user_data SET data = ? WHERE user_id = 2')
+    ->execute(['{"settings":{"prefs":{"setupReferral":"friends"}}}']);
+expect_activity(tj_admin_referral_counts($db)['friends'], 2);
 
 expect_activity(tj_activity_changed_kinds(['tasks'=>[],'settings'=>['theme'=>'dark']], ['tasks'=>[], 'settings'=>['theme'=>'light']]), []);
 expect_activity(tj_activity_changed_kinds(['habits'=>[['done'=>false]]], ['habits'=>[['done'=>true]],'events'=>[['id'=>'fixture']]]), ['habit','event']);

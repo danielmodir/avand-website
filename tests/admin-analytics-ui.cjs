@@ -23,6 +23,9 @@ async function exercise(browser,width,theme){
     const endpoint=pathname.replace('/api/v1/admin','');
     let response={};
     if(endpoint==='/state')response={signed_in:true,email:'admin@example.test',permissions:['stats.view','users.view','users.message',...(personal?['users.personal']:[])]};
+    if(endpoint==='/overview')response={users_total:12,referral_counts:{
+      telegram:4,instagram:0,friends:3,sms:0,google:2,other:1,unanswered:2
+    }};
     if(endpoint==='/notices/preview'){
       const {q,device,filter}=Object.fromEntries(url.searchParams);
       response={count:q==='no-match'?0:device==='app'&&filter==='online'?1:3};
@@ -57,6 +60,12 @@ async function exercise(browser,width,theme){
   });
   await page.goto(origin+'/admin-preview');
   await page.locator('#page-title').waitFor();
+  const referralCards=page.locator('#referral-overview .metric-card');
+  await referralCards.first().waitFor();
+  assert.deepEqual(await referralCards.locator('b').allTextContents(),['۴','۰','۳','۰','۲','۱','۲']);
+  assert.deepEqual(await referralCards.locator('h3').allTextContents(),[
+    'تلگرام','اینستاگرام','دوستان','تبلیغات پیامکی','گوگل','سایر','پاسخ نداده'
+  ]);
   async function openSection(name) {
     const menu=page.locator('#menu-toggle');
     if(await menu.isVisible())await menu.click();

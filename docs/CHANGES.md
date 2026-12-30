@@ -29,6 +29,10 @@ explicit instruction after review (owner, 2026-11-15). Do not push to master
 during review: pages.yml automatically publishes GitHub Pages on that branch.
 Packaging, when authorized: deploy/build-site-zip.ps1; Android: deploy/build-android.ps1.
 
+## Admin overview referral totals
+
+- Show all questionnaire referral choices, including zero totals and unanswered accounts, on the PHP admin overview. Count current accounts under the existing statistics permission, using aggregate counts.
+
 ## Registration referral and centered lighting — assets 2026-12-21.40
 
 - Show the self-reported registration referral in the admin user list and detail. PHP uses the personal-data permission, Django uses the user-settings view permission, and both reuse the existing questionnaire answer.

@@ -328,6 +328,7 @@ function tj_admin_overview(): void {
     };
     tj_json([
         'account_activity' => tj_activity_overview($db),
+        'referral_counts' => tj_admin_referral_counts($db),
         'users_total' => $count('SELECT COUNT(*) AS n FROM tj_users'),
         'users_today' => $count('SELECT COUNT(*) AS n FROM tj_users WHERE created_at >= ?', [gmdate('Y-m-d 00:00:00')]),
         'users_7d' => $count('SELECT COUNT(*) AS n FROM tj_users WHERE created_at >= ?', [tj_now(-7 * 86400)]),

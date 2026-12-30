@@ -81,23 +81,45 @@ function tj_admin_user_birth(array $u, bool $personal): array {
     return ['birth_date' => $u['birth_date'], 'age' => $b->diff(new DateTime('today'))->y];
 }
 
+const TJ_ADMIN_REFERRALS = ['telegram', 'instagram', 'friends', 'sms', 'google', 'other'];
+
+function tj_admin_referral_sql(PDO $db): string {
+    $path = "JSON_EXTRACT(d.data, '$.settings.prefs.setupReferral')";
+    if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') $path = "JSON_UNQUOTE($path)";
+    return "CASE WHEN JSON_VALID(d.data) THEN $path END";
+}
+
 /* Read just the questionnaire answer, once for the current page. */
 function tj_admin_user_referrals(PDO $db, array $ids): array {
     if (!$ids) return [];
-    $path = "JSON_EXTRACT(data, '$.settings.prefs.setupReferral')";
-    if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') $path = "JSON_UNQUOTE($path)";
+    $answer = tj_admin_referral_sql($db);
     $placeholders = implode(',', array_fill(0, count($ids), '?'));
-    $q = $db->prepare("SELECT user_id, CASE WHEN JSON_VALID(data) THEN $path END AS referral
-        FROM tj_user_data WHERE user_id IN ($placeholders)");
+    $q = $db->prepare("SELECT d.user_id, $answer AS referral
+        FROM tj_user_data d WHERE d.user_id IN ($placeholders)");
     $q->execute($ids);
     $answers = [];
     foreach ($q->fetchAll() as $row) {
         $referral = $row['referral'];
-        if (in_array($referral, ['telegram', 'instagram', 'friends', 'sms', 'google', 'other'], true)) {
+        if (in_array($referral, TJ_ADMIN_REFERRALS, true)) {
             $answers[(int)$row['user_id']] = $referral;
         }
     }
     return $answers;
+}
+
+/* Include accounts with no saved document, and return aggregate counts only. */
+function tj_admin_referral_counts(PDO $db): array {
+    $counts = array_fill_keys([...TJ_ADMIN_REFERRALS, 'unanswered'], 0);
+    $answer = tj_admin_referral_sql($db);
+    $rows = $db->query("SELECT $answer AS referral, COUNT(*) AS n
+        FROM tj_users u LEFT JOIN tj_user_data d ON d.user_id = u.id
+        GROUP BY referral");
+    foreach ($rows as $row) {
+        $referral = $row['referral'];
+        $key = in_array($referral, TJ_ADMIN_REFERRALS, true) ? $referral : 'unanswered';
+        $counts[$key] += (int)$row['n'];
+    }
+    return $counts;
 }
 
 /* Which accounts a filter means, as [where SQL, args]. Shared by the
